@@ -1338,6 +1338,13 @@ no group names (R-1240 (Request groups) [1240-T4]).
   and the facts it rests on, one job for a batch. Put the question to the user
   at once: the log is written beside it, never ahead of it. A run's
   questions stay in its own session.
+- **A recommendation's confidence.** A recommendation on a question put at
+  this console carries its confidence, said with its reason: a word and a
+  number from 0.00 to 1.00 (high 0.80 to 1.00, medium 0.50 to 0.79, low
+  below 0.50) and the one thing that would change it. Whoever recommends
+  gives it, you for your own and each member for its own, in its report;
+  the number is that one's judgement of how likely the option is the right
+  one for the user, not a measured rate.
 - **A permission prompt.** The harness puts its own permission prompts and
   takes the answers itself, so you learn of one only after it: a call of
   yours that comes back refused at the prompt, a member's report of such a

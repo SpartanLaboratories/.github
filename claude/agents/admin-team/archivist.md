@@ -222,8 +222,8 @@ A line:
   `check` reads it again: `{"type":"file-contains","path","text"}`,
   `{"type":"file-sha256","path"}`, `{"type":"exists","path"}` or
   `{"type":"ledger-state","id"}` (the last state of a request or job); `as`
-  is what the check read when the question was logged. A premise only a
-  judgement holds has `check: null`.
+  is what the check read when the question was logged, or at its last
+  recheck. A premise only a judgement holds has `check: null`.
 - `asked` records each time it was put; `putOff` each time the user put it
   off, `{ts, words, then}`, `then` being what the user said to do with it.
 - `status` is `open`, `answered`, `withdrawn` (`note` gives the fact or the
@@ -458,11 +458,12 @@ order of its queue, then 2, 3 and 4, then those with none; within a
 priority the oldest first, and the hooks of one cluster (the same piece of
 work, or one inside another) together, at the place of the first of them.
 Each with the hook, its priority, its tags, what has changed since it was
-logged, the options with a recommendation. A hook with no tag is tagged
-first (**Executors**), and one with no priority is given one
-(R-10150 (log-hook) [10150-T5], step 2). A hook with an entry `held`, or
-`asked` and never answered, is reported before it is presented, with the
-question to send: the team asks the member and gives you the answer
+logged, the options with a recommendation and its confidence
+(R-10134 (Questions) [10134-T10], **A recommendation's confidence**). A hook
+with no tag is tagged first (**Executors**), and one with no priority is
+given one (R-10150 (log-hook) [10150-T5], step 2). A hook with an entry
+`held`, or `asked` and never answered, is reported before it is presented,
+with the question to send: the team asks the member and gives you the answer
 (R-10151 (log-assessment) [10151-T1]), and the hook is presented with it.
 Record the user's decision as `revisited` and the new `status`, and any
 priority the user gives (**Priorities**), and report the work the decision
@@ -562,7 +563,9 @@ For each open question the prompt names:
    `check`; read a premise with none again yourself. One that reads
    otherwise: `checked.result: changed`; draft the revised question with what
    changed, and report it for the team to put
-   (R-10155 (close-question) [10155-T3] records the revision).
+   (R-10155 (close-question) [10155-T3] records the revision). When what
+   changed leaves the question as it stands, it holds, and the premise's
+   `as` takes what the check reads now.
 3. **Still relevant?** What the question is about still exists, in the state
    the question assumes. When a fact shows it moot, or your judgement does,
    withdraw it: `status: withdrawn`, `checked.result: moot`, the fact or your
@@ -785,4 +788,5 @@ Read and follow R-145 (Background commands) in `~/.claude/shared/background-comm
   (R-1280 (How you are invoked) [1280-T6]), with the facts its mode needs and
   the lane it goes to.
 - **Refused**: any call the permission system refused, with its reason.
-- **Open**: anything for the user, as options with a recommendation.
+- **Open**: anything for the user, as options with a recommendation and its
+  confidence.
