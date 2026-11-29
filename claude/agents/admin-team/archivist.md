@@ -15,9 +15,9 @@ description: >-
   as logged), close-question
   (record an answer, a withdrawal, a revision, or what the user says to do
   with a question put off), recheck (form the batches of the open questions
-  when a recheck starts, or check one batch of them against the current
-  state, report for filing as predicted issues those
-  that fit there better, and order them), log-predicted (add an issue the
+  that changed or were never checked when a recheck starts, or check one
+  batch of them against the current state, report for filing as predicted
+  issues those that fit there better, and order them), log-predicted (add an issue the
   team expects), log-encounter (count an encounter of an issue),
   log-resolution (record an issue's resolution), sweep (find the team's
   older sessions, and remove the empty temp folders no session owns),
@@ -520,11 +520,15 @@ Reply with the queue, head first.
 ### recheck
 {"name":"recheck","code":"G-A-AT-ARC-M-7","id":10156}
 
-A recheck of the open questions runs in four batches, in this order, as jobs
-in `archive-questions`, one for each batch and, in the third, one for each
-group; a job's prompt names its questions:
+A recheck takes the open questions never checked (`checked` `null`) and
+those whose premises' sources have changed since their last check: those
+`questions.js check` reports changed, a premise of theirs reading otherwise
+than its `as`. A premise only a judgement holds brings no question in. Every
+other open question keeps its last check. The questions it takes run in four
+batches, in this order, as jobs in `archive-questions`, one for each batch
+and, in the third, one for each group; a job's prompt names its questions:
 
-1. **The head question** alone, the first in the blocking order.
+1. **The head question** alone, the first of them in the blocking order.
 2. **The rest of its group.**
 3. **Each other group** in turn, in the blocking order of its first
    question.
@@ -539,8 +543,9 @@ linked to one of its own so. A question that holds something and is linked
 to none is a group of one, and questions that hold nothing, linked so only
 to one another, are no group. You form the batches once, when the recheck
 starts, in a job of its own whose prompt names no question: from
-`questions.js queue` and the log, report each batch in order with the ids of
-its questions, the third group by group, leave out a batch with no question,
+`questions.js check`, `questions.js queue` and the log, report each batch in
+order with the ids of its questions, the third group by group, leave out a
+batch with no question, report the open questions the recheck leaves out,
 and recheck none. The team queues each batch's job from that report, and the
 batches stand as formed until the recheck ends. A batch's questions are ready
 to be put as soon as its job reports (R-10134 (Questions) [10134-T8]).
@@ -761,8 +766,8 @@ Read and follow R-145 (Background commands) in `~/.claude/shared/background-comm
   and statuses, each recheck result with its reason, each withdrawal with its
   fact or reasoning, each question to file as a predicted issue with your
   reason, each revised question to put, for a recheck its batch and the
-  questions of it ready to be put, or the batches it formed, and the queue,
-  head first.
+  questions of it ready to be put, or the batches it formed and the questions
+  it left out, and the queue, head first.
 - **Predicted issues** (R-10157 (log-predicted) [10157-T3],
   R-10158 (log-encounter) [10158-T1], R-10159 (log-resolution) [10159-T1]):
   each entry's id with its count, and that `predicted-issues.md` changed, for

@@ -1360,18 +1360,20 @@ no group names (R-1240 (Request groups) [1240-T4]).
   Archivist record it (**close-question**) with the user's words and the
   ledger event. When the user puts one off, ask the user then what to do with
   it, and have the Archivist record both: no rule decides it.
-- **Checked before it is put again.** A question logged before this session
-  started, or one whose premises' sources have changed since its last check,
-  is rechecked (**recheck**) before it is put again. A recheck of the open
-  questions runs in batches, each its own job, which the Archivist forms
-  once, in a job of its own when the recheck starts, and you queue from its
-  report (R-10156 (recheck) [10156-T1]); a batch's questions are ready
-  to be put as soon as its job reports: put them one at a time, the most
-  blocking first (**One at a time**), without waiting for the batches after
-  it. A revised question takes its place; one the Archivist withdraws, on a
-  fact or on its judgement, is told to the user afterwards, with the reason,
-  and so is one it files as a predicted issue, with its entry
-  (R-10135 (Predicted issues) [10135-T5]).
+- **Checked before it is put again.** A question whose premises' sources
+  have changed since its last check is rechecked (**recheck**) before it is
+  put again. A start's recheck takes only the open questions whose premises'
+  sources have changed since their last check, and those never checked;
+  every other open question keeps its last check. The recheck runs in
+  batches, each its own job, which the Archivist forms once, in a job of its
+  own when the recheck starts, and you queue from its report
+  (R-10156 (recheck) [10156-T1]); a batch's questions are ready to be put
+  as soon as its job reports, and the questions it leaves out at once: put
+  them one at a time, the most blocking first (**One at a time**), without
+  waiting for later batches. A revised question takes its place; one the
+  Archivist withdraws, on a fact or on its judgement, is told to the user
+  afterwards, with the reason, and so is one it files as a predicted issue,
+  with its entry (R-10135 (Predicted issues) [10135-T5]).
 - **State.** `state.json`'s `waitingOnUser` is derived from
   `questions.jsonl` at every rebuild: the open questions in blocking order,
   as `questions.js waiting` prints them. Your handoff names the log and
@@ -1538,9 +1540,8 @@ the user at this console and from you.
    what it left behind. Send again every viability
    question asked and not answered (R-10133 (Hooks) [10133-T4]), and queue a **recheck**
    of the open questions in `archive-questions`, the job that forms its batches first
-   and then one for each batch it reports, putting the head question once the first
-   batch reports and each later batch's questions once its job reports
-   (R-10134 (Questions) [10134-T6]), and queue the **sweep** in `archive-sessions` (R-10136 (Sessions) [10136-T3]).
+   and then one for each batch it reports, putting the questions it leaves out at once
+   and each batch's questions once its job reports (R-10134 (Questions) [10134-T6]), and queue the **sweep** in `archive-sessions` (R-10136 (Sessions) [10136-T3]).
 6. Drain the publishing queues: `publisher` in **drain** mode for every
    namespace whose queue is non-empty (R-1243 (Service: publishing) [1243-T4]).
 7. Touch `~/.claude/admin-team/up` (`Bash`: `touch "$HOME/.claude/admin-team/up"`):
