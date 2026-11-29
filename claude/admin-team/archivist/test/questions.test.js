@@ -124,5 +124,50 @@ ok(JSON.parse(r.out).byStatus.open === 8, 'stats: counts by status');
 r = run(['queue', '--log', path.join(dir, 'none.jsonl')]);
 ok(r.code === 0 && /no open questions/.test(r.out), 'a missing log is an empty queue');
 
+// --- a recommendation's confidence -----------------------------------------------
+const { confidenceProblems } = require(script);
+const rec = (confidence) => ({ option: 'a', why: 'w', by: 'direction-manager', confidence });
+const good = [
+  { level: 'high', value: 0.85, changes: 'c' },
+  { level: 'medium', value: 0.65, changes: 'c' },
+  { level: 'low', value: 0.3, changes: 'c' },
+  { level: 'high', value: 0.8, changes: 'c' },
+  { level: 'medium', value: 0.79, changes: 'c' },
+  { level: 'medium', value: 0.5, changes: 'c' },
+  { level: 'low', value: 0.49, changes: 'c' },
+  { level: 'low', value: 0, changes: 'c' },
+  { level: 'high', value: 1, changes: 'c' },
+  { level: 'medium', value: 0.6, changes: 'c', by: 'coordinator' },
+];
+ok(good.every(c => confidenceProblems(c).length === 0), 'confidence: each band, its edges and one with by are well formed');
+ok(/not a number from 0 to 1/.test(confidenceProblems({ level: 'high', value: 1.2, changes: 'c' })[0])
+  && /not a number from 0 to 1/.test(confidenceProblems({ level: 'low', value: -0.1, changes: 'c' })[0]), 'confidence: a number outside 0 to 1');
+ok(/not a number from 0 to 1/.test(confidenceProblems({ level: 'medium', value: '0.6', changes: 'c' })[0]), 'confidence: a string for the number');
+ok(/level "certain"/.test(confidenceProblems({ level: 'certain', value: 0.9, changes: 'c' })[0]), 'confidence: a word that is not a level');
+ok(/does not match value 0.6 \(medium\)/.test(confidenceProblems({ level: 'high', value: 0.6, changes: 'c' })[0])
+  && /does not match value 0.8 \(high\)/.test(confidenceProblems({ level: 'medium', value: 0.8, changes: 'c' })[0]), 'confidence: a level that does not match its band');
+ok(/changes/.test(confidenceProblems({ level: 'low', value: 0.3, changes: '  ' })[0])
+  && /changes/.test(confidenceProblems({ level: 'low', value: 0.3 })[0]), 'confidence: a blank or missing changes');
+ok(/not an object/.test(confidenceProblems('high, 0.85')[0]) && /not an object/.test(confidenceProblems(null)[0]), 'confidence: a string or null for the key');
+
+const log6 = write('confidence-good.jsonl', good.map((c, n) => q(`q-${n + 1}`, { recommendation: rec(c) }))
+  .concat([q('q-20', { recommendation: { option: 'a', why: 'w', by: null } }), q('q-21', { recommendation: null })]));
+r = run(['validate', '--log', log6]);
+ok(r.code === 0 && /OK: 12 question/.test(r.out), 'validate: well-formed confidences, an entry without the key and a null recommendation pass');
+const log7 = write('confidence-bad.jsonl', [
+  q('q-1', { recommendation: rec({ level: 'high', value: 1.2, changes: 'c' }) }),
+  q('q-2', { recommendation: rec({ level: 'medium', value: '0.6', changes: 'c' }) }),
+  q('q-3', { recommendation: rec({ level: 'certain', value: 0.9, changes: 'c' }) }),
+  q('q-4', { recommendation: rec({ level: 'high', value: 0.6, changes: 'c' }) }),
+  q('q-5', { recommendation: rec({ level: 'low', value: 0.3, changes: '' }) }),
+  q('q-6', { recommendation: rec({ level: 'low', value: 0.3 }) }),
+  q('q-7', { recommendation: rec('high, 0.85') }),
+  q('q-8', { recommendation: rec(null) }),
+  q('q-9', { recommendation: rec({ level: 'high', value: 0.9, changes: 'c' }) }),
+]);
+r = run(['validate', '--log', log7]);
+ok(r.code === 1 && /FINDINGS: 8/.test(r.out) && [1, 2, 3, 4, 5, 6, 7, 8].every(n => new RegExp(`line ${n}: confidence`).test(r.out))
+  && !/line 9:/.test(r.out), 'validate: each malformed confidence is named on its line');
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exitCode = fail ? 1 : 0;

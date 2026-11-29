@@ -305,6 +305,9 @@ rule. So that no run's commit or board event stops on it:
 ## Report
 {"name":"Report","code":"G-A-AT-CCO-R","id":1298}
 
+An open choice's recommendation carries its confidence
+(R-10134 (Questions) [10134-T12], **A recommendation's confidence**).
+
 ```
 ## <mode> — <outcome in one line>
 
@@ -342,7 +345,7 @@ rule. So that no run's commit or board event stops on it:
 - <each ~/.claude path changed>   (or "none")
 
 ## Open choices
-- <what the user has to decide> — <the options> — <a recommendation>   (or "none")
+- <what the user has to decide> — <the options> — <a recommendation> — <its confidence: a word and a number; what would change it>   (or "none")
 
 ## Refused
 - <each call the permission system refused: the tool, and its command or path> — <its reason, as the tool result gave it>   (or "none")

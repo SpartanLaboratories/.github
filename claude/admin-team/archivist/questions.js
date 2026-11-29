@@ -7,7 +7,8 @@
 //   node questions.js check    [--log <path>] [--ledger <path>] [--id q-<n>] [--json]
 //                                                        premises read again, ledger events that may answer
 //   node questions.js stats    [--log <path>]            counts by status
-//   node questions.js validate [--log <path>]            every line parses and has the record's keys
+//   node questions.js validate [--log <path>]            every line parses and has the record's keys,
+//                                                        and a recommendation's confidence is well formed
 //
 // The record and the blocking order are defined in the Archivist's brief
 // (its section The questions). Paths default to
@@ -24,6 +25,23 @@ const crypto = require('crypto');
 const STATUSES = ['open', 'answered', 'withdrawn', 'superseded', 'hooked'];
 const KEYS = ['id', 'ts', 'by', 'lane', 'ledgerId', 'about', 'text', 'options', 'recommendation', 'blocks',
   'blockedBy', 'urgency', 'pin', 'premises', 'asked', 'putOff', 'status', 'answer', 'checked', 'note'];
+const LEVELS = ['high', 'medium', 'low'];
+
+// The level a confidence's value falls in: high 0.80 to 1.00, medium 0.50 to 0.79, low below 0.50.
+function band(v) { return v >= 0.8 ? 'high' : v >= 0.5 ? 'medium' : 'low'; }
+
+// What is wrong with a recommendation's confidence, `{level, value, changes, by?}`; none when it is well formed.
+function confidenceProblems(c) {
+  if (!c || typeof c !== 'object' || Array.isArray(c)) return ['confidence is not an object'];
+  const out = [];
+  const v = c.value;
+  const inRange = typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 1;
+  if (!inRange) out.push(`confidence value ${JSON.stringify(v)} is not a number from 0 to 1`);
+  if (!LEVELS.includes(c.level)) out.push(`confidence level ${JSON.stringify(c.level)}`);
+  else if (inRange && band(v) !== c.level) out.push(`confidence level ${c.level} does not match value ${v} (${band(v)})`);
+  if (typeof c.changes !== 'string' || !c.changes.trim()) out.push('confidence changes is not a non-empty text');
+  return out;
+}
 
 function arg(name, fallback) {
   const i = process.argv.indexOf(name);
@@ -151,6 +169,10 @@ function main() {
       seen.add(q.id);
       if (!STATUSES.includes(q.status)) problems.push({ line: q._line, why: `status ${q.status}` });
       if (!['blocking', 'optional'].includes(q.urgency)) problems.push({ line: q._line, why: `urgency ${q.urgency}` });
+      const rec = q.recommendation;
+      if (rec && typeof rec === 'object' && 'confidence' in rec) {
+        for (const why of confidenceProblems(rec.confidence)) problems.push({ line: q._line, why });
+      }
     }
     problems.forEach(p => console.log(`line ${p.line}: ${p.why}`));
     console.log(problems.length ? `FINDINGS: ${problems.length}` : `OK: ${rows.length} question(s)`);
@@ -196,4 +218,4 @@ function main() {
 if (require.main === module) {
   try { process.exitCode = main(); } catch (e) { console.error(e.message); process.exitCode = 2; }
 }
-module.exports = { order, compare, check, readPremise };
+module.exports = { order, compare, check, readPremise, confidenceProblems };

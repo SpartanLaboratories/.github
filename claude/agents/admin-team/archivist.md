@@ -194,7 +194,9 @@ A line:
  "about":{"kind":"request","ref":"<request id>"},
  "text":"<the question as put>","options":[{"key":"a","text":"…"}],
  "recommendation":{"option":"a","why":"…",
-   "by":"<the member or agent that made it, as the job names it, or null>"},
+   "by":"<the member or agent that made it, as the job names it, or null>",
+   "confidence":{"level":"high","value":0.85,"changes":"<the one thing that would change it>",
+     "by":"<who gave it, only when not the recommendation's by>"}},
  "blocks":[{"kind":"request","ref":"<id>","requester":"<the session waiting on it, or null>"}],
  "blockedBy":["q-9"],"urgency":"blocking","pin":null,
  "premises":[{"fact":"…","source":"<file:line, ledger id or command>",
@@ -213,6 +215,14 @@ A line:
   as the job names it, or `null` when the job names none; you do not work it
   out. A question with no recommendation has `recommendation` `null`. A line
   logged without `recommendation.by` is left as it is.
+- `recommendation.confidence` is the confidence the recommendation was given
+  (R-10134 (Questions) [10134-T11], **A recommendation's confidence**):
+  `level` `high`, `medium` or `low`; `value` a number from 0 to 1, to two
+  decimals, in that level's band; `changes` the one thing that would change
+  it; and `by` who gave it, only when that is not `recommendation.by` (the
+  Coordinator's own read of a member's recommendation, marked as its own). A
+  recommendation given with none has no `confidence` key.
+  `questions.js validate` checks the key where it is.
 - `blocks` lists what waits on the answer: a request, a lane or a step, with
   `requester` the session waiting on a request held `needs-user`, `null` for
   the team's own work. `urgency` is `blocking` when something waits, else
@@ -490,7 +500,10 @@ them, the recommendation with who made it as the prompt names it
 (`recommendation.by`), what it blocks and what it is about, `asked` with the
 time it was put, and its premises: each fact the question or its
 recommendation rests on, with where it was read, a check that reads it again,
-and what the check reads now. A question that only restates an open one is not
+and what the check reads now. The recommendation's confidence
+(`recommendation.confidence`) is written when the question as put gives one,
+from the words given: you never work one out, and the key is left out when
+none was given. A question that only restates an open one is not
 logged twice: report the open one's id. A permission prompt is logged closed,
 as R-10147 (The questions) [10147-T5] says. Reply with the ids and the queue,
 head first.
