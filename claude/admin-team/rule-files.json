@@ -364,7 +364,8 @@
             "Version control — the admin team session": "VC",
             "Session handoffs": "SH",
             "Global Claude config — keep the `.github` mirror in sync": "M",
-            "Following a pointer": "FP"
+            "Following a pointer": "FP",
+            "Installed third-party skills": "TS"
           }
         },
         "general/work-grades.md": {
@@ -434,7 +435,7 @@
     }
   },
   "ids": {
-    "marks": { "1": 4, "2": 34, "3": 145, "4": 1302, "5": 10168 },
+    "marks": { "1": 4, "2": 34, "3": 145, "4": 1312, "5": 10168 },
     "retired": []
   },
   "pointers": {
@@ -632,6 +633,7 @@
     "1292": { "1292-T1": 1239, "1292-T2": 10007 },
     "1293": { "1293-T1": 1245, "1293-T2": 1221 },
     "1301": { "1301-T1": 10023 },
+    "1312": { "1312-T1": 15 },
     "10007": { "10007-T1": 1127 },
     "10009": { "10009-T1": 10016 },
     "10016": { "10016-T1": 10011 },

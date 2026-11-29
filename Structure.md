@@ -287,6 +287,16 @@ apart from its T parts, written as its link's title, e.g. `130-Q1`, and stands o
 list under that id and that repository and the file's path. Each register lists, in a list of
 their own, the rule files of its roots that hold a quote pointer.
 
+## Third-party skills
+<!-- {"name":"Third-party skills","code":"S-C-TS","id":1311} -->
+
+A skill installed from outside the organization, in a folder of its own directly under G's
+`skills/`, stays outside the rule system and holds no item. G points at each such skill once,
+from a dedicated list, the last section of `CLAUDE.md`: by its folder, whose `SKILL.md` is the
+skill's top level, as a document outside the system is named
+([R-1008 (Pointers)](#pointers "1008-T7")). Skills installed together as a family, their folders'
+names all beginning with one name, take one pointer between them: that name followed by `*`.
+
 ## The indexes
 <!-- {"name":"The indexes","code":"S-C-IX","id":1009} -->
 

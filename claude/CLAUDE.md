@@ -182,3 +182,15 @@ code or its documentation. The decision making process does not belong in code c
 
 Tests follow R-12 (Testing — Named Test Sets): read it before you write, change, run or review
 tests.
+
+## Installed third-party skills
+{"name":"Installed third-party skills","code":"G-C-TS","id":1312}
+
+The third-party skills installed in `skills/`, as R-1311 (Third-party skills) [1311-T1] names
+them:
+
+- `firecrawl*`
+- `graphify`
+- `impeccable`
+- `scroll-craft`
+- `vercel-connect`
