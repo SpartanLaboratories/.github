@@ -147,6 +147,12 @@
         "source": "git",
         "url": "https://github.com/johnnyvizz/claude-kit.git"
       }
+    },
+    "typesafe-ai": {
+      "source": {
+        "source": "github",
+        "repo": "typesafe-ai/skills"
+      }
     }
   },
   "autoUpdatesChannel": "latest",
