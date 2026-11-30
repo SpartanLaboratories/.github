@@ -29,7 +29,7 @@ const drawnBefore = (h, hookName) => !/\/\* displays:begin\b/.test(h) || (!!hook
 /* a display that draws through no hook (its own Tab or host) asks slotEmpty(h, "<its script slot>") as well: a board whose slot stands empty, or that
    carries no such slot, is drawn before it */
 const slotEmpty = (h, id) => { const m = new RegExp(`/\\* slot ${id} begin \\*/([\\s\\S]*?)/\\* slot ${id} end \\*/`).exec(String(h)); return !m || !/\S/.test(m[1]); };
-const PRP_SINCE = { A: 63, S: "wave-S", B: "wave-B" };
+const PRP_SINCE = { A: 63, S: 64, B: "wave-B" };
 const FEATURES = [
   { id: "theme-prepaint", name: "the theme switch's choice applied before the first paint (a script in the head)", since: 17, types: ALL,
     test: h => need(/localStorage\.getItem\("dashboards-theme"\)/.test(head(h)), "no script in <head> reads localStorage \"dashboards-theme\"") },
@@ -515,14 +515,55 @@ const FEATURES = [
       "the board draws no figure of its issues filed and landed (flowModel(), flowFigure(), its host and its CSS)"); })(scripts(h)) },
   /* slot s85 end */
   /* slot s86 begin */
-  /* slot s86 end */
+  /* the public surface on its own Tab (system/RULES.md §3): a board drawn from a template with the displays block and the component map's hook
+     holds the display in its slot, so the renderer adds the Tab wherever the board's data holds a surface; a board drawn before passes until
+     its next re-render (plan §5) */
+  { id: "surface-display", name: "the public surface drawn from state.json on a Tab of its own: the counts as filters, the seams, every public declaration", since: PRP_SINCE.S, types: STATE,
+    notFor: { "plan-board": "an issue's API changes are drawn on its Consequences, from its entries", "work-board": "it shows runs, not a system at rest" },
+    test: h => drawnBefore(h, "structure-inspector") || (() => { const m = /\/\* slot (s55|s64) begin \*\/([\s\S]*?)\/\* slot \1 end \*\//.exec(h);
+      return need(!!m && /const KIND="(system|supersystem)", ID="surface", HOST="slot-s(55|64)";/.test(m[2]) && /addDisplay\(\{id:ID,host:HOST,draw,/.test(m[2]) && /addHook\("structure-inspector",/.test(m[2]), "no display of the public surface in its slot (addDisplay with the id \"surface\", and its entry on the component map through the hook structure-inspector)"); })() },
+/* slot s86 end */
   /* slot s87 begin */
+  /* the public surface rolled up on the public surface's Tab (system/RULES.md §3): on a supersystem board one Row per part and the seams passed
+     between parts, on the repository state board one Row per published module. Drawn through no hook, so a board drawn before the displays
+     block, or on a template whose slot for it stands empty, passes until its next re-render (plan §5) */
+  { id: "surface-rollups", name: "the public surface rolled up from state.json: on a supersystem board one Row per part and the seams one part owns that another part's members take; on the repository state board one Row per published module", since: PRP_SINCE.S, types: ["supersystem"],
+    notFor: { system: "a system board draws its own seams and declarations; the rollup by part and by module is the supersystem and repository state boards'", "plan-board": "an issue's API changes are drawn on its Consequences, from its entries", "work-board": "it shows runs, not a system at rest" },
+    test: h => drawnBefore(h, null) || slotEmpty(h, "s65") || (() => { const m = /\/\* slot s65 begin \*\/([\s\S]*?)\/\* slot s65 end \*\//.exec(h), c = css(h);
+      return need(!!m && /const ID="rollup", HOST="slot-s65";/.test(m[1]) && /addDisplay\(\{id:ID,host:HOST,draw,/.test(m[1]) && /function partRows\(M\)\{/.test(m[1]) && /function flowSvg\(M\)\{/.test(m[1]) && /function moduleRows\(M\)\{/.test(m[1]) && /#slot-s65 \.part-row,#slot-s65 \.module-row\{/.test(c),
+        "no rollup of the public surface in its slot (addDisplay with the id \"rollup\" on the host slot-s65: partRows(), flowSvg(), moduleRows(), and its CSS)"); })() },
   /* slot s87 end */
   /* slot s88 begin */
+  /* who reaches the system, on its own Tab (system/RULES.md §3; state.json consumers): a board drawn from a template with the displays block
+     holds the display in its script slot (s56 on a system board, s66 on a supersystem board) and its CSS, so the renderer adds the Tab wherever
+     the board's state records the reach in a system's form; a board drawn before, or whose slot stands empty, passes until its next re-render */
+  { id: "reach-display", name: "who reaches the system drawn from state.json on a Tab of its own: four Orbits near to far, each party numbered as its line in the list, where each was read and the time base said", since: PRP_SINCE.S, types: STATE,
+    notFor: { "plan-board": "an issue's downstream parties are drawn on its Who feels it sub-Tab, from its entries", "work-board": "it shows runs, not a system at rest" },
+    test: (h, k) => { const id = k === "system" ? "s56" : "s66"; return drawnBefore(h, null) || slotEmpty(h, id) || (() => { const m = new RegExp(`/\\* slot ${id} begin \\*/([\\s\\S]*?)/\\* slot ${id} end \\*/`).exec(h);
+      return need(!!m && /const KIND="(system|supersystem)", ID="reach", HOST="slot-s(56|66)";/.test(m[1]) && /addDisplay\(\{id:ID,host:HOST,draw,/.test(m[1]) && /#slot-s(56|66) \.reach-orbit\{/.test(css(h)),
+        "no display of who reaches the system in its slot (addDisplay with the id \"reach\", and its CSS)"); })(); } },
   /* slot s88 end */
   /* slot s89 begin */
+  /* the figures read from the code (system/RULES.md §2, state.json figures): on a system or supersystem board their Tiles before the hand-written
+     ones, each figure defined in the Legend; on the repository state board the systems side by side on the Systems Tab. Drawn through no hook (a
+     host of its own), so a board drawn before the displays block, or on a template whose slot for it stands empty, passes until its next re-render */
+  { id: "figure-tiles", name: "the figures read from the code, from state.json: Tiles for Source, Types (a StatBar of the public share), Seams, ABI dump and, where the registry's paths cover test files, Tests, before the hand-written Tiles they take over, each figure defined in the Legend; on the repository state board the systems side by side on the Systems Tab", since: PRP_SINCE.S, types: STATE,
+    notFor: { "plan-board": "an issue board counts its own Rows, stages and tests; the figures of a system at rest are the state boards'", "work-board": "it shows runs, not a system at rest" },
+    test: (h, k) => { const id = k === "system" ? "s57" : "s67"; if (drawnBefore(h, null) || slotEmpty(h, id)) return true;
+      const m = (new RegExp(`/\\* slot ${id} begin \\*/([\\s\\S]*?)/\\* slot ${id} end \\*/`).exec(h) || [, ""])[1], c = css(h), host = `#slot-${id}`;
+      const tiles = /const ID="figures", HOST="slot-s\d+"/.test(m) && /addDisplay\(\{id:ID,host:HOST,draw,/.test(m) && /function tilesOf\(x\)\{/.test(m) && /hook\("figure-tile",t\.key,x\)/.test(m) && /hook\("figure-legend",x\)/.test(m) && c.includes(`${host} .statbar{`) && c.includes(".kpis[hidden]{display:none}");
+      const bars = k === "system" || (/function barTable\(S\)\{/.test(m) && /addDisplay\(\{id:ID_B,host:HOST_B,draw:drawBars,/.test(m) && c.includes("#slot-s67-b .figure-bar{"));
+      return need(tiles && bars, `no figures in their slot (addDisplay with the id "figures" on the host slot-${id}: tilesOf(), the hooks figure-tile and figure-legend, and their CSS${k === "system" ? "" : "; the systems side by side, barTable() on slot-s67-b"})`); } },
   /* slot s89 end */
   /* slot s90 begin */
+  /* the figures' change since the previous stamp and their line over the recorded stamps (state.json figureStamps), added to the figures' Tiles
+     through the hook figure-tile their slot asks; a board drawn before that hook, or whose slot for it stands empty, passes until its next re-render */
+  { id: "figure-change", name: "each figure's change since the previous stamp and its line over the recorded stamps (a point per stamp, the current one hollow, no axis), from state.json, on the figures' Tiles and in their Legend", since: PRP_SINCE.S, types: STATE,
+    notFor: { "plan-board": "an issue board counts its own Rows, stages and tests; the figures of a system at rest are the state boards'", "work-board": "it shows runs, not a system at rest" },
+    test: (h, k) => { const id = k === "system" ? "s58" : "s68"; if (drawnBefore(h, "figure-tile") || slotEmpty(h, id)) return true;
+      const m = (new RegExp(`/\\* slot ${id} begin \\*/([\\s\\S]*?)/\\* slot ${id} end \\*/`).exec(h) || [, ""])[1], c = css(h), host = k === "system" ? "#slot-s57" : "#slot-s67";
+      return need(/addHook\("figure-tile",/.test(m) && /addHook\("figure-legend",/.test(m) && /function stampsTo\(x\)\{/.test(m) && /function line\(key,x,P\)\{/.test(m) && c.includes(`${host} .change-label{`) && c.includes(`${host} .figure-line circle.current-stamp{`),
+        `no change since the previous stamp in its slot (addHook figure-tile and figure-legend: stampsTo(), line(), and their CSS on ${host})`); } },
   /* slot s90 end */
   /* slot s91 begin */
   /* slot s91 end */

@@ -17,7 +17,8 @@
 //   node verify/slots.js labels <skill> [--set <labels.json>] [--check]
 //        lists each template's Tab labels (TAB_LABELS) and whether a filled slot draws in each Tab; --set writes the decided labels and nulls
 //        every other placeholder, refusing (exit 1, nothing written) a placeholder left on a Tab a filled slot draws in; --check fails on any
-//        placeholder (the placing runs it; verify-templates.js refuses to record a template that holds one)
+//        placeholder (the placing runs it; verify-templates.js refuses to record a template that holds one), and on a null label for a Tab a
+//        filled slot draws in (the Tab is never added, so its display would be hidden)
 //   node verify/slots.js render <skill> [--template <name>]... [--patch <file>]... [--fixture <template name>=<file.json>]... [--out <dir>]
 //        renders each template (every template, or the named ones) with every standard fixture (patched by the given patches) and the given
 //        extra fixtures, as verify-templates.js renders them, and runs check-board.js --auto --no-browser on each with the environment the
@@ -185,7 +186,8 @@ function labels(skill, setFile, check) {
     Object.keys(L).forEach(k => { const live = tabLive(skill, doc, k, rel, t), ph = typeof L[k] === "string" && PLACEHOLDER.test(L[k]);
       rows.push(`${rel}: ${k} ${JSON.stringify(L[k])}${ph ? " (placeholder)" : ""}${live ? ", drawn by a filled slot" : ", no filled slot"}`);
       if (decided) { if (typeof decided[k] === "string" && decided[k].trim() && !PLACEHOLDER.test(decided[k])) next[k] = decided[k]; else if (ph) { if (live) problems.push(`${rel}: ${k} is drawn by a filled slot and has no decided label: the wave waits on its term`); else next[k] = null; } }
-      else if (check && ph) problems.push(`${rel}: ${k} is a placeholder (${L[k]})`); });
+      else if (check && ph) problems.push(`${rel}: ${k} is a placeholder (${L[k]})`);
+      else if (check && live && L[k] == null) problems.push(`${rel}: ${k} is null, and a filled slot draws in it: the Tab is never added, so its display is hidden; its decided label goes in with labels --set`); });
     if (decided && JSON.stringify(next) !== JSON.stringify(L)) { const eol = /\r\n/.test(raw) ? "\r\n" : "\n"; writes.push([f, t.replace(LABELS_RE, () => `const TAB_LABELS=${JSON.stringify(next)};`).replace(/\n/g, eol)]); } });
   if (!problems.length) writes.forEach(([f, t]) => fs.writeFileSync(f, t));
   return { rows, problems, wrote: problems.length ? [] : writes.map(w => posix(path.relative(skill, w[0]))) };
@@ -326,6 +328,13 @@ function selfTest() {
     fs.writeFileSync(bf, bt0.replace(/"T-3":"Record"/, "\"T-3\":\"⟦T-3⟧\"").replace("const TAB_LABELS=", "const DISPLAY_TABS=[{\"key\":\"T-3\",\"home\":\"timeline\",\"hosts\":[\"slot-s04\"]}];\nconst TAB_LABELS="));
     fs.writeFileSync(lf, "{}"); const lt = labels(J, lf);
     ok("labels --set: a Tab whose home is set to the Timeline Tab needs no label, its placeholder nulled", !lt.problems.length && /"T-3":null/.test(fs.readFileSync(bf, "utf8")), JSON.stringify(lt));
+    fs.writeFileSync(bf, bt0);
+    /* a Tab a filled slot draws in, its label null (never added, so the display is hidden): --check fails, naming it; a null Tab no filled slot draws in passes */
+    fs.writeFileSync(bf, bt0.replace(/"T-3":"Record"/, "\"T-3\":null"));
+    const ln = labels(J, null, true);
+    ok("labels --check: a null label on a Tab a filled slot draws in fails, naming it; a null on a Tab no filled slot draws in passes", ln.problems.length === 1 && /T-3 .*null/.test(ln.problems[0]) && !ln.problems.some(p => /T-4/.test(p)), JSON.stringify(ln.problems));
+    fs.writeFileSync(lf, JSON.stringify({ "T-3": "Record" }));
+    ok("…labels --set with the decided label clears it: --check passes", !labels(J, lf).problems.length && !labels(J, null, true).problems.length && /"T-3":"Record"/.test(fs.readFileSync(bf, "utf8")));
     fs.writeFileSync(bf, bt0);
     /* fixtures */
     lay(J, { "verify/fixtures/prp-patches/one.json": JSON.stringify({ owner: "one", set: [{ file: "verify/fixtures/work-board.json", path: "rows[0].run", value: { visits: [] } }] }), "verify/fixtures/prp-patches/two.json": JSON.stringify({ owner: "two", set: [{ file: "verify/fixtures/work-board.json", path: "rows[0].dates", value: { landed: "2026-11-01" } }] }) });

@@ -124,7 +124,9 @@ outside the plan and merged before the plan started — the plan's outcome does 
 `dropped` red (✕: closed as not planned — the dependent waits on code that will never arrive, and its plan needs another look). A
 dependency closed as a duplicate takes the state of the issue it duplicates. Its **locality** is an order, near to far, so it takes a **neutral ramp**, faintest to full ink, never
 a system slot or a status colour, each with its glyph and word: `local-repository` (⌂ repo), `local-organization` (◇ org),
-`local-parent-org` (△ parent org), `external-<name>` (↗ external · name). What an issue holds up ("Blocks · enables") takes the status
+`local-parent-org` (△ parent org), `external-<name>` (↗ external · name). The same ramp, in the same words, gives a party's locality on a
+system or supersystem board's reach Tab (R-1207 (3. Tabs) [1207-T2]): ⌂ repo, ◇ org, ↗ external; the organization's sub-organizations stand on its
+Orbit, told by no word of their own until one is decided. What an issue holds up ("Blocks · enables") takes the status
 scale: `blocks` yellow (⊘: still open), `enables` green (→: done). A state no rule fits is not drawn (R-1199 (5. The repository work board) [1199-T1]).
 
 **Visibility: a neutral ramp** (admin-team/dashboards-skill/35). A system's visibility (`systems.json` `visibility`, R-1211 (7. The registry) [1211-T1]) —
@@ -258,8 +260,11 @@ too, each with its Legend inside the Tile. An issue board's Timeline Tile, at th
 the time per step visit (§1, "Steps"), coloured by its kind of work, and two Legends: the families it drew, each with its steps' shades, then one entry per visit with its step's mark, its start →
 end and its duration, a visit without both times left out of the Bar, its mark outlined, and named in its sub-line; its figure is the sum of
 the visits the Bar draws. A Tile that counts one state (the repository work board's Active, Waiting, Up next, Not started) has
-nothing to segment and carries none, and so do the system boards' hand-written Tiles: they are counted facts written by hand (files,
-types, threads, tests), not states, so there is nothing a Bar would divide.
+nothing to segment and carries none, and so do the state boards' Tiles: they are counted facts, read from the code where the board's
+figures give them and written by hand otherwise, not states, so there is nothing a Bar would divide. The one Bar among them, the Types
+Tile's StatBar of the public share (R-1207 (3. Tabs) [1207-T3]), carries its words inside the Tile. The definitions of the figures, one each, stand
+in one Legend under the strip, since each would repeat in every Tile (the display build's wave S). The keys of the change since the
+previous stamp and of the line over the stamps, which every figure's Tile carries alike, stand in that Legend too.
 
 **Sections.** The Guarantees and the Context are Panels too: each carries a Legend under its guarantee Cards or its Cards, generated from what
 they draw (the system swatches, a planned Row dashed, a gap, the test-set Bars' one neutral series, the Badges and their meaning, a
@@ -607,7 +612,7 @@ template feature, tagged with the skill step that added it and the board types i
 Switch, drawn as a Switch (§12), and its script before the first paint, the inspector Switch, the inspector's Hide Button, the dark palette, the labelled Tags, the 1500 px layout, the `BOARDS` map, the live
 indicator present or absent by type, one-line ledes, reduced motion wherever anything animates, a tabindex on every role=button, the
 tablist's keys, the state block, the as-is header, the Legends of Guarantees and Context, the work-board link, the links from the data,
-the Markdown copies, the progress notes, every progress note drawn, whatever its name, a tracking board's steps, the KPI Bars, the neutral bug Badge, the chain, core subsystems, the Tiles'
+the Markdown copies, the progress notes, every progress note drawn, whatever its name, a tracking board's steps, the KPI Bars, the neutral bug Badge, the chain, core subsystems, the display build's wave S on the state boards (each passing a board drawn before it: the public-surface Tab's seams and table, `surface-display`; the public surface rolled up by part and by module, `surface-rollups`; the reach Tab's display, `reach-display`; the Tiles read from the code, on the repository state board its systems side by side, `figure-tiles`; and, apart, their change since the previous stamp with their line over the recorded stamps, `figure-change`; R-1213 (9. Checks) [1213-T1]), the Tiles'
 Legends inside each Tile, no "board" Tag, the title's `#n`, "since" said once by the step Panel, the larger charging Arrow, the landing
 step, the Tests Tab, the Timeline Tile's Legend of step visits and its kinds of work, approximate bounds, the Timeline Tab and its Tracers, the landing's
 steps, the Design Tab, a sub-issue's roadmap naming its parent, a reference's section number before its excerpt, no grade in the board's data, the
@@ -1064,7 +1069,7 @@ on 2026-11-07), each weighed for every type:
   Label as the Gap Cell's evidence is, the figure in ink and muted at zero. Applied to issue boards and tracking boards. Held by the
   `verdict-count-labels` probe. The As built Cell's "2 changes · 3 commits" takes them since the user's decision of 2026-11-08 (below). Not to
   the repository work board, whose counts are its KPI Tiles' figures and its Rows' chain summaries, nor to the state boards, whose Tiles are
-  counted facts written by hand: neither has a Cell foot of counts.
+  counted facts: neither has a Cell foot of counts.
 - **A unit's landing on its As built Cell: the PR Chip and the merge Chip** (R-1197 (3. Work in progress) [1197-T19], "The units' landings"): copied from the
   unit's own board into `unit.landing` by `embed.js` (`lib.js` `mirrorUnitLandings()`, at every embed of the tracking board, as `unit.tests`
   is), or read from the Row's `asBuilt.pr` and `asBuilt.merge` for a unit with no board, which `unit-landed` writes; drawn above the
@@ -1217,6 +1222,45 @@ board.
   an issue board's `plan.md`, the only boards with a plan; not over a tracking board's architecture (issue plans first, q-546); not the
   repository or org work boards nor the state boards, which have no plan. A closed board's copy is rendered from its folder like every
   copy, as a cache of this machine, and changes nothing committed. Held by `verify/cases-prp-plan-document.js`.
+
+**The display build's wave S** (the user's direction console/prp-apply-to-templates, with the presenter's recommendations: PRP3 Q1, Q3
+to Q8, PRP1 C6, PRP2 F (a); dated by the skill step its join sets, `PRP_SINCE.S`), each weighed for every type. A state board takes each at
+its next Document step's state-boards task, when the splice brings it onto the template, and draws it once `apply-state.js` has written
+its block at a stamp; a board stamped before keeps what it draws until then (§11, "Re-rendering").
+
+- **The public surface and the public-surface Tab** (R-1206 (2. The sources of a system board) [1206-T3], "The public surface"; R-1207 (3. Tabs) [1207-T4],
+  "The public-surface Tab", "The public surface rolled up"; R-1211 (7. The registry) [1211-T3], `published`, `unreleased`, `referenceSite`):
+  - **System boards and supersystem boards**: the Tab, from the data, wherever the state block holds a surface; on a supersystem board,
+    before the seams by part and the table with each type's part, one Row per part and the seams passed between parts (seams only:
+    every other public type is in the table). A system board draws no rollup: it draws one system.
+  - **The repository state board**: not the seams and the table; the same block gives it, on the same Tab, one Row per published module,
+    with the repositories of the organization found using it from the consumers block's repository form.
+  - **Issue boards and tracking boards**: not the Tab: an issue's API changes are drawn on its Consequences from its entries; their API
+    changes Cards take the same two tier Badges (R-10094 (Consequences) [10094-T5], "The two tiers of an API entry"), so the form is one.
+  - **The repository work board and the org work board**: not: they show runs, not a system at rest.
+
+  Held by the `surface-display` and `surface-rollups` probes and `verify/cases-prp-s1-gen.js`, `verify/cases-prp-s1-view.js`,
+  `verify/cases-prp-s2-rollups.js`.
+- **Who reaches a system at rest, and the reach Tab** (R-1206 (2. The sources of a system board) [1206-T4], "Who reaches the system"; R-1207 (3.
+  Tabs) [1207-T5], "The reach Tab"; R-1214 (10. State boards on a branch: the data-only path) [1214-T12], "Who reaches it"):
+  - **System boards and supersystem boards**: the reach Tab, from the data, wherever the state block records the reach in a system's
+    form.
+  - **The repository state board**: not the Tab: the block's repository form gives its module table one column, the consumers found in
+    the organization.
+  - **Issue boards and tracking boards**: not: an issue's downstream parties are drawn on its Who feels it sub-Tab, from its entries.
+  - **The repository work board and the org work board**: not: they show runs, not a system at rest.
+
+  Held by the `reach-display` probe and `verify/cases-prp-c6-gen.js`, `verify/cases-prp-c6-view.js`.
+- **The figures read from the code, as Tiles and side by side** (R-1206 (2. The sources of a system board) [1206-T5], "The figures"; R-1207 (3.
+  Tabs) [1207-T6], "The KPI Tiles", "Core Tabs"): the KPI Tiles Source, Types, Seams, ABI dump and Tests drawn from `state.json` `figures`, before
+  the hand-written Tiles they take over, each figure defined once in the Legend under the strip; on the repository state board the systems
+  side by side on the Systems Tab. Applied to system and supersystem boards (the Tiles) and the repository state board (the systems side by
+  side). Not to issue and tracking boards (their Tiles count the run's own Rows, stages and tests), nor to the work boards (they show runs,
+  not a system at rest). Held by the `figure-tiles` probe and `verify/cases-prp-a4-gen.js`, `verify/cases-prp-a4-view.js`.
+- **Their change since the previous stamp and the line over the stamps** (R-1206 (2. The sources of a system board) [1206-T6], "The stamp
+  history"; R-1207 (3. Tabs) [1207-T7], "The change since the previous stamp and the line over the stamps"), apart: on every Tile the figures draw,
+  from `state.json` `figureStamps`. Applied to system and supersystem boards; not to the repository state board's systems side by side
+  (its form has no stamp history), nor to the work and issue boards, for the reasons above. Held by the `figure-change` probe.
 
 ## 12. Elements — one name per function
 {"name":"12. Elements — one name per function","code":"G-S-DB-E","id":1193}

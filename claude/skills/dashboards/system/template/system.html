@@ -453,12 +453,188 @@ footer code{color:var(--ink-2)}
 span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
 /* the slots' CSS (verify/slots.json), each owned by one job */
 /* slot s51 begin */
+/* The public surface's Tab (its script's slot): the counts as filter Chips; the seams, one Row each (its supplied implementations, its Card with
+   two neutral tier Badges, the members it is passed to), drawn in SVG and stacked as Cards under 760 px; every public declaration, one Row
+   each, a Card per Row under 760 px. Tiers are never coloured; a Row's colour (--sc) is its component's side or its part's colour. */
+#slot-s55 .filter-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}
+#slot-s55 .filter-chip{appearance:none;font:12px/1.2 var(--mono);padding:6px 8px;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--ink-2);cursor:pointer;max-width:100%;overflow-wrap:anywhere;text-align:left}
+#slot-s55 .filter-chip b{color:var(--ink);font-weight:700}
+#slot-s55 .filter-chip:hover{border-color:var(--ink-2)}
+#slot-s55 .filter-chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#slot-s55 .filter-chip[aria-pressed="true"] b{color:var(--bg)}
+#slot-s55 .fact-label{font:12px/1.2 var(--mono);padding:6px 4px;color:var(--ink-2);overflow-wrap:anywhere}
+#slot-s55 .fact-label b{color:var(--ink)}
+#slot-s55 .fact-label.gap-label{font-style:italic;color:var(--muted)}
+#slot-s55 .reference-chip{font:12px/1.2 var(--mono);padding:6px 8px;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--ink);text-decoration:none}
+#slot-s55 .reference-chip:hover{border-color:var(--ink)}
+#slot-s55 .surface-sub{font-size:13px;margin:16px 0 6px;color:var(--ink)}
+#slot-s55 .surface-sub small{font-weight:400;color:var(--muted);font-size:11.5px}
+#slot-s55 .seam-map svg{display:block;width:100%;height:auto}
+#slot-s55 .seam-head{font:600 10px var(--mono);fill:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+#slot-s55 .part-label{font:700 11px var(--mono);fill:var(--ink);color:var(--ink);letter-spacing:.04em}
+#slot-s55 div.part-label{margin:10px 0 4px}
+#slot-s55 .seam-row-box{fill:var(--surface-2);opacity:.55;stroke:none}
+#slot-s55 .seam-row:has(.sel) .seam-row-box{stroke:var(--on);stroke-width:1.5;opacity:.9}
+#slot-s55 .seam-row.dim{opacity:var(--dim)}
+#slot-s55 :is(.impl-chip,.plug-chip,.hook-chip,.fold-chip){cursor:pointer}
+#slot-s55 :is(.impl-chip,.plug-chip,.hook-chip,.fold-chip) rect{fill:var(--surface);stroke:var(--sc,var(--muted));stroke-width:1.5}
+#slot-s55 .fold-chip rect{fill:var(--surface-2)}
+#slot-s55 :is(.impl-chip,.plug-chip,.hook-chip,.fold-chip) text{font:11px var(--mono);fill:var(--ink)}
+#slot-s55 .chip-sub{font:9.5px var(--sans);fill:var(--muted)}
+#slot-s55 .seam-card{cursor:pointer}
+#slot-s55 .seam-card-box{fill:color-mix(in srgb,var(--sc,var(--muted)) 12%,var(--surface));stroke:var(--sc,var(--muted));stroke-width:2}
+#slot-s55 .seam-name{font:700 12px var(--mono);fill:var(--ink)}
+#slot-s55 .seam-kind{font:10px var(--sans);fill:var(--ink-2);color:var(--ink-2)}
+#slot-s55 g.tier-badge rect{fill:var(--surface);stroke:var(--ink-2);stroke-width:1}
+#slot-s55 g.tier-badge text{font:10px var(--mono);fill:var(--ink-2)}
+#slot-s55 g.tier-badge.nm rect{stroke:var(--muted)}
+#slot-s55 g.tier-badge.nm text{fill:var(--muted)}
+#slot-s55 .marker-label{font:9.5px var(--mono);fill:var(--ink-2);color:var(--ink-2);overflow-wrap:anywhere}
+#slot-s55 text.gap-label{font:italic 10px var(--sans);fill:var(--muted)}
+#slot-s55 .none-label{font:italic 11px var(--sans);fill:var(--muted);color:var(--muted)}
+#slot-s55 :is(.impl-arrow,.plug-arrow,.hook-arrow){fill:none;stroke:var(--rel);stroke-width:1.4}
+#slot-s55 .seam-map .sel rect{stroke:var(--on);stroke-width:3}
+#slot-s55 .seam-map g[tabindex]:focus{outline:none}
+#slot-s55 .seam-map g[tabindex]:focus-visible rect{stroke:var(--focus);stroke-width:3}
+#slot-s55 span.tier-badge{display:inline-block;font:10px/1.2 var(--mono);padding:3px 6px;border:1px solid var(--ink-2);border-radius:3px;color:var(--ink-2);background:var(--surface);white-space:nowrap}
+#slot-s55 span.tier-badge.nm{border-color:var(--muted);color:var(--muted)}
+#slot-s55 .seam-stack{display:none}
+@media (max-width:760px){
+  #slot-s55 .seam-map svg{display:none}
+  #slot-s55 .seam-stack{display:grid;gap:8px}
+}
+#slot-s55 .seam-stack .seam-card{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--sc,var(--muted));border-radius:6px;padding:8px 10px;min-width:0;font-size:12.5px;color:var(--ink-2)}
+#slot-s55 .seam-stack .seam-card.sel{outline:2px solid var(--on);outline-offset:1px}
+#slot-s55 .seam-stack .seam-card.dim{opacity:var(--dim)}
+#slot-s55 .seam-stack .seam-card h4{font:700 13px var(--mono);margin:0 0 2px;color:var(--ink);overflow-wrap:anywhere}
+#slot-s55 .seam-stack .tier-badges{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
+#slot-s55 .seam-stack .stack-label{font:600 10px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-top:6px}
+#slot-s55 .seam-stack ul{margin:2px 0;padding-left:16px;overflow-wrap:anywhere}
+#slot-s55 .seam-stack small{color:var(--muted)}
+#slot-s55 .seam-stack .gap-label{font-style:italic;color:var(--muted)}
+#slot-s55 .surface-scroll{overflow-x:auto}
+#slot-s55 .surface-rows{width:100%;border-collapse:collapse;font-size:12.5px;min-width:640px}
+#slot-s55 .surface-rows th,#slot-s55 .surface-rows td{text-align:left;padding:6px 8px;border-top:1px solid var(--hair);vertical-align:top}
+#slot-s55 .surface-rows th{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+#slot-s55 .surface-rows td{overflow-wrap:anywhere}
+#slot-s55 .surface-row{cursor:pointer}
+#slot-s55 .surface-row>td:first-child{border-left:4px solid var(--sc,var(--muted));font-family:var(--mono);color:var(--ink)}
+#slot-s55 .surface-row:hover>td{background:var(--surface-2)}
+#slot-s55 .surface-row.sel>td{background:var(--surface-2);font-weight:600}
+#slot-s55 .surface-row.sel>td:first-child{box-shadow:inset 3px 0 0 var(--on)}
+#slot-s55 .surface-row:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+#slot-s55 .surface-row[hidden]{display:none!important}
+#slot-s55 .group-row td{font:700 10.5px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding-top:12px}
+#slot-s55 .tier-text.nm{color:var(--muted)}
+#slot-s55 .dump-cell{font-family:var(--mono);font-size:12px;white-space:nowrap}
+#slot-s55 .ref-cell code{font-size:11px;color:var(--ink-2)}
+#slot-s55 .tier-text sup{color:var(--muted);font-size:9px;margin-left:1px}
+#slot-s55 .surface-error{margin:4px 0 8px;font-style:italic;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+@media (max-width:760px){
+  #slot-s55 .surface-rows{min-width:0}
+  #slot-s55 .surface-rows thead{display:none}
+  #slot-s55 .surface-rows,#slot-s55 .surface-rows tbody{display:block}
+  #slot-s55 .surface-rows tr{display:block}
+  #slot-s55 .surface-row{border:1px solid var(--line);border-left:4px solid var(--sc,var(--muted));border-radius:6px;padding:6px 10px;margin:6px 0;background:var(--surface)}
+  #slot-s55 .surface-row>td{display:flex;gap:8px;border:0;padding:2px 0}
+  #slot-s55 .surface-row>td:first-child{border-left:0;font-weight:700}
+  #slot-s55 .surface-row>td[data-l]::before{content:attr(data-l);flex:none;min-width:96px;color:var(--muted);font:11px var(--sans)}
+  #slot-s55 .group-row td{display:block;border:0}
+  #slot-s55 .dump-cell{white-space:normal}
+}
+#slot-s55 .legend i.seam-swatch{border-color:var(--ink-2);background:var(--surface-2);border-width:2px}
+#slot-s55 .legend i.fold-swatch{background:var(--surface-2)}
+#slot-s55 .legend svg.sample-arrow{flex:none}
+#slot-s55 .legend .filter-chip{cursor:default;padding:2px 6px}
+#slot-s55 .legend .tier-text{font:11px var(--mono);color:var(--ink-2)}
+.inspector .tier-quote{margin:4px 0;padding:6px 8px;border-left:3px solid var(--line);background:var(--surface-2);font-size:12.5px;color:var(--ink);border-radius:3px}
+.inspector .surface-list{margin:2px 0;padding-left:16px}
+.inspector .gap-label{font-style:italic;color:var(--muted)}
+.inspector .vis .tier-badge{margin-right:4px}
 /* slot s51 end */
 /* slot s52 begin */
+/* Who reaches the system (its script's slot): four Orbits round the system, near to far, each party an entry Chip numbered as its line in the
+   list beside; the neutral inks only (a system board has no system slots), dashed and faded only for a planned party; locality a
+   neutral-ramp Badge and the artifact's audience a neutral-ramp Tag (a system's visibility is a Tag), each faintest near to full ink far. */
+#slot-s56 .reach-basis{font-size:12.5px;color:var(--ink-2);margin:0 0 10px;max-width:90ch;overflow-wrap:anywhere}
+#slot-s56 .reach-wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:900px){
+  #slot-s56 .reach-wrap{grid-template-columns:minmax(0,1fr)}
+}
+#slot-s56 .reach-orbits{min-width:0}
+#slot-s56 .reach-orbits svg{display:block;width:100%;max-width:640px;height:auto;margin:0 auto}
+#slot-s56 .reach-lines{min-width:0}
+#slot-s56 .reach-orbit{fill:none;stroke:var(--line);stroke-width:1.5}
+#slot-s56 .reach-label{font:600 10px var(--sans);letter-spacing:.08em;text-transform:uppercase;fill:var(--muted)}
+#slot-s56 text.none-label{font:italic 11px var(--sans);fill:var(--muted)}
+#slot-s56 .centre-box circle{fill:var(--ink)}
+#slot-s56 .centre-box text{font:700 11px var(--mono);fill:var(--surface)}
+#slot-s56 g.entry-chip{cursor:pointer}
+#slot-s56 g.entry-chip circle{fill:var(--surface);stroke:var(--ink);stroke-width:2}
+#slot-s56 g.entry-chip text{font:700 13px var(--sans);fill:var(--ink);pointer-events:none}
+#slot-s56 g.entry-chip.planned circle{stroke:var(--muted);stroke-dasharray:4 3}
+#slot-s56 g.entry-chip.planned text{fill:var(--ink-2)}
+#slot-s56 g.entry-chip:focus{outline:none}
+#slot-s56 g.entry-chip:focus-visible circle{stroke:var(--focus);stroke-width:3.5}
+#slot-s56 g.entry-chip.sel circle{stroke:var(--on);stroke-width:3.5;fill:var(--surface-2)}
+#slot-s56 .reach-sub{font:600 10.5px var(--sans);text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:12px 0 4px}
+#slot-s56 .reach-sub:first-child{margin-top:0}
+#slot-s56 ol.reach-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+#slot-s56 .reach-item{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;align-items:start;border:1px solid var(--line);border-radius:6px;padding:7px 10px;background:var(--surface);cursor:pointer;min-width:0}
+#slot-s56 .reach-item:hover{border-color:var(--ink-2)}
+#slot-s56 .reach-item.sel{box-shadow:0 0 0 2px var(--on)}
+#slot-s56 .reach-item:focus{outline:none}
+#slot-s56 .reach-item:focus-visible{box-shadow:0 0 0 2px var(--focus)}
+#slot-s56 span.entry-chip{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;border:2px solid var(--ink);background:var(--surface);color:var(--ink);font:700 12px var(--sans);grid-row:span 3}
+#slot-s56 span.entry-chip.planned{border-style:dashed;border-color:var(--muted);color:var(--ink-2)}
+#slot-s56 .reach-head{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;min-width:0}
+#slot-s56 .reach-head b{font:600 13px var(--mono);color:var(--ink);overflow-wrap:anywhere}
+#slot-s56 .reach-item p{margin:0;font-size:12.5px;color:var(--ink-2);overflow-wrap:anywhere}
+#slot-s56 .reach-item small{color:var(--muted)}
+#slot-s56 .reach-where{font:11px var(--mono);color:var(--muted);overflow-wrap:anywhere}
+#slot-s56 .reach-none{margin:0;padding:6px 10px;border:1px solid var(--hair);border-radius:6px;font-style:italic;font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
+#slot-s56 .state-badge,.inspector .state-badge{color:var(--ink-2);border-color:var(--ink-2)}
+#slot-s56 .state-badge.planned,.inspector .state-badge.planned{border-style:dashed;border-color:var(--muted);color:var(--muted)}
+#slot-s56 .locality-badge.l0,.inspector .locality-badge.l0{color:var(--muted);border-color:var(--line)}
+#slot-s56 .locality-badge.l2,.inspector .locality-badge.l2{color:var(--ink);border-color:var(--ink-2)}
+#slot-s56 .locality-badge.l3,.inspector .locality-badge.l3{color:var(--ink);border-color:var(--ink);font-weight:700}
+#slot-s56 .visibility-tag,.inspector .visibility-tag{display:inline-block;font:10px/1 var(--mono);padding:3px 6px;border-radius:3px;border:1px solid var(--line);white-space:nowrap;color:var(--ink-2)}
+#slot-s56 .visibility-tag.v0,.inspector .visibility-tag.v0{color:var(--muted);border-style:dotted;border-color:var(--muted)}
+#slot-s56 .visibility-tag.v1,.inspector .visibility-tag.v1{color:var(--muted);border-color:var(--line)}
+#slot-s56 .visibility-tag.v2,.inspector .visibility-tag.v2{color:var(--ink);border-color:var(--ink-2)}
+#slot-s56 .visibility-tag.v3,.inspector .visibility-tag.v3{color:var(--ink);border-color:var(--ink);font-weight:700}
+#slot-s56 .legend i.centre-key{width:12px;height:12px;border:0;border-radius:50%;background:var(--ink)}
+#slot-s56 .legend i.orbit-key{width:22px;height:11px;border:1.5px solid var(--line);border-bottom:0;border-radius:11px 11px 0 0;background:none}
+#slot-s56 .legend i.chip-key{width:13px;height:13px;border:2px solid var(--ink);border-radius:50%;background:var(--surface)}
+#slot-s56 .legend i.chip-key.planned{border-style:dashed;border-color:var(--muted)}
+#slot-s56 .legend i.none-key{width:auto;height:auto;border:0;background:none;font-style:italic;color:var(--muted)}
+.inspector .reach-finds{margin:2px 0;padding-left:16px;overflow-wrap:anywhere}
+.inspector .reach-finds li{margin:2px 0}
+.inspector .reach-finds small{color:var(--muted)}
 /* slot s52 end */
 /* slot s53 begin */
+/* the figures read from the code: their Tiles in one strip before the hand-written ones (hidden once the figures take them over), the Types
+   Tile's StatBar (the public share, neutral), a gap said in muted italic, the Legend under them */
+.kpis[hidden]{display:none}
+#slot-s57>.lede{margin:14px 0 0}
+#slot-s57 .kpis{margin:8px 0 6px}
+#slot-s57 .statbar{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--surface-2);border:1px solid var(--line);margin-top:6px}
+#slot-s57 .statbar i{display:block;background:var(--ink-2)}
+#slot-s57 .gap-label{font-style:italic;color:var(--muted)}
+#slot-s57>.legend{margin:0 0 18px}
+#slot-s57 .statbar-label{font:10.5px/1.3 var(--mono);color:var(--muted);margin-top:3px}
 /* slot s53 end */
 /* slot s54 begin */
+/* the figures' change since the previous stamp, a neutral line of text, and their line over the recorded stamps: neutral inks, the current
+   point hollow, no axis */
+#slot-s57 .change-label{margin-top:5px;font:10.5px/1.35 var(--mono);color:var(--ink-2);overflow-wrap:anywhere}
+#slot-s57 .change-label.same{color:var(--muted)}
+#slot-s57 .figure-line{display:block;width:100%;max-width:180px;height:auto;margin-top:5px;overflow:visible}
+#slot-s57 .figure-line path{fill:none;stroke:var(--ink-2);stroke-width:1.4}
+#slot-s57 .figure-line circle{fill:var(--ink)}
+#slot-s57 .figure-line circle.current-stamp{fill:var(--surface);stroke:var(--ink);stroke-width:1.6}
+#slot-s57 .legend .change-label{margin:0}
+#slot-s57 .legend .figure-line-key{display:inline-block;width:30px;max-width:30px;height:12px;margin:0;flex:none}
 /* slot s54 end */
 </style>
 </head>
@@ -705,7 +881,11 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
   "version": "x.y.z",
   "asIs": {"ref": "main", "sha": "sha", "date": "YYYY-MM-DD"},
   "lastAmended": {"issue": 1, "title": "issue-slug", "sha": "sha"},
-  "written": {"sha": "sha"}
+  "written": {"sha": "sha"},
+  "figures": {"computed": {"sha": "sha", "from": "git"}, "source": {"files": 14, "lines": 1260}, "types": {"public": 7, "internal": 5}, "seams": 2, "dump": {"lines": 96, "classes": 9, "members": 41}, "tests": {"classes": 7, "tests": 38}},
+  "figureStamps": [{"sha": "0a1b2c3", "date": "2026-01-12T10:00:00Z", "source": {"files": 11, "lines": 980}, "types": {"public": 5, "internal": 4}, "seams": 1, "dump": {"lines": 74, "classes": 7, "members": 30}, "tests": {"classes": 5, "tests": 26}}, {"sha": "4d5e6f7", "date": "2026-02-09T10:00:00Z", "source": {"files": 13, "lines": 1170}, "types": {"public": 6, "internal": 5}, "seams": 2, "dump": {"lines": 96, "classes": 9, "members": 41}, "tests": {"classes": 6, "tests": 33}}, {"sha": "sha", "date": "2026-03-02T10:00:00Z", "source": {"files": 14, "lines": 1260}, "types": {"public": 7, "internal": 5}, "seams": 2, "dump": {"lines": 96, "classes": 9, "members": 41}, "tests": {"classes": 7, "tests": 38}}],
+  "consumers": {"computed": {"sha": "1a2b3c4", "from": "git and the sibling checkouts"}, "checkedAt": "2026-01-15T09:30:00Z", "inside": [{"slug": "system-other", "element": "repo.other", "status": "built", "rel": "Calls the facade"}, {"slug": "system-next", "element": "repo.next", "status": "planned", "rel": "Would wrap the facade (planned)"}], "artifact": {"module": "system-slug", "coordinates": "org.example:system-slug", "version": "x.y.z", "unreleased": false, "visibility": "public"}, "org": [{"repo": "ConsumerRepo", "sha": "5d6e7f8", "found": [{"how": "dependency", "file": "build.gradle.kts", "line": 12, "coordinates": "org.example:system-slug:x.y.z", "text": "implementation(\"org.example:system-slug:x.y.z\")"}, {"how": "import", "file": "src/main/kotlin/app/App.kt", "line": 3, "type": "Client", "pkg": "org.example.system"}, {"how": "import", "file": "src/main/kotlin/app/App.kt", "line": 4, "type": "Transport", "pkg": "org.example", "at": "org.example.system"}, {"how": "extends", "file": "src/main/kotlin/app/App.kt", "line": 9, "cls": "AppTransport", "type": "Transport", "overrides": ["execute"]}]}, {"repo": "QuietRepo", "sha": "9a8b7c6", "found": []}], "outside": [{"kind": "person", "name": "Consumer", "rel": "Calls"}, {"kind": "softwareSystem", "name": "Partner service", "rel": "Sends it requests"}, {"kind": "softwareSystem", "name": "PlannedRepo", "rel": "Will call the facade", "repo": "PlannedRepo"}], "scanned": {"read": 3, "noCheckout": 2, "noCheckoutPublic": ["PlannedRepo"]}},
+  "surface": {"computed": {"sha": "sha", "from": "git"}, "referenceSite": null, "modules": [{"module": "system-slug", "explicitApi": true, "version": "x.y.z", "dump": {"path": "system-slug/api/system-slug.api", "lines": 96, "classes": 9, "members": 41}}], "types": [{"name": "Client", "kind": "class", "mods": "", "system": "system-slug", "set": "main", "file": "system-slug/src/main/kotlin/org/example/system/Client.kt", "line": 18, "ref": "system-slug/org.example.system/-client/index.html", "tier": "Stable Core", "tierFrom": "sentence", "tierLine": 9, "tierText": "**Stable Core.** Opens one session per call; closing it frees its connection.", "gate": null, "optIn": null, "supportedExtension": false, "supers": [], "inDump": true, "nested": ["Builder"], "members": 14, "implementers": [], "plugs": [], "returnedBy": [{"member": "clientOf()", "system": "system-slug"}], "hooks": []}, {"name": "Transport", "kind": "interface", "mods": "", "system": "system-slug", "set": "main", "file": "system-slug/src/main/kotlin/org/example/system/Transport.kt", "line": 22, "ref": "system-slug/org.example.system/-transport/index.html", "tier": "Experimental (implement)", "tierFrom": "sentence", "tierLine": 12, "tierText": "**Experimental (implement).** Implementing needs `@OptIn(ExperimentalSystemApi::class)`; passing a transport is Stable Core.", "gate": "ExperimentalSystemApi", "optIn": null, "supportedExtension": false, "supers": [], "inDump": true, "nested": ["Loopback"], "members": 5, "implementers": [{"name": "Transport.Loopback", "nested": true, "system": "system-slug", "where": "dump"}, {"name": "RecordingTransport", "nested": false, "system": "system-slug", "where": "source"}], "plugs": [{"member": "Client.Builder.setTransport", "system": "system-slug", "where": "dump"}], "returnedBy": [{"member": "Client.Builder.getTransport", "system": "system-slug"}], "hooks": []}, {"name": "Handler", "kind": "class", "mods": "abstract", "system": "system-slug", "set": "main", "file": "system-slug/src/main/kotlin/org/example/system/Handler.kt", "line": 15, "ref": "system-slug/org.example.system/-handler/index.html", "tier": "Experimental (subclass)", "tierFrom": "subclass-gate", "tierLine": 14, "tierText": null, "gate": "ExperimentalSystemApi", "optIn": null, "supportedExtension": false, "supers": [], "inDump": true, "nested": [], "members": 4, "implementers": [], "plugs": [{"member": "Client.onMessage", "system": "system-slug", "where": "dump"}], "returnedBy": [], "hooks": [{"name": "handle", "how": "abstract", "kind": "fun", "protected": false, "line": 19}, {"name": "onClose", "how": "open", "kind": "fun", "protected": true, "line": 23}]}, {"name": "Settings", "kind": "class", "mods": "data", "system": "system-slug", "set": "main", "file": "system-slug/src/main/kotlin/org/example/system/Settings.kt", "line": 7, "ref": "system-slug/org.example.system/-settings/index.html", "tier": null, "tierFrom": null, "tierLine": null, "tierText": null, "gate": null, "optIn": null, "supportedExtension": false, "supers": [], "inDump": true, "nested": ["Companion"], "members": 11, "implementers": [], "plugs": [{"member": "Client(…)", "system": "system-slug", "where": "dump"}], "returnedBy": [], "hooks": []}, {"name": "Probe", "kind": "class", "mods": "", "system": "system-slug", "set": "main", "file": "system-slug/src/main/kotlin/org/example/system/Probe.kt", "line": 9, "ref": "system-slug/org.example.system/-probe/index.html", "tier": "Experimental", "tierFrom": "opt-in", "tierLine": 8, "tierText": null, "gate": null, "optIn": "ExperimentalSystemApi", "supportedExtension": false, "supers": [], "inDump": true, "nested": [], "members": 3, "implementers": [], "plugs": [], "returnedBy": [], "hooks": []}, {"name": "ExperimentalSystemApi", "kind": "annotation", "mods": "", "system": "system-slug", "set": "main", "file": "system-slug/src/main/kotlin/org/example/system/ExperimentalSystemApi.kt", "line": 11, "ref": "system-slug/org.example.system/-experimental-system-api/index.html", "tier": null, "tierFrom": null, "tierLine": null, "tierText": null, "gate": null, "optIn": null, "supportedExtension": false, "supers": [], "inDump": true, "nested": [], "members": 0, "implementers": [], "plugs": [], "returnedBy": [], "hooks": []}, {"name": "clientOf", "kind": "fun", "mods": "", "system": "system-slug", "set": "main", "file": "system-slug/src/main/kotlin/org/example/system/Client.kt", "line": 64, "ref": "system-slug/org.example.system/client-of.html", "tier": "Stable Core", "tierFrom": "sentence", "tierLine": 58, "tierText": "**Stable Core.** `clientOf(settings)` builds a client with every other property at its default.", "gate": null, "optIn": null, "supportedExtension": false, "supers": [], "inDump": true, "nested": [], "members": null, "implementers": [], "plugs": [], "returnedBy": [], "hooks": []}, {"name": "RecordingTransport", "kind": "class", "mods": "", "system": "system-slug", "set": "testFixtures", "file": "system-slug/src/testFixtures/kotlin/org/example/system/testing/RecordingTransport.kt", "line": 9, "ref": "system-slug/org.example.system.testing/-recording-transport/index.html", "tier": null, "tierFrom": null, "tierLine": null, "tierText": null, "gate": null, "optIn": null, "supportedExtension": false, "supers": ["Transport"], "inDump": false, "nested": [], "members": null, "implementers": [], "plugs": [], "returnedBy": [], "hooks": []}], "functions": [{"name": "clientOf", "kind": "fun", "system": "system-slug", "file": "system-slug/src/main/kotlin/org/example/system/Client.kt", "line": 64, "inDump": true}], "taken": [{"name": "Clock", "kind": "interface", "mods": "", "system": "system-other", "tier": "Supported Extension", "tierFrom": "supported-extension", "tierText": null, "gate": null, "plugs": [{"member": "Client.Builder.setClock", "system": "system-slug", "where": "dump"}]}]}
 }
 </script>
 
@@ -1385,7 +1565,7 @@ sectionKeys();
 /* labels:begin. The labels of the Tabs the displays bring (verify/slots.json "tabs"): each a decided name, or null while it is undecided (the
    Tab is then never added). In a working copy of the skill an undecided label holds a placeholder, "⟦T-n⟧", which cannot pass for a name: the
    record of a verification refuses a template that holds one, and verify/slots.js labels --set writes the decided labels and nulls the rest. */
-const TAB_LABELS={"T-6":null,"T-7":null};
+const TAB_LABELS={"T-6":"API & seams","T-7":"Reach"};
 /* labels:end */
 /* display-places:begin. Where the Tabs and the hosts of the displays go (JSON, read by verify/slots.js). A Tab: its label's key, its id ("t-<id>"
    and "p-<id>"; a sub-Tab of Tests "t-tests-<id>"), its tablist and its place in it, its panel's place, its hosts in their order; "home" on a
@@ -1465,12 +1645,570 @@ function displayInspected(id,key){}
 function displayTabWired(T,btn){}
 /* the slots' scripts (verify/slots.json), each owned by one job: a display's registration and its hooks */
 /* slot s55 begin */
+/* The public surface (system/RULES.md §3; state.json "surface", written at the stamp): a Tab the renderer adds only when the board's data holds a
+   surface. The counts, each a filter of the Rows; one Row per seam (an interface, or an abstract or open class, not sealed): its supplied
+   implementations with hollow-headed Arrows, its Card with two neutral tier Badges and its opt-in marker, the members it is passed to with
+   filled Arrows, the members a subclass overrides, what the build does not check; then one Row per public top-level declaration, grouped. A
+   tier is only what the code states ("? not marked" otherwise, never Stable Core by default), never coloured; a Row takes the side of the
+   component that holds it on the component map (MODEL.structure: its files, else its title), on a supersystem board its part's colour, the
+   parts told apart by name. After its own seams, the seams of other systems its members take (surface.taken), grey. The inspector quotes each
+   type's tier sentence with its file:line at the stamp, or names the marker it was read from (tierFrom); its reference page is shown as a path
+   (ref), the one link being to the reference's root (surface.referenceSite). A surface the stamp could not read is one line, "not recorded at
+   <sha>: <error>". Choosing a component on the map lists its public types, each opening its entry here. Not drawn on the repository state
+   board, whose module table draws from the same block. */
+(function(){
+"use strict";
+const KIND="system", ID="surface", HOST="slot-s55";
+const E=dEsc, arr=v=>Array.isArray(v)?v:[], str=v=>typeof v==="string"?v:"", num=n=>n==null?"—":Number(n).toLocaleString("en-GB");
+const fit=(s,n)=>{ s=String(s); return s.length>n?s.slice(0,n-1)+"…":s; };
+const plural=(n,one,many)=>`${num(n)} ${Number(n)===1?one:(many||one+"s")}`;
+const SURF=()=>{ const s=typeof STATE==="object"&&STATE?STATE.surface:null; return s&&typeof s==="object"&&!Array.isArray(s)?s:null; };
+const REGS=()=>{ try{ return KIND==="supersystem"?arr(REG.systems):[]; }catch(e){ return []; } };
+const ENTRY=()=>REGS().find(s=>s&&s.slug===(STATE||{}).slug)||null;
+const onBoard=()=>{ if(KIND!=="supersystem") return true; const e=ENTRY(); return !!e&&e.kind!=="repo"; };
+const sysLabel=slug=>{ const s=REGS().find(x=>x&&x.slug===slug); return s&&str(s.name)?s.name:String(slug||""); };
+
+/* ---------- what a declaration is ---------- */
+const FN=["fun","val","var"], NM=/^\? not (marked|stated)$/;
+const words=t=>str(t.mods).split(/\s+/).filter(Boolean);
+const isFn=t=>FN.includes(str(t.kind));
+const isFixture=t=>/test/i.test(str(t.set));
+const isSealed=t=>words(t).includes("sealed");
+const extendable=t=>!isSealed(t)&&(/interface/.test(str(t.kind))||(str(t.kind)==="class"&&(words(t).includes("abstract")||words(t).includes("open"))));
+/* where a tier was read (tierFrom): a KDoc sentence, or a marker the code carries */
+const FROM={sentence:"its KDoc's tier sentence","supported-extension":"its marker @SupportedExtension","opt-in":"its opt-in marker","subclass-gate":"its subclass gate @SubclassOptInRequired"};
+const fromOf=t=>{ const f=str(t.tierFrom); return f||(str(t.tier)?"sentence":""); };
+/* the two tiers: calling, and implementing or subclassing. "Experimental (implement)" and "(subclass)" qualify extending only, so the call
+   tier is what the same sentence says of calling, else "? not stated"; a subclass gate and @SupportedExtension speak of extending only too;
+   an opt-in marker of every use; a type nothing can implement is closed */
+function callTier(t,listed){ if(listed) return null; const r=str(t.tier), f=fromOf(t); if(!r) return "? not marked"; if(f==="subclass-gate"||f==="supported-extension") return "? not stated";
+  if(/^Experimental \(/.test(r)) return f==="sentence"&&/Stable Core/.test(str(t.tierText))?"Stable Core":"? not stated"; return r; }
+function extTier(t){ if(isFn(t)||["annotation","typealias"].includes(str(t.kind))) return null; if(!extendable(t)) return "closed"; const r=str(t.tier);
+  if(/^Experimental/.test(r)) return "Experimental"; if(r) return r; if(t.supportedExtension===true) return "Supported Extension"; return "? not marked"; }
+function groupOf(t,seams){ if(isFixture(t)) return "fixtures"; if(isFn(t)) return "functions"; if(str(t.kind)==="annotation"||words(t).includes("annotation")) return "markers";
+  if(extendable(t)) return "seams"; if(arr(t.supers).some(s=>seams.has(s))) return "implementations"; if(isSealed(t)||str(t.kind)==="enum"||words(t).includes("enum")) return "closed"; return "values"; }
+const kindText=t=>[str(t.kind)].concat(words(t).filter(w=>["abstract","open","sealed","data","value","inner","suspend"].includes(w))).filter(Boolean).join(" · ");
+/* what the build does not check: [long, short] */
+function gapsOf(r){ const t=r.t, g=[];
+  if(t.inDump===true&&str(t.gate)) g.push(["The ABI dump does not record the opt-in gate: removing it would pass the dump check.","the dump check does not see the opt-in gate"]);
+  if(t.inDump===true&&isSealed(t)) g.push(["The ABI dump shows this sealed type as abstract: it does not record sealed.","the dump shows it as open, not sealed"]);
+  if(t.inDump===false&&!r.fn) g.push(isFixture(t)?["Not in the ABI dump: the test fixtures are outside the dump check.","outside the dump check: a test fixture"]:["Not in the ABI dump.","not in the ABI dump"]);
+  if(t.inDump==null&&!r.fn) g.push(["Not checked: no ABI dump.","not checked: no ABI dump"]);
+  return g; }
+
+/* ---------- colour: the board's own coding ---------- */
+const NODES=()=>{ try{ return arr(MODEL.structure.nodes); }catch(e){ return []; } };
+const endsAt=(file,f)=>!!f&&(file===f||file.endsWith("/"+f));
+function nodeOf(t){ const N=NODES(); if(!N.length||!t) return null;
+  if(KIND==="supersystem") return N.find(n=>n&&n.sys===t.system&&!n.container)||N.find(n=>n&&n.sys===t.system)||null;
+  const file=str(t.file), area=n=>(Number(n.w)||0)*(Number(n.h)||0);
+  const byFile=file?N.filter(n=>n&&n.d&&arr(n.d.files).some(f=>endsAt(file,str(f)))):[];
+  if(byFile.length) return byFile.slice().sort((a,b)=>((a.container?1:0)-(b.container?1:0))||area(a)-area(b))[0];
+  const nm=str(t.name).split(".")[0], titles=n=>str(n.t).split(" · ").map(s=>s.trim());
+  return N.find(n=>n&&!n.container&&titles(n).includes(nm))||N.find(n=>n&&titles(n).includes(nm))||null; }
+function colourOf(t){
+  if(KIND==="supersystem"){ const c=typeof sysColour==="function"&&t&&t.system?sysColour(t.system):"var(--muted)"; return {c,sys:t&&t.system||null}; }
+  const n=nodeOf(t); if(n&&["server","client","wire"].includes(n.side)) return {c:`var(--${n.side})`,side:n.side,node:n.id};
+  return {c:"var(--muted)",side:null,none:true}; }
+
+/* ---------- the model of the Tab ---------- */
+function model(){
+  const S=SURF(); if(!S) return null;
+  const types=arr(S.types).filter(t=>t&&typeof t==="object"&&str(t.name)), at=t=>str(t.name)+"|"+str(t.file)+"|"+(t.line||"");
+  const seen=new Set(types.map(at)), listed=arr(S.functions).filter(f=>f&&typeof f==="object"&&str(f.name)&&!seen.has(at(f)));
+  const seamNames=new Set(types.filter(t=>extendable(t)&&!isFixture(t)).map(t=>t.name)), twice=new Map();
+  types.forEach(t=>{ if(!isFn(t)) twice.set(t.name,(twice.get(t.name)||0)+1); });
+  const tkey=t=>"t:"+(twice.get(t.name)>1?str(t.system)+"/":"")+t.name;
+  const rows=types.map(t=>{ const fn=isFn(t); return {t,fn,listed:false,key:fn?`fn:${t.name}:${t.line||0}`:tkey(t),group:groupOf(t,seamNames),call:callTier(t,false),ext:extTier(t),
+      extLabel:/interface/.test(str(t.kind))?"implement":"subclass",marker:str(t.gate)||str(t.optIn)||null,gated:!!str(t.gate),sealed:isSealed(t),col:colourOf(t)}; })
+    .concat(listed.map(f=>({t:f,fn:true,listed:true,key:`fn:${f.name}:${f.line||0}`,group:"functions",call:null,ext:null,extLabel:"",marker:null,gated:false,sealed:false,col:colourOf(f)})));
+  rows.forEach(r=>{ r.gaps=gapsOf(r); });
+  const byName=new Map(); rows.filter(r=>!r.fn).forEach(r=>{ if(!byName.has(r.t.name)) byName.set(r.t.name,[]); byName.get(r.t.name).push(r); });
+  const typeRow=(name,sys)=>{ const xs=byName.get(name)||[]; return xs.find(r=>r.t.system===sys)||xs[0]||null; };
+  /* the type a member belongs to: the longest prefix of its dotted name that is a type on the board */
+  const ownerRow=m=>{ const p=String(m).replace(/\(.*$/,"").split("."); for(let k=p.length;k>0;k--){ const r=typeRow(p.slice(0,k).join(".")); if(r) return r; } return null; };
+  const mods=arr(S.modules).filter(m=>m&&typeof m==="object");
+  /* the seams of other systems its members take: a Row each after its own, its Card neutral (outside the board's coding) */
+  const taken=arr(S.taken).filter(x=>x&&typeof x==="object"&&str(x.name)).map(x=>({t:x,fn:false,taken:true,key:"x:"+str(x.system)+"/"+x.name,group:"taken",call:callTier(x,false),ext:extTier(x),
+    extLabel:/interface/.test(str(x.kind))?"implement":"subclass",marker:str(x.gate)||str(x.optIn)||null,gated:!!str(x.gate),sealed:false,col:{c:"var(--muted)",outside:true},gaps:[]}));
+  const C=S.computed&&typeof S.computed==="object"?S.computed:{};
+  return {S,rows,taken,typeRow,ownerRow,mods,dumps:mods.filter(m=>m.dump&&typeof m.dump==="object"),sha:str(C.sha)||str(((STATE||{}).asIs||{}).sha),error:str(C.error)||null}; }
+const FILTERS={all:()=>true,seams:r=>r.group==="seams",gated:r=>r.gated,sealed:r=>r.sealed,dump:r=>r.t.inDump===true,source:r=>r.t.inDump===false,unmarked:r=>NM.test(r.call||"")||NM.test(r.ext||"")};
+let FILTER="all", watched=false; const FOLD=new Set();
+const hooksOf=t=>arr(t.hooks).map(k=>typeof k==="string"?{name:k}:k).filter(k=>k&&str(k.name));
+function memberCol(M,p){ const o=M.ownerRow(p.member); return o?o.col:colourOf({name:str(p.member),system:p.system}); }
+function bandsOf(M){
+  return M.rows.filter(r=>r.group==="seams").map(r=>{ const t=r.t, impl=arr(t.implementers).filter(i=>i&&str(i.name)), nested=impl.filter(i=>i.nested), left=[];
+    const chip=(i,sub)=>{ const tr=M.typeRow(i.name,i.system); return {label:i.name,sub,key:tr?tr.key:"i:"+r.key+"#"+i.name,col:tr?tr.col:colourOf({name:i.name,system:i.system||t.system,file:i.nested?t.file:""})}; };
+    impl.filter(i=>!i.nested).forEach(i=>{ const tr=M.typeRow(i.name,i.system); left.push(chip(i,tr&&isFixture(tr.t)?"test fixture":i.system&&i.system!==t.system?"in "+sysLabel(i.system):i.where==="source"?"read from the source":"")); });
+    if(nested.length>3&&!FOLD.has(r.key)) left.push({label:plural(nested.length,"nested leaf","nested leaves"),sub:"▸ unfold",key:"fold:"+r.key,fold:r.key,col:r.col,cls:"fold-chip"});
+    else { nested.forEach(i=>left.push(chip(i,"nested"))); if(nested.length>3) left.push({label:"fold the nested leaves",sub:"◂",key:"fold:"+r.key,fold:r.key,col:r.col,cls:"fold-chip"}); }
+    const right=arr(t.plugs).filter(p=>p&&str(p.member)).map(p=>({label:p.member,sub:p.system&&p.system!==t.system?"in "+sysLabel(p.system):"",key:"m:"+p.member,col:memberCol(M,p),rel:"plug"}));
+    hooksOf(t).forEach(k=>right.push({label:k.name+(k.kind==="fun"?"()":""),sub:[k.how,k.kind].filter(x=>str(x)).join(" ")+" · a subclass overrides it",key:"hk:"+r.key+"#"+k.name,col:r.col,rel:"hook"}));
+    return {r,left,right,dim:FILTER!=="all"&&!FILTERS[FILTER](r)}; }); }
+/* on a supersystem board the seams stand by part, in registry order */
+function partsOf(bands){ if(KIND!=="supersystem") return [{slug:null,bands}]; const order=REGS().map(s=>s.slug), slugs=[...new Set(bands.map(b=>str(b.r.t.system)))];
+  slugs.sort((a,b)=>{ const i=order.indexOf(a), j=order.indexOf(b); return (i<0?1e6:i)-(j<0?1e6:j); }); return slugs.map(s=>({slug:s,bands:bands.filter(b=>str(b.r.t.system)===s)})); }
+/* the seams of other systems its members take (surface.taken): owned elsewhere, so nothing implements them here; only the members that take them */
+function takenBands(M){ return M.taken.map(r=>({r,left:[],leftNote:"owned by "+sysLabel(r.t.system),right:arr(r.t.plugs).filter(p=>p&&str(p.member)).map(p=>({label:p.member,sub:KIND==="supersystem"&&p.system?"in "+sysLabel(p.system):"",key:"m:"+p.member,col:memberCol(M,p),rel:"plug"})),
+  dim:FILTER!=="all"&&!(FILTER==="gated"&&r.gated)})); }
+function groupsOf(bands,taken){ const g=partsOf(bands).filter(P=>P.bands.length).map(P=>({head:P.slug!=null?`${sysLabel(P.slug)} · ${plural(P.bands.length,"seam")}`:null,bands:P.bands}));
+  if(taken.length) g.push({head:`Seams of other systems that its members take · ${num(taken.length)}`,bands:taken,taken:true}); return g; }
+const NO_SEAM=()=>KIND==="supersystem"?"No seam in any of its parts: every public type is closed to extension.":"No seam of its own: every public type is closed to extension.";
+const kdOf=r=>kindText(r.t)+(r.gated?" · gated":"")+(r.taken?" · of "+sysLabel(r.t.system):KIND==="supersystem"?" · "+sysLabel(r.t.system):"");
+
+/* ---------- the counts, each a filter ---------- */
+function countsHtml(M){
+  const T=M.rows.filter(r=>!r.fn), F=M.rows.filter(r=>r.fn), n=k=>M.rows.filter(FILTERS[k]).length, typed=M.rows.filter(r=>!r.listed);
+  const chip=(k,c,label)=>`<button type="button" class="filter-chip" data-filter="${k}" aria-pressed="${FILTER===k}"><b>${num(c)}</b> ${E(label)}</button>`;
+  const fact=(h,gap)=>`<span class="fact-label${gap?" gap-label":""}">${h}</span>`;
+  let h=chip("all",M.rows.length,M.rows.length===1?"public declaration":"public declarations")+fact(`${plural(T.length,"type")} · ${plural(F.length,"top-level function or property","top-level functions and properties")}`);
+  h+=chip("seams",n("seams"),n("seams")===1?"seam":"seams");
+  if(n("gated")) h+=chip("gated",n("gated"),"gated by an opt-in to extend");
+  if(n("sealed")) h+=chip("sealed",n("sealed"),"sealed");
+  if(n("dump")) h+=chip("dump",n("dump"),"in the ABI dump");
+  if(n("source")) h+=chip("source",n("source"),"source only, not in the dump");
+  if(n("unmarked")) h+=chip("unmarked",n("unmarked"),"tier not marked or not stated");
+  h+=fact(`a tier sentence on <b>${num(typed.filter(r=>fromOf(r.t)==="sentence").length)}</b> of ${num(typed.length)}`);
+  const marked=typed.filter(r=>str(r.t.tier)&&fromOf(r.t)!=="sentence").length; if(marked) h+=fact(`a tier read from a marker on <b>${num(marked)}</b>`);
+  if(M.taken.length) h+=fact(`takes ${plural(M.taken.length,"seam")} of other systems`);
+  h+=M.dumps.length?M.dumps.map(m=>fact(`ABI dump <code>${E(str(m.dump.path).split("/").pop()||m.module)}</code> · <b>${num(m.dump.lines)}</b> lines`)).join(""):fact("not checked: no ABI dump",true);
+  const ex=M.mods.filter(m=>typeof m.explicitApi==="boolean");
+  if(ex.length) h+=ex.every(m=>m.explicitApi)?fact("explicit-API mode on"):ex.every(m=>!m.explicitApi)?fact("explicit-API mode off: public by default",true):fact(ex.map(m=>`explicit-API mode ${m.explicitApi?"on":"off"} in <code>${E(m.module)}</code>`).join(" · "));
+  const site=referenceSite(); if(site) h+=`<a class="reference-chip" href="${E(site)}" target="_blank" rel="noopener">the API reference ↗</a>`;
+  return h; }
+/* the API reference's root: the surface's (the registry's at the stamp: the system's, else its parent's, else the repository's), else, on a
+   supersystem board, the registry it embeds; one link to the root and none into it (a page path is shown as text: it cannot be checked offline) */
+function referenceSite(){ const ok=v=>typeof v==="string"&&/^https:\/\/[^\s"'<>]+\/$/.test(v)?v:null, S=SURF()||{}, e=ENTRY(), repo=REGS().find(s=>s&&s.kind==="repo");
+  return ok(S.referenceSite)||(e&&ok(e.referenceSite))||(repo&&ok(repo.referenceSite))||null; }
+
+/* ---------- the seams, one Row each ---------- */
+const badgeText=(l,v)=>`${l} · ${v}`;
+function mapSvg(M,bands,taken){
+  const W=1000, L=12, LW=300, MX=372, MW=256, R=688, RW=300, rowH=30, chipH=24; let y=8, out="", lines="";
+  taken=taken||[];
+  out+=`<text class="seam-head" x="${L}" y="${y+12}">supplied implementations</text><text class="seam-head" x="${MX}" y="${y+12}">seam</text><text class="seam-head" x="${R}" y="${y+12}">where it is passed</text>`; y+=26;
+  if(!bands.length){ out+=`<text class="none-label" x="${L}" y="${y+14}">${E(NO_SEAM())}</text>`; y+=28; }
+  const chip=(it,x,yy,w,rel)=>{ const tip=it.label+(it.sub?" — "+it.sub:""), room=it.sub?Math.min(30,Math.max(18,44-it.sub.length)):44;
+    return `<g class="${it.fold?"fold-chip":rel==="impl"?"impl-chip":rel==="hook"?"hook-chip":"plug-chip"}" data-sel-key="${E(it.key)}"${it.fold?` data-fold="${E(it.fold)}" aria-expanded="${FOLD.has(it.fold)}"`:""} tabindex="0" role="button" aria-label="${E(tip)}" style="--sc:${it.col.c}"><title>${E(tip)}</title><rect x="${x}" y="${yy}" width="${w}" height="${chipH}" rx="5"/><text x="${x+9}" y="${yy+16}">${E(fit(it.label,room))}${it.sub?`<tspan class="chip-sub" dx="6">${E(fit(it.sub,Math.max(12,44-Math.min(30,it.label.length))))}</tspan>`:""}</text></g>`; };
+  groupsOf(bands,taken).forEach(P=>{
+    if(P.head!=null){ out+=`<text class="part-label" x="${L}" y="${y+14}">${E(P.head)}</text>`; y+=24; }
+    P.bands.forEach(b=>{ const r=b.r, gaps=r.gaps.slice(0,2), badges=[["call",r.call],[r.extLabel,r.ext]], bw=badges.map(([l,v])=>Math.min(MW-20,badgeText(l,v).length*6.1+12)), brows=bw[0]+6+bw[1]>MW-20?2:1;
+      const cardH=54+brows*21+(r.marker?16:0), n=Math.max(1,b.left.length,b.right.length), bodyH=Math.max(n*rowH,cardH+gaps.length*15+4), bh=bodyH+16, cy=y+8+cardH/2;
+      let s=`<g class="seam-row${b.dim?" dim":""}"><rect class="seam-row-box" x="2" y="${y}" width="${W-4}" height="${bh}" rx="6"/>`;
+      const kd=kdOf(r);
+      s+=`<g class="seam-card${r.taken?" outside":""}" data-sel-key="${E(r.key)}" tabindex="0" role="button" aria-label="${E(r.t.name)}: ${E(badges.map(x=>badgeText(x[0],x[1])).join(", "))}" style="--sc:${r.col.c}"><title>${E(r.t.name)}</title><rect class="seam-card-box" x="${MX}" y="${y+8}" width="${MW}" height="${cardH}" rx="7"/>`;
+      s+=`<text class="seam-name" x="${MX+10}" y="${y+27}">${E(fit(r.t.name,28))}</text><text class="seam-kind" x="${MX+10}" y="${y+43}">${E(fit(kd,38))}</text>`;
+      badges.forEach(([l,v],i)=>{ const t=badgeText(l,v), w=bw[i], bx=brows===2||i===0?MX+10:MX+16+bw[0], by=y+52+(brows===2?i*21:0); s+=`<g class="tier-badge${NM.test(v)?" nm":""}"><rect x="${bx}" y="${by}" width="${w}" height="17" rx="3"/><text x="${bx+6}" y="${by+12}">${E(fit(t,Math.floor((MW-32)/6.1)))}</text></g>`; });
+      if(r.marker) s+=`<text class="marker-label" x="${MX+10}" y="${y+52+brows*21+11}">${E(fit(r.marker,40))}</text>`;
+      s+=`</g>`;
+      gaps.forEach((g,i)=>{ s+=`<text class="gap-label" x="${MX}" y="${y+8+cardH+14+i*15}"><title>${E(g[0])}</title>gap: ${E(g[1])}</text>`; });
+      const ly0=y+8+(bodyH-b.left.length*rowH)/2;
+      if(!b.left.length) s+=`<text class="none-label" x="${L}" y="${cy+4}">${E(b.leftNote||"no supplied implementation found")}</text>`;
+      b.left.forEach((it,i)=>{ const yy=ly0+i*rowH+(rowH-chipH)/2, y1=yy+chipH/2; s+=chip(it,L,yy,LW,"impl"); lines+=`<path class="impl-arrow" d="M${L+LW} ${y1} C${L+LW+36} ${y1} ${MX-36} ${cy} ${MX-2} ${cy}" marker-end="url(#surface-tri-${KIND})"/>`; });
+      const ry0=y+8+(bodyH-b.right.length*rowH)/2;
+      if(!b.right.length) s+=`<text class="none-label" x="${R}" y="${cy+4}">${r.t.inDump===true?"no member in the dump takes it":"no public member takes it"}</text>`;
+      b.right.forEach((it,i)=>{ const yy=ry0+i*rowH+(rowH-chipH)/2, y2=yy+chipH/2; s+=chip(it,R,yy,RW,it.rel); lines+=`<path class="${it.rel==="hook"?"hook-arrow":"plug-arrow"}" d="M${MX+MW+2} ${cy} C${MX+MW+40} ${cy} ${R-40} ${y2} ${R-2} ${y2}" marker-end="url(#surface-${it.rel==="hook"?"dot":"arr"}-${KIND})"/>`; });
+      out+=s+`</g>`; y+=bh+8; }); });
+  const defs=`<defs><marker id="surface-tri-${KIND}" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto"><path d="M1 1 L11 6 L1 11 Z" fill="var(--surface)" stroke="var(--rel)" stroke-width="1.4"/></marker><marker id="surface-arr-${KIND}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="var(--rel)"/></marker><marker id="surface-dot-${KIND}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7"><circle cx="5" cy="5" r="4" fill="var(--rel)"/></marker></defs>`;
+  return `<svg viewBox="0 0 ${W} ${y+4}" role="group" aria-label="Each seam with its supplied implementations and the members it is passed to">${defs}<g>${lines}</g>${out}</svg>`; }
+/* under 760 px the same seams stacked, one Card each */
+function stackHtml(M,bands,taken){
+  const li=it=>`<li>${E(it.label)}${it.sub?` <small>${E(it.sub)}</small>`:""}</li>`;
+  const body=groupsOf(bands,taken||[]).map(P=>(P.head!=null?`<div class="part-label">${E(P.head)}</div>`:"")+P.bands.map(b=>{ const r=b.r, folded=b.left.find(i=>i.fold&&!FOLD.has(i.fold)), impl=arr(r.t.implementers).filter(i=>i&&str(i.name));
+    const left=folded?b.left.filter(i=>!i.fold).map(li).join("")+`<li>${E(folded.label)}: ${impl.filter(i=>i.nested).map(i=>E(i.name)).join(", ")}</li>`:b.left.filter(i=>!i.fold).map(li).join("");
+    return `<div class="seam-card${b.dim?" dim":""}${r.taken?" outside":""}" data-sel-key="${E(r.key)}" tabindex="0" style="--sc:${r.col.c}"><h4>${E(r.t.name)}</h4><div class="seam-kind">${E(kdOf(r))}</div><div class="tier-badges">${[["call",r.call],[r.extLabel,r.ext]].map(([l,v])=>`<span class="tier-badge${NM.test(v)?" nm":""}">${E(badgeText(l,v))}</span>`).join(" ")}</div>${r.marker?`<div class="marker-label">${E(r.marker)}</div>`:""}<div class="stack-label">supplied implementations</div><ul>${left||`<li><i>${E(b.leftNote||"none found")}</i></li>`}</ul><div class="stack-label">where it is passed</div><ul>${b.right.map(li).join("")||"<li><i>none</i></li>"}</ul>${r.gaps.slice(0,2).map(g=>`<div class="gap-label">gap: ${E(g[1])}</div>`).join("")}</div>`; }).join("")).join("");
+  return (bands.length?"":`<p class="none-label">${E(NO_SEAM())}</p>`)+body; }
+
+/* ---------- every public declaration, one Row each ---------- */
+const GROUPS=[["seams","Seams: implement or subclass"],["implementations","Supplied implementations"],["values","Values and configuration"],["closed","Closed sets: sealed, enums"],["markers","Markers"],["functions","Top-level functions and properties"],["fixtures","Test fixtures"]];
+const tierCell=(v,t)=>{ if(v==null) return `<span class="tier-text nm" title="no tier recorded for it">—</span>`; const f=t?fromOf(t):"", via=f&&f!=="sentence"&&!NM.test(v)&&v!=="closed"&&FROM[f]?` title="read from ${E(FROM[f])}"`:"";
+  return `<span class="tier-text${NM.test(v)?" nm":""}"${via}>${E(v)}${via?"<sup>*</sup>":""}</span>`; };
+const dumpCell=t=>t.inDump===true?"✓ in the dump":t.inDump===false?"source only":"not checked";
+const refCell=t=>str(t.ref)?`<code>${E(t.ref).replace(/\//g,"/<wbr>")}</code>`:"—";
+function tableHtml(M){ const sup=KIND==="supersystem", cols=sup?9:8;
+  let h=`<table class="surface-rows"><thead><tr><th>Declaration</th>${sup?"<th>Part</th>":""}<th>Kind</th><th>Call</th><th>Extend</th><th>Opt-in marker</th><th>ABI dump</th><th>Reference</th></tr></thead>`;
+  GROUPS.forEach(([g,label])=>{ const rows=M.rows.filter(r=>r.group===g); if(!rows.length) return;
+    h+=`<tbody><tr class="group-row"><td colspan="${cols-1}">${E(label)} · ${num(rows.length)}</td></tr>`;
+    rows.forEach(r=>{ const t=r.t, show=FILTERS[FILTER](r);
+      h+=`<tr class="surface-row" data-sel-key="${E(r.key)}" tabindex="0"${show?"":" hidden"} style="--sc:${r.col.c}"><td>${E(t.name)}${r.fn?"()":""}</td>${sup?`<td data-l="part">${E(sysLabel(t.system))}</td>`:""}<td data-l="kind">${E(kindText(t))}</td><td data-l="call">${tierCell(r.call,t)}</td><td data-l="extend">${r.ext==null?`<span class="tier-text nm">—</span>`:tierCell(r.ext,t)}</td><td data-l="opt-in marker">${r.marker?`<code>${E(r.marker).replace(/([a-z])([A-Z])/g,"$1<wbr>$2")}</code>`:"—"}</td><td data-l="ABI dump" class="dump-cell">${E(dumpCell(t))}</td><td data-l="reference" class="ref-cell">${refCell(t)}</td></tr>`; });
+    h+=`</tbody>`; });
+  return h+`</table>`; }
+
+/* ---------- the Legend, from what is drawn ---------- */
+function legendHtml(M,bands,taken){
+  taken=taken||[]; const used=[...M.rows.map(r=>r.col),...bands.concat(taken).flatMap(b=>b.left.concat(b.right).map(i=>i.col))], l=[], any=f=>bands.concat(taken).some(f);
+  if(KIND==="supersystem"){ const slugs=[...new Set(M.rows.map(r=>str(r.t.system)).filter(Boolean))]; if(typeof sysKey==="function") l.push(sysKey(slugs,"swk"));
+    l.push(`<span>its parts share their supersystem's colour: each is named on its seam's Card and in its Row</span>`); }
+  else { const sides=[...new Set(used.map(c=>c.side).filter(Boolean))]; sides.forEach(s=>l.push(`<span><i class="swk" style="--c:var(--${s})"></i>${E(((typeof MODEL==="object"&&MODEL.sides)||{})[s]||s)}: the component that holds it on the component map</span>`));
+    if(used.some(c=>c.none)) l.push(`<span><i class="swk" style="--c:var(--muted)"></i>grey: on no component of the component map</span>`); }
+  if(bands.length){ l.push(`<span><i class="seam-swatch"></i>a seam's Card: an interface, or an abstract or open class, with its two tiers and its opt-in marker</span>`,
+    `<span><svg class="sample-arrow" width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><path d="M1 6H13" stroke="var(--rel)" stroke-width="1.4"/><path d="M12 1.5L20.5 6L12 10.5Z" fill="var(--surface)" stroke="var(--rel)" stroke-width="1.4"/></svg>implements or subclasses it</span>`);
+    if(any(b=>b.right.some(i=>i.rel==="plug"))) l.push(`<span><svg class="sample-arrow" width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><path d="M1 6H14" stroke="var(--rel)" stroke-width="1.6"/><path d="M13 2L21 6L13 10Z" fill="var(--rel)"/></svg>is passed to: a member that takes it</span>`);
+    if(any(b=>b.right.some(i=>i.rel==="hook"))) l.push(`<span><svg class="sample-arrow" width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><path d="M1 6H15" stroke="var(--rel)" stroke-width="1.3"/><circle cx="17" cy="6" r="3.5" fill="var(--rel)"/></svg>a member a subclass overrides</span>`);
+    if(any(b=>b.left.some(i=>i.fold))) l.push(`<span><i class="fold-swatch"></i>more than three nested leaves folded into one Chip: a click or Enter unfolds them</span>`); }
+  if(taken.length){ l.push(`<span><i class="swk" style="--c:var(--muted)"></i>grey Card: a seam of another system that its members take, owned and implemented there</span>`);
+    if(!bands.length&&taken.some(b=>b.right.length)) l.push(`<span><svg class="sample-arrow" width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><path d="M1 6H14" stroke="var(--rel)" stroke-width="1.6"/><path d="M13 2L21 6L13 10Z" fill="var(--rel)"/></svg>is passed to: a member that takes it</span>`); }
+  l.push(`<span><span class="tier-badge">call · …</span> <span class="tier-badge">implement · …</span> the tiers for calling and for extending, as the code states them; neutral, never coloured; closed: nothing can implement it</span>`);
+  if(M.rows.some(r=>NM.test(r.call||"")||NM.test(r.ext||""))) l.push(`<span><span class="tier-badge nm">? not marked</span> no tier stated in the code: never Stable Core by default; "? not stated": its sentence speaks of extending only</span>`);
+  if(M.rows.some(r=>r.gaps.length)) l.push(`<span><i class="gapk">gap</i>italic, muted: what the build does not check</span>`);
+  if(M.rows.some(r=>str(r.t.tier)&&fromOf(r.t)!=="sentence")) l.push(`<span><span class="tier-text">Experimental<sup>*</sup></span> a tier read from a marker the code carries, not a KDoc sentence (the inspector names it)</span>`);
+  l.push(`<span><span class="filter-chip" aria-hidden="true"><b>n</b></span> a count is a filter: pressed, only its Rows show and the other seams fade</span>`,`<span>✓ in the dump · source only: not in the dump · not checked: no ABI dump</span>`);
+  if(M.rows.some(r=>str(r.t.ref))) l.push(`<span>reference: the page in the generated reference, relative to its root${referenceSite()?" (the link on the counts line)":", which no registry entry records"}; not linked one by one</span>`);
+  return `<div class="legend">${l.join("")}</div>`; }
+
+/* ---------- the inspector ---------- */
+const kdoc=s=>E(s).replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\[([A-Za-z_][\w.]*)\]/g,"<code>$1</code>");
+function srcLink(M,file,line){ if(!file) return ""; const tx=E(String(file).split("/").pop()+(line?":"+line:"")); return typeof REPO==="string"&&M.sha?`<a href="${E(REPO+"/blob/"+M.sha+"/"+file+(line?"#L"+line:""))}" target="_blank" rel="noopener" title="${E(file)} at ${E(M.sha)}">${tx}</a>`:`<code>${tx}</code>`; }
+const badge=(l,v)=>v==null?"":`<span class="tier-badge${NM.test(v)?" nm":""}">${E(badgeText(l,v))}</span>`;
+const list=xs=>`<ul class="surface-list">${xs.join("")}</ul>`;
+function mapButton(t){ const n=nodeOf(t); return n&&document.getElementById("t-structure")?`<p><button type="button" class="linkbtn" data-surface-node="${E(n.id)}">Show on the component map</button></p>`:""; }
+/* where its tier was read: the KDoc's sentence quoted, or the marker named, with its file:line at the stamp */
+function tierSource(M,r){ const t=r.t, f=fromOf(t), at=srcLink(M,t.file,t.tierLine||t.line);
+  if(r.listed) return `<span class="gap-label">No tier is recorded for it.</span> Declared at ${srcLink(M,t.file,t.line)}`;
+  if(!str(t.tier)) return `<span class="gap-label">No tier stated in the code: shown “? not marked”, never Stable Core by default.</span>${t.file?` Declared at ${srcLink(M,t.file,t.line)}`:""}`;
+  if(f==="sentence") return str(t.tierText)?`<blockquote class="tier-quote">${kdoc(t.tierText)}</blockquote>${at}`:`${E(t.tier)}${at?" · "+at:""}`;
+  const name=f==="opt-in"?str(t.optIn):f==="subclass-gate"?str(t.gate):"";
+  return `<b>${E(t.tier)}</b>, read from ${E(FROM[f]||"a marker")}${name?` <code>${E(name)}</code>`:""}: no KDoc sentence states it${at?" · "+at:""}`; }
+function inspectTaken(M,r){ const t=r.t, s=REGS().find(x=>x&&x.slug===t.system), b=s&&(s.board||s.page);
+  return `<div class="kicker">A SEAM OF ANOTHER SYSTEM · ${E(sysLabel(t.system).toUpperCase())}</div><div class="name">${E(t.name)}</div><div class="vis">${badge("call",r.call)} ${badge(r.extLabel,r.ext)}</div><dl><dt>Tier, as its source states it</dt><dd>${tierSource(M,r)}</dd>`
+    +(r.marker?`<dt>Opt-in marker</dt><dd><code>${E(r.marker)}</code>${str(t.gate)?" · to extend it (<code>@SubclassOptInRequired</code>)":""}</dd>`:"")
+    +`<dt>Owned by</dt><dd>${b?`<a href="${E(b)}">${E(sysLabel(t.system))}</a>`:E(sysLabel(t.system))}: implemented and documented there</dd>`
+    +`<dt>The members here that take it</dt><dd>${list(arr(t.plugs).filter(p=>p&&str(p.member)).map(p=>`<li><code>${E(p.member)}</code>${KIND==="supersystem"&&p.system?" · in "+E(sysLabel(p.system)):""} <small>(${p.where==="dump"?"its signature in the ABI dump":"the source"})</small></li>`))}</dd></dl>`; }
+function inspectRow(M,r){ if(r.taken) return inspectTaken(M,r); const t=r.t, sup=KIND==="supersystem";
+  let h=`<div class="kicker">${r.fn?"FUNCTION":"TYPE"} · ${E(kindText(t).toUpperCase())}${sup?" · "+E(sysLabel(t.system).toUpperCase()):r.col.side?" · "+E(String(((typeof MODEL==="object"&&MODEL.sides)||{})[r.col.side]||r.col.side).toUpperCase()):""}</div><div class="name">${E(t.name)}${r.fn?"()":""}</div><div class="vis">${badge("call",r.call)} ${badge(r.extLabel,r.ext)}</div><dl>`;
+  h+=`<dt>Tier, as its source states it</dt><dd>${tierSource(M,r)}</dd>`;
+  if(str(t.gate)) h+=`<dt>Opt-in marker</dt><dd><code>${E(t.gate)}</code> · to extend it (<code>@SubclassOptInRequired</code>)</dd>`; else if(str(t.optIn)) h+=`<dt>Opt-in marker</dt><dd><code>${E(t.optIn)}</code></dd>`;
+  if(t.supportedExtension===true) h+=`<dt>Marked</dt><dd><code>@SupportedExtension</code></dd>`;
+  h+=`<dt>In the ABI dump</dt><dd>${t.inDump===true?`yes${t.members!=null?` · ${plural(t.members,"member")}`:""}${arr(t.nested).length?` · ${arr(t.nested).length} nested: ${arr(t.nested).map(x=>`<code>${E(x)}</code>`).join(", ")}`:""}`:t.inDump===false?"no · source only":"no ABI dump: not checked"}</dd>`;
+  const impl=arr(t.implementers).filter(i=>i&&str(i.name)); if(impl.length) h+=`<dt>Supplied implementations</dt><dd>${list(impl.map(i=>{ const tr=M.typeRow(i.name,i.system); return `<li><code>${E(i.name)}</code>${i.nested?" · nested":""}${tr&&isFixture(tr.t)?" · test fixture":""}${i.system&&i.system!==t.system?" · in "+E(sysLabel(i.system)):""} <small>(${i.where==="dump"?"the dump's supertypes":"the source"})</small></li>`; }))}</dd>`;
+  const plugs=arr(t.plugs).filter(p=>p&&str(p.member)); if(plugs.length) h+=`<dt>Where it is passed: the members that take it</dt><dd>${list(plugs.map(p=>`<li><code>${E(p.member)}</code>${p.system&&p.system!==t.system?" · in "+E(sysLabel(p.system)):""}</li>`))}</dd>`;
+  const hk=hooksOf(t); if(hk.length) h+=`<dt>Members a subclass overrides</dt><dd>${list(hk.map(k=>`<li><code>${E(k.name)}</code>${str(k.how)||str(k.kind)?" · "+E([k.how,k.kind].filter(x=>str(x)).join(" ")):""}${k.protected?" · protected":""}${k.line?" · "+srcLink(M,t.file,k.line):""}</li>`))}</dd>`;
+  const ret=arr(t.returnedBy).filter(p=>p&&str(p.member)); if(ret.length) h+=`<dt>Returned by</dt><dd>${ret.slice(0,6).map(p=>`<code>${E(p.member)}</code>`).join(", ")}${ret.length>6?` and ${ret.length-6} more`:""}</dd>`;
+  const gaps=r.gaps.map(g=>g[0]).concat(!r.listed&&!str(t.tier)?["No tier stated in the code."]:[]); if(gaps.length) h+=`<dt>Not checked</dt><dd>${gaps.map(g=>`<div class="gap-label">${E(g)}</div>`).join("")}</dd>`;
+  if(str(t.ref)){ const site=referenceSite(); h+=`<dt>Reference page</dt><dd><code>${E(t.ref)}</code><div class="gap-label">its path in the generated reference, relative to ${site?`its root, <a href="${E(site)}" target="_blank" rel="noopener">the API reference ↗</a>`:"its root, which no registry entry records"}</div></dd>`; }
+  if(sup){ const s=REGS().find(x=>x&&x.slug===t.system), b=s&&(s.board||s.page); h+=`<dt>Part</dt><dd>${b?`<a href="${E(b)}">${E(sysLabel(t.system))}</a>`:E(sysLabel(t.system))}</dd>`; }
+  return h+`</dl>`+mapButton(t); }
+function inspectKey(M,key){ if(Array.isArray(key)) key=key[0]; key=String(key||"");
+  const r=M.rows.concat(M.taken).find(x=>x.key===key); if(r) return inspectRow(M,r);
+  if(key.startsWith("i:")){ const [rk,nm]=key.slice(2).split("#"), host=M.rows.find(x=>x.key===rk), i=host&&arr(host.t.implementers).find(x=>x&&x.name===nm); if(!i) return "";
+    return `<div class="kicker">SUPPLIED IMPLEMENTATION</div><div class="name">${E(nm)}</div><dl><dt>Implements</dt><dd><code>${E(host.t.name)}</code>${i.nested?" · nested in it":""}</dd><dt>Read from</dt><dd>${i.where==="dump"?"the ABI dump's supertypes":"the source"}</dd>${i.system?`<dt>System</dt><dd>${E(sysLabel(i.system))}</dd>`:""}</dl><p><button type="button" class="linkbtn" data-surface-key="${E(host.key)}">Open ${E(host.t.name)}</button></p>`; }
+  if(key.startsWith("m:")){ const m=key.slice(2), own=M.ownerRow(m), seams=M.rows.concat(M.taken).filter(x=>arr(x.t.plugs).some(p=>p&&p.member===m)), p=seams.length&&arr(seams[0].t.plugs).find(q=>q.member===m);
+    return `<div class="kicker">MEMBER · WHERE A SEAM IS PASSED</div><div class="name">${E(m)}</div><dl><dt>Belongs to</dt><dd>${own?`<code>${E(own.t.name)}</code>`:"—"}</dd><dt>Takes</dt><dd>${seams.map(x=>`<code>${E(x.t.name)}</code>`).join(", ")||"—"}</dd><dt>Read from</dt><dd>${p&&p.where==="dump"?"its signature in the ABI dump":"the source's public members"}</dd></dl>${own?`<p><button type="button" class="linkbtn" data-surface-key="${E(own.key)}">Open ${E(own.t.name)}</button></p>`:""}`; }
+  if(key.startsWith("hk:")){ const [rk,nm]=key.slice(3).split("#"), host=M.rows.find(x=>x.key===rk), k=host&&hooksOf(host.t).find(x=>x.name===nm); if(!k) return "";
+    return `<div class="kicker">A MEMBER A SUBCLASS OVERRIDES</div><div class="name">${E(host.t.name)}.${E(nm)}</div><dl><dt>How</dt><dd>${E([k.how,k.kind].filter(x=>str(x)).join(" ")||"—")}${k.protected?" · protected":""}</dd>${k.line?`<dt>Read from</dt><dd>${srcLink(M,host.t.file,k.line)}</dd>`:""}</dl><p><button type="button" class="linkbtn" data-surface-key="${E(host.key)}">Open ${E(host.t.name)}</button></p>`; }
+  if(key.startsWith("fold:")){ const host=M.rows.find(x=>x.key===key.slice(5)); if(!host) return ""; const ns=arr(host.t.implementers).filter(i=>i&&i.nested);
+    return `<div class="kicker">NESTED LEAVES</div><div class="name">${E(host.t.name)}</div><p>${ns.map(i=>`<code>${E(i.name)}</code>`).join(", ")}</p><p>${FOLD.has(host.key)?"Unfolded on the seam's Row; its last Chip folds them again.":"Folded into one Chip on the seam's Row; a click or Enter unfolds them."}</p><p><button type="button" class="linkbtn" data-surface-key="${E(host.key)}">Open ${E(host.t.name)}</button></p>`; }
+  return ""; }
+
+/* ---------- drawing and its keys ---------- */
+const LEDE=KIND==="supersystem"?"One Row per seam across its parts: what implements it, its two tiers, where it is passed. Then one Row per declaration.":"One Row per seam: what implements it, its two tiers, the members it is passed to. Then every public declaration, one Row each.";
+/* a surface the stamp could not read: one line with its reason, the Tab shown */
+const errorHtml=M=>`<p class="surface-error">not recorded at ${E(M.sha||"?")}: ${E(M.error)}</p><div class="legend"><span><i class="gapk">not recorded</i>italic, muted: the public surface could not be read at the stamp, so nothing else is drawn</span></div>`;
+function draw(el){ const M=model(); if(!M){ el.innerHTML=""; return; } wire(el); watchPanel(el); if(M.error){ el.innerHTML=errorHtml(M); return; } const bands=bandsOf(M), taken=takenBands(M);
+  el.innerHTML=`<p class="lede">${E(LEDE)}</p><div class="filter-chips" role="group" aria-label="The counts, each a filter of the Rows">${countsHtml(M)}</div><h3 class="surface-sub">Seams <small>what implements each, and the members it is passed to</small></h3><div class="seam-map">${mapSvg(M,bands,taken)}<div class="seam-stack">${stackHtml(M,bands,taken)}</div></div><h3 class="surface-sub">Public declarations <small>one Row each, grouped</small></h3><div class="surface-scroll">${tableHtml(M)}</div>${legendHtml(M,bands,taken)}`; }
+/* the component map's entry (hook structure-inspector): the public types the chosen component holds, each opening its entry on this Tab */
+const TAB="t-t6";
+function holds(n,t){ if(KIND==="supersystem") return !!n.sys&&t.system===n.sys; return nodeOf(t)===n||(!!t.file&&arr(n.d&&n.d.files).some(f=>endsAt(str(t.file),str(f)))); }
+function structureEntry(n){ const M=model(); if(!M||M.error||!n||!document.getElementById(TAB)) return "";
+  const hits=M.rows.filter(r=>!r.fn&&!r.listed&&holds(n,r.t)); if(!hits.length) return "";
+  return `<dt>Its public types</dt><dd>${hits.slice(0,12).map(r=>`<button type="button" class="linkbtn" data-surface-open="${E(r.key)}">${E(r.t.name)}</button>`).join(" ")}${hits.length>12?` and ${hits.length-12} more`:""}</dd>`; }
+addHook("structure-inspector",structureEntry);
+function self(){ return DISPLAYS.find(x=>x.id===ID)||null; }
+function redraw(){ const d=self(), el=d&&displayHost(d); if(el) safeDraw(d,el); markSelection(); }
+function refocus(attr,v){ const el=document.getElementById(HOST); if(!el) return; const n=[...el.querySelectorAll(`[${attr}]`)].find(x=>x.getAttribute(attr)===v); if(n&&n.focus) try{ n.focus(); }catch(e){} }
+function act(t,kb){
+  if(t.getAttribute("data-filter")!=null){ const k=t.getAttribute("data-filter"); FILTER=FILTERS[k]&&FILTER!==k?k:"all"; redraw(); refocus("data-filter",FILTER); return; }
+  const f=t.getAttribute("data-fold"); if(f!=null){ if(FOLD.has(f)) FOLD.delete(f); else FOLD.add(f); redraw(); selectKey("fold:"+f,ID); if(kb) refocus("data-fold",f); return; }
+  const k=t.getAttribute("data-sel-key"); if(k!=null) selectKey(k,ID); }
+const pick=e=>e&&e.target&&e.target.closest?e.target.closest("[data-filter],[data-fold],[data-sel-key]"):null;
+function wire(el){ if(el.__surfaceWired) return; el.__surfaceWired=true;
+  el.addEventListener("click",e=>{ const t=pick(e); if(t) act(t,false); });
+  el.addEventListener("keydown",e=>{ if(e.key!=="Enter"&&e.key!==" ") return; const t=pick(e); if(!t||t.tagName==="BUTTON") return; e.preventDefault(); act(t,true); }); }
+/* the Tab shown again: its chosen entry back in the inspector (show() writes the Tab's default first) */
+function watchPanel(el){ if(watched||typeof MutationObserver!=="function") return; let p=el; while(p&&!(p.getAttribute&&p.getAttribute("role")==="tabpanel")) p=p.parentElement; if(!p) return; watched=true;
+  new MutationObserver(()=>{ if(!p.hidden&&SELECTION&&SELECTION.from===ID) reselect(); }).observe(p,{attributes:true,attributeFilter:["hidden"]}); }
+(function inspectorButtons(){ const ib=document.getElementById("insp-body"); if(!ib||!ib.addEventListener) return;
+  ib.addEventListener("click",e=>{ const b=e.target&&e.target.closest?e.target.closest("[data-surface-node],[data-surface-key],[data-surface-open]"):null; if(!b) return;
+    if(b.getAttribute("data-surface-node")!=null){ if(typeof show==="function") show("t-structure"); if(typeof selectNode==="function") selectNode(b.getAttribute("data-surface-node")); }
+    else if(b.getAttribute("data-surface-open")!=null){ if(typeof show==="function"&&document.getElementById(TAB)) show(TAB); selectKey(b.getAttribute("data-surface-open"),ID); }
+    else selectKey(b.getAttribute("data-surface-key"),ID); }); })();
+/* whether this board draws the display: never on the repository state board; a surface that could not be read is drawn, as one line */
+function draws(){ if(!onBoard()) return false; const S=SURF(); if(!S) return false; if(S.computed&&typeof S.computed==="object"&&str(S.computed.error)) return true; return (arr(S.types).length+arr(S.functions).length)>0; }
+/* the selection key of what this display draws, for any display of the Tab to mark the same element (the forms as drawn here):
+   key("type", name, system) "t:<name>", or "t:<system>/<name>" where two systems of the board hold the name; key("taken", name, system)
+   "x:<system>/<name>", a seam of another system its members take; key("member", name) "m:<member>", a member a seam is passed to; any
+   other kind, or no name: null */
+function keyOf(kind,name,system){ if(!str(name)) return null;
+  if(kind==="member") return "m:"+name; if(kind==="taken") return "x:"+str(system)+"/"+name;
+  if(kind!=="type") return null; const M=model(), xs=M?M.rows.filter(r=>!r.fn&&r.t.name===name):[];
+  const r=(system!=null&&xs.find(x=>x.t.system===system))||(system==null&&xs[0])||null; if(r) return r.key;
+  return "t:"+(xs.length&&system!=null&&xs.some(x=>x.t.system!==system)?str(system)+"/":"")+name; }
+addDisplay({id:ID,host:HOST,draw,has:draws,
+  inspect:k=>{ const M=model(); return M&&!M.error?inspectKey(M,k):""; },
+  /* the Tab's default text in the inspector, only where this display draws (displayIdle() joins every display's on the Tab) */
+  idle:draws()?"<p>Click a seam, a Chip or a Row for its tiers as its source states them, what implements it and where it is passed.</p>":"",
+  api:{key:keyOf,model,bandsOf,takenBands,countsHtml,mapSvg,stackHtml,tableHtml,legendHtml,inspectKey,act,referenceSite,structureEntry,tiers:t=>({call:callTier(t,false),ext:extTier(t)}),get filter(){ return FILTER; },folded:()=>[...FOLD]}});
+})();
 /* slot s55 end */
 /* slot s56 begin */
+/* Who reaches the system (system/RULES.md §3; state.json "consumers", written at the stamp): a Tab the renderer adds only when the board's state
+   records the reach in a system's form. Four Orbits round the system, near to far: the systems of this repository with a relationship into
+   it in the C4 model; its published artifact, with its audience; the organization's repositories whose code reaches it (each read at its own
+   default branch, the time base said) or that the C4 model names; the persons and systems outside the organization the C4 model names. Each
+   party an entry Chip numbered as its line in the list beside, in the neutral inks (a system board has no system slots), dashed only when
+   planned; each line quotes the relationship or the find and names where it was read; an Orbit with no party says so, a part the stamp did
+   not record says "not recorded"; a private repository is counted, never named. Locality is a neutral-ramp Badge, the audience a neutral-ramp Tag. Not drawn
+   on the repository state board, whose module table reads its own form of the block. */
+(function(){
+"use strict";
+const KIND="system", ID="reach", HOST="slot-s56";
+const E=dEsc, arr=v=>Array.isArray(v)?v:[], str=v=>typeof v==="string"?v:"", obj=v=>!!v&&typeof v==="object"&&!Array.isArray(v), count=v=>Number.isInteger(v)&&v>=0;
+const code=s=>`<code>${E(s)}</code>`, quote=s=>`“${E(s)}”`, uniq=xs=>xs.filter((x,i)=>x&&xs.indexOf(x)===i);
+const timeOf=s=>typeof when==="function"?when(s):E(s);
+const CONS=()=>{ const c=typeof STATE==="object"&&STATE?STATE.consumers:null; return obj(c)?c:null; };
+const SLUG=()=>typeof STATE==="object"&&STATE?str(STATE.slug):"";
+const REGS=()=>{ try{ return KIND==="supersystem"&&typeof REG==="object"&&REG?arr(REG.systems):[]; }catch(e){ return []; } };
+/* whether this board draws the display: a block in a system's form; never on the repository state board (its registry entry is the
+   repository's, and its block the repository form, told apart by its systems list) */
+function draws(){ const C=CONS(); if(!C||C.systems!==undefined) return false;
+  if(KIND==="supersystem"){ const e=REGS().find(x=>x&&x.slug===SLUG()); if(e&&e.kind==="repo") return false; } return true; }
+
+/* ---------- the four Orbits, near to far ---------- */
+const NOT_RECORDED="not recorded";
+const ORBITS=[
+  {head:"systems in this repository",label:["systems"],none:"no system of the repository",empty:"No system of this repository has a relationship into it in the C4 model."},
+  {head:"its published artifact",label:["published","artifact"],none:"no published artifact",empty:"Its module publishes no artifact."},
+  {head:"the organization",label:["the organi-","zation"],none:"no repository found",empty:""},
+  {head:"external",label:["external"],none:"none named",empty:"The C4 model names no person or system outside the organization with a relationship into it."}];
+/* locality, near to far (the dependency ramp's words); the artifact's audience (the visibility ramp's words) */
+const LOC=[{g:"⌂",w:"repo",n:0},null,{g:"◇",w:"org",n:2},{g:"↗",w:"external",n:3}];
+const VIS={"internal-repo":{g:"⌂",w:"internal · repo",n:1,desc:"consumed only inside this repository"},"internal-org":{g:"◇",w:"internal · org",n:2,desc:"consumed only by other repositories of this organization"},"public":{g:"↗",w:"public",n:3,desc:"consumed by another organization"}};
+const VIS_UNSET={g:"?",w:"visibility not set",n:0,desc:"its audience is not recorded in the registry"};
+const visOf=a=>VIS[str(a&&a.visibility)]||VIS_UNSET;
+function scanOf(C,org){ const s=C.scanned; if(!obj(s)||!count(s.read)||!count(s.noCheckout)) return null;
+  const pub=uniq(arr(s.noCheckoutPublic).filter(x=>str(x))), others=Math.max(0,s.noCheckout-pub.length), unnamed=org?Math.max(0,s.read-org.length):0;
+  return {read:s.read,noCheckout:s.noCheckout,pub,others,unnamed}; }
+/* the parties, one per system, artifact, repository or outside party, numbered near to far in the order the block holds them */
+function model(){ const C=CONS(); if(!C) return null;
+  const sha=obj(C.computed)?str(C.computed.sha):"", parties=[], gaps=[null,null,null,null];
+  if(!Array.isArray(C.inside)) gaps[0]=NOT_RECORDED;
+  else { const by=new Map(); C.inside.forEach(x=>{ if(!obj(x)) return; const id=str(x.slug)||str(x.element); if(!id) return; let p=by.get(id);
+    if(!p){ p={orbit:0,id:"sys:"+id,name:id,slug:str(x.slug)||null,planned:true,rels:[]}; by.set(id,p); parties.push(p); }
+    const planned=x.status==="planned"; if(!planned) p.planned=false; p.rels.push({words:str(x.rel),element:str(x.element),planned}); }); }
+  if(!("artifact" in C)||(C.artifact!==null&&!(obj(C.artifact)&&str(C.artifact.module)))) gaps[1]=NOT_RECORDED;
+  else if(C.artifact) { const a=C.artifact; parties.push({orbit:1,id:"artifact",name:[str(a.module),str(a.version)].filter(Boolean).join(" "),planned:false,a}); }
+  const org=Array.isArray(C.org)?C.org.filter(o=>obj(o)&&str(o.repo)):null, outside=Array.isArray(C.outside)?C.outside.filter(o=>obj(o)&&str(o.name)):null;
+  if(!org) gaps[2]=NOT_RECORDED;
+  else org.filter(o=>arr(o.found).some(obj)).forEach(o=>parties.push({orbit:2,id:"org:"+o.repo,name:o.repo,planned:false,o,found:arr(o.found).filter(obj),rels:[]}));
+  if(!outside) gaps[3]=NOT_RECORDED;
+  else outside.forEach(x=>{ const repo=x.kind==="softwareSystem"?str(x.repo):"";
+    /* a repository of the organization the C4 model names: on the organization's Orbit, dashed where no find stands for it */
+    if(repo){ let p=parties.find(q=>q.orbit===2&&q.name===repo);
+      if(!p){ p={orbit:2,id:"named:"+repo,name:repo,planned:true,named:true,seen:org?org.find(o=>o.repo===repo)||null:null,rels:[]}; parties.push(p); }
+      p.rels.push(str(x.rel)); return; }
+    const kind=x.kind==="person"?"person":"softwareSystem", id="ext:"+kind+":"+x.name; let p=parties.find(q=>q.id===id);
+    if(!p){ p={orbit:3,id,name:x.name,kind,planned:false,rels:[]}; parties.push(p); } p.rels.push(str(x.rel)); });
+  parties.sort((a,b)=>a.orbit-b.orbit); parties.forEach((p,i)=>{ p.n=i+1; p.key="reach:"+p.id; });
+  return {sha,parties,gaps,quiet:org?org.filter(o=>!arr(o.found).some(obj)).map(o=>o.repo):[],scan:scanOf(C,org),checkedAt:str(C.checkedAt),orgRead:!!org}; }
+
+/* ---------- words ---------- */
+function stateWord(p){ if(p.orbit===0) return p.planned?"planned":"built"; if(p.orbit===1) return p.a.unreleased?"unreleased":"released";
+  if(p.orbit===2) return p.named?"named in the C4 model":"found in code"; return "named in the C4 model"; }
+const stateBadge=p=>`<span class="badge state-badge${p.planned?" planned":""}">${E(stateWord(p))}</span>`;
+const locBadge=k=>{ const L=LOC[k]; return L?`<span class="badge locality-badge l${L.n}">${L.g} ${E(L.w)}</span>`:""; };
+/* the artifact's audience: a Tag, as a system's visibility is everywhere on the boards */
+const visTag=a=>{ const v=visOf(a); return `<span class="visibility-tag v${v.n}">${v.g} ${E(v.w)}</span>`; };
+const sideMark=p=>p.orbit===1?visTag(p.a):locBadge(p.orbit);
+function scanText(M){ const s=M.scan; if(!s) return NOT_RECORDED;
+  const names=[...s.pub.map(E),s.others?`${s.others} not named`:""].filter(Boolean).join(", ");
+  return `${s.read} read${s.unnamed?` (${s.unnamed} not named here)`:""}, ${s.noCheckout} with no checkout here${s.noCheckout&&names?`: ${names}`:""}`; }
+const readAt=M=>M.checkedAt?timeOf(M.checkedAt):"at a time not recorded";
+/* a find, in its form: a build file naming the artifact, an import of a public type, a class naming one as its supertype */
+function findHtml(f){ const where=code(`${str(f.file)}:${f.line}`);
+  if(f.how==="dependency") return `${code(str(f.text)||str(f.coordinates))} <small>a build file names its artifact · ${where}</small>`;
+  if(f.how==="import") return `${code(`import ${str(f.pkg)?str(f.pkg)+".":""}${str(f.type)}`)} <small>${where}${str(f.at)?` · at this stamp the type is declared in ${code(f.at)}`:""}</small>`;
+  if(f.how==="extends") return `${code(str(f.cls))} extends ${code(str(f.type))}${arr(f.overrides).length?`, overrides ${arr(f.overrides).map(x=>code(str(x))).join(", ")}`:""} <small>${where}</small>`;
+  return `${E(str(f.how)||"a find")} <small>${where}</small>`; }
+const RANK={extends:0,dependency:1,import:2};
+function inCode(M,p){ if(p.seen) return `no use found in its code at ${code(str(p.seen.sha))}, its default branch`;
+  if(M.scan&&M.scan.pub.includes(p.name)) return "its code not read: no checkout here"; return "its code not read"; }
+function lineOf(M,p){ const at=`at ${code(M.sha||"?")}`;
+  if(p.orbit===0) return {say:p.rels.map(r=>quote(r.words)).join("; "),where:`the C4 model ${at}: ${uniq(p.rels.map(r=>r.element)).map(code).join(", ")}`};
+  if(p.orbit===1) return {say:`${p.a.coordinates?code(p.a.coordinates):"no coordinates recorded"}${p.a.version?` · ${E(p.a.version)}`:""}`,where:`the build files and the registry ${at}`};
+  if(p.orbit===2&&!p.named){ const fs=p.found.slice().sort((a,b)=>(RANK[a.how]==null?3:RANK[a.how])-(RANK[b.how]==null?3:RANK[b.how])), shown=fs.slice(0,2);
+    return {say:shown.map(findHtml).join("<br>")+(fs.length>2?`<br><small>and ${fs.length-2} more</small>`:""),where:`${E(p.name)} at ${code(str(p.o.sha))}, its default branch`}; }
+  if(p.orbit===2) return {say:p.rels.map(quote).join("; "),where:`the C4 model ${at} · ${inCode(M,p)}`};
+  return {say:p.rels.map(quote).join("; "),where:`the C4 model ${at}: ${p.kind==="person"?"a person":"a software system"}`}; }
+function emptyText(M,k){ if(M.gaps[k]) return k===2?"The organization's repositories were not recorded.":`${ORBITS[k].head}: not recorded.`;
+  if(k!==2) return ORBITS[k].empty;
+  return M.scan&&M.scan.read?`No repository of the organization reaches it: ${scanText(M)}.`:`No repository of the organization was read here: ${scanText(M)}.`; }
+
+/* ---------- the Orbits, the list beside, the Legend ---------- */
+const CX=320, CY=318, RADII=[80,148,216,284], CHIP=15;
+function centreName(s){ if(s.length<=9) return s; const t=s.split("-").pop(); return t.length<=9?t:t.slice(0,8)+"…"; }
+function svgHtml(M){ let rings="",labels="",chips="",none=""; const slug=SLUG()||"this system";
+  RADII.forEach((r,k)=>{ rings+=`<path class="reach-orbit" d="M${CX-r} ${CY} A${r} ${r} 0 0 1 ${CX+r} ${CY}"/>`;
+    const mid=(r+(k?RADII[k-1]:34))/2, lx=k%2?CX+mid:CX-mid;
+    labels+=`<text class="reach-label" x="${lx}" y="${CY+18}" text-anchor="middle">${ORBITS[k].label.map((l,i)=>`<tspan x="${lx}" dy="${i?12:0}">${E(l)}</tspan>`).join("")}</text>`;
+    const on=M.parties.filter(p=>p.orbit===k), cap=Math.max(1,Math.floor(Math.PI*r/(2*CHIP+6))), two=on.length>cap;
+    on.forEach((p,j)=>{ const a=Math.PI*(1-(j+1)/(on.length+1)), rr=r+(two?(j%2?12:-12):0), x=(CX+rr*Math.cos(a)).toFixed(1), y=(CY-rr*Math.sin(a)).toFixed(1);
+      chips+=`<g class="entry-chip${p.planned?" planned":""}" data-sel-key="${E(p.key)}" tabindex="0" role="button" aria-label="${p.n}: ${E(p.name)}, ${E(stateWord(p))}"><title>${E(p.name)} · ${E(stateWord(p))}</title><circle cx="${x}" cy="${y}" r="${CHIP}"/><text x="${x}" y="${(Number(y)+4.5).toFixed(1)}" text-anchor="middle">${p.n}</text></g>`; });
+    if(!on.length) none+=`<text class="none-label" x="${CX}" y="${CY-r-5}" text-anchor="middle">${E(M.gaps[k]||ORBITS[k].none)}</text>`; });
+  return `<svg viewBox="0 0 640 372" role="group" aria-label="Who reaches ${E(slug)}, near to far"><title>Who reaches ${E(slug)}</title>${rings}${labels}<g class="centre-box"><title>${E(slug)}</title><circle cx="${CX}" cy="${CY-6}" r="30"/><text x="${CX}" y="${CY-2}" text-anchor="middle">${E(centreName(slug))}</text></g>${none}${chips}</svg>`; }
+function itemHtml(M,p){ const L=lineOf(M,p);
+  return `<li class="reach-item${p.planned?" planned":""}" data-sel-key="${E(p.key)}" tabindex="0" role="button" aria-pressed="false"><span class="entry-chip${p.planned?" planned":""}" aria-hidden="true">${p.n}</span><div class="reach-head"><b>${E(p.name)}</b>${stateBadge(p)}${sideMark(p)}</div>${L.say?`<p>${L.say}</p>`:""}<div class="reach-where">read in ${L.where}</div></li>`; }
+function listHtml(M){ return ORBITS.map((o,k)=>{ const on=M.parties.filter(p=>p.orbit===k);
+  let h=`<h3 class="reach-sub">${E(o.head)}</h3>`;
+  if(on.length) h+=`<ol class="reach-list" start="${on[0].n}">${on.map(p=>itemHtml(M,p)).join("")}</ol>`;
+  if(!on.length||M.gaps[k]) h+=`<p class="reach-none">${emptyText(M,k)}</p>`;
+  return h; }).join(""); }
+function basisHtml(M){ const s=M.scan;
+  return `<p class="reach-basis">Read at ${code(M.sha||"?")} from the C4 model and the build files. The organization's repositories: ${scanText(M)}${s&&s.read?`; each read at its own default branch, ${readAt(M)}, not at this stamp`:""}.${M.quiet.length?` No use found in ${M.quiet.map(E).join(", ")}.`:""}</p>`; }
+function legendHtml(M){ const P=M.parties, sp=[];
+  sp.push(`<span><i class="centre-key"></i>this system, at the centre</span>`);
+  sp.push(`<span><i class="orbit-key"></i>an Orbit per kind of party, near to far: this repository, its artifact, the organization, external</span>`);
+  if(P.some(p=>!p.planned)) sp.push(`<span><i class="chip-key"></i>a party, numbered as its line in the list</span>`);
+  if(P.some(p=>p.planned)) sp.push(`<span class="planned"><i class="chip-key planned"></i>dashed: planned, not built (a planned system, or a repository the C4 model names whose code shows no use yet)</span>`);
+  const words=uniq(P.map(stateWord)); if(words.length) sp.push(`<span>${words.map(w=>`<span class="badge state-badge${P.some(p=>p.planned&&stateWord(p)===w)&&!P.some(p=>!p.planned&&stateWord(p)===w)?" planned":""}">${E(w)}</span>`).join(" ")} each party's state, in words</span>`);
+  const locs=uniq(P.map(p=>p.orbit).filter(k=>LOC[k]).map(String)).sort(); if(locs.length) sp.push(`<span>${locs.map(k=>locBadge(Number(k))).join(" ")} locality, near to far: a neutral ramp</span>`);
+  const a=P.find(p=>p.orbit===1); if(a) sp.push(`<span>${visTag(a.a)} its artifact's audience, the registry's visibility: a neutral ramp</span>`);
+  if(M.gaps.some(Boolean)||ORBITS.some((o,k)=>!P.some(p=>p.orbit===k))) sp.push(`<span><i class="none-key">none</i>italic, muted: an Orbit with no party, or a part not recorded, said, never left blank</span>`);
+  return `<div class="legend">${sp.join("")}</div>`; }
+const LEDE="Who reaches this system, near to far. Click a numbered Chip or a line for how it reaches it and where that was read.";
+function draw(el){ const M=draws()?model():null; if(!M){ el.innerHTML=""; return; } wire(el); watchPanel(el);
+  el.innerHTML=`<p class="lede">${E(LEDE)}</p>${basisHtml(M)}<div class="reach-wrap"><div class="reach-orbits">${svgHtml(M)}</div><div class="reach-lines">${listHtml(M)}</div></div>${legendHtml(M)}`; }
+
+/* ---------- the inspector ---------- */
+function inspectKey(M,key){ const k=Array.isArray(key)?key.find(x=>typeof x==="string"&&x.startsWith("reach:")):key, p=M.parties.find(x=>x.key===k); if(!p) return "";
+  let h=`<div class="kicker">${E(ORBITS[p.orbit].head.toUpperCase())} · ${p.n}</div><div class="name">${E(p.name)}</div><div class="vis">${stateBadge(p)} ${sideMark(p)}</div><dl>`;
+  const c4=`the C4 model at ${code(M.sha||"?")}`;
+  if(p.orbit===0) h+=`<dt>Its relationships into this system, in the C4 model's words</dt><dd><ul class="reach-finds">${p.rels.map(r=>`<li>${quote(r.words)} <small>from ${code(r.element)}, ${r.planned?"planned":"built"}</small></li>`).join("")}</ul></dd><dt>In the registry</dt><dd>${p.slug?code(p.slug):"not a system of the registry"}</dd><dt>Read from</dt><dd>${c4}</dd>`;
+  else if(p.orbit===1){ const a=p.a, v=visOf(a); h+=`<dt>Coordinates</dt><dd>${a.coordinates?code(a.coordinates):NOT_RECORDED}</dd><dt>Version</dt><dd>${a.version?code(a.version):NOT_RECORDED} · ${a.unreleased?"not released yet":"released"}</dd><dt>Its audience</dt><dd>${visTag(a)} ${E(v.desc)}</dd><dt>Read from</dt><dd>the module's build files and the registry at ${code(M.sha||"?")}</dd>`; }
+  else if(p.orbit===2&&!p.named){ h+=`<dt>Where its code reaches this system</dt><dd><ul class="reach-finds">${p.found.map(f=>`<li>${findHtml(f)}</li>`).join("")}</ul></dd>`;
+    if(p.rels.length) h+=`<dt>Named in the C4 model too</dt><dd>${p.rels.map(quote).join("<br>")}</dd>`;
+    h+=`<dt>Read from</dt><dd>${E(p.name)} at ${code(str(p.o.sha))}, its default branch, read ${readAt(M)}; not at this board's stamp, ${code(M.sha||"?")}</dd>`; }
+  else if(p.orbit===2) h+=`<dt>The C4 model's words</dt><dd>${p.rels.map(quote).join("<br>")}</dd><dt>In its code</dt><dd>${inCode(M,p)}</dd><dt>Read from</dt><dd>${c4}</dd>`;
+  else h+=`<dt>Who it is</dt><dd>${p.kind==="person"?"a person":"a software system"} outside the organization</dd><dt>Its relationships into this system, in the C4 model's words</dt><dd>${p.rels.map(quote).join("<br>")}</dd><dt>Read from</dt><dd>${c4}</dd>`;
+  return h+"</dl>"; }
+
+/* ---------- its keys and the selection ---------- */
+const pick=e=>e&&e.target&&e.target.closest?e.target.closest("[data-sel-key]"):null;
+function wire(el){ if(el.__reachWired) return; el.__reachWired=true;
+  el.addEventListener("click",e=>{ const t=pick(e); if(t) selectKey(t.getAttribute("data-sel-key"),ID); });
+  el.addEventListener("keydown",e=>{ if(e.key!=="Enter"&&e.key!==" ") return; const t=pick(e); if(!t) return; e.preventDefault(); selectKey(t.getAttribute("data-sel-key"),ID); }); }
+/* the Tab shown again: its chosen entry back in the inspector (show() writes the Tab's default first) */
+let watched=false;
+function watchPanel(el){ if(watched||typeof MutationObserver!=="function") return; let p=el; while(p&&!(p.getAttribute&&p.getAttribute("role")==="tabpanel")) p=p.parentElement; if(!p) return; watched=true;
+  new MutationObserver(()=>{ if(!p.hidden&&SELECTION&&SELECTION.from===ID) reselect(); }).observe(p,{attributes:true,attributeFilter:["hidden"]}); }
+/* the selection key of a party, for any display to mark the same element: key(orbit kind, name) with kind "system" (a slug, or a C4
+   element where it has none), "artifact", "repository" (found in code, or named in the C4 model), "external" (a person or a software system,
+   by its name); null for any other */
+function keyOf(kind,name){ const M=draws()?model():null; if(!M) return null; const P=M.parties;
+  const p=kind==="system"?P.find(x=>x.orbit===0&&x.name===name):kind==="artifact"?P.find(x=>x.orbit===1):kind==="repository"?P.find(x=>x.orbit===2&&x.name===name):kind==="external"?P.find(x=>x.orbit===3&&x.name===name):null;
+  return p?p.key:null; }
+addDisplay({id:ID,host:HOST,draw,has:draws,
+  inspect:k=>{ const M=draws()?model():null; return M?inspectKey(M,k):""; },
+  /* the Tab's default text in the inspector, only where this display draws */
+  idle:draws()?"<p>Click a numbered Chip or a line for who it is, how it reaches this system and where that was read.</p>":"",
+  api:{key:keyOf,model,svgHtml,listHtml,basisHtml,legendHtml,inspectKey,stateWord,scanText}});
+})();
 /* slot s56 end */
 /* slot s57 begin */
+/* The figures read from the code (state.json figures, the form of a system or supersystem board; system/RULES.md §2): the Tiles Source, Types
+   (its StatBar the public share of the top-level types), Seams, ABI dump and, where the registry's paths cover test files, Tests, drawn before
+   the hand-written Tiles, of which only those the figures do not take over stay (Threads, Open issues, any other), in one strip; each figure's one
+   definition in the Legend under it. A Tile asks hook("figure-tile", its key, the figures) for what another slot adds to it, the Legend
+   hook("figure-legend", the figures). No figures, or none in their form: nothing drawn, and the hand-written Tiles stand as written. */
+(function(){
+"use strict";
+const ID="figures", HOST="slot-s57";
+const nat=v=>Number.isInteger(v)&&v>=0, obj=o=>!!o&&typeof o==="object"&&!Array.isArray(o), both=(o,a,b)=>obj(o)&&nat(o[a])&&nat(o[b]);
+const fmt=v=>Number(v).toLocaleString("en-US"), many=(n,one,more)=>`${fmt(n)} ${n===1?one:more}`, cd=s=>`<code>${dEsc(s)}</code>`;
+/* each figure kept only in its form: undefined, not drawn; null (the dump, the tests), recorded as absent */
+function figuresOf(F){ if(!obj(F)||Array.isArray(F.systems)) return null;
+  const x={sha:obj(F.computed)&&typeof F.computed.sha==="string"&&F.computed.sha?F.computed.sha:null,
+    source:both(F.source,"files","lines")?F.source:undefined, types:both(F.types,"public","internal")?F.types:undefined, seams:nat(F.seams)?F.seams:undefined,
+    dump:F.dump===null?null:obj(F.dump)&&nat(F.dump.lines)&&nat(F.dump.classes)&&nat(F.dump.members)?F.dump:undefined,
+    tests:F.tests===null?null:both(F.tests,"classes","tests")?F.tests:undefined};
+  return x.source||x.types||x.seams!==undefined||x.dump||x.tests?x:null; }
+const figures=()=>figuresOf(typeof STATE==="object"&&STATE?STATE.figures:null);
+/* the Tiles the figures draw; a hand-written Tile under one of their labels is taken over, any other kept */
+function tilesOf(x){ const t=[];
+  if(x.source) t.push({key:"source",label:"Source",value:many(x.source.files,"file","files"),sub:many(x.source.lines,"line","lines")});
+  if(x.types){ const all=x.types.public+x.types.internal, say=`${fmt(x.types.public)} of ${fmt(all)} top-level types public`;
+    t.push({key:"types",label:"Types",value:`${fmt(x.types.public)} public`,sub:`${fmt(x.types.internal)} internal`,more:all?`<div class="statbar" aria-hidden="true"><i style="width:${(100*x.types.public/all).toFixed(1)}%"></i></div><div class="statbar-label">${dEsc(say)}</div>`:""}); }
+  if(x.seams!==undefined) t.push({key:"seams",label:"Seams",value:fmt(x.seams),sub:"public interfaces · abstract or open classes"});
+  if(x.dump===null) t.push({key:"dump",label:"ABI dump",value:"none",sub:`<span class="gap-label">no ABI dump of this code</span>`});
+  else if(x.dump) t.push({key:"dump",label:"ABI dump",value:many(x.dump.lines,"line","lines"),sub:`${many(x.dump.classes,"class","classes")} · ${many(x.dump.members,"member","members")}`});
+  if(x.tests) t.push({key:"tests",label:"Tests",value:many(x.tests.classes,"class","classes"),sub:many(x.tests.tests,"test","tests")});
+  return t; }
+function within(e,box){ for(let p=e;p;p=p.parentNode){ if(p===box) return true; } return false; }
+const handSection=host=>[...document.querySelectorAll(".kpis")].find(s=>!within(s,host))||null;
+const labelOf=t=>{ const l=t.querySelector(".l"); return String(l?l.textContent:"").replace(/\s+/g," ").trim().toLowerCase(); };
+function legend(x,kept){
+  return [kept?`<span>the other Tiles written by hand</span>`:"",
+    x.source?`<span><b>Source</b> the Kotlin files of the main and test-fixture source sets, and their raw lines, blank lines included</span>`:"",
+    x.types?`<span><b>Types</b> the top-level classes, interfaces, objects, enums and annotation classes, public or internal</span>`:"",
+    x.seams!==undefined?`<span><b>Seams</b> the public top-level interfaces and abstract or open classes, none sealed: what a consumer may implement or subclass</span>`:"",
+    x.dump?`<span><b>ABI dump</b> the dump's raw lines, blank lines included, its classes and its members</span>`:"",
+    x.tests?`<span><b>Tests</b> the classes holding a <code>@Test</code> in a test source set, and their tests</span>`:"",
+    x.tests===null?`<span><b>Tests</b> <span class="gap-label">not counted from the code</span> the registry's paths cover no test file of it</span>`:"",
+    typeof hook==="function"?hook("figure-legend",x):""].join(""); }
+function draw(el){ const x=figures(); if(!x){ el.innerHTML=""; return; }
+  const tiles=tilesOf(x), take=tiles.map(t=>t.label.toLowerCase()), box=handSection(el), kept=box?[...box.querySelectorAll(".kpi-tile")].filter(t=>!take.includes(labelOf(t))):[];
+  const tile=t=>`<div class="kpi-tile" data-figure="${t.key}"><div class="l">${t.label}</div><div class="v">${t.value}</div><div class="s">${t.sub}</div>${t.more||""}${typeof hook==="function"?hook("figure-tile",t.key,x):""}</div>`;
+  el.innerHTML=`<p class="lede">Tiles read from the code at ${x.sha?cd(x.sha):"the stamped commit"} by the registry's paths; each figure is defined in the Legend under them.</p>`
+    +`<section class="kpis" aria-label="Key figures">${tiles.map(tile).join("")}${kept.map(t=>t.outerHTML).join("")}</section><div class="legend">${legend(x,kept.length>0)}</div>`;
+  if(box) box.hidden=true; }
+addDisplay({id:ID,host:HOST,draw,has:()=>!!figures(),api:{figuresOf,tilesOf}});
+})();
 /* slot s57 end */
 /* slot s58 begin */
+/* The figures' change since the previous stamp and their line over the recorded stamps (state.json figureStamps; system/RULES.md §2), added to
+   each Tile the figures draw (hook "figure-tile") and to their Legend (hook "figure-legend"). The stamps up to the one the figures were read at
+   (the last point at their commit); the change compares the figures with the point before it, each count the Tile states, the previous stamp
+   named; the line puts a point per stamp, oldest first and evenly spaced, the current one hollow, from zero at the foot: no axis, no
+   projection. No stamp history, or none at the figures' commit: nothing added. */
+(function(){
+"use strict";
+const nat=v=>Number.isInteger(v)&&v>=0, obj=o=>!!o&&typeof o==="object"&&!Array.isArray(o);
+const fmt=v=>Number(v).toLocaleString("en-US");
+/* each Tile's counts, in the words it states them, and the figure it shows large (the line's) */
+const COUNTS={source:[["files","file","files"],["lines","line","lines"]],types:[["public","public","public"],["internal","internal","internal"]],seams:[[null,"seam","seams"]],
+  dump:[["lines","line","lines"],["classes","class","classes"],["members","member","members"]],tests:[["classes","class","classes"],["tests","test","tests"]]};
+const LARGE={source:"files",types:"public",seams:null,dump:"lines",tests:"classes"};
+const val=(p,key,f)=>{ const o=p?p[key]:undefined; return f==null?o:obj(o)?o[f]:o===null?null:undefined; };
+/* the recorded stamps up to the figures' own, the figures standing for the last */
+function stampsTo(x){ const P=typeof STATE==="object"&&STATE&&Array.isArray(STATE.figureStamps)?STATE.figureStamps.filter(p=>obj(p)&&typeof p.sha==="string"&&p.sha):null;
+  if(!P||!x||!x.sha) return null; let i=-1; P.forEach((p,k)=>{ if(p.sha===x.sha) i=k; }); return i<0?null:P.slice(0,i+1); }
+const named=p=>`<code>${dEsc(p.sha)}</code>${typeof day==="function"&&p.date?` · ${day(p.date)}`:""}`;
+function change(key,x,prev){ const now=x[key], was=prev[key];
+  if(now===undefined||was===undefined) return "";
+  if(now===null&&was===null) return `<div class="change-label same">no change since ${named(prev)}</div>`;
+  if(was===null) return `<div class="change-label">new since ${named(prev)}</div>`;
+  if(now===null) return `<div class="change-label">gone since ${named(prev)}</div>`;
+  const d=COUNTS[key].map(([f,one,more])=>{ const a=val(x,key,f), b=val(prev,key,f); if(!nat(a)||!nat(b)) return null; const n=Math.abs(a-b); return a===b?"":`${a>b?"+":"−"}${fmt(n)} ${n===1?one:more}`; });
+  if(d.some(s=>s===null)) return "";
+  const said=d.filter(Boolean);
+  return said.length?`<div class="change-label">${said.join(" · ")} since ${named(prev)}</div>`:`<div class="change-label same">no change since ${named(prev)}</div>`; }
+const W=180, H=28, PAD=4;
+function line(key,x,P){ const vs=P.map((p,i)=>i===P.length-1?val(x,key,LARGE[key]):val(p,key,LARGE[key])), real=vs.filter(nat);
+  if(P.length<2||real.length<2||!nat(vs[vs.length-1])) return "";
+  const top=Math.max(...real), X=i=>PAD+(W-2*PAD)*i/(P.length-1), Y=v=>H-PAD-(H-2*PAD)*(top?v/top:0);
+  let d="", open=false; vs.forEach((v,i)=>{ if(!nat(v)){ open=false; return; } d+=open?` H${X(i).toFixed(1)} V${Y(v).toFixed(1)}`:`${d?" ":""}M${X(i).toFixed(1)} ${Y(v).toFixed(1)}`; open=true; });
+  const when=p=>{ const t=new Date(String(p.date||"")); return isNaN(t)?String(p.date||""):t.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}); };
+  const say=P.map((p,i)=>nat(vs[i])?`${p.sha} ${fmt(vs[i])}`:`${p.sha} none`).join(", ");
+  return `<svg class="figure-line" viewBox="0 0 ${W} ${H}" role="img" aria-label="${dEsc("at each recorded stamp: "+say)}" focusable="false"><path d="${d}"/>`
+    +P.map((p,i)=>nat(vs[i])?`<circle${i===P.length-1?' class="current-stamp"':""} cx="${X(i).toFixed(1)}" cy="${Y(vs[i]).toFixed(1)}" r="${i===P.length-1?3:2.2}"><title>${dEsc(`${p.sha} · ${when(p)}: ${fmt(vs[i])}`)}</title></circle>`:"").join("")+`</svg>`; }
+addHook("figure-tile",(key,x)=>{ if(!COUNTS[key]) return ""; const P=stampsTo(x); if(!P) return "";
+  if(P.length<2) return `<div class="change-label same">the first recorded stamp: nothing to compare</div>`;
+  return change(key,x,P[P.length-2])+line(key,x,P); });
+addHook("figure-legend",x=>{ const P=stampsTo(x); if(!P) return "";
+  if(P.length<2) return `<span><span class="change-label same">first recorded stamp</span>no earlier stamp recorded to compare with</span>`;
+  return `<span><span class="change-label">+n · −n</span>a figure's change since the previous recorded stamp, ${named(P[P.length-2])}</span>`
+    +`<span><svg class="figure-line figure-line-key" viewBox="0 0 30 12" aria-hidden="true" focusable="false"><path d="M3 9 H15 V4 H27"/><circle cx="3" cy="9" r="2"/><circle class="current-stamp" cx="27" cy="4" r="2.5"/></svg>the Tile's large figure at each of the ${fmt(P.length)} recorded stamps, oldest first and evenly spaced, the current one hollow; no axis: the foot is zero</span>`; });
+})();
 /* slot s58 end */
 addDisplayPlaces();
 

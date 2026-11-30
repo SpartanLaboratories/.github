@@ -120,6 +120,9 @@
 // passes and the rendered cases too.
 "use strict";
 const fs = require("fs"), path = require("path"), cp = require("child_process"), os = require("os");
+/* every node child a case spawns that ends abnormally (no exit code, an exit code past 255, a signal) is kept with its exit (verify/childexit.js),
+   printed under the group that spawned it and written into a part's result, so no group fails, or passes, with a child's end unrecorded */
+const CHILD = require(path.join(__dirname, "childexit.js")); CHILD.install(cp);
 const { recordFile, sha, norm } = require(path.join(__dirname, "..", "system", "scripts", "deviation.js"));
 const SKILL = path.resolve(__dirname, "..");
 const USAGE = "usage: node verify/verify-templates.js [--root <repo>] [--out <dir>] [--history-repo <clone of SpartanLaboratories/.github>] [--browser] [--keep] [--part <k>/<n>] [--parts <dir>]";
@@ -283,11 +286,14 @@ const needsBrowser = c => !BROWSER && (/^(no Chrome or Edge|skipped: no browser)
 let notRunTotal = 0, domSkipsSeen = 0;
 /* the groups that failed, by name, for a part's result */
 const FAILED_GROUPS = [];
+/* the node children that ended abnormally while the run went on, each with the group it was reported under, for a part's result */
+const CHILD_ENDS = [];
 const report = (what, cases) => { const skip = cases.filter(needsBrowser), run = cases.filter(c => !needsBrowser(c)), bad = run.filter(c => !c[1]);
   const doms = domSkips - domSkipsSeen; domSkipsSeen = domSkips; notRunTotal += skip.length;
   const nr = !BROWSER && (skip.length || doms) ? ` · not run without a browser: ${skip.length} case${skip.length === 1 ? "" : "s"}${doms ? `, ${doms} rendering${doms === 1 ? "" : "s"}` : ""}` : "";
   console.log(`${bad.length ? "FAILED  " : "checked "} ${what}: ${run.length - bad.length}/${run.length} cases${nr}`);
-  bad.forEach(c => console.log(`  ${c[0]}: ${c[2]}`)); if (bad.length) { linkFailures++; FAILED_GROUPS.push(what); } };
+  bad.forEach(c => console.log(`  ${c[0]}: ${c[2]}`)); if (bad.length) { linkFailures++; FAILED_GROUPS.push(what); }
+  CHILD.take().forEach(e => { CHILD_ENDS.push({ group: what, child: e }); console.log(`  note: a child ended abnormally in this group: ${e}`); }); };
 
 if (runs()) targets.filter(t => t.block === "plan").forEach(t => {
   const tpl = fs.readFileSync(t.path, "utf8"), oldSub = tpl.replace("const ISSUE_BOARDS=", "const SUB_BOARDS="), none = tpl.replace("const ISSUE_BOARDS=", "const ISSUE_BOARDS_OFF=");
@@ -1080,7 +1086,9 @@ if (runs()) { const fc = [], sc = path.join(out, "footer"); fs.rmSync(sc, { recu
   const ftext = html => (inner(html, "<footer[^>]*>", "footer") || "").replace(/<!--[\s\S]*?-->/g, "").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/\s+/g, " ").trim();
   const MD = "Code and the Markdown beside this board are authoritative on any conflict.", CODE = "Code is authoritative on any conflict.", COLS = "Columns 1 to 3 are written once; column 4 records every difference.";
   const put = (name, html) => { const f = path.join(sc, name); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, html); return f; };
-  const checkFails = f => { const r = cp.spawnSync(process.execPath, [checker, f, "--out", sc], { encoding: "utf8" }); return [r.status === 1 && /FOOTER NOT IN ITS FORM/.test(r.stdout || ""), notRun(r) ? NEEDS_BROWSER : (r.stdout || "").split(/\r?\n/).filter(l => /footer|FAIL/.test(l)).join(" | ")]; };
+  /* [failed as it should, detail]: the detail keeps the child's exit whenever it did not fail as it should, so a silent end is never "no failure" */
+  const checkFails = f => { const r = cp.spawnSync(process.execPath, [checker, f, "--out", sc], { encoding: "utf8" }), ok = r.status === 1 && /FOOTER NOT IN ITS FORM/.test(r.stdout || "");
+    return [ok, notRun(r) ? NEEDS_BROWSER : CHILD.withExit((r.stdout || "").split(/\r?\n/).filter(l => /footer|FAIL/.test(l)).join(" | ") || (ok ? "" : "no failure"), r, ok)]; };
   const ptpl = tp("plan/template/dashboard.html");
   if (ptpl) { const tpl = fs.readFileSync(ptpl, "utf8");
     [["an issue board", J("plan/examples/38-handshake-empty-name/plan.json")], ["a tracking board", J("verify/fixtures/tracking.plan.json")], ["a sub-issue board", J("verify/fixtures/sub-issue.plan.json")]].forEach(([what, d], i) => {
@@ -2455,7 +2463,7 @@ catch (e) { report("a foundation on the fast path cases", [["the cases run to th
    time, the stage made current unstamped, the step unmoved, the refusals; the fixes' sub-step closed by the run's report after the wait; the
    template's Pill and finish chip, run in a vm with no browser.
    Each runs on its own too. */
-[["./cases-design-tab-defects.js", "the Design tab's defects"], ["./cases-design-tab-proposals.js", "the Design tab's approved proposals"], ["./cases-option-d.js", "a tracking plan lands, then files"], ["./cases-fill.js", "a fill merges onto the latest board"], ["./cases-work-levels.js", "a board keeps no work level"], ["./cases-archived-colours.js", "an archived system holds no colour"], ["./cases-quality-review.js", "a qa pass is named Quality Review N"], ["./cases-board-wording.js", "the board's names and classes"], ["./cases-code-label.js", "the code label and an option's signature"], ["./cases-file-tree.js", "a step's files nested by their folders"], ["./cases-gap-marks.js", "the Gap cell's marks"], ["./cases-halt-questions.js", "the questions a halt puts to you"], ["./cases-halt-fix-step.js", "a halt during a fix step named by its route alone"], ["./cases-internal-names.js", "the internal-names list read by the finding tool, and namerefs.js's finds on it"], ["./cases-findings-line.js", "a Quality Review's findings line and the run's step names"], ["./cases-check-labels.js", "a Quality Review's checks by their labels"], ["./cases-wip-stages.js", "the stage view, the plain system and the carried entries"], ["./cases-nested-steps.js", "a stage's nested steps: the table, step-complete, the records, the numbers and marks"], ["./cases-termrefs.js", "the element names, read from the glossary and warned on"], ["./cases-nothing-published.js", "release.nothingPublished: the checks and the version Badge"], ["./cases-halt-tasks.js", "a halt's Document tasks and the unread facts"], ["./cases-task-times.js", "a Document task's times corrected by a fill"], ["./cases-researched-nothing.js", "a researched with nothing to research, a small fix's line and the defects that came with them"], ["./cases-plan-stages.js", "the plan stages on the issue board: plan-stage, late-update, the WIP Panel and the step Panel"], ["./cases-arch-stages.js", "the architecture stages on the tracking board: plan-stage, late-update, the sign-off, the phase Card and the step Panel"], ["./cases-verdicts.js", "the verdicts at plan acceptance: facts.verdicts on the fast path"], ["./cases-late-implementation.js", "the wait rule, the late update of an implementation stage and a fix pass the user finished"]].forEach(([file, what0]) => {
+[["./cases-design-tab-defects.js", "the Design tab's defects"], ["./cases-design-tab-proposals.js", "the Design tab's approved proposals"], ["./cases-option-d.js", "a tracking plan lands, then files"], ["./cases-fill.js", "a fill merges onto the latest board"], ["./cases-work-levels.js", "a board keeps no work level"], ["./cases-archived-colours.js", "an archived system holds no colour"], ["./cases-quality-review.js", "a qa pass is named Quality Review N"], ["./cases-board-wording.js", "the board's names and classes"], ["./cases-code-label.js", "the code label and an option's signature"], ["./cases-file-tree.js", "a step's files nested by their folders"], ["./cases-gap-marks.js", "the Gap cell's marks"], ["./cases-halt-questions.js", "the questions a halt puts to you"], ["./cases-halt-fix-step.js", "a halt during a fix step named by its route alone"], ["./cases-internal-names.js", "the internal-names list read by the finding tool, and namerefs.js's finds on it"], ["./cases-findings-line.js", "a Quality Review's findings line and the run's step names"], ["./cases-check-labels.js", "a Quality Review's checks by their labels"], ["./cases-wip-stages.js", "the stage view, the plain system and the carried entries"], ["./cases-nested-steps.js", "a stage's nested steps: the table, step-complete, the records, the numbers and marks"], ["./cases-termrefs.js", "the element names, read from the glossary and warned on"], ["./cases-nothing-published.js", "release.nothingPublished: the checks and the version Badge"], ["./cases-halt-tasks.js", "a halt's Document tasks and the unread facts"], ["./cases-task-times.js", "a Document task's times corrected by a fill"], ["./cases-researched-nothing.js", "a researched with nothing to research, a small fix's line and the defects that came with them"], ["./cases-plan-stages.js", "the plan stages on the issue board: plan-stage, late-update, the WIP Panel and the step Panel"], ["./cases-arch-stages.js", "the architecture stages on the tracking board: plan-stage, late-update, the sign-off, the phase Card and the step Panel"], ["./cases-verdicts.js", "the verdicts at plan acceptance: facts.verdicts on the fast path"], ["./cases-late-implementation.js", "the wait rule, the late update of an implementation stage and a fix pass the user finished"], ["./cases-childexit.js", "a child's exit kept wherever it did not answer as a case expects"]].forEach(([file, what0]) => {
   if (!runs()) return;
   try { require(file)({ sk, out, targets, dumpDom, inner, chrome, checker, embedJs, checkJs, node, stub, withData, historyRepo, NEEDS_BROWSER, notRun }).forEach(([what, cases]) => report(what, cases)); }
   catch (e) { report(`${what0} cases`, [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); } });
@@ -2541,11 +2549,12 @@ if (PART) {
   const fp = fingerprint(), pass = !failures && !devFailures && !linkFailures && fp === FP_START, s = Math.round((Date.now() - T0) / 1000);
   const res = { part: `${PART.k}/${PART.n}`, k: PART.k, n: PART.n, sections: SECTION, ran: Array.from({ length: SECTION }, (x, i) => i).filter(i => i % PART.n === PART.k - 1).length,
     fingerprint: FP_START, pass, failed: FAILED_GROUPS.concat(devFailures ? [`deviation.js on ${devFailures} template(s)`] : [], fp !== FP_START ? ["the skill's files changed while the part ran"] : []),
-    notRun: notRunTotal, renderingsNotRun: domSkips, seconds: s, node: process.version, finished: new Date().toISOString() };
+    notRun: notRunTotal, renderingsNotRun: domSkips, childEnds: CHILD_ENDS.concat(CHILD.take().map(e => ({ group: null, child: e }))), seconds: s, node: process.version, finished: new Date().toISOString() };
   fs.mkdirSync(PARTS, { recursive: true });
   const file = path.join(PARTS, `part-${PART.k}of${PART.n}.json`), tmp = `${file}.${process.pid}.tmp`;
   fs.writeFileSync(tmp, JSON.stringify(res, null, 2) + "\n"); fs.renameSync(tmp, file);
   console.log(`\npart ${res.part}: ${res.ran} of ${SECTION} sections, ${pass ? "passed" : "FAILED (" + (res.failed.join("; ") || "a group above") + ")"}, ${s} s; result in ${file}`);
+  if (res.childEnds.length) console.log(`  ${res.childEnds.length} child process${res.childEnds.length === 1 ? "" : "es"} ended abnormally in this part (kept in its result): ${res.childEnds.map(e => e.child).join(" | ")}`);
   console.log(pass ? `record once every part has passed: node verify/verify-templates.js --parts ${PARTS}${root ? ` --root ${root}` : ""}` : "run this part again once its cause is fixed; the other parts' results stand while the files are unchanged");
   process.exit(pass ? 0 : 1);
 }

@@ -19,6 +19,7 @@
 // Each group returns [title, cases], a case [name, ok, detail].
 "use strict";
 const fs = require("fs"), path = require("path"), cp = require("child_process"), os = require("os");
+const CHILD = require("./childexit.js");
 
 module.exports = function casesPrivateNames(X) {
   const { sk, out } = X, targets = X.targets || [];
@@ -228,9 +229,10 @@ module.exports = function casesPrivateNames(X) {
     c.push(["fill.js refuses a field that names one bare: exit 2, nothing written", f1.status === 2 && /PRIVATE REPOSITORY: the fields .*\(acme\/hidden-ledger\).*impact\.summary/.test(s1.error || "") && files(B) === f0, js([f1.status, s1.error])]);
     const p2 = flight(); p2.issueTitle = "Rehearse in hidden-ledger"; p2.wip.detail = "Rehearsed in hidden-ledger.";
     const B2 = lay(p2, true), r2 = run(CHECK, [B2.dir]);
-    c.push(["check.js fails a board whose detail and issue title name one bare, each by where it stands", r2.status === 1 && fails(r2).some(l => /PRIVATE REPOSITORY: plan\.json .*\(acme\/hidden-ledger\)/.test(l) && /issueTitle/.test(l) && /wip\.detail/.test(l)), fails(r2).join(" | ")]);
-    const before2 = files(B2), e2 = run(EMBED, [B2.dir]);
-    c.push(["embed.js refuses it, the detail named, nothing written", e2.status === 1 && /PRIVATE REPOSITORY: .*wip\.detail/.test(e2.stderr) && files(B2) === before2, (e2.stdout + e2.stderr).slice(-300)]);
+    const ok2 = r2.status === 1 && fails(r2).some(l => /PRIVATE REPOSITORY: plan\.json .*\(acme\/hidden-ledger\)/.test(l) && /issueTitle/.test(l) && /wip\.detail/.test(l));
+    c.push(["check.js fails a board whose detail and issue title name one bare, each by where it stands", ok2, CHILD.withExit(fails(r2).join(" | "), r2, ok2)]);
+    const before2 = files(B2), e2 = run(EMBED, [B2.dir]), oke2 = e2.status === 1 && /PRIVATE REPOSITORY: .*wip\.detail/.test(e2.stderr) && files(B2) === before2;
+    c.push(["embed.js refuses it, the detail named, nothing written", oke2, CHILD.withExit((e2.stdout + e2.stderr).slice(-300), e2, oke2)]);
     const p3 = flight(); p3.issueTitle = "Rehearse in hidden-ledger"; const B3 = lay(p3), q3 = P(B3);
     c.push(["embed.js elides a quoted title that names one bare", q3.issueTitle === "Rehearse in …", q3.issueTitle]);
     /* the repository work board */
@@ -248,8 +250,9 @@ module.exports = function casesPrivateNames(X) {
     const page = (extra) => { const f = path.join(sc, `sb-${++n}`, "index.html"); wr(f, rd(tp("system/template/system.html")).replace("<footer>", `<p>${extra}</p>
 <footer>`)); return f; };
     const b1 = run(CB, [page("Its history was rehearsed in hidden-ledger."), "--auto", "--no-browser"]), b2 = run(CB, [page("A well-known, read-only cache."), "--auto", "--no-browser"]);
-    c.push(["check-board.js fails a state board whose hand-written text names one bare", b1.status === 1 && /CHECK PRIVATE REPOSITORY: the board names a private repository \(acme\/hidden-ledger\)/.test(b1.stdout), b1.stdout.split(/\r?\n/).filter(l => /FAIL|PRIVATE/.test(l)).join(" | ")]);
-    c.push(["…and finds nothing in hyphenated words that name no private repository", !/PRIVATE REPOSITORY/.test(b2.stdout), b2.stdout.split(/\r?\n/).filter(l => /PRIVATE/.test(l)).join(" | ")]);
+    const okb1 = b1.status === 1 && /CHECK PRIVATE REPOSITORY: the board names a private repository \(acme\/hidden-ledger\)/.test(b1.stdout), okb2 = b2.status !== null && /PASS \(no browser\)|FAIL/.test(b2.stdout || "") && !/PRIVATE REPOSITORY/.test(b2.stdout);
+    c.push(["check-board.js fails a state board whose hand-written text names one bare", okb1, CHILD.withExit(String(b1.stdout || "").split(/\r?\n/).filter(l => /FAIL|PRIVATE/.test(l)).join(" | "), b1, okb1)]);
+    c.push(["…and finds nothing in hyphenated words that name no private repository (it answered, and named none)", okb2, CHILD.withExit(String(b2.stdout || "").split(/\r?\n/).filter(l => /PRIVATE/.test(l)).join(" | "), b2, okb2)]);
   });
 
   return groups;

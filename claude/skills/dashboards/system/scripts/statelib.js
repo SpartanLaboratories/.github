@@ -236,6 +236,8 @@ function stateProblems(s) {
   /* the display build's shape checks (verify/slots.json) */
   try {
   /* slot s80 begin */
+  /* the public surface (surfacelib.js surfaceProblems()): absent, or in its form; only apply-state.js writes it, so a malformed one fails */
+  if (s.surface !== undefined) module.exports.surfaceProblems(s.surface).forEach(x => p.push(x));
   /* slot s80 end */
   } catch (e) { p.push(`a check of the board's displays could not run: ${e.message}`); }
   return p;
@@ -320,5 +322,20 @@ function codeStatus(reg, root, sha) {
 module.exports = { registryRoot, codePresence, codeStatus, stateText, norm, blockText, embedInto, findRegistry, isAncestor, inline, editRegistryText, dslElements, dslProblems, setPlannedTag, restampDsl, stateProblems, stateVsRegistry, partRefs };
 /* the display build's helpers (verify/slots.json) */
 /* slot s81 begin */
+/* the public surface's form, and the registry's reference site (system/RULES.md §7): read lazily, so statelib.js and surfacelib.js load in
+   either order */
+Object.assign(module.exports, {
+  surfaceProblems: v => require("./surfacelib.js").surfaceProblems(v),
+  /* referenceSite: absent or null (no link), else an absolute https URL ending in "/"; the reason it is not, or null */
+  referenceSiteProblem: v => {
+    if (v === undefined || v === null) return null;
+    if (typeof v !== "string" || !/^https:\/\/[^\s"'<>]+\/$/.test(v)) return `${JSON.stringify(v)} is not an absolute https:// URL ending in "/"`;
+    try { const u = new URL(v); if (u.protocol !== "https:" || !u.hostname || u.search || u.hash || u.username || u.password) return `${JSON.stringify(v)} is not an absolute https:// URL ending in "/" (no query, fragment or credentials)`; } catch (e) { return `${JSON.stringify(v)} is not a URL`; }
+    return null;
+  },
+  /* the site root a board links to: its system's own, else the nearest ancestor's, else the repository's entry's; null for none (the one
+     definition, surfacelib.js siteOf(), which writes surface.referenceSite) */
+  referenceSiteOf: (reg, slug) => require("./surfacelib.js").siteOf(reg, slug),
+});
 /* slot s81 end */
 

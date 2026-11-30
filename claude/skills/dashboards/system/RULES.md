@@ -24,7 +24,7 @@ docs/dashboards/
 │   └── workspace.dsl
 ├── <system-slug>/
 │   ├── index.html             the system board
-│   ├── state.json             the board's stamp: as-is commit, version, last amendment (§2)
+│   ├── state.json             the board's stamp: as-is commit, version, last amendment; its surface, reach and figures (§2)
 │   └── workspace.dsl          the system's C4 model, embedded verbatim in index.html
 └── _template/                 optional: the repository's own copies of the templates below
 ```
@@ -41,6 +41,7 @@ This set ships, under `skills/dashboards/system/`:
 | `scripts/embed.js` | Embeds `workspace.dsl` (block `dsl`), `systems.json` (block `systems`) or `state.json` (block `state`) verbatim into a board; `--check` verifies. |
 | `scripts/apply-state.js` | The data-only path of a state board (§10): restamps the boards a branch touches, marks parts built or planned in the DSL and the registry, re-embeds, checks without a browser; the presenter runs it in its `state-boards` mode. |
 | `scripts/statelib.js` | The state, DSL and registry reading and editing `apply-state.js` writes through and `check-board.js` checks with (not a command). |
+| `scripts/surfacelib.js`, `scripts/consumerslib.js`, `scripts/figureslib.js`, `scripts/dumplib.js` | What `apply-state.js` reads at a stamp for a board's state (§2, §10; not commands): the public surface (`surface`), who reaches a system (`consumers`), the figures and their stamp history (`figures`, `figureStamps`), each read with git; `dumplib.js` reads a module's ABI dump for the surface, the figures and an issue board's dump change. `check-board.js` checks each block's form. |
 | `scripts/check-board.js` | The browser checker for **every** board, state and work boards alike (§9); it warns on an internal name a board carries (R-1185 (4. Facts) [1185-T23], `namerefs.js`); `--auto` checks only what a board adds to its template; `--auto --no-browser` runs every check that needs no browser and names the pass it defers. |
 | `scripts/deviation.js` | How far a board deviates from its template (used by `--auto`; not a command). |
 | `scripts/features.js` | The per-board feature probes: one detector per template feature, its skill step and the board types it fits (R-1189 (8. Checks) [1189-T5], "Features"; not a command). |
@@ -100,11 +101,88 @@ facts.
    of the board above Context names no issue, R-1186 (5. Context, roadmap, work) [1186-T5]): the presenter writes those facts here and never in the HTML. `asIs` is the commit the board shows (§10); the date
    is a date, or a UTC time the board shows in the viewer's zone. `lastAmended.title` is the issue's title, quoted verbatim (its slug while
    none is given), the link to its issue board (R-1186 (5. Context, roadmap, work) [1186-T6]).
-   `written.sha` is the commit at which the presenter last wrote the board's prose and figures (the function sentence, the KPI Tiles,
-   the Panels, the Guarantees, the Context); the presenter sets it to `asIs.sha` whenever it writes them, and while the two differ the
+   `written.sha` is the commit at which the presenter last wrote the board's prose and figures (the function sentence, the KPI Tiles
+   written by hand, the Panels, the Guarantees, the Context); the presenter sets it to `asIs.sha` whenever it writes them, and while the two differ the
    header shows "written at <sha>", so a restamp never claims prose nobody read again. The state agrees with the board's registry entry
    (§7) on `asIs`, the last amendment's issue and, on a system board, the version; `check-board.js` fails a difference. A supersystem or
    repository state board keeps the same file, its version `null`.
+
+   Beside the stamp, the display build's wave S adds four blocks, each written by `apply-state.js` at the stamp (§10) and never by hand;
+   a board stamped before them holds none until its next stamp, and every text in them is cut of a private repository's name before it is
+   written (R-1195 (1. Files) [1195-T14], "Private repositories").
+
+   **The public surface** (`surface`): on a board that draws a system with a published or unreleased artifact (its registry entry's, or
+   an ancestor's, `published` version or `unreleased: true`, §7), every public top-level declaration of those systems at the stamped
+   commit. `computed` names the commit it was read at and that it was read with git; `modules` each module that holds one (its
+   explicit-API mode, its version, its ABI dump's raw lines, blank lines included, classes and members, or `null` with no dump); `types`
+   every declaration, its functions and properties among them, the kind telling them apart, each with its system (the registry's longest
+   matching path), its source set, its kind, modifiers, file and line, its page in the generated reference relative to the site root
+   (Dokka's HTML layout: the module's project, the package, the name with each capital written "-" and its lower case, a classifier's
+   `index.html` in its folder, a function's or property's `.html`; none where the package or the project is not known), its tier and
+   where it was read, its supertypes, and what the dump says of it; `functions` the top-level functions and properties again, each with
+   its place and whether the dump holds it; `referenceSite` the site root the board links to (§7); `taken` the seams of systems the board
+   does not draw (public interfaces, abstract or open classes, not sealed) that a member of its systems takes, each with those members and
+   its own tier. **A tier is only what the code marks**, never defaulted (R-131 (Stability tiers) [131-T3]), and `tierFrom` says where it was read:
+   the KDoc's tier sentence (`sentence`: a bold "Stable Core", "Supported Extension" or "Experimental", with a qualifier in brackets,
+   quoted verbatim to the end of its paragraph, with its line), else `@SupportedExtension` (`supported-extension`), else an opt-in marker
+   the repository declares with `@RequiresOptIn` on the declaration (`opt-in`, "Experimental"), else a subclass gate,
+   `@SubclassOptInRequired` (`subclass-gate`, "Experimental (subclass)" on a class, "(implement)" on an interface), each with the line of
+   the annotation that marks it and no sentence quoted; a marker's own KDoc, which defines its tier, is no tier of the marker's; with
+   none, the tier and `tierFrom` are `null`, which the board reads "? not marked". A declaration with no visibility modifier is public,
+   as Kotlin has it, and Kotlin source is read so that a backticked name is one name, its braces, parentheses and quotes starting
+   nothing. Where the module keeps an ABI dump, the dump says whether a declaration is in it, its nested classes and members, the classes
+   that name it as a supertype and the members of other classes that take it or return it; where no dump covers a declaration (a module
+   with no dump, a test fixture), its implementations and the members that take it are read from the source and marked so, and `inDump`
+   is `null` ("not checked"), or `false` for a test fixture, which the dump never covers. **A surface that could not be read** is written
+   in its error form, `computed: {sha, from: null, error}` with nothing else recorded, the reason as a board may say it (no path, no git
+   output), and the board draws it as "not recorded". A board that draws no such system, or no public declaration, holds no `surface`.
+
+   **Who reaches the system** (`consumers`), on a system board and a supersystem board: `computed` (`sha`, the stamped commit; `from`,
+   what was read: "git", or "git and the sibling checkouts"), `checkedAt` (when the organization's checkouts were read, their own time
+   base, said on the board beside the stamp), `inside` (the systems of this repository with a relationship into it in the C4 model, each
+   `{slug, element, status, rel}`: the registry's slug or null, the DSL element, built or planned, the relationship's words quoted),
+   `artifact` (its module's published artifact, `{module, coordinates, version, unreleased, visibility}`, or null where the module
+   publishes nothing), `org` (each checkout of the organization's repositories on this machine, `{repo, sha, found}`, read at its own
+   default branch; `found` the places it reaches the system: a build file naming the artifact's coordinates, an import of one of its
+   public types, a class or object naming one as its supertype with the members it overrides), `outside` (the persons and software
+   systems outside the repository with a relationship into it in the C4 model, `{kind, name, rel}`, and `repo`, its name, on a software
+   system that is one of the organization's public repositories: an outside party still, drawn on the organization's Orbit, dashed, where
+   no find stands for it) and `scanned` (`{read, noCheckout, noCheckoutPublic}`: how many of the organization's repositories were read
+   and how many have no checkout on this machine, a private one counted in both and never named, the public ones with no checkout by
+   name). A private repository is never named in it. Where it could not be read it is left out, and the board says the reach was not
+   recorded. The repository state board, which embeds only its own state, records the **repository form** of the same block:
+   `computed`, `checkedAt`, `scanned`, and `systems`, one row per system of the registry whose module publishes an artifact, `{slug,
+   org, repos, inside, outside}`: how many repositories reach it (a private one counted), the public ones by name, and how many entries
+   its own board's `inside` and `outside` hold. The two forms are told apart by the `systems` list.
+
+   **The figures** (`figures`), on a system or supersystem board, read with git at the stamped commit for the systems the board draws:
+   on a system board, the system and the entries under it drawn on its board; on a supersystem board, itself and every entry under it.
+   Each file goes to its system by the registry's longest matching path. Each figure has one definition, and the board's Legend says it:
+   `source` counts the Kotlin files of the main and test-fixture source sets and their raw lines, blank lines included; `types` counts the
+   top-level types (classes, interfaces, objects, enums and annotation classes, but not a typealias), each `public` (no visibility
+   modifier, as Kotlin has it, or `public`) or `internal` (`internal` or `private`), the public share public over the two together;
+   `seams` counts the public top-level interfaces and abstract or open classes, none sealed and none in a test-fixture set: what a
+   consumer may implement or subclass; `dump` is the ABI dump of each module holding that source, its raw lines, blank lines included, its
+   classes and its members, summed over the modules, `null` with no dump; `tests` is `{classes, tests}`, the `@Test` annotations of the
+   Kotlin files in a test source set (`test`, or a set named `…Test`) and the top-level classes that hold one, filled only where the
+   registry's paths cover such files and `null` where they cover none. `computed` names the commit the figures were read at, and says
+   they were read with git. Source and tests are read as the public surface reads Kotlin, so the public types and the seams agree with
+   the surface. A board whose systems hold no Kotlin source or test file holds no `figures` and keeps its hand-written Tiles. The figures
+   hold no path and no name. The repository state board holds the other form of `figures`, each system it draws side by side:
+   `{computed, systems: [{slug, source, types, seams, dump, tests}]}`, each system that holds Kotlin listed once, in the registry's order,
+   with its own five figures as defined above, its dump over the modules that hold its own source and its tests `null` where its own
+   paths cover no test file. The two forms keep one block name and are told apart by the `systems` list; a system or supersystem board
+   never holds the repository form, nor the repository state board the other.
+
+   **The stamp history** (`figureStamps`, apart from the figures, on a system or supersystem board only) is a list of points, one per
+   recorded stamp, oldest first, every one kept: each gives the stamp's commit and date and all five figures read at it, `{sha, date,
+   source, types, seams, dump, tests}`. `apply-state.js` builds it at the stamp from the `state.json` that HEAD commits (the last stamp
+   recorded), never from a stamp written since and not committed, so the same request twice writes the same history. It adds this stamp's
+   point last and replaces a point already at this commit; at the Document step's state boards it also replaces a committed stamp of this
+   same branch (a rebuild after a sync). When figures were recorded before and no history was, the history starts with a point at their
+   own stamp; when no figures are read at a stamp, the history stays as recorded, with no point for that stamp. The board draws the change
+   since the previous stamp, and the line over the stamps, only from the points up to the one at the figures' own commit, the figures
+   standing for that point; a history with no point at the figures' commit draws nothing (§9 warns that it is behind).
 
 **Planned parts** are drawn from the data, never from a hand-written mark, so the data-only path (§10) can mark one built:
 
@@ -159,6 +237,24 @@ live indicator**: it shows the code at a named commit and has no run to follow (
 
 **Order on the board:** function first (the Tabs), then the Guarantees Panel, then Context.
 
+**The KPI Tiles** (the display build's wave S). Above the Tabs, a system or supersystem board shows its KPI Tiles: counted facts, each
+with its basis in its sub-line. Where the board's `state.json` holds its `figures` (§2), the renderer draws the Tiles those figures give,
+in one strip and in this order: **Source** (the files, their lines under), **Types** (the public top-level types, the internal ones
+under, and a neutral StatBar of the public share with its words inside the Tile), **Seams**, **ABI dump** (its lines, its classes and
+members under; "none", said as a gap, where the code keeps no dump) and **Tests** (the test classes, their tests under), the last only
+where the registry's paths cover test files: with tests not counted there is no Tests Tile. Only a hand-written Tile under one of those
+labels is taken over and hidden; every other hand-written Tile (Threads, Open issues, Contracts, any of the board's own) stays, after them
+in the same strip. A one-line lede over the strip names the commit the figures were read at, and one Legend under the strip gives each
+figure's one definition, in the words of §2, says where the other Tiles are written by hand, and, where the registry's paths cover no
+test file, that the tests are not counted from the code. A board with no `figures`, or figures in no form, keeps its hand-written Tiles
+as they stand. Nothing on the Tiles takes a status colour.
+
+**The change since the previous stamp and the line over the stamps** (the display build's wave S). Each Tile the figures draw also
+carries its change since the previous recorded stamp and a line over the recorded stamps (§2, "The stamp history"): the change states
+each count the Tile states ("+1 file · +90 lines since <sha> · <date>", "no change since <sha>", "new since", "gone since"; on the first
+recorded stamp "nothing to compare"); the line puts a point per recorded stamp, oldest first and evenly spaced, the current one hollow,
+the Tile's large figure from zero at the foot, with no axis and no projection; the Legend under the strip keys both.
+
 **Core Tabs.** Every board carries six — Structure, C4 model, Threads, Decision path, Sequence,
 Lifecycles — each adapted to the board's level and named for what it shows (the example's
 Decision path is its "Datagram path"). Repository and supersystem boards put a **Systems** Tab
@@ -166,7 +262,11 @@ first and adapt the six (the Systems Tab, admin-team/dashboards-skill/35: the sy
 parts a Panel holding its own Card and its parts' Cards, so a subsystem sits inside its supersystem, never beside it; an archived system
 in an Archived group apart; planned Cards name their planning units with their issue boards, their planned placement, and a built Card its
 version, the Maven Central latest and a new, unreleased one; the renderer the WebTools repository state board carried as a divergence, now
-the template's): Structure shows how the systems compose and depend on each other;
+the template's; on the repository state board, after the Cards and the Cards' Legend, its systems side by side with their own
+Legend, drawn from the repository form of its `figures` (§2): one Row per system in its system's colour, a Cell per figure (Source, Types, Seams, ABI dump, Tests), each with a neutral
+bar as long as its share of the largest in its column and its count beside it, a figure the code does not give said in words ("no ABI
+dump", "not counted"), a lede naming the commit the figures were read at, and a Legend giving each figure's definition and what its bar
+measures; it scrolls inside itself when narrow, and no stamp history goes with it): Structure shows how the systems compose and depend on each other;
 Threads the threads and processes across systems; Decision path a cross-system decision, such as
 which module a consumer picks; Sequence a cross-system interaction; Lifecycles the lifecycles
 that span systems, such as source to release.
@@ -177,6 +277,92 @@ what to click, a fact the picture cannot carry. On a wide desktop the board uses
 drawn to a fixed aspect (Structure, the decision path, the sequence) grows to at most 1280 px wide; the
 C4 canvas, the thread columns, the lifecycle Cards and the Context take the rest. The inspector stays
 beside every Tab and scrolls inside itself when its entry is taller than the window.
+
+**The public-surface Tab** (the display build's wave S; its label "API & seams", from the template's labels block). A system board, a
+supersystem board and the repository state board carry one more Tab, after the core Tabs, added by the renderer when the board's state
+block holds a surface (`state.json` `surface`, §2) that a display on it can draw; no surface, no Tab, and no board declares it, so the
+splice brings it onto every board made from the template. It replaces the optional Extension points Tab (below); the Extension points
+guarantee Card stays (§5). On a system board and a supersystem board it draws, from the surface alone, with at least one public
+declaration:
+
+- **a line of counts**, each count a filter Chip (pressed, only its Rows show in the table and the seams that do not match fade; pressed
+  again, it lets go), beside the plain facts (types and top-level functions, a tier sentence on n of N declarations, the ABI dump's file
+  and lines or "not checked: no ABI dump", explicit-API mode on or off);
+- **the seams** (an interface, or an abstract or open class, not sealed), one Row each: its supplied implementations at its left, each
+  pointing into it with a hollow-headed Arrow, more than three nested leaves folded into one Chip that a click or Enter unfolds; its Card
+  in the middle with two neutral tier Badges ("call · …", "implement · …" or "subclass · …", §5) and its opt-in marker under them; the
+  members it is passed to at its right with filled Arrows; for an abstract or open class the members a subclass overrides, dot-ended;
+  what the build does not check in a gap line under the Card; after them, the seams of other systems that its members take, each a grey
+  Card owned elsewhere with the members here that take it;
+- **then the table**: every public top-level declaration, one Row each, grouped (seams, supplied implementations, values and
+  configuration, closed sets, markers, top-level functions and properties, test fixtures, told by their source set), its columns the
+  kind, the call tier, the extend tier, the opt-in marker, whether the ABI dump holds it ("✓ in the dump", "source only", "not checked")
+  and its page in the generated reference, as a path relative to the reference's root.
+
+A tier read from a marker the code carries (an opt-in marker, a subclass gate, `@SupportedExtension`) rather than a KDoc sentence is
+marked in its Cell and named in the inspector; an opt-in marker makes every use Experimental, a subclass gate and `@SupportedExtension`
+speak of extending only. Under 760 px the seams stack as Cards and each Row becomes a Card with labelled lines. A Row, a seam's Card or a
+Chip opens it in the inspector: the type's tier sentence quoted with its markup drawn and its `file:line` at the stamp, or the marker it
+was read from, its marker, what the dump holds of it, its implementations with where each was read, the members that take it and that
+return it, the members a subclass overrides, what is not checked, its reference page, and a Button that shows it on the component map;
+choosing a component on the component map lists, in its entry, the public types it holds, each a Button opening it on this Tab (the hook into
+the component map's entry, R-1184 (3. A board is a template plus data) [1184-T7], "The displays block"). On a supersystem board the seams stand by part, in registry order, each part named, and the
+table has each type's part. Where the surface records the API reference's root (`referenceSite`, §7: the system's, else its parent's,
+else the repository's), one Chip links it; nothing links a page inside the reference, whose path the table gives under that root. A
+surface the stamp could not read is drawn as one line, "not recorded at <sha>: <error>", the Tab shown.
+
+**The public surface rolled up** (the display build's wave S). Before the seams and the table, the same Tab carries the surface rolled
+up, drawn from the state block's surface alone and, on the repository state board, from its consumers and figures blocks in their
+repository form (§2). On a **supersystem board**: one Row per part, every system under it in registry order (the supersystem's own
+declarations that no part holds in a Row before them, a system the registry places elsewhere that holds one in a Row after them), each
+told apart by its name: its public types counted apart from its top-level functions and properties, each counted by kind in its
+inspector entry; its seams (an interface, or an abstract or open class, not sealed, not a test fixture) and how many an opt-in gates to
+extend; its sealed types; how many of its declarations the ABI dump holds and how many are source only, or "not checked: no ABI dump";
+its tiers marked, n of N; and the parts whose seams its members take, each with how many members, a system the board does not draw
+marked "outside". Under the Rows, the seams one part owns that another part's members take, and only seams: the owning parts at the
+left, the taking parts at the right, one Arrow per pair from the owning part to the taking part, its width and its number the members
+that take them, a member taking two seams of one part counted once; with none, one line says so. A part chosen marks every seam of it,
+and an Arrow chosen its seams and the members that take them, in the seams and the table below, through the keys that display gives
+them (`api.key`; with it absent, only the part's or the Arrow's own marks); the inspector gives the part's or the pair's entry, each seam
+with the members that take it and where each was read. A system board draws no rollup: it draws one system. On the **repository state
+board** this is the Tab's one display, and the board takes the Tab only from it, where its surface holds a module or a surface the stamp
+could not read: one Row per published module (each module of the surface, and a top-level system with a published or unreleased
+artifact that no module holds): its audience (the registry's visibility, its Chip), its version (the registry's) and the Maven Central
+latest the registry records, or "Central latest not read" while it records none (no board script reads the network), "unreleased" where
+it says so; its public types apart from its functions; its seams and how many are gated; its tiers marked, n of N; explicit-API mode
+("✓ on", "✕ off"); its ABI dump ("✓ n lines", raw lines, or "✕ none", in bold for a public module); and the repositories of the
+organization found using it, from the consumers block's repository form, the public ones by name, a private one counted and never named
+("at least n" where several of its systems were scanned), "none found", or "not scanned"; the scan's time base said in the Legend. A
+system with no public declaration reads "no public surface" across its Row, never a zero; a planned part's Row is dashed and reads
+"planned: nothing built yet"; an archived one is solid, faded and neutral with its ⊟ archived Tag. Under 760 px each Row is a Card with
+labelled lines and the Arrows a list of Buttons. A surface the stamp could not read is said once: on a supersystem board by the seams'
+display, on the repository state board by this one, "not recorded at <sha>: <error>", the Tab shown.
+
+**The reach Tab** (the display build's wave S; its label "Reach", from the template's labels block). A system board and a supersystem
+board carry one more Tab, after the core Tabs, added by the renderer when the board's state block records who reaches the system in a
+system's form (`state.json` `consumers`, §2); no block, no Tab, and no board declares it, so the splice brings it onto every board made
+from the template. It draws, from the block alone, four Orbits round the system, near to far: the systems of this repository with a
+relationship into it in the C4 model; its published artifact, with its audience; the organization's repositories whose code reaches it
+(a build file naming its artifact, an import of one of its public types, a class naming one as its supertype), and those the C4 model
+names as a party outside the repository, which stand on the organization's Orbit, dashed, "named in the C4 model", where no find stands
+for them; then, labelled "external", the persons and systems outside the organization the C4 model names. Each party is one entry Chip,
+numbered as its line in the list beside, in the neutral inks (a system board has no system slots), with its state in words (built or
+planned, released or unreleased, found in code, named in the C4 model) and its locality as a neutral-ramp Badge, the dependency ramp's
+words (⌂ repo, ◇ org, ↗ external; R-1182 (1. Colour coding) [1182-T32], "Dependencies"); the artifact carries its audience instead, a Tag on the visibility
+ramp (a system's visibility is a Tag wherever a board draws it). Only a planned party is dashed: a planned system, or a repository the
+C4 model names whose code shows no use. Each line quotes the relationship's words or the find in its form (a build file's line, an
+`import`, a class and the members it overrides), with its `file:line`, and names where it was read: the C4 model, the build files and
+the registry, at the board's stamp; a repository's code at its own commit, its default branch. Over the Orbits one line says the time
+base: the stamp the C4 model and the build files were read at; how many of the organization's repositories were read and how many have
+no checkout on this machine ("n read, m with no checkout here"), the public ones by name and the rest counted, a private repository
+never named; that each was read at its own default branch, when, not at this stamp; and the ones read where no use was found. An Orbit
+with no party says so on its arc and in the list; a part the stamp did not record says "not recorded". More parties than an Orbit holds
+stagger on two radii. Under 900 px the list stands under the Orbits. A Chip or a line opens the party in the inspector: its Orbit and
+number, its state and locality, each relationship with its C4 element, or every find in its form with its time base, or the artifact's
+coordinates, version and audience. The repository state board does not draw it: its module table reads the block's repository form.
+
+Where a display of these Tabs draws nothing, it gives the Tab no default text in the inspector; another display marks the same elements
+through that display's own keys (its `api.key`), never a copy of their form.
 
 **Optional Tabs.** Add one after the core Tabs wherever content for it exists, on any board.
 Candidates:
@@ -189,14 +375,14 @@ Candidates:
 - **Choose-a-module path** — the consumer's decision tree for which artifact to depend on.
 - **Trust boundaries** — where untrusted input enters and what checks it.
 - **Failure model** — how failures reach a consumer, and what retries.
-- **Extension points** — the public seams with their stability tier and opt-in marker.
 - **Test sets** — test classes per module per named test set.
 - **Wire & stored formats** — what crosses a boundary or persists, and its layout.
 - **Environment** — what the host must provide: the JDK floor, browsers, ports, network.
 
-Others at the presenter's discretion. Failure model, Extension points and Test sets are also
+Others at the presenter's discretion. There is no optional Extension points Tab any more: the public-surface Tab draws the
+public seams from the data on every board with a surface (above). Failure model and Test sets are also
 guarantee Cards: the guarantee Card is the summary and always stays; the Tab is for content that
-needs a diagram the summary cannot hold. Optional Tabs have no scaffold — build them from the
+needs a diagram the summary cannot hold. The Extension points guarantee Card stays the summary of what the public-surface Tab draws. Optional Tabs have no scaffold — build them from the
 core Tabs' renderers and CSS.
 
 ## 4. Each Tab's colour plan
@@ -214,6 +400,8 @@ dashed = planned, a Legend on every Tab). The groupings the system templates use
 | Decision path | the outcome level an end lands on | the system an end lands on, or the level |
 | Sequence | the lifeline's owner: a side, the consumer, outside | the owning system, the consumer, outside |
 | Lifecycles | phase: start · run · stop | phase, named for the lifecycle (build · verify · release) |
+| the public-surface Tab | a type's Row, Chip and Card in the side of the component that holds it on the component map (`MODEL.structure`: the smallest component whose files list its file, else the one titled with its name), grey on none; tiers never coloured | its part's colour (its supersystem's slot, so every part the same), the parts told apart by name; a part's Row and its Cards on either side of the Arrows likewise, told apart by name; on the repository state board a module's Row in its system's slot, an archived one neutral; counts, tiers and the Arrows never coloured |
+| the reach Tab | neutral: each party in the ink, dashed and faded only when planned; locality a neutral ramp, near to far (⌂ repo, ◇ org, ↗ external); the artifact's audience a Tag on the visibility ramp | the same: neutral, whatever the parts' colours |
 
 - The C4 Tab's Legend is `.c4-legend`; every other Tab's is `.legend`.
 - On a system board the groups are the hue slots `--server`, `--client` and `--wire` (slots 1 to 3
@@ -256,7 +444,12 @@ its build. The seven standard ones:
 - **Failure model** — how failures reach a consumer (e.g. `kotlin.Result`), what the system
   retries itself and what it surfaces.
 - **Extension points** — the public seams with their stability tier (Stable Core / Supported
-  Extension / Experimental) and opt-in marker.
+  Extension / Experimental) and opt-in marker. A seam's tier is two: for calling and for implementing or subclassing, drawn as two
+  neutral tier Badges ("call · Stable Core", "implement · Experimental", "subclass · …"), the form the issue boards' API changes Cards
+  take (R-10094 (Consequences) [10094-T6], "The two tiers of an API entry"). A tier is only what the code marks: no tier sentence reads "? not
+  marked", never Stable Core by default; a sentence qualified "(implement)" or "(subclass)" that says nothing of calling reads "call · ?
+  not stated"; a type nothing can implement (a final class, an object, a sealed type, an enum) reads `closed` for its second tier. The
+  Card is the summary of what the public-surface Tab draws (§3).
 - **Test sets** — test classes per named test set, read from the package layout and labelled
   by the set's name, never a number ("gating", "component", "integration", "deterministic",
   "e2e", "nonfunctional", "uat"; R-1185 (4. Facts) [1185-T26]); name the test report,
@@ -326,7 +519,13 @@ own), `asIs {ref, sha, date}`, `lastAmended {issue, sha}`, `board` (the system's
 dashboards-skill/33 says `page`, which every script and template reads alike: rename it at the Document step's state boards, where every state
 board is spliced onto the template that reads `board`), `dsl`, and for a planned system `plannedBy {issue, architecture}` (and `units`, each
 with its `subIssue`) and `c4`, a map from each DSL that draws it (its path under `docs/dashboards/`) to its element there,
-`{"workspace.dsl": "repo.gamma"}`, which `apply-state.js` marks with it. The supersystem and repository state boards embed a verbatim
+`{"workspace.dsl": "repo.gamma"}`, which `apply-state.js` marks with it; `published` (the version of the system's artifact on Maven
+Central, or `null`) and `unreleased` (`true` for an artifact built and not yet published), which a part, a subsystem among them, takes
+from its parent where it records neither: a system with either has a published or unreleased artifact, and its board records its public
+surface (§2); and `referenceSite`, the API reference's published root, an absolute `https://` URL ending in `/`, which the presenter
+writes from the link the repository's README commits to its reference site: on the repository's entry, and on a system's entry only where
+that module publishes a reference of its own (the system's then wins, and a part takes its parent's); absent or `null` where no site
+root is committed, and then no link is drawn. `check-board.js` fails a malformed one (`REGISTRY INVALID`, §9). The supersystem and repository state boards embed a verbatim
 copy (`node scripts/embed.js systems.json index.html systems`).
 
 **Status is the code's.** A system's `status` is derived from the system itself: built while one of its `paths` (relative to the
@@ -438,8 +637,22 @@ system folder**. A slot that is not the shared palette's value is a warning.
 block that is not JSON or not in its form (`STATE UNREADABLE`, `STATE INVALID`), one that is not the `state.json` beside the board
 (`STATE EMBED DIFFERS`), a state naming a system the registry does not list or disagreeing with its registry entry on the stamp, the
 last amendment or the version (`STATE UNKNOWN SYSTEM`, `STATE DISAGREES WITH REGISTRY`), an embedded `workspace.dsl` or `systems.json`
-that is not its file (`DSL EMBED DIFFERS`, `REGISTRY EMBED DIFFERS`), a part reference naming nothing (`PART UNKNOWN`, §2), a structure map taller than 1000×812 (`STRUCTURE CANVAS TOO TALL`, §2), and on a supersystem or repository state board a registry status other than built, planned or archived, or a visibility other than public, internal-org or internal-repo (`REGISTRY INVALID`, §7), warning on a system with no visibility (`VISIBILITY UNSET`, an archived one excepted; admin-team/dashboards-skill/35). A board
-with no state block, on a template older than it, gets a note. `--auto --no-browser` runs these, the palette, the DSL's dashes, the
+that is not its file (`DSL EMBED DIFFERS`, `REGISTRY EMBED DIFFERS`), a part reference naming nothing (`PART UNKNOWN`, §2), a structure map taller than 1000×812 (`STRUCTURE CANVAS TOO TALL`, §2), and on a supersystem or repository state board a registry status other than built, planned or archived, or a visibility other than public, internal-org or internal-repo (`REGISTRY INVALID`, §7), warning on a system with no visibility (`VISIBILITY UNSET`, an archived one excepted; admin-team/dashboards-skill/35). It fails a
+public surface not in its form (`STATE INVALID`: only `apply-state.js` writes one, §2; its error form is in its form, and warned,
+`SURFACE NOT RECORDED`) and, on a supersystem or repository state board every entry's, on a system board its own entry's, its ancestors'
+and the repository's, a `referenceSite` that is not an absolute `https://` URL ending in `/` (`REGISTRY INVALID`, §7); it warns on a
+surface read at another commit than the board's stamp (`SURFACE STALE`), on one that maps a declaration to a system the registry does
+not list (`SURFACE SYSTEM UNKNOWN`), and on one held by a board that draws no system with a published or unreleased artifact (`SURFACE
+WITHOUT AN ARTIFACT`); the next stamp reads it again. It fails a reach block (`consumers`, §2) that is not in its form, or a system's
+form on the repository state board or the repository form on a system's board (`STATE CONSUMERS INVALID`, the field named; only the
+stamp writes it, so a malformed block is a defect of the writer, never of a board in flight). It fails figures not in their form
+(`STATE INVALID`: only `apply-state.js` writes them, §2), the repository state board's form on a system or supersystem board and the
+other form on the repository state board among them, and warns on figures read at another commit than the board's stamp (`FIGURES
+STALE`); the next stamp reads them again. It fails a stamp history not in its form, a commit in it twice and a point missing one of the
+five figures among them (`STATE INVALID`), and warns on one whose last point is not the board's stamp (`FIGURE STAMPS BEHIND`). A board
+with no state block, on a template older than it, gets a note. A system, supersystem or repository state board whose state records no
+reach gets a note ("consumers not recorded"); one whose reach was read at an earlier stamp than the board's gets a note too, until the
+next stamp reads it again. `--auto --no-browser` runs these, the palette, the DSL's dashes, the
 board links and the git-ignore check, and names the browser pass the board would get (none for the verified template plus its data, the
 full pass for a divergence), which it leaves to the presenter's next look.
 
@@ -468,7 +681,12 @@ board's HTML, when the board sits in a repository's `docs/` (`DEAD LINK`).
 R-1189 (8. Checks) [1189-T7]; `--features-as-notes`, which `apply-state.js` passes, prints them as notes instead) and a status the code contradicts
 (`STATUS DISAGREES WITH CODE`: a system or a `partPaths` part against its code paths at the board's stamped commit, a supersystem against
 its core subsystems), and warns on a supersystem's subsystem not classified core or optional (`SUBSYSTEM UNCLASSIFIED`). A board with no `BOARDS` line (a template older than
-the rule) gets a note; re-render it from the template.
+the rule) gets a note; re-render it from the template. The display build's wave S adds the state boards' feature probes, each passing a
+board drawn before its display until that board's next re-render (R-1189 (8. Checks) [1189-T14], "No placeholder is recorded"): `surface-display`
+(the public-surface Tab's seams and table, through the component map's hook, `structure-inspector`), `surface-rollups` (the surface
+rolled up, a supersystem board's; no hook, so a board whose script slot for it stands empty passes too), `reach-display` (the reach Tab's
+display and its CSS), `figure-tiles` (the Tiles read from the code, and the repository state board's systems side by side) and,
+apart, `figure-change` (their change since the previous stamp and the line over the stamps).
 
 **No git-ignored system folder.** On a system, supersystem or repository state board, `check-board.js`
 finds the `docs/dashboards/systems.json` the board belongs to and runs `git check-ignore
@@ -531,6 +749,27 @@ or the files on disk outside a git work tree): a system with a path present is b
 (a fact the code contradicts is noted); a `partPaths` part likewise; then each supersystem, built once every core subsystem is. A system
 whose status changes is touched and stamped. An unclassified subsystem leaves its supersystem's status and asks the presenter.
 
+**The public surface, from the code** (the display build's wave S). At every stamp it reads, for each board in scope that draws a
+system with a published or unreleased artifact, the public surface at the stamped commit with git (§2): the modules (each folder with a
+Gradle build file; an included build, with a settings file of its own, left out), their build files (explicit-API mode, from the
+module's own build file or a convention plugin it applies; the version, the module's own, else its coordinates', else the root build's),
+their ABI dumps and their main and test-fixture Kotlin sources. The registry is the one being written, never git's at the stamp (a
+registry the document-landing commit writes names systems the stamped commit's does not). **It never fails the stamp**: where git cannot
+read the commit or a dump does not parse, the surface is written in its error form (§2) in place of any read at an earlier stamp, so no
+board shows another commit's surface as this one's and the board says it was not recorded; the summary's notes give the whole reason
+(`warning: SURFACE NOT RECORDED`), and the stamp goes on; a board whose systems no longer have an artifact drops its surface, and the
+notes say so.
+
+**Who reaches it** (the display build's wave S). The organization's repositories are those of
+`plan/template/org-board.repositories.json` (`DASHBOARDS_REPOSITORIES` names another file, as `org-board.js --config` does); their
+checkouts are the sibling folders of the repository's main checkout (a worktree's main checkout, from git), as `org-board.js` reads them
+(`DASHBOARDS_CHECKOUTS` names another folder, as `org-board.js --checkouts` does). A checkout reaches the system where a build file names
+its artifact's coordinates, where it imports one of the system's public top-level types (its package, or a package one part apart, the
+type's package at the stamp then said with it), and where a class or object in such a file names an imported type as its supertype. The
+repository's own older artifact (`<group>:<repository>`) is listed only beside an import. These are read at each checkout's own commit
+and time, not at the board's stamp: the block says both. A reading that fails for any reason records nothing, adds a note to the summary
+("consumers not recorded (…)"), and never fails the stamp.
+
 An event that moves no code (any plan-board event but `implementation-stage` and `landed`) is skipped, and a repository with no
 `docs/dashboards/systems.json` has nothing to stamp. It reads git (HEAD, the commit's time) and never writes it; it writes only under
 `docs/dashboards/`, every file through a temporary file and a rename, and on any failure puts every file back (exit 1). The same
@@ -539,9 +778,11 @@ check, the time, and `enrich: yes|no` with `why`, which tell the presenter what 
 
 | The script decides (from the request) | The presenter adds (from the code and documents), when `enrich: yes` |
 |---|---|
-| the stamp of each touched system, its supersystems and the repository: the registry's `asIs` and `lastAmended` (an entry merely carried by the branch's earlier stamp, not named by the facts or the board, is restamped and keeps its last amendment: its issue did not change it), each board's `state.json` (`asIs`, `lastAmended`, `version`; `written` kept), the DSL's as-is line and its views' "as built at" commit | the prose and figures at the new commit — the function sentence, the KPI Tiles, the Panels, the Guarantees, the Context — and `written.sha` once it has read them again; until then the header says "written at <sha>" |
+| the stamp of each touched system, its supersystems and the repository: the registry's `asIs` and `lastAmended` (an entry merely carried by the branch's earlier stamp, not named by the facts or the board, is restamped and keeps its last amendment: its issue did not change it), each board's `state.json` (`asIs`, `lastAmended`, `version`; `written` kept), and its `figures` (§2; on the repository state board each system side by side), read with git at the stamped commit and the registry being written (a failed read, where git cannot read the commit or a dump does not parse, records nothing and drops the older figures too, so no board shows another commit's figures as this one's; a warning says why, `FIGURES NOT RECORDED`, the board keeps its hand-written Tiles, and the stamp goes on; a public-type or seam count that differs from the public surface read at the same commit is warned on, `FIGURES DISAGREE WITH THE SURFACE`), and apart from them the figures' stamp history (`figureStamps`, §2), on the committed history; the DSL's as-is line and its views' "as built at" commit | the prose and figures at the new commit — the function sentence, the KPI Tiles the board's `figures` do not generate (Threads, Open issues and any other the figures do not take over; every Tile on a board with no `figures`), the Panels, the Guarantees, the Context — and `written.sha` once it has read them again; until then the header says "written at <sha>" |
 | a part marked built or planned: its DSL element's `Planned` tag (and its built tag), a system's registry `status`; every board draws it from that data (§2, "Planned parts") | what the boards say of the part: its descriptions and labels, its threads, lifecycle and Guarantees text, its code paths in the registry; a part no element draws yet; a board for a newly built system, when the repository gives it one |
 | a system's `version` (`facts.version`) | the Compatibility & versioning Card's wording |
+| the public surface of each board in scope that draws a system with a published or unreleased artifact (`state.json` `surface`, §2), read with git at the stamped commit; its error form, and a warning, where it cannot be read | the registry's `published`, `unreleased` and `referenceSite` (§7), from the build and the README; a tier sentence in the code is the code's, never the board's |
+| who reaches each stamped system and supersystem (`state.json` `consumers`, §2), and on the repository state board its repository form: the C4 model's relationships into it (every `workspace.dsl` the registry ties it to, and the repository's), its module's artifact from the build files at the stamped commit, and the organization's checkouts on this machine, each read at its own default branch as last fetched (`origin/HEAD`, else `main` or `master`) with git only, never a working tree's state and never fetched; the repository itself left out, a private repository read and counted but never named, a repository with no checkout here counted (by name where public); every name and path it writes run through the private-repositories elision; the same reading at the next stamp keeps its `checkedAt`, so the same request twice still writes nothing | — (nothing: the board draws it from the data; a reading that fails is noted in the summary, nothing is recorded, and the stamp goes on) |
 | the embedded copies (state, DSL, registry) of every board that carries them; `check-board.js --auto --no-browser` on each board it wrote | the browser pass the check names as deferred, on a board that diverges, at the presenter's next look (the Document step's state boards) |
 | — | a board on a template older than the state block, brought onto the template (its CSS, its script before `MODEL` and its renderer, the stamp Chips, the state block); the script leaves such a board alone but for its embedded registry copy, and stamps only its registry entry |
 

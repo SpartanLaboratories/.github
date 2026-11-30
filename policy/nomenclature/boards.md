@@ -110,7 +110,7 @@ defines it.
 | **Card** | a guarantee Card, one guarantee a consumer can rely on; a Consequences Card, one consequence of the change as it now stands; an As built Card, one Row as built: its state, its statements and every change from the verdict; a unit Card, a tracking board's unit in progress, with its own run; the Ideas Card, in an issue or a tracking board's Context, the ideas of the repository's ideas file that name its issue; an idea Card, one idea of the organization's ideas file, on the org work board's Ideas Panel |
 | **Cell** | a Gap, Considered, Verdict or As built Cell; a step Cell |
 | **Orbit** | the party Orbits of the Who feels it sub-Tab, on an issue or a tracking board: round the change, one party Orbit per kind of downstream party, the systems innermost, then the published artifacts, then the repositories, consumers and operators |
-| **Tab** | each of a board's views: a state board's six core Tabs, its optional ones and a supersystem or repository state board's Systems Tab; a work board's Tabs; a **sub-Tab**, a Tab nested in a Tab, its set a tablist of its own: on an issue or a tracking board, the As built Tab's three sub-Tabs, "Final state", "Who feels it" and "Consequences", in that order, and the Tests Tab's four |
+| **Tab** | each of a board's views: a state board's six core Tabs, its optional ones, its **API & seams** Tab (its public surface and its seams, on a board whose data holds a surface) and a supersystem or repository state board's Systems Tab; a system or a supersystem board's **Reach** Tab (who uses the system, Orbit by Orbit, near to far); a work board's Tabs, among them the repository and the org work board's **Run record** Tab (the landed runs and their lanes; on the org work board, the lanes and the landing calendar) and **Blocking** Tab (the open issues, ranked by what waits on each), and a tracking board's **Run record** Tab (its units' runs); a **sub-Tab**, a Tab nested in a Tab, its set a tablist of its own: on an issue or a tracking board, the As built Tab's three sub-Tabs, "Final state", "Who feels it" and "Consequences", in that order, and the Tests Tab's five, "By Row" (the Rows against the test sets) first; on an issue board, a fourth sub-Tab of As built, "How it was built" (the Rows against the implementation stages, and the change's lines by folder), last |
 | **Tile** | the KPI Tiles, an issue board's counts, each with the Bar of what it counts; the Timeline Tile, the time the run took, step visit by step visit; the repository work board's Runs Tile, every run by its state, and its Landed Tile, the runs that have landed |
 | **Pill** | a verdict Pill, the verdict on an option weighed or on a quality review; an as-built Pill, a Row's as-built state; the research-state Pill, the state of a Row's research, in the head of its Considered Cell; the blocked Pill, "⊘ blocked by #n" on the unit up next while a blocker has not landed, in the waiting colour (yellow), drawn by the templates from the unit's blockers alone |
 | **Badge** | on a Consequences Card, the effect Badge, how a downstream party is affected; the need Badge, whether a consumer must change to adopt it; the API-change Badge, whether a public surface was added, changed, deprecated or removed |
@@ -123,9 +123,11 @@ defines it.
 
 ```jsonl
 {"term":"sub-Tab","not":["subtab","sub-tab","SubTab"]}
+{"term":"API & seams","not":["API and seams"]}
 ```
 
 "subtab" is retired, "sub-tab" is retired and "SubTab" is retired: each is spelled sub-Tab.
+"API and seams" is retired: it is spelled API & seams.
 
 ### As-is
 <!-- {"name":"As-is","code":"P-N-B-BU-3","id":10041} -->

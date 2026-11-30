@@ -326,18 +326,93 @@ async function main() {
       /* the display build's blocks of state.json (verify/slots.json), each owned by one job: one that fails is a note, the stamp goes on */
       try {
       /* slot s108 begin */
+      /* the public surface at the stamp (system/RULES.md §2, §10; surfacelib.js): read with git at the stamped commit, the registry the one
+         being written (R), never git's at the stamp. A board that draws no system with a published or unreleased artifact, or no public
+         declaration, records none. A surface that cannot be read (git cannot read the commit, a dump does not parse) is written in its error
+         form, its reason as the board may say it ({computed: {sha, from: null, error}, …}), in place of any older one, so no board shows the
+         surface of another commit as this one's and the board says "not recorded"; a warning gives the whole reason, and the stamp goes on.
+         Every text is cut of a private repository's name before it is written (privaterefs.js) */
+      {
+        /* written in its place when it was there before, so the state's fields keep their order and the same stamp twice writes nothing */
+        const SL = require("./surfacelib.js"), had = s.surface !== undefined, was = JSON.stringify(s.surface);
+        let surface = null, why = null, reason = null;
+        try { surface = SL.surfaceFor({ root: ROOT, sha: shaFull, short: sha, reg: R, slug: e.slug }); } catch (x) { why = x.message; reason = x.reason || "the code could not be read"; }
+        if (surface && SL.surfaceProblems(surface).length) { why = `it is not in its form (${SL.surfaceProblems(surface)[0]})`; reason = "the surface read was not in its form"; surface = null; }
+        if (why) surface = SL.errorSurface(R, e.slug, sha, reason);
+        if (surface) {
+          const P = require("./privaterefs.js"), seen = { n: 0 };
+          surface = P.elideAll(surface, P.privatesOf(), seen);
+          if (seen.n) S.notes.push(`${rel}: ${seen.n} private repository name${seen.n === 1 ? "" : "s"} cut to "…" in its surface`);
+          s.surface = surface;
+          if (why) S.notes.push(`warning: SURFACE NOT RECORDED: ${rel}: ${why}; written as not recorded at ${sha} ("${reason}")${had ? ", in place of the surface read before" : ""}; the stamp goes on`);
+          else if (JSON.stringify(surface) !== was) S.applied.push(`${rel}: surface at ${sha} (${surface.types.length} public declaration${surface.types.length === 1 ? "" : "s"}, ${surface.modules.filter(m => m.dump).length} of ${surface.modules.length} module${surface.modules.length === 1 ? "" : "s"} with an ABI dump)`);
+        } else {
+          delete s.surface;
+          if (had) S.notes.push(`${rel}: its surface dropped: the board draws no system with a published or unreleased artifact and a public declaration at ${sha}`);
+        }
+      }
       /* slot s108 end */
       } catch (e) { S.notes.push(`${rel}: a block of the board's displays was not written (${e.message})`); }
       try {
       /* slot s109 begin */
+      /* who reaches the system (state.json consumers; consumerslib.js): the C4 model's relationships into it, its published artifact, and the
+         organization's checkouts on this machine read at their own default branches, at their own time; never fails the stamp: where it
+         cannot be read nothing is recorded, a note says why, and the board says it was not recorded; on the repository state board its
+         repository form, one row per system with an artifact */
+      if (e.kind === "system" || e.kind === "supersystem" || e.kind === "repo") {
+        const C6 = require("./consumerslib.js").stamp({ root: ROOT, dash: DASH, sha: shaFull, short: sha, reg: R, entry: e, old: s.consumers });
+        if (C6.block) s.consumers = C6.block; else delete s.consumers;
+        C6.notes.forEach(n => S.notes.push(`${rel}: ${n}`));
+      }
       /* slot s109 end */
       } catch (e) { S.notes.push(`${rel}: a block of the board's displays was not written (${e.message})`); }
       try {
       /* slot s110 begin */
+      /* the figures at the stamp (system/RULES.md §2, §10; figureslib.js): read with git at the stamped commit, the registry the one being
+         written (R), never git's at the stamp; one definition each, the board's Legend's. On a system or supersystem board the board's
+         figures; on the repository state board the other form, each system it draws side by side ({computed, systems}). A board whose
+         systems hold no Kotlin source or test file records none. Figures that cannot be read (git cannot read the commit, a dump does not
+         parse) are not recorded: older ones are dropped with them, so no board shows another commit's figures as this one's, the board keeps
+         its hand-written Tiles, a warning says why, and the stamp goes on. Where the public surface was read at the same commit (s.surface),
+         a public-type or seam count that differs from it is warned on (FIGURES DISAGREE WITH THE SURFACE). The figures hold no path; the
+         repository form names each system by its registry slug. */
+      if (e.kind === "system" || e.kind === "supersystem" || e.kind === "repo") {
+        /* written in its place when it was there before, so the state's fields keep their order and the same stamp twice writes nothing */
+        const FL = require("./figureslib.js"), had = s.figures !== undefined, was = JSON.stringify(s.figures);
+        let res = null, why = null, fig = null;
+        try { res = FL.computeFigures({ root: ROOT, sha: shaFull, short: sha, reg: R, slug: e.slug }); } catch (x) { why = x.message; }
+        if (res) fig = e.kind === "repo" ? FL.repositoryFigures(res) : res.figures;
+        if (fig && FL.figuresProblems(fig).length) { why = `they are not in their form (${FL.figuresProblems(fig)[0]})`; fig = null; }
+        if (fig) {
+          s.figures = fig;
+          FL.disagreements(res, s.surface).forEach(d => S.notes.push(`warning: FIGURES DISAGREE WITH THE SURFACE: ${rel}: ${d}`));
+          const f = res.figures;
+          if (JSON.stringify(fig) !== was) S.applied.push(`${rel}: figures at ${sha} (${e.kind === "repo" ? `${fig.systems.length} system${fig.systems.length === 1 ? "" : "s"} side by side: ` : ""}${f.source.files} source file${f.source.files === 1 ? "" : "s"}, ${f.source.lines} lines; ${f.types.public} public of ${f.types.public + f.types.internal} top-level types; ${f.seams} seam${f.seams === 1 ? "" : "s"}${f.dump ? `; an ABI dump of ${f.dump.lines} lines` : ""}${f.tests ? `; ${f.tests.tests} test${f.tests.tests === 1 ? "" : "s"} in ${f.tests.classes} class${f.tests.classes === 1 ? "" : "es"}` : ""})`);
+        } else {
+          delete s.figures;
+          if (why) S.notes.push(`warning: FIGURES NOT RECORDED: ${rel}: ${why}; nothing recorded at ${sha}${had ? ", the figures read at an earlier stamp dropped" : ""}; the board keeps its hand-written Tiles; the stamp goes on`);
+          else if (had) S.notes.push(`${rel}: its figures dropped: no Kotlin source or test file lies under the paths of the systems it draws at ${sha}`);
+        }
+      }
       /* slot s110 end */
       } catch (e) { S.notes.push(`${rel}: a block of the board's displays was not written (${e.message})`); }
       try {
       /* slot s111 begin */
+      /* the stamp history of the figures (figureStamps, apart from them: PRP2 F), on a system or supersystem board: a point per recorded
+         stamp, oldest first, the figures at each, this stamp's last; the board draws the change since the previous stamp from the last two.
+         Built on the state.json HEAD commits (the last stamp recorded), never on a stamp written since and not committed, so the same request
+         twice writes the same history; with none committed, on the state.json as it stood (a board not yet committed). A point at this
+         stamp's commit is replaced, and at the Document step's state boards a committed stamp of this same branch is replaced by this one (a
+         rebuild after a sync). With no figures read at this stamp, the history stands as recorded, with no point for it. */
+      if (e.kind === "system" || e.kind === "supersystem") {
+        const FL = require("./figureslib.js"), was = JSON.stringify(s.figureStamps);
+        const stRel = path.relative(ROOT, stFile).split(path.sep).join("/"), c = FL.committedState({ root: ROOT, rel: stRel });
+        const base = c.state && c.state.slug === s.slug ? c.state : { asIs: old, figureStamps: s.figureStamps };
+        const supersede = premerge && !!c.state && !!c.state.asIs && c.state.asIs.ref === asIs.ref && !FL.sameSha(String(c.state.asIs.sha || ""), sha);
+        const pts = FL.stampHistory({ base, figures: s.figures || null, asIs, supersede });
+        if (pts.length) s.figureStamps = pts; else delete s.figureStamps;
+        if (pts.length && JSON.stringify(pts) !== was) S.applied.push(`${rel}: figure stamps: ${pts.length} recorded${s.figures ? `, the last at ${sha}` : `, none at ${sha} (no figures read)`}`);
+      }
       /* slot s111 end */
       } catch (e) { S.notes.push(`${rel}: a block of the board's displays was not written (${e.message})`); }
       /* no private repository (plan/RULES.md §1, "Private repositories"; privaterefs.js): the last amendment's title, quoted, has its name cut to "…";

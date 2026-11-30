@@ -324,18 +324,80 @@ function stateChecks() {
       /* the display build's checks of the state (verify/slots.json), each owned by one job; one that throws is a note */
       try {
       /* slot s76 begin */
+      /* the public surface and the registry's reference site (system/RULES.md §2, §7, §9). The surface's form is stateProblems()' (STATE
+         INVALID); here what is not its form: one read at another commit than the board's stamp, a declaration of a system the registry does
+         not list, a surface on a board that draws no system with a published or unreleased artifact, each a warning. A referenceSite that is
+         not an absolute https URL ending in "/" fails (REGISTRY INVALID): on a supersystem or repository state board every entry's, on a
+         system board its own, its ancestors' and the repository's, the ones whose link it would draw */
+      {
+        const SL = require("./surfacelib.js"), sf = s.surface, systemsR = R && Array.isArray(R.systems) ? R.systems : null;
+        /* the error form: a surface that could not be read at the stamp, which the board says is not recorded */
+        if (sf && typeof sf === "object" && sf.computed && sf.computed.from === null && !L.surfaceProblems(sf).length) notes.push(`warning: SURFACE NOT RECORDED: the board's surface could not be read at ${sf.computed.sha} (${sf.computed.error}): apply-state.js reads it again at the next stamp`);
+        else if (sf && typeof sf === "object" && !L.surfaceProblems(sf).length) {
+          const at = sf.computed.sha, stamp = s.asIs && s.asIs.sha;
+          if (stamp && !(String(at).startsWith(String(stamp)) || String(stamp).startsWith(String(at)))) notes.push(`warning: SURFACE STALE: the board's surface was read at ${at}, the board is stamped at ${stamp}: apply-state.js reads it again at the next stamp`);
+          if (systemsR) {
+            const unknown = [...new Set(sf.types.map(t => t.system).filter(x => !systemsR.some(e => e.slug === x)))];
+            if (unknown.length) notes.push(`warning: SURFACE SYSTEM UNKNOWN: its surface maps declarations to ${unknown.join(", ")}, which docs/dashboards/systems.json does not list: apply-state.js maps them again at the next stamp`);
+            if (systemsR.some(e => e.slug === s.slug) && !SL.drawnSystems(R, s.slug).some(e => SL.qualifies(R, e.slug))) notes.push(`warning: SURFACE WITHOUT AN ARTIFACT: the board holds a surface, but no system it draws has a published or unreleased artifact in docs/dashboards/systems.json: apply-state.js drops it at the next stamp`);
+          }
+          notes.push(`surface: ${sf.types.length} public declaration${sf.types.length === 1 ? "" : "s"} at ${at}, ${sf.modules.filter(m => m.dump).length} of ${sf.modules.length} module${sf.modules.length === 1 ? "" : "s"} with an ABI dump`);
+        }
+        if (systemsR) {
+          const me = systemsR.find(e => e.slug === s.slug), anc = []; for (let x = me, n = 0; x && x.parent && n < 64; n++) { x = systemsR.find(y => y.slug === x.parent); if (x) anc.push(x); }
+          const scope = kind === "supersystem" ? systemsR : [me, ...anc, systemsR.find(e => e.kind === "repo")].filter(Boolean);
+          [...new Set(scope)].forEach(e => { const why = L.referenceSiteProblem(e.referenceSite); if (why) problems.push(`REGISTRY INVALID: ${e.slug}'s referenceSite ${why}: the API reference's published root, or absent (system/RULES.md §7)`); });
+        }
+      }
       /* slot s76 end */
       } catch (e) { notes.push(`state: a check of the board's displays could not run: ${e.message}`); }
       try {
       /* slot s77 begin */
+      /* who reaches the system (state.json consumers; consumerslib.js problems()): a block not in its form fails the board (STATE CONSUMERS
+         INVALID), as only the stamp writes it; one read at an earlier stamp than the board's, or none, is a note */
+      /* the board's entry, from the registry beside it, else from its own copy: the repository state board holds the repository form */
+      let RR = R; if (!RR) try { RR = JSON.parse(require("./statelib.js").blockText(src, "systems") || "null"); } catch (x) { RR = null; }
+      const me = RR && Array.isArray(RR.systems) ? RR.systems.find(x => x.slug === s.slug) : null, repoBoard = !!me && me.kind === "repo";
+      if (s.consumers !== undefined) {
+        const CP = require("./consumerslib.js").problems(s.consumers), c = s.consumers, form = c && typeof c === "object" && Array.isArray(c.systems) ? "repository" : "system";
+        if (me && !CP.length && (form === "repository") !== repoBoard) CP.push(`the ${form}'s form on ${repoBoard ? "the repository state board" : "a system's board"}`);
+        CP.forEach(p => problems.push(`STATE CONSUMERS INVALID: ${p}`));
+        if (!CP.length) { const at = (s.asIs || {}).sha, sc = c.scanned, late = at && c.computed.sha !== at ? `; read at ${c.computed.sha}, the board is at ${at}: the next stamp reads it again` : "";
+          const read = `${sc.read} repositories read, ${sc.noCheckout} with no checkout here`;
+          notes.push(form === "repository"
+            ? `state: consumers read at ${c.checkedAt} (${c.computed.from}): ${c.systems.length} systems with an artifact, ${c.systems.filter(x => x.org > 0).length} reached in the organization; ${read}${late}`
+            : `state: consumers read at ${c.checkedAt} (${c.computed.from}): ${c.inside.length} in the repository, ${c.org.filter(o => o.found.length).length} of ${c.org.length} checkouts reaching it, ${c.outside.length} outside; ${read}${late}`); }
+      } else if (kind === "system" || kind === "supersystem") notes.push("state: consumers not recorded (the board says so)");
       /* slot s77 end */
       } catch (e) { notes.push(`state: a check of the board's displays could not run: ${e.message}`); }
       try {
       /* slot s78 begin */
+      /* the figures (state.json figures; figureslib.js): only apply-state.js writes them, so one not in its form fails (STATE INVALID), as
+         does the repository state board's form (each system side by side, its systems list) on a system or supersystem board, or the board
+         form on the repository state board; figures read at another commit than the board's stamp are warned on (FIGURES STALE): the next
+         stamp reads them again */
+      if (s.figures !== undefined) {
+        const FL = require("./figureslib.js"), fp = FL.figuresProblems(s.figures), st = s.asIs && typeof s.asIs.sha === "string" ? s.asIs.sha : null;
+        const me = R && Array.isArray(R.systems) ? R.systems.find(x => x.slug === s.slug) : null, repoForm = FL.isRepositoryForm(s.figures);
+        if (me && !fp.length && (me.kind === "repo") !== repoForm) fp.push(repoForm ? "figures is the repository state board's form (a systems list) on a system or supersystem board" : "figures is a board's form on the repository state board, which holds each system side by side ({computed, systems})");
+        fp.forEach(p => problems.push(`STATE INVALID: ${p}`));
+        const f = s.figures, sum = !fp.length ? (repoForm ? `${f.systems.length} systems side by side (${f.systems.map(x => x.slug).join(", ")})` : `${f.source.files} source files, ${f.types.public} public of ${f.types.public + f.types.internal} top-level types, ${f.seams} seams${f.dump ? ", an ABI dump" : ", no ABI dump"}${f.tests ? ", tests" : ", no tests under its paths"}`) : "";
+        if (!fp.length && st && /^[0-9a-f]{7,40}$/.test(st) && !FL.sameSha(f.computed.sha, st)) notes.push(`warning: FIGURES STALE: the board's figures were read at ${f.computed.sha}, its stamp is ${st}: apply-state.js reads them again at the next stamp`);
+        else if (!fp.length) notes.push(`figures: read at ${f.computed.sha}: ${sum}`);
+      }
       /* slot s78 end */
       } catch (e) { notes.push(`state: a check of the board's displays could not run: ${e.message}`); }
       try {
       /* slot s79 begin */
+      /* the stamp history of the figures (state.json figureStamps, apart from them: PRP2 F): only apply-state.js writes it, so one not in its
+         form fails (STATE INVALID); a history whose last point is not the board's stamp is warned on (FIGURE STAMPS BEHIND) */
+      if (s.figureStamps !== undefined) {
+        const FL = require("./figureslib.js"), sp = FL.figureStampsProblems(s.figureStamps), st = s.asIs && typeof s.asIs.sha === "string" ? s.asIs.sha : null;
+        sp.forEach(p => problems.push(`STATE INVALID: ${p}`));
+        const last = !sp.length && s.figureStamps.length ? s.figureStamps[s.figureStamps.length - 1] : null;
+        if (last && st && /^[0-9a-f]{7,40}$/.test(st) && !FL.sameSha(last.sha, st)) notes.push(`warning: FIGURE STAMPS BEHIND: the figures' last recorded stamp is ${last.sha}, the board's stamp is ${st}${s.figures === undefined ? " (no figures read at it)" : ""}: the next stamp records its point`);
+        else if (last) notes.push(`figure stamps: ${s.figureStamps.length} recorded, the last at ${last.sha}`);
+      }
       /* slot s79 end */
       } catch (e) { notes.push(`state: a check of the board's displays could not run: ${e.message}`); }
       const side = path.join(dir, "state.json");

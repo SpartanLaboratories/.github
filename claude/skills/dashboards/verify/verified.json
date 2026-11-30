@@ -3,7 +3,7 @@
   "templates": {
     "plan/template/dashboard.html": {
       "sha256": "c46d70d34cd89a1e00cdab417d5c047df7edd95021cfa8bc0989dec7a2e51286",
-      "verified": "2026-11-22",
+      "verified": "2026-11-23",
       "fixtures": [
         "plan",
         "tracking",
@@ -466,7 +466,7 @@
     },
     "plan/template/board.html": {
       "sha256": "cbe8917e3adcbf8ba759d4e0d176cdbfa759b06e5e54ec51a2f0f6069e789331",
-      "verified": "2026-11-22",
+      "verified": "2026-11-23",
       "fixtures": [
         "work-board",
         "work-board-live",
@@ -732,8 +732,8 @@
       ]
     },
     "system/template/system.html": {
-      "sha256": "e12c8e452cdce294448127cea117a4596cef83bfc6fda8271fdb8e3b817a6b82",
-      "verified": "2026-11-22",
+      "sha256": "024053ee1f61335ae73b26494341633d9c4271d3e3405300ab7d663e86e52841",
+      "verified": "2026-11-23",
       "fixtures": [
         "placeholder"
       ],
@@ -913,12 +913,17 @@
           "sha256": "e12c8e452cdce294448127cea117a4596cef83bfc6fda8271fdb8e3b817a6b82",
           "verified": "2026-11-22",
           "file": "system/e12c8e452cdc.html"
+        },
+        {
+          "sha256": "024053ee1f61335ae73b26494341633d9c4271d3e3405300ab7d663e86e52841",
+          "verified": "2026-11-23",
+          "file": "system/024053ee1f61.html"
         }
       ]
     },
     "system/template/supersystem.html": {
-      "sha256": "348f4e5547e16740c8cf975d1ecdfb50c2947a1da3ba25a419c9f1dfe64a172f",
-      "verified": "2026-11-22",
+      "sha256": "cc6b5baa3cffe81cd35417d6ef19ae8b7649f8a7fc27b4360c81eeff4b6f0a29",
+      "verified": "2026-11-23",
       "fixtures": [
         "placeholder"
       ],
@@ -1134,12 +1139,17 @@
           "sha256": "348f4e5547e16740c8cf975d1ecdfb50c2947a1da3ba25a419c9f1dfe64a172f",
           "verified": "2026-11-22",
           "file": "supersystem/348f4e5547e1.html"
+        },
+        {
+          "sha256": "cc6b5baa3cffe81cd35417d6ef19ae8b7649f8a7fc27b4360c81eeff4b6f0a29",
+          "verified": "2026-11-23",
+          "file": "supersystem/cc6b5baa3cff.html"
         }
       ]
     },
     "plan/template/org-board.html": {
       "sha256": "242551bea2c1472a832412373143afbc38f3253aa7c74d0ef7c913d0dfabbd9c",
-      "verified": "2026-11-22",
+      "verified": "2026-11-23",
       "fixtures": [
         "org-work-board",
         "placeholder"
