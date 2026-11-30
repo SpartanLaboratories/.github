@@ -85,6 +85,32 @@ of every tree it reads. The copies are a cache of this machine: written only whe
 `.git/info/exclude`, shared by its worktrees) or outside a git work tree, outside `apply-event.js`'s atomic set, never committed. The board
 server (SpartanLaboratories/.github#1) will render the Markdown on the fly over localhost instead.
 
+**The plan document views.** The copy of an issue board's `plan.md` in the local live view (never a tracking board's, whose decision
+document is its architecture) carries, beside the document as it stands, its two plan document views, each a form of the copy chosen from
+a row of Tabs under its bar ("Plan", "Annotated plan", "Redline"; `plan/scripts/plandoc.js`, which `mdcopy.js` calls for each copy it
+renders). The **annotated plan** sets a **margin Card** beside the paragraph each decided statement points at (its `ref`, and the first
+part of its excerpt's paragraph found in that section; the statement's section heading where the paragraph is not found, said on the
+Card), one per statement with an as-built answer, in three kinds marked with the as-built glyphs and colours: built as planned (✓, one
+folded line), amended (+) and changed course (≠, a `deviated` answer); each Card shows what was built and the decided statement, and the
+Row's departures (`asBuilt.changes`) ride the Card of its first statement built otherwise than decided. A statement pointing at another
+document or at a section the plan lacks is listed under the form's head, saying why; a statement not answered yet has no Card, and the
+form's figures count both. The **redline** marks the plan against the latest replaced version, read from the `superseded/` folder beside
+it in the working tree (`superseded/plan-<date>.md`, `plan-<n>-<date>.md` or `plan-<date>-<n>.md`, the latest by date, then by number),
+block by block: an unchanged block stands as it is, a run of more than three in an **unchanged-blocks Disclosure** labelled "N unchanged
+blocks"; an edited block is marked word by word with its formatting kept (a list item by item, a table cell by cell, a code block line by
+line), "rewritten" where under 70% of its words are kept; a block only the plan has is inserted whole, one only the replaced version has
+struck whole. **Inserted** text is blue and underlined, **struck** text neutral grey and crossed out, and each is announced to a screen
+reader. Link targets, and the replaced version's own note at its top, are left out of the marking. Each form has a one-line lede, its
+figures, its Legend and a **contents Panel**: an entry per heading of level 1 or 2, one with subheadings or bold lead-ins a **contents
+Disclosure** whose **subcontents** open in place under it, independently of the other entries, each entry counting what the form marks
+under it. A form with nothing to show is left out: the annotated plan until a statement has its answer, the redline while no replaced
+version exists; with neither the copy stays plain. The plain form keeps the copy as it was, its GitHub anchors where a "(§n)" reference
+opens it; each form holds the same headings at its own anchors (`pdv-a-`, `pdv-r-`), and the reader's last chosen form is remembered in
+the browser, so a reference from the board opens that form at its section. Everything the forms show is elided of a private repository's
+name (below, "Private repositories"), and with no list of them to be had the copy stays plain. A copy that would pass 4 MB with its forms
+stays plain and says so in its bar; a failure in the views keeps the plain copy. The forms are fragments apart from the page that wraps
+them, their styles scoped under one container and their ids prefixed, so another host can wrap the same fragments.
+
 Grades 2–4 get a board; a grade-1 issue has no plan folder and no board, and appears on the
 repository work board and, for a unit of a tracking issue, on its tracking board (marked `complete` at the team's `seed`, `landed`
 after its merge at the team's `unit-landed`, §4). A tracking issue (a grade-4 plan) gets a board in its own folder with **one
@@ -182,7 +208,7 @@ link up at its own next embed (`check.js` warns on it until then). The template 
 board link through those three. The repository work board applies the same rule to every issue that has a board,
 a tracking issue as much as a sub-issue (§5).
 
-Scripts, from the repo root: `new.js <issue> <slug> …` scaffolds a folder from the template, the presenter's fallback when `apply-event.js` could not lay the foundation at `sized` (§4, "The foundation"); `fill.js <folder> --fields <fields.json>` is how a fill writes (§4, "The fast path"); `mdcopy.js` (not a command) renders the Markdown copies;
+Scripts, from the repo root: `new.js <issue> <slug> …` scaffolds a folder from the template, the presenter's fallback when `apply-event.js` could not lay the foundation at `sized` (§4, "The foundation"); `fill.js <folder> --fields <fields.json>` is how a fill writes (§4, "The fast path"); `mdcopy.js` (not a command) renders the Markdown copies; `plandoc.js` (not a command) gives an issue board's plan copy its plan document views, the annotated plan and the redline, which `plandoc-render.js` draws as fragments; `dumpchange.js` (not a command) records the ABI dumps' change at a landing (§2, "Consequences", "The ABI dumps' change");
 `embed.js <folder>` embeds `plan.json` (copying each statement's excerpt not copied yet, §2 "Statements"; `--refresh-excerpts` re-copies them all); `check.js <folder> --auto` enforces this ruleset and
 checks the board against its template (§8); `board.js` regenerates `docs/plans/board.json` and
 `index.html`; `apply-event.js --event <request.json> --worktree <path>` is the fast path of a
@@ -284,7 +310,7 @@ statement draws the same Chip (the user's decision of 2026-11-08, recorded at 20
   before-outcome states (`pending`, `in-progress`, `partially-built`, from `wip.stages`, "Before the outcome" below) still apply
   until the Row's last stage is done. A dropped or deferred Row says why in its summary and carries no statements; a tracking
   board's unit Row carries verdict statements (from `architecture.md`) and no as-built ones: its sub-issue's board holds them, and
-  the unit moves `pending` → `complete` → `landed`.
+  the unit moves `pending` → `complete` → `landed`. Final state counts them by their state (§2, "The As built Tab's sub-Tabs").
 - **A board written before the statements** keeps its paragraph (`verdict.summary`, `asBuilt.summary`): the board still shows it,
   and `check.js` warns, naming the Rows, until it is split (§9, "Splitting a board into statements").
 
@@ -344,8 +370,15 @@ full share of the row (a row spanning every track kept the empty tracks from col
 | **Options weighed** | accepted (green) · partial (yellow) · deferred (yellow, dashed: still open) · declined (red), as the Considered column colours them; a deferred option settled in column 4 takes its settled colour |
 | **Verdicts** | build (solid neutral) · left for later (faded neutral) · not yet written (dashed: pending) |
 | **As built** | every state with its count (pending dashed), then the Rows left for later (faded) |
-| **Quality Reviews** | one slot per pass allowed (`wip.qaMax`, three), filled left to right by each pass's result: passed green, minor findings only yellow (every finding minor by severity, or the on-the-spot route), other findings red, the pass running accent (the pass running is derived, `lib.js` `qaShown()`, §5: at qa, or the remediation's current "Quality Review n" sub-step); a slot not used empty (solid outline); each pass named by its number, "Quality Review 1: changes requested · Quality Review 2: in progress", as on the WIP Panel's Quality Review Pills (dashboards-skill/30); a last pass whose findings are fixed in place with no further pass says so in the sub-line, "Quality Review 1: changes requested, fixed in place · no additional review" (§5, "Quality Reviews"; dashboards-skill/31) |
+| **Quality Reviews** | one slot per pass allowed (`wip.qaMax`, three), filled left to right by each pass's result: passed green, minor findings only yellow (every finding minor by severity, or the on-the-spot route), other findings red, the pass running accent (the pass running is derived, `lib.js` `qaShown()`, §5: at qa, or the remediation's current "Quality Review n" sub-step); a slot not used empty (solid outline); each pass named by its number, "Quality Review 1: changes requested · Quality Review 2: in progress", as on the WIP Panel's Quality Review Pills (dashboards-skill/30); a last pass whose findings are fixed in place with no further pass says so in the sub-line, "Quality Review 1: changes requested, fixed in place · no additional review" (§5, "Quality Reviews"; dashboards-skill/31); a pass recorded running on a board that has landed or was cancelled is drawn as the paragraph "No verdict recorded" below sets out; under the SlotBar, one entry per slot, aligned with it: under a slot its pass's findings, the count and then the kinds, each "kind n" and each zero left out, in the order documentation, test, code ("3" over "test 2 · code 1"; "0" over "no findings"; a pass that counts only severities, its total over "by kind not recorded"; one that counts nothing, "?" over "not recorded"), "in progress" under the pass running, and "not used" under an empty slot; a pass with no verdict recorded carries its slot's glyph under it, "–", and no words of its own, so the Tile says it once; each pass is read as the SlotBar reads it (`qaResult()`). Then, where two or more passes are counted, the line "findings, pass by pass: 3 → 5" (an uncounted pass "?" in its place), where one is, "under each slot: its review's findings, by kind". Words only: no mark, no dashed line and no colour of their own. The Tile's figure stays the number of passes |
 | **Timeline** (every issue board, at the top of its Timeline Tab; on a board in flight its steps so far) | the time per **step visit** of the run (admin-team/dashboards-skill/32, in place of dashboards-skill/23's four phases): one segment per visit whose both bounds carry a time, in the order the run visited them, sized by its time, coloured by its step's **kind of work** (admin-team/dashboards-skill/34, in place of the neutral ink ramp): planning, build, checking, landing, each a hue family, one shade of it per step with a line, lighter to darker in the steps line's order (darker to lighter in dark), a family of one step its middle shade, a step's repeats sharing its shade (R-1182 (1. Colour coding) [1182-T3], "Steps"); a visit of no length keeps a sliver. **Its Legends**, below the Bar: first **the families**, one entry per family with a line, its swatch the shades of its steps in order, its name and its steps ("planning sizing · research · plan"); then **the visits**, one entry (a line) per visit: the step's **mark** in its family's shade (filled: its segment; outlined: a visit the Bar does not draw), the step, its start → end and its duration ("implementation · 9:21 AM → 2:00 PM · 4 h 39 min"), laid in columns; a note after them names the marks its entries use ("outlined", "— not recorded", "≈", "by", "merged"). The figure is the **sum of the visits the Bar draws** (admin-team/dashboards-skill/28's rule, kept), "≈" before it when a visit summed has an approximate bound; the sub-line gives the run's date or dates, the zone of its times, and names every visit not summed, with the reason ("not summed: sizing, plan (a bound not recorded)"), every step the record says nothing of ("no record of: interview"), the visits with an approximate bound ("≈ approximate bounds: research, plan") and the bounds where a recorded time was kept over an arrival. Its Bar stands at the Tile's foot, where the Tracers reach it (below). On a board in flight the running step is one visit open-ended, from `wip.since` (when `wip.step` is that step) to **now**, its duration and the figure "so far", drawn again every half minute (and when the board is shown again) so they follow the clock between two events; the steps after it are left out, and "no record of" names only the steps before it; while the run waits on the user no visit is open-ended (below, "Waits on the user are not active time") |
+
+**No verdict recorded** (the display build's wave A). A Quality Review recorded as running on a board that has landed or was cancelled
+ran to no verdict on record. Its slot on the Quality Reviews Tile, the Tile's line, and its Pill in the Quality Reviews column of the
+repository work board (§5) and of the org work board (§10) are drawn **solid and neutral**, with the glyph "–" and the words "no verdict
+recorded"; never the accent, the "in progress" words or a dashed line, which would claim it is still pending (R-1182 (1. Colour coding) [1182-T31],
+a dash means planned). The Legend names it where it is drawn. This paragraph is the one place that holds the wording; every other place
+in these rules that draws such a pass points here.
 
 **The Timeline Tile's Legend** (admin-team/dashboards-skill/32), one entry per step visit. **The vocabulary is the step Panel's**: `sizing`, `interview`, `research`,
 `architecture`, `plan`, `branch`, `implementation`, `qa`, `remediation`, `document`, `landing`, `merge` (a tracking board's own: its plan's `document`, `landing` and `merge`,
@@ -503,7 +536,7 @@ architecture have no Known gaps section (what they could not establish is an Ass
 |---|---|---|
 | **Downstream effects** | who or what downstream is affected: consumers, other systems and repositories, published artifacts, operators | `who`, `kind` (`consumer` · `system` · `repository` · `artifact` · `operator`), `effect` (`none` · `additive` · `behaviour` · `breaking`), `summary`, `system`, `link` |
 | **Adaptation requirements** | what a consumer or another system must change to adopt it | `who`, `need` (`none` · `optional` · `required`), `summary`, `system`, `link` |
-| **API changes** | public surface added, changed, deprecated or removed, with its stability tier where known | `surface`, `change` (`added` · `changed` · `deprecated` · `removed`), `tier` (`stable-core` · `supported-extension` · `experimental` · `internal`, or `null` when not stated), `summary`, `system`, `link` |
+| **API changes** | public surface added, changed, deprecated or removed, with its two stability tiers, to call it and to implement or subclass it, where known (below, "The two tiers of an API entry") | `surface`, `change` (`added` · `changed` · `deprecated` · `removed`), `tier` (`stable-core` · `supported-extension` · `experimental` · `internal`, or `null` when not stated), `extendTier`, the tier to implement or subclass it (one of the same four, or `closed` where nothing can: a final, sealed, enum, object or annotation type; `null` or absent when not stated), `tier` then being the tier to call it, `summary`, `system`, `link` |
 | **Conversion steps** | the ordered migration steps a consumer follows | `what`, `link` |
 
 Around them: `basis` (`plan` until the impact is reconciled, `as-built` once it is: two values,
@@ -517,6 +550,25 @@ and `link`. An entry's `system` is a registry slug from `systems`, or `null` for
 repository's systems. `basis` is data for the reconciliation and the checks, and the Consequences Tab
 renders neither it nor `changes[]` (R-1182 (1. Colour coding) [1182-T4], no planning information on the Consequences Tab):
 **the As built Tab shows `changes[]`** (below, "How the impact differed from the plan").
+
+**The ABI dumps' change, `impact.dump`** (the display build's wave A). On an issue board, the landing records what the
+binary-compatibility validator's dumps (`api/<module>.api`) say changed: `apply-event.js` at `landed` reads every dump the repository
+holds at the merge's first parent and at the merge with `git show` (in the main checkout, else the worktree) and compares them
+(`plan/scripts/dumpchange.js`, through `system/scripts/dumplib.js`). `impact.dump` holds `computed` (`base`, the first parent, `null`
+when the merge is the repository's first commit; `merge`; `from: "git"`) and `dumps[]`, one per dump at either commit, in path order:
+`path`, `module`, `changed`, `before` and `after` (each `{lines, classes, members}`, or `null` where that commit holds no such dump;
+lines are the dump's raw lines, blank lines included), `classes` (`added`, `removed`, by name), `members` (`added`, a count; `removed`,
+each listed), `addedKinds` (the added classes by kind, nested ones counted apart) and `seams[]` (each top-level interface or abstract
+class new in the dump: `name`, `kind`, `members`, its supplied `implementations` `{name, nested, isNew}`, and the members that take it,
+`takenBy`, or return it, `returnedBy`, all read from the dump alone). A dump that did not change has `changed: false` and no seams; a
+repository with no dump has `dumps: []`. A Kotlin/Native library's dump (`api/<module>.klib.api`) is another format and is left out. It
+is data the landing alone writes, never a fill's; every text in it passes the private-repositories elision before it is written (§1,
+"Private repositories"). **It never fails a landing**: where it cannot be read (no merge commit recorded, no checkout holding the merge,
+git unavailable, a shallow checkout, a dump with a line opening a class the dump library cannot read, the private repositories unread, a
+board whose `impact` is still `null`) nothing is recorded, a dump recorded before is kept, the summary's warnings say why, and the board
+reads "not recorded". A tracking board records none: each unit's own board does, and the tracking board mirrors its figure (§3, "The
+units' dump figures"). A board that landed before the landing recorded it is never backfilled (R-1179 (Diverging, checking, fixing) [1179-T14],
+"Closed work boards").
 
 **The reconciliation state is derived, never stored.** From the data already on the board, by one
 rule: **`planned`** — `basis` `plan`, no `impact.changes` entry recorded and, on a tracking board, no
@@ -536,6 +588,51 @@ sets `compat: "breaking"` on a required adaptation that breaks a consumer that d
 a changed surface that breaks), and `compat: "notable"` on an entry worth noting that its fields do
 not show, such as a lettered or strict-version requirement; a conversion step or a unit entry takes
 `compat` alone.
+
+**The two tiers of an API entry** (the display build's wave A). A type can be called under one tier and implemented under another
+("call Stable Core, implement Experimental"), so an API entry records both: `tier`, the tier to call it, and `extendTier`, the tier to
+implement or subclass it. The presenter writes `extendTier` at an enrichment through `fill.js`, from `consequences.md` or the source's
+tier sentence; a type nothing can implement takes `closed`. Each API changes Card, and its inspector entry, carries two neutral Badges
+as its **only tier**, "call · …" from `tier` and "implement · …" from `extendTier`, each reading "not stated ?" where its field records
+none; a tier is never defaulted. The Card has no other tier Badge, and the Tab's Legend no single "stability tier" line: its entry for the
+two reads "its stability tiers, to call it and to implement or subclass it", drawn only where a Card or a Row draws them. On a tracking
+board the Cards carry them alike.
+
+**The ABI dumps' change, at the head of API changes** (an issue board, from `impact.dump`, above). For each dump that changed: its path;
+its lines, classes and members before → after, the classes and members each with what was added and removed ("557 → 892 lines · 77 →
+120 classes (+43 −0) · 326 → 532 members (+206 −0)"); a Bar of its members, at the base, removed in red and added, in neutral inks but
+the red; the new classes by kind; the check's mark: `✓ nothing removed` when no class or member the dump held at the base is gone, `✕ an
+unrecorded removal` (red) when one is and no API entry records a removal or a breaking change, `! a recorded removal` (yellow) when one
+does; a line of the new top-level types an API entry names against those it does not ("Named by an entry: 19 of the 19 new top-level
+types (and 4 file facades for top-level functions)"), the file facades of top-level functions counted apart; and the interfaces and
+abstract classes new in the dump, one Row each: the implementations the dump supplies (a nested one by its short name, "new" where the
+change added it) → the type (its name, its kind and members, its two tier Badges from the API entry naming it, the opt-in gate that entry
+names, an opt-in annotation in a code span of its summary, as a CodeLabel, and a line saying what the dump cannot show: a gate it does
+not record, or no entry naming the type, so its tiers are not stated) → the members of the dump that take it, and those that return it
+(↩); its bar in the system colour of the API entry naming it, muted where none does. A Row is a button: it opens the type in the
+inspector (its implementations, the members that take and return it, its gate, a link that opens its API Card) as the board's one
+selection, kept across a live redraw, and marks the "implement · …" Badge of its API entry's Card. Under the dumps, the added API entries
+naming a type that is not a new class in the dump are named. A dump that did not change is named in one line with its classes ("The
+dumps did not change: … nothing added or removed", with `✓ nothing removed` when none changed); a repository with no dump says "No ABI
+dump in this repository"; a landed board with no record says it is not recorded; before the landing nothing is drawn. Everything is
+drawn from the dump and the API entries alone: the source's tier sentences are the state boards'. The Tab's Legend lists exactly what it
+drew: the two Badges (`closed` and "not stated ?" where drawn), the Bar's parts drawn, the check's marks drawn, and for the Rows the
+implementation, "new", the Arrow, ↩, the gate, the gap line and the bar's colours drawn.
+
+**On a tracking board, the classes after each unit's merge** (the display build's wave A). A tracking board records no ABI dumps' change
+of its own; its units' boards do, and their figures ride on its Rows (§3, "The units' dump figures"). Where two or more units changed a
+dump, the head of API changes draws the classes in the dumps after each unit's merge, in landing order: one point per unit with a
+figure, filled where its merge changed a dump, hollow where it changed none; under each its issue and the classes after its merge, above
+a filled one "+n", the classes it added, and in red "−n", those it removed; the step its merge made, from the classes at its base, the
+figure at the step's foot where the line breaks; points connected only where their bases meet: a run between two units only where the
+classes after one are those at the next one's base, a break where they are not. It draws no scale and no projection: each figure is the
+count recorded at that merge, and the line stops at the last unit recorded. Under it, in words, the units not drawn: a landed unit with
+no figure ("not recorded for #n"), one whose merge found no ABI dump, and how many are still to land. A point is a button: it opens its
+unit in the inspector (its place in the line, its whole figure, its issue) as the board's one selection, by the unit's issue key, kept
+across a live redraw; a click on a Card of Consequences lets it go. With fewer than two units that changed a dump nothing is drawn there;
+each figure stands in its unit's Cell. The Legend names exactly what was drawn: the filled and hollow points, the step, the run, the
+break, the red removal and that no scale is drawn. The line keeps its own width in a box that scrolls sideways, so no text in it shrinks
+at phone width.
 
 - **Sources.** The issue folder's `consequences.md`, which the planner writes while planning and
   reconciles once implementation ends; `plan.md` where it states API or migration facts; and
@@ -557,7 +654,9 @@ not show, such as a lettered or strict-version requirement; a conversion step or
   its system in a Badge, and carries a `✕ breaking` or `⚠ worth noting` Pill where none of its
   Badges already says it. The effect, need and API-change Badges take the same colours (`!
   breaking`, `✕ removed` red; `~ behaviour change`, `⚠ deprecated`, `~ changed`, a required change
-  that does not break, yellow; a required change that breaks, red); kinds and tiers stay neutral.
+  that does not break, yellow; a required change that breaks, red); kinds and tiers stay neutral. The ABI dumps' Bar and the Rows of
+  the interfaces and abstract classes new in the dump stay neutral too; only the removed members' part and the check's red and yellow
+  marks take a status colour, each beside its count or its word.
   The Tab's Legend lists exactly what it drew.
 - **No planning information** (R-1182 (1. Colour coding) [1182-T6]). The Tab shows only the current best-known impact:
   every entry is the same **solid** Card, whether the impact is still the plan's or reconciled; no
@@ -704,7 +803,19 @@ The As built Tab has three **sub-Tabs** (the user's direction of 2026-11-20, con
 the Tabs' keys (R-1187 (6. Boards are self-contained) [1187-T5]), each with its own Legend, in this order:
 
 1. **Final state** — what the As built Tab showed before: column 4's Cards with their filter, then how the impact differed from the plan,
-   under its reconciliation Chip (§2, "Consequences"). Where these rules say the As built Tab of the Cards, the impact changes or the
+   under its reconciliation Chip (§2, "Consequences"). Under its lede, before the Cards' filter, the as-built statements counted by
+   their state (the display build's wave A): one ShareBar whose parts are the states the statements record (as planned, amended,
+   deviated, in that order, each in its status colour and as long as its count), beside it the figure in words, how many of all are not
+   as planned ("23 of 64 not as planned"; "all 64 as planned" when none is; "so far" added while the run is live), under it one Button per
+   part with the state's mark and its count, and under those a one-line Legend, drawn always with the block, of the ink ring a chosen
+   part takes on the ShareBar and its Button (Final state's own Legend lists the states' marks). It counts every statement of the Rows'
+   As built Cells, on Rows that are no unit, whatever the Cards' filter shows. A part, on the ShareBar or its Button, is the board's one
+   selection, kept across a live redraw: the inspector lists that state's statements Row by Row in the Rows' order, each with its section
+   Chip and, in a numbered list, its number, each Row's name opening that Row's As built entry; a click on an As built Card lets the
+   selection go. It is drawn once any statement is recorded, and nothing while none is (before the Rows' outcomes, or on a board written
+   before the statements, which keeps its summaries); on a tracking board nothing, since its unit Rows carry no as-built statements:
+   each unit's are on its own board, and a sum across them would need a mirror no board keeps.
+   Where these rules say the As built Tab of the Cards, the impact changes or the
    reconciliation Chip, they mean this sub-Tab. Its ids are `t-built-final` and `p-built-final`; `#built` and `#built-final` open it.
 2. **Who feels it** — the impact's downstream entries (`impact.downstream`) drawn on the party Orbits round the change, one party Orbit
    per kind of party, beside their list (the display of the user's case-file draft for #99, carried into the board). The data holds no
@@ -764,6 +875,25 @@ sub-heading; short ones at the end stacked in one column), wrapping on narrower 
 column on a phone. Every other Tab keeps the inspector beside it. On every Tab the inspector's head carries its Hide Button
 (R-1187 (6. Boards are self-contained) [1187-T6], "The inspector Switch"), which hides it as the header's inspector Switch does. The Tab was called Chain; a link to
 `#chain` still opens it.
+
+**What waits on a unit** (the display build's wave A). A unit chosen on Landing Order (a click, or Enter or Space on its Card) shows in
+the inspector, under the graph, what waits on it: every unit of the board that waits on it, directly or through others (`unit.blockedBy`,
+read as `blockerOf()` reads it, a unit not filed yet by its number), each placed by its **longest chain of waits** from the chosen unit,
+not its fewest, so a unit stands as far out as the slip of the chosen unit would ripple to it. They stand on half circles round the
+chosen unit, one per step of distance, numbered beneath, in the geometry of Who feels it's party Orbits: the innermost at 80, spread out
+to 300 where they leave room; a half circle that holds more than fit on it stands them on two radii either side of it, alternately, and
+moves out as far as two radii need, so none overlaps another. Each is a numbered circle in its state (landed green, complete a green
+ring, at work the accent ring, up next accent dashed, not started muted dashed, dropped, deferred or left for later neutral), a Button
+with its words; beside the drawing their list, nearest first, each with its state in words and the unit it waits through; under it its
+Legend, exactly what was drawn. A unit picked in the drawing draws its chain of waits back to the centre as a line; picked again, it
+goes. With the drawing, on the graph together, each unit that waits on the chosen one carries that count on its Card's corner, the units
+nothing ties to it are faded, and the Tab's Legend names the count; nothing is marked while no unit is chosen, on another Tab, or after
+the Tab is left. A unit nothing waits on reads "Nothing on this board waits on unit n." Nothing is stored: the distances are computed
+from the recorded waits when drawn, and a loop in them ends and is said in the Legend. The unit chosen, the one picked and the keyboard
+focus on it are kept across a live redraw. A filed unit's circle and list line carry its issue key (`issueKey()`), so an issue another
+display selects, alone or in a list, is marked there; picking in the drawing selects nothing, and the unit chosen stays the centre. An
+As built Cell chosen on another Tab shows no such drawing; an issue board that is no tracking board has none (its "blocks · enables"
+lists what it holds up).
 
 ## 3. Work in progress
 {"name":"3. Work in progress","code":"G-S-DB-P-W","id":1197}
@@ -1402,6 +1532,21 @@ unit in progress. Two things say where the work is, and they never mix:
   of its own keeps its landing on its Row (`asBuilt.merge`, `asBuilt.pr`, which `unit-landed` writes, §4) and draws the same Chips
   from there. A board drawn before them names the landing in its summary alone until its next rebuild; a landed board keeps its
   rendering (R-1192 (11. One change, every dashboard type) [1192-T6]).
+- **The units' dump figures** (the display build's wave A). Each unit whose own board records the ABI dumps' change at its landing
+  (`impact.dump`, §2, "Consequences") carries `unit.dump` on its Row: that record summed over the dumps it lists, `{ merge, dumps,
+  changed, lines, classes, members, added, removed }`, `merge` the commit the dumps were read at, `dumps` how many dumps the repository
+  held (0: no ABI dump), `changed` whether any of them changed, `lines`, `classes` and `members` each `[at the base, after the merge]`,
+  `added` and `removed` each `{ classes, members }` counts. It holds counts and a commit only, never a path. The unit's As built Cell
+  draws it under its run line, in words: its classes and members at the base → after the merge, each with what was added and removed, a
+  removed count in red beside its minus sign; "the ABI dumps did not change" with the classes they hold; "no ABI dump in this
+  repository"; on a landed unit with none, "not recorded"; on a unit to come, nothing. Its inspector entry, on Design and on Landing
+  Order alike, draws the whole figure, lines included, with the merge it was read at, and says in words why none is drawn ("Not recorded
+  for this unit." on a landed unit, "it is recorded when the unit lands" on one to come). Nobody writes `unit.dump` by hand: `embed.js`
+  writes it at every embed of the tracking board, as it writes `unit.tests`, from the unit's board in the same tree (its view copy where
+  that is fresher), and clears it where that board is not in the tree or records no change of the dumps. On a closed tracking board it
+  writes a figure its unit's board records and clears none, so the board keeps the figures it closed with; a closed board drawn before
+  the figures keeps its rendering and draws none (R-1179 (Diverging, checking, fixing) [1179-T15], "Closed work boards"). It is generated, never
+  merged.
 
 The board shows the mirror wherever it shows the unit in progress: on the WIP Panel, in the unit's
 own Card with an accent edge, its step, its own steps line, its stages at a glance and its qa passes (its detail is the Now Chip of its step Panel beside it) (a
@@ -1523,7 +1668,7 @@ embed writes the board's `plan.js` beside it (§1).
 | `landing` | the issue's `land` request is accepted (team-raised, like `landed`; `facts.pr` optional) | never sent by a pipeline: the admin team raises it itself through `apply-event.js --view` as the land begins, after the Document step, into the view copies (the land has committed the board, and a written tracked file would dirty the worktree: "The live view of a landing", below). `wip.step = landing` (its `since` the visit's start), `wip.current` empty, a halt cleared, an older steps line brought up (`lib.js` `documentSteps()`, as at any event of a board in flight); `wip.event` `landing` with its note ("land accepted, PR #n"), the detail and its trail entry "Landing: the land accepted in PR #n" (no internal name, R-1185 (4. Facts) [1185-T11]); every open point resolved by now (the event's `facts.open` may resolve them; `check.js` fails one still open, `OPEN POINT AT THE LAND`, and nothing is written); refused on a board that has landed or was cancelled. For a sub-issue, its tracking board's mirror of the unit's run follows at the re-embed (its unit reads the landing); the unit's Row and `wip.next` do not move until `landed`. `merge` follows, then `landed` after the merge |
 | `state-boards` | the team accepts the run's `state-boards` request, and again, with `facts.done: true`, just before its `done` reply and the run's document-landing commit (team-raised) | on a board in the Document step's flow (its steps line has `document`, or it is at it): the Document step's `state-boards` task, shown "State boards", `current` (`done` with `facts.done: true`, which makes `document-landing` current; raised anew, `document-landing` back to come; `facts.tasks` may name it), `wip.step = document` (admin-team/dashboards-skill/35). On a board that reached its landing on the older line (dashboards-skill/34): `wip.step = state-boards`, the landing frozen with its end (`wip.history.landing`); the note, the detail "State boards: the pre-merge refresh on the branch, stamped at its head, and its board commit." and the trail entry. Refused as `landing` is |
 | `merge` | the pull request is being merged (team-raised, with `--view` as `landing` is; `facts.pr` optional) | `wip.step = merge`, the state boards' visit frozen with its end; the note, the detail "Merge: merging it in PR #n." and the trail entry; refused as `landing` is. `landed` follows; a board whose parts are still open stays at the merge |
-| `landed` | the team has merged | never sent by a pipeline: the admin team raises it itself after the merge — for the live view only in the post-merge refresh, into view copies of the boards (`apply-event.js --view`; nothing tracked written; "The live view of a landing", below), from which the **next run's `sized` seeds** the landed state into its own branch (or a grade-1 run's `seed` does; "Seeding at sized", below), committed with it. On a tracking board with no unit started it is the plan's merge: `wip.landing` records it, the status stays `planned` and `wip.step` is `merge`, until `sub-issues-filed`. On any other issue's board: `status = built`; `asBuilt` (sha, date, PR, merge, version, and the merge's time `at` and the branch's step `commits`, which `apply-event.js` takes from `facts.mergedAt`, git or the pull request, §2, "The Timeline Tile's Legend", §4, "The fast path owns the Timeline"); the `built` milestone; every `pending` part resolved; the trail completed; `impact` reconciled from `final-implementation.md` and the reconciled `consequences.md`, `basis` `as-built`, each difference from the planned impact in `impact.changes`, naming the `entry` it changed where there is one (§2, Consequences; the As built Tab shows them); `wip.step = landed` and `wip.current` empty. For a sub-issue, on its tracking board, the standing rule (§3): the unit `landed`, out of `wip.current` (which clears its mirror at the next embed), `wip.next` recomputed as the next unit in landing order; its `impact.units` entry reconciled, `basis` `as-built`, each difference from the unit's planned impact in its `changes[]`; its effect on the initiative's impact recorded in the tracking board's `impact.changes`, always: each difference its landing makes, with `unit` set to the unit's Row id, or one no-change entry `{unit, when, none: true}` when it changed nothing; that `basis` stays `plan` until the last unit lands and becomes `as-built` with it (§2, Consequences); the last unit's landing lands the tracking board once that is so (§3, "The units' own runs"). A unit with no board of its own (a grade-1 unit) has no `landed` of its own: after its merge the team raises `unit-landed` (below). Its `enrich: yes` names only what is left: a part still open, the consequences not yet as built (`lib.js` `reconciliation()`), a landed unit's summary, impact entry or effect on the initiative's impact (`lib.js` `unitLeft()`); with nothing left, `enrich: no`. Then the repository work board is regenerated |
+| `landed` | the team has merged | never sent by a pipeline: the admin team raises it itself after the merge — for the live view only in the post-merge refresh, into view copies of the boards (`apply-event.js --view`; nothing tracked written; "The live view of a landing", below), from which the **next run's `sized` seeds** the landed state into its own branch (or a grade-1 run's `seed` does; "Seeding at sized", below), committed with it. On a tracking board with no unit started it is the plan's merge: `wip.landing` records it, the status stays `planned` and `wip.step` is `merge`, until `sub-issues-filed`. On any other issue's board: `status = built`; `asBuilt` (sha, date, PR, merge, version, and the merge's time `at` and the branch's step `commits`, which `apply-event.js` takes from `facts.mergedAt`, git or the pull request, §2, "The Timeline Tile's Legend", §4, "The fast path owns the Timeline"); on an issue board, `impact.dump`, the ABI dumps' change from the merge's first parent to the merge, read with git on the fast path (§2, Consequences, "The ABI dumps' change, `impact.dump`"); where it cannot be read nothing is recorded and a warning says why, and the landing applies without it; the `built` milestone; every `pending` part resolved; the trail completed; `impact` reconciled from `final-implementation.md` and the reconciled `consequences.md`, `basis` `as-built`, each difference from the planned impact in `impact.changes`, naming the `entry` it changed where there is one (§2, Consequences; the As built Tab shows them); `wip.step = landed` and `wip.current` empty. For a sub-issue, on its tracking board, the standing rule (§3): the unit `landed`, out of `wip.current` (which clears its mirror at the next embed), `wip.next` recomputed as the next unit in landing order; its `impact.units` entry reconciled, `basis` `as-built`, each difference from the unit's planned impact in its `changes[]`; its effect on the initiative's impact recorded in the tracking board's `impact.changes`, always: each difference its landing makes, with `unit` set to the unit's Row id, or one no-change entry `{unit, when, none: true}` when it changed nothing; that `basis` stays `plan` until the last unit lands and becomes `as-built` with it (§2, Consequences); the last unit's landing lands the tracking board once that is so (§3, "The units' own runs"). A unit with no board of its own (a grade-1 unit) has no `landed` of its own: after its merge the team raises `unit-landed` (below). Its `enrich: yes` names only what is left: a part still open, the consequences not yet as built (`lib.js` `reconciliation()`), a landed unit's summary, impact entry or effect on the initiative's impact (`lib.js` `unitLeft()`); with nothing left, `enrich: no`. Then the repository work board is regenerated |
 | `cancelled` | the run is abandoned | `status = abandoned`, reason in `notes`; `wip.step = cancelled` and `wip.current` empty |
 | `run-restarted` | a run's request came from a different session than its last request did, or carried `restarted` (team-raised; `facts.since`, the run's own last request in the ledger, the team's entries not counting, and `facts.ended`, that request, each at the time the board recorded for its request (the arrival time where the run's stamp was replaced, the run's stamp where it was kept), and each replaced by the run's own clock reading where the `admin-team` agent brief takes it (Board lanes, "A run not running"), UTC ISO times, and `facts.reason`, in plain words such as "session restart", all required; admin-team/board/timeline-outages) | never sent by a pipeline: the admin team raises it itself through `apply-event.js`; `enrich: no`. Once a `land` has been sent no restart is recorded, and a stop that sent `halted` is already a wait and needs nothing. Its bounds come from the facts alone, never from a gap between events. `wip.outages` + the stretch (§2, "A run not running is not active time"). The step, the FullPulse and the detail do not change, and it writes no `wip.event`, no note and no trail entry: the break leaves no visible trace, only `wip.outages`. It is applied by what it falls in: **the visit still running** ends at `since` (frozen into `wip.history.<step>`, `outage` its reason) and `wip.since` becomes `ended`; **a visit already closed** is cut in two, the first part ending at `since` (`endedBy` `run-restarted`, `outage` its reason) and keeping what names its pass, a qa visit's included (§2, the Timeline Tile's Legend), the second starting at `ended` and keeping the visit's snapshot and its end; **a wait on the user** is cut in two around it, its last part still open if it was, and no visit is frozen; **a gap between visits** cuts nothing, the stretch alone recorded. Idempotent: the same bounds again, whatever events came since, are a `duplicate` and write nothing. Refused, nothing written, when a recorded time lies strictly inside the stretch (a visit's or a wait's bound, another stretch: the record says the run was active), when it overlaps a stretch already recorded, when `ended` is not after `since` or is after the event's time, when a fact is missing, and on a landed or cancelled board, kept as it ended. A last event of the board's inside the stretch is warned on (`RUN ACTIVE IN THE STRETCH`) |
 | `reseed` | the post-merge refresh ends (team-raised; it names no board) | never sent by a pipeline: brings the finished landing to the boards a `sized` seeded during the refresh, and does nothing when nothing raced ("Seeding at sized", below) |
@@ -1699,12 +1844,12 @@ Timeline input no event writes: it exists only on a board backfilled at the user
 | the research questions and phase (`research-planning`, `research-started`, `research-returned` with its findings in the trail, `verification-started`, `researched` setting them complete, or recording nothing to research where it names no documents and no question is recorded), and every research event refused on a line with no research step | the Gap column and its milestone (`researched` with its documents; on a run that sends no `researched`, the fill that writes the Rows: §2, column 1) |
 | `wip.plan` (writing at the plan step, a re-pass from the parent or after a qa pass, or from `existing` at a `sized` whose detail says the run checks the existing plan: §3, `wip.plan`), and its plan stages (seeded with the pass, moved by `plan-stage` with its trail line, a stage passed over recorded by `late-update` with no time, the current one closed by `plan-accepted`; §3, "The plan stages"), and a tracking board's architecture stages (`wip.architecture`, seeded by `researched`, moved by `plan-stage`, `late-update` and `architecture-signed-off`, closed by `plan-accepted`; §3, "A multi-system run's architecture step") | the Considered column (`architecture-signed-off`, and at `plan-accepted` what `facts.verdicts` did not give), a tracking board's unit Rows, the Verdict column but for what `facts.verdicts` gave (its defence, steps, tests and risks), the milestones' notes, the impact |
 | at `plan-accepted`, from `facts.verdicts` (below, "The verdicts at plan acceptance"): each Row's `verdict.kind`, `verdict.list` and `verdict.statements`, and its options where it holds none, a Row's entry written whole or not at all; the `verdict` milestone, and the `considered` one where it wrote options and none stands, once every Row holds its verdict; the summary's `verdicts` line, naming each Row left to the fill and why | what the fill still writes (below, "What the fill still writes"): every Row the summary left to it, whole, and the rest of the columns of every other |
-| the branch (`branch-cut`); the plan's stage table on the stages at `branch-cut` and at every later `implementation-stage`, and the steps `facts.stages[].steps` gives a stage the table does not name (§3); the record of each stage, sub-step and task; each step's record from `step-complete` (§3, "The record of a step"); `wip.stages` from `facts.stages`, each with the Rows `facts.stages[].rows` gives (the board's Row ids only), else the Rows the board records for it, else, for the one stage a remediation report adds (`facts.remediation`, or any report while the board stands at `remediation`), the Rows the qa findings touch (`facts.rows`); two or more new remediation stages with no Rows of their own stay for the presenter (`facts.rows` is then the union of every finding); the derived As built states `pending`, `in-progress`, `partially-built` (a partially built Row only where it has a summary), never an outcome | the Rows each stage touches (`plan.md`); at a stage's end, at a remediation sub-step's and at a report that names a deviation, its Rows' summaries and outcomes (`as-planned`, `amended`, `deviated`), the deviations and impact changes from `final-implementation.md` |
+| the branch (`branch-cut`); the plan's stage table on the stages at `branch-cut` and at every later `implementation-stage`, and the steps `facts.stages[].steps` gives a stage the table does not name (§3); the record of each stage, sub-step and task; each step's record from `step-complete` (§3, "The record of a step"); `wip.stages` from `facts.stages`, each with the Rows `facts.stages[].rows` gives (the board's Row ids only), else the Rows the board records for it, else, for the one stage a remediation report adds (`facts.remediation`, or any report while the board stands at `remediation`), the Rows the qa findings touch (`facts.rows`); two or more new remediation stages with no Rows of their own stay for the presenter (`facts.rows` is then the union of every finding); the derived As built states `pending`, `in-progress`, `partially-built` (a partially built Row only where it has a summary), never an outcome | the Rows each stage touches (`plan.md`), which `fill.js` writes on the stage and on every visit's snapshot that holds the same stage, its id and its start, so a finished Implementation's view links its stages to their Rows as the live one does; at a stage's end, at a remediation sub-step's and at a report that names a deviation, its Rows' summaries and outcomes (`as-planned`, `amended`, `deviated`), the deviations and impact changes from `final-implementation.md` |
 | `wip.open` from `facts.open`, at every event (raised by the event, or by the stage or the qa pass that names it; a resolved one recorded in the trail); `wip.interview` questions from `facts.questions`, and a halt's in any other step into `wip.asked`, each on the visit the halt ended, and every one marked answered when the halt ends (dashboards-skill/45) | the interview's answers' gist (a halt's, where the documents give one: `fill.js`'s `wip.asked`) |
 | `wip.qa` entries (pass, verdict, `running` included, counts by kind and severity, route, the `startUnrecorded` mark of a verdict with no `running` before it), `wip.qaMax`, `wip.remediation` (pass, route, steps: a grade in a step's name is reworded away as in any text from the facts, below, and elided "…" only where the rewording leaves one, never the step dropped; an `implementation-stage` during remediation — `facts.remediation`, or any report while the board stands at `remediation` — writes its sub-steps and, when it carries them, the stages too, and its trail entry and note follow the remediation, `facts.stage` first, never "qa next"); each pass named "Quality Review N" wherever the script writes it (`passnames.js` `passName()`), and "qa pass N" in any text it takes from the facts reworded to it (`renamePassText()`; R-1185 (4. Facts) [1185-T14], "A qa pass is named "Quality Review N""); the pass's findings line in its detail and trail entry, the count, then the severities, then the kinds (`passnames.js` `findingsWords()`, "18 findings (2 minor, 16 other; 3 documentation, 15 code)"); the Rows the findings touch only from `facts.rows` | the findings' detail: the Rows they touch, the pass's note |
 | the statements' excerpts not copied yet (as `embed.js` copies them); the Verdict statements `facts.verdicts` gives (above) | the As built statements, and the Verdict statements of a Row the facts did not give (§2, "Statements") |
 | on a sub-issue, the standing rule on its tracking board: the unit's start (`sized`), `complete` (an approving qa pass), `landed`, `wip.next`, the chain's `wip.detail` (and for a unit with no board, `complete` at `seed` and `landed` at `unit-landed`, its merge and pull request on its Row); at the last unit, the tracking board's landing once its impact is reconciled (§3); a unit's summary where it has none, or only the plain fact its qa pass wrote: the plain fact of its state ("#n's run passed qa; it is not merged yet.", and at `landed` "#n landed through PR #p as <merge>." from the sub-issue's `asBuilt`) | the unit's summary from the documents, its `impact.units` entry and its effect on the initiative's impact |
-| at `landed`, `asBuilt` from the facts, its merge time and step commits (§4, "The fast path owns the Timeline"), the `built` milestone ("Merged", its pull request as the ref, "merged as <sha>", dated by the merge; written once, a `built` milestone already there kept; at a tracking board’s own landing at its last unit too), and `status = built` with the step `landed` only once every part is resolved; at `cancelled`, `status = abandoned` and the reason in `notes` | the landing's record, on the view copies and on the boards seeded at the next run's `sized` (every part resolved, the trail, the consequences reconciled), only what is left of it (`lib.js` `unitLeft()`, `reconciliation()`); the cancelled board's closing state |
+| at `landed`, `asBuilt` from the facts, its merge time and step commits (§4, "The fast path owns the Timeline"), on an issue board `impact.dump`, the ABI dumps' change from the merge's first parent to the merge, read with git (`dumpchange.js`; §2, "Consequences", "The ABI dumps' change, `impact.dump`"), never failing the landing: where it cannot be read nothing is recorded and the summary's warnings say why, the `built` milestone ("Merged", its pull request as the ref, "merged as <sha>", dated by the merge; written once, a `built` milestone already there kept; at a tracking board’s own landing at its last unit too), and `status = built` with the step `landed` only once every part is resolved; at `cancelled`, `status = abandoned` and the reason in `notes` | the landing's record, on the view copies and on the boards seeded at the next run's `sized` (every part resolved, the trail, the consequences reconciled), only what is left of it (`lib.js` `unitLeft()`, `reconciliation()`); the cancelled board's closing state |
 | at `document`, the step and its tasks from `facts.tasks` (merged by id, several current, `state-boards` and `document-landing` never moved backward, `document-landing` not closed while another task is not `done`), the FullPulse, the detail and the trail entry; at `landing`, `state-boards` and `merge` (team-raised), the step (`state-boards` in the Document step's flow: its task and `document-landing`'s; `landing` and `merge` close `document-landing` if missed), the event with its pull request, the detail and the trail entry, an older steps line brought up: everything | nothing |
 | at `sized` in a run's tree branched after a landing, and at the team-raised `seed` on a grade-1 branch (with its unit marked `complete` on its tracking board), the boards seeded from the main checkout's live view ("Seeding at sized", below) and the committed repository work board regenerated from them; an open point's report and a qa pass's test report copied for the live view; a test set written by its old number written by its set's name | the seeded boards' parts the fast path leaves (as at `landed`) |
 | at `run-restarted` (team-raised), `wip.outages` and the visit or wait it cuts, and nothing else (no `wip.event`, no note, no trail entry): everything | nothing |
@@ -2066,6 +2211,12 @@ out), two columns from 600 px and one below, so the board never scrolls sideways
   recorded; while it is at `remediation`, the pass that loop's current sub-step names; none after an approving pass, past `qaMax`, or
   once the run has moved on (`lib.js` `qaShown()`, which `board.js` writes into the Row; a unit's from its own run, `unit.live`, never
   the tracking board's own `wip`). Each pass is named by its number: "✕ Quality Review 1 · changes requested", "… Quality Review 2 · in progress".
+  A pass still recorded running once the run has landed or was cancelled reads "no verdict recorded", solid and neutral (§2, "The KPI
+  Tiles", "No verdict recorded"; `qaKey()`). Beside each pass, after its Pill and its in-place mark, its findings line (GUIDANCE.md §4,
+  admin-team/dashboards/call-5): the count, then the severities, then the kinds, each zero left out ("18 findings (2 minor, 16 other;
+  3 documentation, 15 code)", "3 findings (2 test, 1 code)", "0 findings", "4 findings (4 minor)", "findings not recorded"); nothing
+  beside a pass with no verdict, the pass running ("in progress") or one with no verdict recorded, whose Pill says which. The Legend
+  names the line once one is drawn.
   **The decision not to run another pass** (admin-team/dashboards-skill/31): when the last pass shown requested changes and its route is
   `on-the-spot` — read from the pass's own `route`, else the remediation loop that answers it (`wip.remediation`), else a frozen
   remediation visit that answered it (`wip.history.remediation`), and never from a note or the trail — the pass carries a small
@@ -2148,13 +2299,42 @@ closed ones it does not count, each with its Legend inside the Tile; the single-
 committed board names the live view (its marker, `docs/plans/.live/index.js`) and a Markdown link opens its rendered copy. Its Context's
 Legend names the swatches its Cards drew. An older board laid before its run reads "not started".
 
+**The issues filed and landed over time** (the display build's wave A). On Runs, under its lede and above the issue tree, the board
+draws the issues on this board filed and landed day by day, the history of its Tiles: two step lines in neutral inks told apart by
+weight, the issues filed (thin, by each Row's `created`) and those landed (thick, by each landed Row's `landed.date`, a stamp read as its
+calendar day), the band between them the issues on this board still open, the end figures (opened, landed, open), and a point on each
+day something was filed or landed, a Button (by click, Enter or Space) that selects that day's issues: the board's one selection takes
+the day itself and each of its issues by its issue key, so the day is marked on the figure and its issues in every other display, and
+the inspector (below) shows that day's issues by number and title and the open count at the day's end; a Disclosure lists every point,
+each day a Button too. What has no recorded date is counted in the Legend and never drawn: an issue with no filing date, a landing with
+no date ("1 landing with no recorded date, not drawn"), a landing dated before its filing; an issue closed without landing (cancelled,
+not planned or a duplicate) is counted the same way, so the band stays the work still open. Nothing is projected: the lines stop at the
+board's own date (`generated`, else `asOf`), or at the last day recorded where that is later. A board with no Row draws nothing; Rows
+with no filing date draw one plain line saying so. Its Legend names the two lines, the band, a point and what was left out; it is drawn
+from `board.json` alone, written by no enrichment.
+
 **The live view** (`docs/plans/.live/`, `board.js --live`) is regenerated at every board event, and
 `embed.js` writes its `board.js` sidecar beside it (§1): while the board is a local copy it re-loads that
 script every five seconds and redraws in place, keeping the scroll position and the Tab, and its
 header's live indicator reads as a board's (§3, "Live updates"; the dot is a FillPulse while a run is active
 and changing). The committed repository work board is regenerated only at landings and does not poll: "not live
-· as of" its generation. Both carry the theme Switch (R-1182 (1. Colour coding) [1182-T18]), and no inspector Switch or Hide Button: the board has no inspector
-(R-1187 (6. Boards are self-contained) [1187-T7]). The repository work board draws no step
+· as of" its generation. Both carry the theme Switch (R-1182 (1. Colour coding) [1182-T18]), and the inspector Switch and the Hide Button
+while the board has an inspector (below, "The inspector"; R-1187 (6. Boards are self-contained) [1187-T7]).
+
+**The inspector** (the display build's wave A). The repository work board has an inspector, the side Panel that shows what the board's
+one selection chose, with its Hide Button right of its heading (R-1187 (6. Boards are self-contained) [1187-T12], "The inspector Switch"). It
+stands only while a display on the board can open entries in it and has something to draw. With nothing chosen it shows the idle text
+of the displays on the Tab shown, or "Nothing is chosen. What you choose on this board opens here." on a Tab that has none of them. A
+key, or a list of keys (a day's issues), opens the entry of the display that chose it. At a live redraw the board chooses the same
+selection again. When what was chosen is no longer on the board, the inspector says so ("What was chosen is no longer on this board
+since its last update.") above the idle text and keeps the selection, so the entry opens again if the item comes back. From 1500 px
+wide the inspector is a second column right of the Tab panels, sticky and scrolling inside itself. Under 1500 px it stands just after
+the display that was used, and after the Tab panels on another Tab, so the runs table keeps its full width at laptop widths. Hidden, the
+Tab panels take its width. Rewriting the inspector keeps the keyboard focus on the same link or button inside it, or else on its body;
+moving the inspector keeps the focus where it was. The board still opens each run's own detail on that run's board; the inspector shows
+only what the displays choose.
+
+The repository work board draws no step
 Panel, research Ring or charging Arrow: it is one Row per run, and each run's detail is on its own
 board.
 
@@ -2250,7 +2430,11 @@ but is not what its `unit.board` links, or a `unit.board` naming a board that do
 board); an `issueBoards` entry naming a board that does not exist (`embed.js` sets and clears
 all three, §1); a `unit.live` that is not an object, or carries a bad step, resume step or
 date; a `unit.landing` that is not `{pr, merge}` (a pull request's number, a commit sha, at least one of them) or sits on a board that is
-not a tracking board (§3, "The units' landings"); a bad date, sha, state, kind, verdict, step or column value; a placeholder left from the
+not a tracking board (§3, "The units' landings"); a `unit.dump` that sits on a board that is not a tracking board or is not in its form
+(`merge` a commit, `dumps` a count, `changed` true or false, `lines`, `classes` and `members` each a pair of counts, `added` and `removed`
+each `{ classes, members }`, no other field; no count but zeros with no dump; `changed` true exactly when something was added or removed;
+the classes at the base, plus those added, less those removed, making those after; `DUMP MIRROR MALFORMED`, only `embed.js` writes it,
+§3, "The units' dump figures"); a bad date, sha, state, kind, verdict, step or column value; a placeholder left from the
 template (a statement's excerpt and a code span are quoted text, never one); an embedded copy that differs from `plan.json`; a Panel without a Legend; a dead
 `href="#"`; a code block longer than five lines anywhere in the data; a grade named in any
 text of `plan.json` or `board.json` (R-1185 (4. Facts) [1185-T19]: "grade 3", "a grade-3 change", "graded", "Label grade: 3", "a grade-3 re-pass", "inside grade 3",
@@ -2258,9 +2442,14 @@ text of `plan.json` or `board.json` (R-1185 (4. Facts) [1185-T19]: "grade 3", "a
 `system/scripts/levelrefs.js`, and the browser pass, on a board that gets one, applies them to every Tab's rendered text);
 an `impact` that is neither `null` nor an object, a bad `basis`, `release.bump`, `kind`,
 `effect`, `need`, `change`, `tier` or `compat`, a `compat` that lowers an entry below what its effect, change or need
-makes it (§2, Consequences), an entry without its `who`/`surface`/`what` and `summary`,
+makes it (§2, Consequences), an `impact.api[].extendTier` that is not one of the four tiers, `closed` or `null` (the field is new, so
+no board held another value before it), an entry without its `who`/`surface`/`what` and `summary`,
 a `changes[]` entry (the impact's or a unit entry's) without `what` and `why` (a no-change entry
-excepted), an impact change
+excepted), an `impact.dump` not in its form (§2, Consequences, "The ABI dumps' change, `impact.dump`": `computed` without its commits or
+`from: "git"`, `dumps` not a list, a dump without its path, module, `changed`, counts, classes or members in their forms, a seam without
+its name, kind, member count, implementations or members, a `changed` the lists contradict, a dump that did not change with seams, class
+counts at the base and the merge that the classes added and removed do not join; `DUMP RECORD MALFORMED`), or one on a tracking board,
+an impact change
 whose `entry` is not `<section>.<index>` or names no entry (the As built Tab would link a Card
 that is not there), a unit entry's change that names an `entry`, an impact change's `unit` on an
 issue board or naming no unit Row, a `none` that is not `true`, a `release.unreleased` that is not `true`, a `release.nothingPublished` that is not `true`, a no-change entry (`none: true`) on
@@ -2293,7 +2482,7 @@ With `--auto` it reports the board's standing against its template (`system/scri
 the verified template plus its data (no browser pass), or a divergence (the full browser pass:
 light, dark, 520 px, a 390 px frame, a 1920 x 1080 desktop).
 
-Warns: an option's `signature` wrapped in backticks, or one its name repeats (§2, "An option's signature"); a path outside a `` `code` `` span in a Row's evidence, statements or summaries (`UNQUOTED PATH`, §7); on a tracking board, a `unit.landing` that differs from the unit's board's landing, is missing for a unit whose board has landed, or would be cleared (`embed.js` fixes each, §3, "The units' landings"); a qa pass returned with no `running` before it (`QA START NOT RECORDED`, `wip.qa[].startUnrecorded`, §4; a mark that is not `true` fails); a `wip.history` visit holding a fact a snapshot of its step does not keep
+Warns: an option's `signature` wrapped in backticks, or one its name repeats (§2, "An option's signature"); a path outside a `` `code` `` span in a Row's evidence, statements or summaries (`UNQUOTED PATH`, §7); on a tracking board, a `unit.landing` that differs from the unit's board's landing, is missing for a unit whose board has landed, or would be cleared (`embed.js` fixes each, §3, "The units' landings"); on a tracking board, a `unit.dump` that differs from the figure of the unit's board's `impact.dump`, is missing for a unit whose board records one, or would be cleared, save on a closed tracking board, which keeps what it closed with (`DUMP MIRROR STALE`; `embed.js` fixes each, §3, "The units' dump figures"); a qa pass returned with no `running` before it (`QA START NOT RECORDED`, `wip.qa[].startUnrecorded`, §4; a mark that is not `true` fails); a `wip.history` visit holding a fact a snapshot of its step does not keep
 (§3, "Finished steps"; its `ok` line names the steps kept and those the board reconstructs); two remediation visits in `wip.history`
 answering the same qa pass, a visit that ended at a wait (`endedBy` `halted`, or `held`) counted with the visit that resumes the same pass
 after it, and a break's visit (`outage`) not counted (§2: a visit a wait or a break splits is two visits of one pass); verdicts written before the statements, one paragraph each (one warning naming the Rows: split them, §9); a statement whose
@@ -2302,7 +2491,8 @@ reference names a section that is gone, whose excerpt is not copied yet, or whos
 its statements; an outcome recorded with verdict statements but no as-built statements; as-built statements beside a verdict that
 has none; a system slot that is not the shared palette's colour (R-1182 (1. Colour coding) [1182-T21]), so the system
 would look different here than on the other boards; `consequences.md` in the folder while the Consequences Tab is empty (`impact` null, or no entry, no
-summary and no `none` statement); an `impact.none` that the entries contradict; a release that
+summary and no `none` statement); an `impact.none` that the entries contradict; an `impact.api[].extendTier` of `closed` on a type
+`impact.dump` holds as a new interface or abstract class, which can be implemented; a release that
 does not fit the work (a change with a downstream effect and no version bump; a change with no
 downstream effect that does not say so in `impact.none` — both quiet where `release.unreleased` marks a new, unreleased
 artifact or `release.nothingPublished` records that the change touches no published artifact; a `release.unreleased` beside a
@@ -2310,7 +2500,11 @@ bump other than `none`, or with no downstream entry of kind `artifact`; a `relea
 `none`, or beside `release.unreleased`; a bump with
 no downstream effect; a
 breaking entry outside a major release, on an issue board; a tracking plan that moves a
-version itself); a unit entry's `changes[]` before that entry is reconciled (`impact.changes`
+version itself); from `impact.dump`, never a failure: a class or member the dumps lost while no entry records a removal or a breaking
+change (an API entry `removed`, a downstream effect `breaking`, or an entry raised to `breaking`; `DUMP REMOVAL UNRECORDED`); the new
+top-level types of the changed dumps that no API entry names in a code span of its `surface` (a span counts for its whole text, its
+arguments and type arguments cut, and each dotted part of it; a file facade, `<File>Kt`, is no type; `DUMP TYPES UNNAMED`); an
+`impact.dump` read at another merge than the board's (`DUMP RECORD STALE`); a unit entry's `changes[]` before that entry is reconciled (`impact.changes`
 under `basis` `plan` is not warned about: they accumulate as the work lands, §2); an impact change whose `system` is not in `systems`; a
 no-change entry without its `when`; on a tracking board, a **landed unit with no `impact.changes`
 entry naming it** — neither its changes nor a no-change entry — naming any change whose `when` names
@@ -2450,7 +2644,19 @@ on both forms, and exits 1 when a repository cannot be read or the board fails i
 **Its layout.** First the organization's repositories, directly on the board, one **repository Panel** each; then one **organization
 Panel** per sub-organization, with that organization's repository Panels inside. The parent organization has no Panel of its own. A
 repository Panel shows that repository's runs, its landed issues and its tracking chains as an **issue tree** (§5, "The issue tree"), each linking to that repository's boards, with a Button on its head (the tree's root level) that hides or shows the Panel's table and Legend, open by default; a
-repository with no data shows its Panel empty, and no Button.
+repository with no data shows its Panel empty, and no Button. Its Quality Reviews column carries each pass's findings as the repository
+work board's does, and a pass with no verdict recorded alike (§5, "Quality Reviews"); the Panel's Legend names them where they are drawn.
+
+**Each repository's issues filed and landed** (the display build's wave A). Each repository Panel with Rows carries, under its head and
+above its tree, a small figure of its issues filed and landed, drawn as the repository work board draws its own (§5, "The issues filed
+and landed over time"): each on its own count scale, so a repository with two issues still reads, and every Panel on one date axis, from
+the first filing on any of them to the board's date (`generated`) or the last day recorded where that is later, each figure the same
+width. A point selects that day of that repository into the inspector; the figure's Legend and its Disclosure stand inside the Panel.
+Nothing is pooled across repositories. The board has no live redraw of its own: `render()` draws the Panels again, the figures with them.
+
+**Its inspector** (the display build's wave A) is the repository work board's (§5, "The inspector"), with the same Switch, Hide Button,
+1500 px threshold and remembered state. Under 1500 px it stands just after the display that was used inside a repository Panel. When the
+board redraws that Panel, the inspector moves to the same place in the redrawn Panel.
 
 **Its Ideas Panel** (hook-85, choice 7), after the organization Panels and headed "Ideas", shows the organization's ideas file,
 `docs/plans/org-work-board/ideas.json` beside the board (R-10086 (The ideas files) [10086-T2]): one idea Card per idea, its kind as a Tag, its

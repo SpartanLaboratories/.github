@@ -41,7 +41,8 @@
 //
 // --no-browser runs every check that needs no browser (the palette, the DSL's dashes, the board links, the git-ignore check, and the
 // board's data: its state block, the embedded copies of state.json, workspace.dsl and systems.json, its part references; system/RULES.md
-// §9) and names the browser pass it defers. The data-only path of a state board (apply-state.js, system/RULES.md §10) runs it.
+// §9) and names the browser pass it defers. On a state board it also warns on a test set written by its old number (TEST SET BY NUMBER,
+// as check.js warns on an issue board's data; GUIDANCE.md §4). The data-only path of a state board (apply-state.js, system/RULES.md §10) runs it.
 // On every pass, a board that names a private repository fails, PRIVATE REPOSITORY (plan/RULES.md §1, "Private repositories"; privaterefs.js).
 const fs = require("fs"), path = require("path"), cp = require("child_process"), os = require("os");
 const args = process.argv.slice(2);
@@ -70,8 +71,8 @@ const paletteLines = () => [`CHECK palette: ${palette.tokens} system-colour toke
 /* The checks that need no browser, on every pass (--auto and --no-browser included): the registry's git-ignore check, the board links,
    and the board's data (the state block, the embedded copies of state.json, workspace.dsl and systems.json, the part references). */
 const src = fs.existsSync(page) ? fs.readFileSync(page, "utf8") : "";
-const regCheck = registryIgnored(), boardCheck = boardLinks(), stateCheck = stateChecks(), featureCheck = featureChecks(), linkCheck = deadLinks(), titleCheck = titleChecks(), nameCheck = nameChecks(), termCheck = termChecks(), privateCheck = privateChecks();
-const staticChecks = [regCheck, boardCheck, stateCheck, linkCheck, featureCheck, titleCheck, nameCheck, termCheck, privateCheck].filter(Boolean);
+const regCheck = registryIgnored(), boardCheck = boardLinks(), stateCheck = stateChecks(), featureCheck = featureChecks(), linkCheck = deadLinks(), titleCheck = titleChecks(), nameCheck = nameChecks(), testSetCheck = testSetChecks(), termCheck = termChecks(), privateCheck = privateChecks();
+const staticChecks = [regCheck, boardCheck, stateCheck, linkCheck, featureCheck, titleCheck, nameCheck, testSetCheck, termCheck, privateCheck].filter(Boolean);
 const staticLines = () => staticChecks.flatMap(c => [...(c.note ? ["CHECK " + c.note] : []), ...(c.notes || []).map(n => "CHECK " + n), ...c.problems.map(p => "CHECK " + p)]);
 const staticProblems = staticChecks.flatMap(c => c.problems);
 
@@ -320,6 +321,23 @@ function stateChecks() {
     let s = null; try { s = JSON.parse(st); } catch (e) { problems.push(`STATE UNREADABLE: the state block is not JSON (${e.message})`); }
     if (s) {
       L.stateProblems(s).forEach(p => problems.push(`STATE INVALID: ${p}`));
+      /* the display build's checks of the state (verify/slots.json), each owned by one job; one that throws is a note */
+      try {
+      /* slot s76 begin */
+      /* slot s76 end */
+      } catch (e) { notes.push(`state: a check of the board's displays could not run: ${e.message}`); }
+      try {
+      /* slot s77 begin */
+      /* slot s77 end */
+      } catch (e) { notes.push(`state: a check of the board's displays could not run: ${e.message}`); }
+      try {
+      /* slot s78 begin */
+      /* slot s78 end */
+      } catch (e) { notes.push(`state: a check of the board's displays could not run: ${e.message}`); }
+      try {
+      /* slot s79 begin */
+      /* slot s79 end */
+      } catch (e) { notes.push(`state: a check of the board's displays could not run: ${e.message}`); }
       const side = path.join(dir, "state.json");
       if (fs.existsSync(side)) { if (L.norm(fs.readFileSync(side, "utf8")).trim() !== st) problems.push("STATE EMBED DIFFERS: the state block is not state.json beside the board: node embed.js state.json index.html state"); else notes.push(`state: ${s.slug} at ${(s.asIs || {}).ref} @ ${(s.asIs || {}).sha}, embedded from state.json`); }
       else notes.push("state: no state.json beside the board (the template's own sample)");
@@ -425,6 +443,35 @@ function nameChecks() {
   }
   return { note: `internal names: ${notes.length ? notes.length + " warning" + (notes.length === 1 ? "" : "s") : "none"}`, notes, problems: [] };
 }
+// A test set written by its old number (GUIDANCE.md §4: a test set is called by its name, never by a number; levelrefs.js nameTestLevels(); dashboards-skill/35),
+// read without a browser from what a state board shows and carries: its data blocks (state, systems; a $comment and an issue's title, quoted verbatim, left out),
+// its embedded workspace.dsl (its comment lines left out), the strings of its MODEL and of its DEFAULT_INSPECT line, and the text of its hand-written HTML (read
+// block by block, its scripts, styles and comments and the Context's quoted titles left out). A warning, TEST SET BY NUMBER, worded as check.js's, naming the
+// set's name to write, never a problem of the board. An issue or tracking board and the work boards are check.js's, which warns on their data.
+function testSetChecks() {
+  if (!src || /<meta name="dashboard" content="(plan-board|work-board|org-work-board|doc-copy)">/.test(src)) return null;
+  const { nameTestLevels, titleSkip } = require("./levelrefs.js"), L = require("./statelib.js"), bare = [];
+  /* the texts of one place read one by one, its finds named together */
+  const hits = (ts, at) => { const named = [], as = []; ts.forEach(t => { const n = nameTestLevels(t); named.push(...n.named); as.push(...n.as); }); if (named.length) bare.push(`${at} ("${named.join(", ")}" → "${as.join(", ")}")`); };
+  const hit = (t, at) => hits([t], at);
+  ["state", "systems"].forEach(id => { const t = L.blockText(src, id); if (t == null) return; let d; try { d = JSON.parse(t); } catch (e) { return; /* the data checks report it */ }
+    const skip = titleSkip(d), walk = (v, at, rel) => { if (typeof v === "string") { if (!skip(rel)) hit(v, at); }
+      else if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${at}[${i}]`, `${rel}[${i}]`)); else if (v && typeof v === "object") Object.keys(v).forEach(k => { if (k !== "$comment") walk(v[k], `${at}.${k}`, rel ? `${rel}.${k}` : k); }); };
+    walk(d, id, ""); });
+  const dsl = L.blockText(src, "dsl");
+  if (dsl != null) dsl.split(/\r?\n/).forEach((l, i) => { if (!/^\s*(\/\/|#)/.test(l)) hit(l, `workspace.dsl line ${i + 1}`); });
+  const h = L.norm(src), i = h.indexOf("const MODEL = {"), j = i < 0 ? -1 : h.indexOf("\n};\n", i), lits = s => [...s.matchAll(/"((?:[^"\\\n]|\\.)*)"|'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*)`/g)].map(m => m[1] != null ? m[1] : m[2] != null ? m[2] : m[3]);
+  if (i >= 0 && j > i) hits(lits(h.slice(i, j).replace(/^\s*\/\/.*$/gm, "")), "its MODEL");
+  const di = (h.match(/^const DEFAULT_INSPECT=.*$/m) || [])[0]; if (di) hits(lits(di), "its DEFAULT_INSPECT");
+  /* the hand-written text, read block by block (a table's cells, a list's items, a paragraph), so that the end of one block never reads as
+     the start of the next ("L1 gating" in one header cell and "L2 component" in the next are two sets); an inline tag joins its text */
+  const BLOCK = /<\/?(?:th|td|tr|li|p|div|h[1-6]|br|dt|dd|section|article|header|footer|nav|main|aside|table|thead|tbody|tfoot|caption|figcaption|ul|ol|dl|pre|button|summary|details|label|option)\b[^>]*>/gi;
+  const text = src.replace(/<script[\s\S]*?<\/script>/g, "\u0001").replace(/<style[\s\S]*?<\/style>/g, "\u0001").replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/<a\b[^>]*\bdata-board="\d+"[^>]*>[\s\S]*?<\/a>/g, " ").replace(BLOCK, "\u0001").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&#39;|&rsquo;/g, "'");
+  hits(text.split("\u0001").map(t => t.replace(/\s+/g, " ").trim()).filter(Boolean), "its text");
+  const file = path.basename(page), notes = bare.length ? [`warning: TEST SET BY NUMBER: ${file} writes a test set by its number: ${bare.slice(0, 4).join(", ")}${bare.length > 4 ? ", …" : ""}; write the set's name (GUIDANCE.md §4)`] : [];
+  return { note: `test sets by number: ${bare.length ? bare.length + " place" + (bare.length === 1 ? "" : "s") + ", warned" : "none"}`, notes, problems: [] };
+}
 // No private repository (plan/RULES.md §1, "Private repositories"; privaterefs.js), read without a browser: the board's data blocks (plan, board, state),
 // each text by where it stands, an issue's title included (a writer cuts a quoted name to "…"), then the whole page, a state board's hand-written
 // panels, its DSL, its registry copy and its links among it. Each find is a problem of the board, PRIVATE REPOSITORY, landed or not. The list is this
@@ -492,7 +539,7 @@ paletteLines().forEach(l => { console.log(l); if (/PALETTE IN STATUS HUE|DASHED 
 if (regCheck) { if (regCheck.note) console.log("CHECK " + regCheck.note); regCheck.problems.forEach(p => { console.log("CHECK " + p); errors.push(p); }); }
 if (boardCheck) { if (boardCheck.note) console.log("CHECK " + boardCheck.note); boardCheck.problems.forEach(p => { console.log("CHECK " + p); errors.push(p); }); }
 if (stateCheck) { stateCheck.notes.forEach(n => console.log("CHECK " + n)); stateCheck.problems.forEach(p => { console.log("CHECK " + p); errors.push(p); }); }
-[linkCheck, featureCheck, nameCheck, privateCheck].filter(Boolean).forEach(c => { (c.notes || []).forEach(n => console.log("CHECK " + n)); c.problems.forEach(p => { console.log("CHECK " + p); errors.push(p); }); });
+[linkCheck, featureCheck, titleCheck, nameCheck, testSetCheck, termCheck, privateCheck].filter(Boolean).forEach(c => { (c.notes || []).forEach(n => console.log("CHECK " + n)); c.problems.forEach(p => { console.log("CHECK " + p); errors.push(p); }); });
 console.log(`screenshot: ${shot}`);
 if (!lines.some(l => l.includes("CHECK done"))) { console.log("FAIL: the probe never completed (page did not load, or scripts aborted before the probe ran)"); process.exit(1); }
 if (errors.length) { console.log(`FAIL: ${errors.length} problem(s)`); process.exit(1); }

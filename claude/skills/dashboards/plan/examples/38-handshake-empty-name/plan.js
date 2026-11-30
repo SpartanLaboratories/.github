@@ -1951,7 +1951,8 @@ window.dashboardLive&&window.dashboardLive("plan",
         "change": "changed",
         "tier": "stable-core",
         "summary": "The KDoc states that `name` is never empty and that `credential` is `\"\"` only when absent: enforced behaviour documented, additive for every existing override. No signature change.",
-        "link": "architecture.md#8-extension--stability"
+        "link": "architecture.md#8-extension--stability",
+        "extendTier": "stable-core"
       },
       {
         "surface": "`REFUSED` reply to a malformed `Iam` (wire)",
@@ -1967,7 +1968,8 @@ window.dashboardLive&&window.dashboardLive("plan",
         "change": "added",
         "tier": "internal",
         "summary": "Internal, inside an `internal object`: no new public surface, so no stability tier is assigned.",
-        "link": "architecture.md#8-extension--stability"
+        "link": "architecture.md#8-extension--stability",
+        "extendTier": "internal"
       }
     ],
     "conversion": [
@@ -1986,7 +1988,66 @@ window.dashboardLive&&window.dashboardLive("plan",
     ],
     "changes": [],
     "source": "impact.md",
-    "link": "impact.md#2-who-sees-the-change"
+    "link": "impact.md#2-who-sees-the-change",
+    "dump": {
+      "computed": {
+        "base": "85cfbbe",
+        "merge": "806ce8e",
+        "from": "git"
+      },
+      "dumps": [
+        {
+          "path": "webtools-feeds/api/webtools-feeds.api",
+          "module": "webtools-feeds",
+          "changed": false,
+          "before": {
+            "lines": 321,
+            "classes": 38,
+            "members": 207
+          },
+          "after": {
+            "lines": 321,
+            "classes": 38,
+            "members": 207
+          },
+          "classes": {
+            "added": [],
+            "removed": []
+          },
+          "members": {
+            "added": 0,
+            "removed": []
+          },
+          "addedKinds": {},
+          "seams": []
+        },
+        {
+          "path": "webtools-http/api/webtools-http.api",
+          "module": "webtools-http",
+          "changed": false,
+          "before": {
+            "lines": 1031,
+            "classes": 135,
+            "members": 626
+          },
+          "after": {
+            "lines": 1031,
+            "classes": 135,
+            "members": 626
+          },
+          "classes": {
+            "added": [],
+            "removed": []
+          },
+          "members": {
+            "added": 0,
+            "removed": []
+          },
+          "addedKinds": {},
+          "seams": []
+        }
+      ]
+    }
   },
   "roadmap": null,
   "followUps": [

@@ -313,6 +313,17 @@ footer code{color:var(--ink-2)}
 /* an archived system (registry status "archived", dashboards-skill/35): neutral through its slot 0, solid, faded, a neutral tag beside its name */
 .sysarch,.sbar.arch{opacity:.6;filter:saturate(.35)}
 .archtag{display:inline-block;font:700 10px/1.2 var(--mono);letter-spacing:.04em;color:var(--ink-2);padding:1px 5px;border:1px solid var(--muted);border-radius:3px;background:var(--surface-2);margin-left:4px}
+/* the displays' wiring (displays:begin in the script): a host stands empty until its display draws; a display that could not be drawn says so in one line */
+.slot-host:empty{display:none}
+.draw-failed{margin:6px 0;padding:6px 10px;border:1px solid var(--line);border-radius:4px;background:var(--surface-2);color:var(--ink-2);font-size:12.5px}
+span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
+/* the slots' CSS (verify/slots.json), each owned by one job */
+/* slot s24 begin *//* slot s24 end */
+/* slot s25 begin *//* slot s25 end */
+/* slot s26 begin *//* slot s26 end */
+/* slot s27 begin *//* slot s27 end */
+/* slot s28 begin *//* slot s28 end */
+/* slot s29 begin *//* slot s29 end */
 </style>
 <style>
 /* the fixture's own layout, nothing a board draws */

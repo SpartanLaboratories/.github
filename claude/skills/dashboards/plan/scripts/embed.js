@@ -24,6 +24,9 @@
 // A view copy's folder (docs/plans/.live/view/<folder>/, plan/RULES.md §4, "The live view of a landing") embeds like any board's: its links,
 // units' runs, excerpts and copies resolved from the tracked folder it stands for, its <base> line kept, and its parent re-embedded only as
 // the parent's own view copy, never the tracked board.
+// The display build's slots (verify/slots.json) mirror more of each unit's own board onto its tracking board's row at every embed, as unit.tests
+// is: its dump figure (rows[].unit.dump), its dates as the repository work board holds them (rows[].unit.dates) and its run (rows[].unit.run);
+// one that throws is named in the result and on stderr, and the embed goes on.
 "use strict";
 const fs = require("fs"), path = require("path");
 const { readBlock, writeBlock, resolveBoard, parentFolder, SIDECAR, sidecarText, readSidecar, viewSource, viewOf, withViewBase, setViewLinks, atomicWrite, lockTree, treeRoot } = require("./lib.js");
@@ -71,6 +74,46 @@ function embedOne(dir, opts) {
      title has the name cut to "…", any other text that names one throws, nothing written (privaterefs.js; an issue board's is resolveBoard()'s) */
   if (t.id === "board") linked.push(...require("../../system/scripts/privaterefs.js").guardBoard(data, undefined, "board.json"));
   if (t.id === "plan") { const k = refreshIdeas(data, src); if (k) linked.push(k); }
+  /* the display build's mirrors (verify/slots.json), each owned by one job; one that throws is named in the result, the embed goes on */
+  const slotErrors = [];
+  try {
+  /* slot s103 begin */
+  /* Each unit's dump figure on a tracking board (rows[].unit.dump; verify/fixtures/prp-contracts/unit.dump.json): its own board's impact.dump,
+     recorded at its landing, summed over the dumps it lists ({ merge, dumps, changed, lines, classes, members as [at the base, after the merge],
+     added and removed as { classes, members } counts }), mirrored at every embed as unit.tests is: written where the unit's board in this tree
+     records one, cleared where it does not. A closed tracking board keeps the figures it closed with: one is written where its unit's board
+     records it, none is cleared. No path is mirrored, only counts and the merge commit. */
+  if (t.id === "plan" && data && data.kind === "tracking" && Array.isArray(data.rows)) {
+    const L = require("./lib.js"), closed = require("./levels.js").boardClosed(data);
+    const nat = v => Number.isInteger(v) && v >= 0 ? v : 0, len = v => Array.isArray(v) ? v.length : 0;
+    const figure = sub => {
+      const X = sub && sub.impact && typeof sub.impact === "object" ? sub.impact.dump : null, C = X && X.computed;
+      if (!X || typeof X !== "object" || !Array.isArray(X.dumps) || !C || typeof C.merge !== "string" || !/^[0-9a-f]{7,40}$/i.test(C.merge)) return null;
+      const ds = X.dumps.filter(d => d && typeof d === "object"), sum = f => ds.reduce((n, d) => n + f(d), 0);
+      const side = (s, k) => sum(d => nat(d[s] && d[s][k]));
+      return { merge: C.merge, dumps: ds.length, changed: ds.some(d => d.changed === true),
+        lines: [side("before", "lines"), side("after", "lines")], classes: [side("before", "classes"), side("after", "classes")], members: [side("before", "members"), side("after", "members")],
+        added: { classes: sum(d => len(d.classes && d.classes.added)), members: sum(d => nat(d.members && d.members.added)) },
+        removed: { classes: sum(d => len(d.classes && d.classes.removed)), members: sum(d => len(d.members && d.members.removed)) } };
+    };
+    data.rows.forEach(r => {
+      if (!r || !r.unit || !Number.isInteger(r.unit.issue)) return;
+      const want = figure(L.subIssuePlan(src, r.unit)), have = r.unit.dump == null ? null : r.unit.dump;
+      if (JSON.stringify(have) === JSON.stringify(want)) return;
+      if (want) { r.unit.dump = want; linked.push(`#${r.unit.issue}: dump figure mirrored from its board (${want.dumps ? (want.changed ? `classes ${want.classes[0]} → ${want.classes[1]}` : "the dumps did not change") : "no ABI dump"}, merge ${want.merge.slice(0, 7)})`); }
+      else if ("dump" in r.unit && !closed) { delete r.unit.dump; linked.push(`#${r.unit.issue}: dump figure mirror cleared (no board of its own in this tree, or it records no dump figure)`); }
+    });
+  }
+  /* slot s103 end */
+  } catch (e) { slotErrors.push(e.message); }
+  try {
+  /* slot s104 begin */
+  /* slot s104 end */
+  } catch (e) { slotErrors.push(e.message); }
+  try {
+  /* slot s105 begin */
+  /* slot s105 end */
+  } catch (e) { slotErrors.push(e.message); }
   if (linked.length) { const eol = /\r\n/.test(json) ? "\r\n" : "\n"; json = (JSON.stringify(data, null, 2) + "\n").replace(/\n/g, eol); atomicWrite(t.json, json); }
   let html = writeBlock(fs.readFileSync(t.html, "utf8"), t.id, json);
   if (src !== dir) html = withViewBase(html, dir, src);
@@ -80,7 +123,7 @@ function embedOne(dir, opts) {
      a cache of this machine, so a failure here never fails the embed */
   let copies = null;
   if (t.id === "plan" && !(opts && opts.copies === false)) { try { copies = require("./mdcopy.js").copyBoardDocs(data, src); } catch (e) { copies = { wrote: [], skipped: "the copies failed: " + e.message }; } }
-  return { ...t, bytes: Buffer.byteLength(json), linked, data, copies };
+  return { ...t, bytes: Buffer.byteLength(json), linked, data, copies, ...(slotErrors.length ? { slotErrors } : {}) };
 }
 /* Embed a folder; for a sub-issue's board, then re-embed its parent's tracking board, which mirrors this unit's run from the
    plan.json just written (plan/RULES.md §3-§4). opts.parent === false embeds the folder alone. The result carries parent:
@@ -109,6 +152,7 @@ if (require.main === module) {
     { const root = treeRoot(path.resolve(dir)) || null; if (root && fs.existsSync(path.join(root, "docs", "plans"))) lockTree(root, "embed.js"); }
     const r = embed(dir, { refresh: args.includes("--refresh-excerpts") });
     r.linked.forEach(l => console.log(`${/: excerpt of /.test(l) ? "" : "linked "}${l}`));
+    (r.slotErrors || []).forEach(m => console.error(`a mirror of the board's displays failed: ${m}`));
     console.log(`embedded ${r.json} into ${r.html} (${r.bytes} bytes) and wrote ${path.basename(r.js)} beside it`);
     if (r.copies) console.log(r.copies.skipped ? `rendered copies: ${r.copies.skipped}` : `rendered copies: ${r.copies.wrote.length ? r.copies.wrote.length + " written (docs/plans/.live/docs/)" : "current"}`);
     if (r.parent && r.parent.error) { console.error(`could not re-embed the parent's tracking board in ${r.parent.dir}: ${r.parent.error}`); process.exit(1); }

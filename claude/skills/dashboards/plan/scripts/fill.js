@@ -49,7 +49,8 @@
 //   that is no UTC ISO time or is after wip.updated, a start on a task still to come or a finish on a task not done (that would change its state), a finish
 //   before the task's start, and a time outside the Document step's own bounds (its first visit's start; while the step runs wip.updated, else its last
 //   visit's end). The same correction again writes nothing. An answer's gist (the interview's, a halt's) is written on the snapshots that hold its question too (lib.js syncAsked()),
-//   and a Quality Review's note (wip.qa) on the snapshots that hold the same pass, its pass, time and verdict, so a finished Quality Review's or Correction's step Panel shows it.
+//   and a Quality Review's note (wip.qa) on the snapshots that hold the same pass, its pass, time and verdict, so a finished Quality Review's or Correction's step Panel shows it;
+//   and a stage's rows (wip.stages) on the snapshots that hold the same stage, its id and its start, so a finished Implementation's view links its stages to their Rows.
 //   wip.waitingOn is the text the fast path left out or wrote in its stead (plan/RULES.md §4, its rewording of a sizing in the facts): while the board
 //   is halted or escalated it is written, and the stop's own trail entry and a detail that quoted the old text follow it, so the record reads alike;
 //   once an event has taken the board out of the stop, the last stop's trail entry alone takes it, and a waitingOn and resume left standing are cleared.
@@ -267,7 +268,12 @@ function mergeFill(board, fields, planDir) {
     const by = (name, key, list, set) => { (Array.isArray(list) ? list : []).forEach(x => { const have = (Array.isArray(w[name]) ? w[name] : []).find(y => isObj(y) && y[key] === (x || {})[key]);
       if (!have) { notes.push(`wip.${name} has no ${JSON.stringify((x || {})[key])}: skipped`); return; } set(have, x); merged.push(`wip.${name} ${have[key]}`); }); };
     const ids = new Set((plan.rows || []).map(r => r && r.id)), ownRows = (r) => (Array.isArray(r) ? r : []).filter(id => ids.has(id));
-    by("stages", "id", F.wip.stages, (h, x) => { h.rows = ownRows(x.rows); });
+    /* a stage's rows, on wip.stages and on every visit's snapshot that holds the same stage (its id and its start): the view of a finished
+       Implementation draws the snapshot, so rows written after a Quality Review froze the visit reach it too, as a Quality Review's note does (below) */
+    by("stages", "id", F.wip.stages, (h, x) => { h.rows = ownRows(x.rows); let n = 0;
+      Object.values(isObj(w.history) ? w.history : {}).forEach(vs => (Array.isArray(vs) ? vs : []).forEach(v => (isObj(v) && Array.isArray(v.stages) ? v.stages : []).forEach(s => {
+        if (isObj(s) && s.id === h.id && s.started === h.started && JSON.stringify(s.rows) !== JSON.stringify(h.rows)) { s.rows = h.rows.slice(); n++; } })));
+      if (n) merged.push(`wip.history: stage ${h.id}'s rows on ${n} snapshot${n === 1 ? "" : "s"}`); });
     by("questions", "question", F.wip.questions, (h, x) => { h.rows = ownRows(x.rows); });
     by("interview", "text", F.wip.interview, (h, x) => { if (x.answer !== undefined) h.answer = x.answer; });
     /* a halt's question by its text (and its step, where the fill names one: the same text put in two steps) */

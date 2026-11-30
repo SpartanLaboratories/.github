@@ -334,7 +334,7 @@ function checkPlan(plan, dir, root) {
       /* a row a later stage reopens (a remediation stage after its outcome) stores the staged state beside its statements: no warning then */
       else if (want && st !== "pending" && want !== st && stored !== want) warn(`${at}: asBuilt.state is "${st}", but ${r.unit ? "the unit's run is under way (it is in wip.current)" : "wip.stages make it"} "${want}"${["as-planned", "amended", "deviated"].includes(st) ? ": its outcome applies once its last stage is done" : ""}; the board shows "${shown}"`);
       if (shown === "partially-built" && st !== "partially-built" && !str(bld.summary)) warn(`${at} is partially built (wip.stages: a done stage touched it, a later one is still to come), but asBuilt.summary is empty: say what is built and what is left`); }
-    if (["amended", "deviated"].includes(st) && (!Array.isArray(bld.changes) || !bld.changes.length)) fail(`${at}: an ${st} part lists its changes`);
+    if (["amended", "deviated"].includes(st) && (!Array.isArray(bld.changes) || !bld.changes.length)) fail(`${at}: ${/^[aeiou]/.test(st) ? "an" : "a"} ${st} part lists its changes`);
     (bld.changes || []).forEach((c, j) => {
       const cat = `${at}.asBuilt.changes[${j}]`;
       if (!str(c.what) || !str(c.why)) fail(`${cat}: "what" and "why" are required`);
@@ -682,6 +682,83 @@ function checkPlan(plan, dir, root) {
   }
   (plan.documents || []).forEach((d, i) => { if (!str(d.label) && !str(d.path)) fail(`documents[${i}] needs a label or a path`); checkLink(dir, d.path, `documents[${i}].path`); });
 
+  /* the display build's checks of plan.json (verify/slots.json), each owned by one job; one that throws is a warning, never a failure */
+  try {
+  /* slot s69 begin */
+  /* the ABI dumps' change at the landing, impact.dump (plan/scripts/dumpchange.js): its form fails (only the landing writes it); an unrecorded
+     removal and the new top-level types no API entry names are warnings, never failures */
+  { const dp = require("./dumpchange.js").problems(plan); dp.fail.forEach(x => fail(x)); dp.warn.forEach(x => warn(x)); dp.ok.forEach(x => ok(x)); }
+  /* slot s69 end */
+  } catch (e) { warn(`a check of the board's displays could not run: ${e.message}`); }
+  try {
+  /* slot s70 begin */
+  /* impact.api[].extendTier, the tier to implement or subclass an API entry (its Card's "implement · …" Badge; tier is the one to call it): a
+     tier of IMP_TIERS or closed (nothing can implement it: a final, sealed, enum, object or annotation type), or null or absent when not stated.
+     A malformed one fails, the field being new; closed on a type the ABI dump holds as a new interface or abstract class is warned on. */
+  { const I = plan.impact && typeof plan.impact === "object" && !Array.isArray(plan.impact) ? plan.impact : null, xs = I && Array.isArray(I.api) ? I.api : [], EXT = [...IMP_TIERS, "closed"];
+    const seams = new Set(); (I && I.dump && Array.isArray(I.dump.dumps) ? I.dump.dumps : []).forEach(d => (d && Array.isArray(d.seams) ? d.seams : []).forEach(s => { if (s && typeof s.name === "string") seams.add(s.name); }));
+    const names = x => String(x.surface == null ? "" : x.surface).split("`").filter((c, i) => i % 2 === 1).map(c => (/^([A-Z][A-Za-z0-9_]*)/.exec(c.trim()) || [])[1]).filter(Boolean);
+    xs.forEach((x, i) => { if (!x || typeof x !== "object" || x.extendTier == null) return; const at = `impact.api[${i}].extendTier`;
+      if (!EXT.includes(x.extendTier)) { fail(`${at} must be one of ${EXT.join(", ")}, or null when not stated (got ${JSON.stringify(x.extendTier)})`); return; }
+      const open = x.extendTier === "closed" ? [...new Set(names(x).filter(n => seams.has(n)))] : [];
+      if (open.length) warn(`${at} is closed, but the ABI dump holds ${open.join(", ")} as a new interface or abstract class, which can be implemented: record the tier to implement it`); }); }
+  /* slot s70 end */
+  } catch (e) { warn(`a check of the board's displays could not run: ${e.message}`); }
+  try {
+  /* slot s71 begin */
+  /* The units' dump figures (rows[].unit.dump; verify/fixtures/prp-contracts/unit.dump.json): on a tracking board only, in the mirror's form (a
+     failure: only embed.js writes the field), and a mirror that differs from its unit's board (a warning: embed.js fixes it). A closed tracking
+     board keeps the figures it closed with, so a figure whose unit's board is not in the tree is not warned there. The figure is the one
+     embed.js computes (its slot s103): the unit's own impact.dump summed over its dumps. */
+  { const isN = v => Number.isInteger(v) && v >= 0, pair = v => Array.isArray(v) && v.length === 2 && v.every(isN);
+    const cnt = v => !!v && typeof v === "object" && !Array.isArray(v) && isN(v.classes) && isN(v.members) && Object.keys(v).length === 2;
+    const KEYS = ["merge", "dumps", "changed", "lines", "classes", "members", "added", "removed"];
+    const form = m => {
+      if (!m || typeof m !== "object" || Array.isArray(m)) return "must be the unit's dump figure, an object (embed.js writes it)";
+      const extra = Object.keys(m).filter(k => !KEYS.includes(k)); if (extra.length) return `carries ${extra.join(", ")}: the figure holds ${KEYS.join(", ")}`;
+      if (typeof m.merge !== "string" || !/^[0-9a-f]{7,40}$/i.test(m.merge) || !isN(m.dumps) || typeof m.changed !== "boolean" || !pair(m.lines) || !pair(m.classes) || !pair(m.members) || !cnt(m.added) || !cnt(m.removed))
+        return "needs merge (a commit), dumps (a count), changed (true or false), lines, classes and members (each [at the base, after the merge]), added and removed (each { classes, members })";
+      const moved = m.added.classes + m.added.members + m.removed.classes + m.removed.members;
+      if (!m.dumps && (m.changed || moved || [...m.lines, ...m.classes, ...m.members].some(n => n))) return "counts a figure with no dump (dumps 0)";
+      if (m.changed !== moved > 0) return `changed is ${m.changed}, but it counts ${moved ? "classes or members added or removed" : "nothing added or removed"}`;
+      if (m.classes[0] + m.added.classes - m.removed.classes !== m.classes[1]) return `${m.classes[0]} classes at the base, +${m.added.classes} −${m.removed.classes}, do not make the ${m.classes[1]} after the merge`;
+      return null; };
+    rows.forEach((r, i) => { if (!r || !r.unit || r.unit.dump == null) return; const at = `rows[${i}] (${r.id}).unit.dump`;
+      if (!tracking) { fail(`DUMP MIRROR MALFORMED: ${at} on a board that is not a tracking board (a unit's figure is mirrored onto its tracking board only)`); return; }
+      const p = form(r.unit.dump); if (p) fail(`DUMP MIRROR MALFORMED: ${at} ${p}`); });
+    if (tracking) {
+      const L = require("./lib.js"), closed = require("./levels.js").boardClosed(plan);
+      const nat = v => Number.isInteger(v) && v >= 0 ? v : 0, len = v => Array.isArray(v) ? v.length : 0;
+      const figure = sub => {
+        const X = sub && sub.impact && typeof sub.impact === "object" ? sub.impact.dump : null, C = X && X.computed;
+        if (!X || typeof X !== "object" || !Array.isArray(X.dumps) || !C || typeof C.merge !== "string" || !/^[0-9a-f]{7,40}$/i.test(C.merge)) return null;
+        const ds = X.dumps.filter(d => d && typeof d === "object"), sum = f => ds.reduce((n, d) => n + f(d), 0);
+        const side = (s, k) => sum(d => nat(d[s] && d[s][k]));
+        return { merge: C.merge, dumps: ds.length, changed: ds.some(d => d.changed === true),
+          lines: [side("before", "lines"), side("after", "lines")], classes: [side("before", "classes"), side("after", "classes")], members: [side("before", "members"), side("after", "members")],
+          added: { classes: sum(d => len(d.classes && d.classes.added)), members: sum(d => nat(d.members && d.members.added)) },
+          removed: { classes: sum(d => len(d.classes && d.classes.removed)), members: sum(d => len(d.members && d.members.removed)) } };
+      };
+      rows.forEach(r => { if (!r || !r.unit || !Number.isInteger(r.unit.issue)) return;
+        const want = figure(L.subIssuePlan(dir, r.unit)), have = r.unit.dump == null ? null : r.unit.dump;
+        if (JSON.stringify(have) === JSON.stringify(want) || (!want && closed)) return;
+        warn(`DUMP MIRROR STALE: rows(${r.id}).unit.dump (#${r.unit.issue}) ${want ? (have ? "differs from its board's dump figure" : "is missing: its board records a dump figure") : "is a mirror embed.js would clear (no board of the unit in this tree, or it records no dump figure)"}: run embed.js on this folder, or on the sub-issue's, which re-embeds this one`); });
+    } }
+  /* slot s71 end */
+  } catch (e) { warn(`a check of the board's displays could not run: ${e.message}`); }
+  try {
+  /* slot s72 begin */
+  /* slot s72 end */
+  } catch (e) { warn(`a check of the board's displays could not run: ${e.message}`); }
+  try {
+  /* slot s73 begin */
+  /* slot s73 end */
+  } catch (e) { warn(`a check of the board's displays could not run: ${e.message}`); }
+
+  try {
+  /* slot s113 begin */
+  /* slot s113 end */
+  } catch (e) { warn(`a check of the board's displays could not run: ${e.message}`); }
   const left = placeholders(plan, "", []);
   if (left.length) fail(`placeholders left from the template: ${left.slice(0, 8).join(", ")}${left.length > 8 ? ` and ${left.length - 8} more` : ""}`);
   levelFail(plan, "plan.json"); privateFail(plan, "plan.json");
@@ -1331,6 +1408,11 @@ function checkBoard(dir) {
   [["rows", b.rows], ["unscheduled", b.unscheduled]].forEach(([k, xs]) => (xs || []).forEach((r, i) => { if (r.unassigned !== undefined && (r.unassigned !== true || r.system)) fail(`${k}[${i}].unassigned must be true, with "system" null (got unassigned ${JSON.stringify(r.unassigned)}, system ${JSON.stringify(r.system)})`); }));
   const rcs = (b.rows || []).filter(r => r.reconciliation && r.reconciliation.state);
   if (rcs.length) ok(`board.json: impact reconciliation ${Object.keys(RECON_WORDS).map(k => `${rcs.filter(r => r.reconciliation.state === k).length} ${RECON_WORDS[k]}`).join(", ")}`);
+  /* the display build's checks of board.json (verify/slots.json) */
+  try {
+  /* slot s74 begin */
+  /* slot s74 end */
+  } catch (e) { warn(`a check of the board's displays could not run: ${e.message}`); }
   const left = placeholders(b, "", []); if (left.length) fail(`placeholders left: ${left.slice(0, 8).join(", ")}`);
   levelFail(b, "board.json"); privateFail(b, "board.json");
   passWording(b, "board.json", false);
@@ -1386,6 +1468,11 @@ function checkOrgBoard(dir) {
       levelFail(r.board, `board.json (${r.name})`); passWording(r.board, `board.json (${r.name})`, false);
     } });
   (b.notShown || []).forEach((x, i) => { if (!str(x.repository) || !/^https:\/\//.test(String(x.url)) || /private/i.test(String(x.why))) fail(`notShown[${i}] needs a public repository's name, url and why (a private repository is named nowhere; got ${JSON.stringify(x)})`); });
+  /* the display build's checks of the org work board's board.json (verify/slots.json) */
+  try {
+  /* slot s75 begin */
+  /* slot s75 end */
+  } catch (e) { warn(`a check of the board's displays could not run: ${e.message}`); }
   const { repositories, organizations, ...top } = b; levelFail(top, "board.json"); privateFail(b, "board.json");
   if (fs.existsSync(path.join(dir, "board.js"))) fail("the org work board has no sidecar: it embeds its data, and the live view reads each checkout itself; remove board.js");
   if (!out.fail.length) ok(`board.json: ${repos.length} repositories in ${1 + orgs.length} organization${orgs.length ? "s" : ""}, ${repos.filter(r => r.board).length} with work-board data; ${b.live ? "the live view" : "the committed snapshot"}`);

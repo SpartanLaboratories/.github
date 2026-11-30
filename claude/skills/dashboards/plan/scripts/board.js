@@ -368,6 +368,11 @@ const rows = [...rowNums].map(n => {
   if (si && si.status === "archived") row.systemArchived = true;
   // A tracking issue spans several systems: it names their top-level systems and takes no colour of its own.
   if (b && b.plan.kind === "tracking") row.systemName = [...new Set((b.plan.systems || []).map(x => x.top || x.name))].join(", ");
+  /* the display build's row fields (verify/slots.json) */
+  try {
+  /* slot s100 begin */
+  /* slot s100 end */
+  } catch (e) { process.stderr.write(`board.js: a row field of the board's displays failed for #${n}: ${e.message}\n`); }
   return row;
 });
 
@@ -414,6 +419,11 @@ const links = {}; [[repoKey, "docs/dashboards/index.html"], ["readme", "docs/pla
 const board = { schema: "work-board/1", repo, generated: now.toISOString().replace(/\.\d+Z$/, "Z"), asOf: now.toISOString().slice(0, 10), tree, links,
   ...(live ? { live: { worktrees: trees.length }, base: "../" } : {}),
   systems: [...used].map(sysInfo), groups: groups.filter(g => rows.some(r => r.group === g.key)), rows, roadmap, unscheduled };
+/* the display build's board fields (verify/slots.json) */
+try {
+/* slot s101 begin */
+/* slot s101 end */
+} catch (e) { process.stderr.write(`board.js: a board field of the board's displays failed: ${e.message}\n`); }
 /* every qa pass a row's text names is "Quality Review N" (passnames.js), a landed board's older wording included: board.json is generated,
    so it carries the new name; the issue titles stay as quoted */
 require("./passnames.js").renamePassesIn(board, require("../../system/scripts/levelrefs.js").titleSkip(board));

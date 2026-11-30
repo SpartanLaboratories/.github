@@ -101,6 +101,16 @@ module.exports = function cases35(X) {
     const b = building(); b.function = b.function + " Its L2 test covers it.";
     const B2 = tree("levels-bare", b), k = run(CHECK, [B2.dir]);
     c.push(["check.js warns on a test set a board writes by number (TEST SET BY NUMBER), naming the set's name, never failing it", k.status === 0 && /TEST SET BY NUMBER: plan\.json writes a test set by its number: [^\n]*function \("L2" → "component"\)/.test(k.stdout), (k.stdout.split(/\r?\n/).find(l => /TEST SET BY NUMBER/.test(l)) || k.stdout.slice(-200))]);
+    /* a state board (GUIDANCE.md §4, the rule carried to every board, §11): check-board.js warns as check.js does, on what it shows and carries */
+    if (!SB) { c.push(["the system template is under test", false, "skipped"]); return; }
+    const tsLine = r => r.stdout.split(/\r?\n/).find(l => /TEST SET BY NUMBER/.test(l)) || "";
+    const t0 = rd(SB), r0 = run(CB, [wr(path.join(sc, "ts-clean", "index.html"), t0), "--auto", "--no-browser"]);
+    c.push(["check-board.js: the system template writes no test set by number (no TEST SET BY NUMBER)", !tsLine(r0) && /CHECK test sets by number: none/.test(r0.stdout), tsLine(r0) || (r0.stdout.split(/\r?\n/).find(l => /test sets by number/.test(l)) || r0.stdout.slice(-200))]);
+    const tN = t0.replace('<h1>system-slug</h1>', '<h1>system-slug</h1><p>Its L2 test covers the handshake.</p><table><tr><th>L1 gating</th><th>L2 component</th></tr></table>').replace('sides:{server:"side A"', 'sides:{server:"side A, its L3 tests"')
+      .replace('"What the system does, in one sentence."', '"What the system does; the L1 per-type gating suite checks it."').replace('"title": "issue-slug"', '"title": "Add the L5 test"');
+    const rN = run(CB, [wr(path.join(sc, "ts-by-number", "index.html"), tN), "--auto", "--no-browser"]), lN = tsLine(rN);
+    c.push(["check-board.js warns on a test set a state board writes by number (TEST SET BY NUMBER), naming the set's name, in its text (read block by block: two header cells are two sets), its MODEL and its workspace.dsl", /^CHECK warning: TEST SET BY NUMBER: index\.html writes a test set by its number: /.test(lN) && /its text \("L2, L1, L2" → "component, gating, component"\)/.test(lN) && /its MODEL \("L3" → "integration"\)/.test(lN) && /workspace\.dsl line \d+ \("L1" → "per-type gating"\)/.test(lN) && /write the set's name \(GUIDANCE\.md §4\)$/.test(lN), lN || rN.stdout.slice(-300)]);
+    c.push(["…never failing the board, and an issue's title, quoted verbatim, left out", rN.status === r0.status && !/"L5"/.test(lN) && !/FAIL[^\n]*TEST SET/.test(rN.stdout), js([r0.status, rN.status, lN])]);
   });
 
   /* 4. consequences.md */

@@ -32,7 +32,8 @@ const IDS = /\b(?:glowCls|cellGlow|colGlowCls|KEY_GLOW|KEY_COLGLOW)\b/g;
 const FIX_DIR = "verify/fixtures/mark-classes";
 function buildFixture(rdT) {
   const D = rdT("plan/template/dashboard.html"), W = rdT("plan/template/board.html");
-  const style = h => [...h.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(m => m[1]).join("\n");
+  /* the slots' CSS left out (verify/slots.json; verify/slots.js outside()): a display's own styles are not the marks', so a slot filled leaves the fixture current */
+  const style = h => [...h.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(m => require("./slots.js").outside(m[1])).join("\n");
   const NEXT_TAG = `<span class="tag-next">UP NEXT</span>`;
   const grab = (h, re, what) => { const m = h.match(re); if (!m) throw new Error("the template no longer holds " + what); return m[1].split("${TAG_NEXT}").join(NEXT_TAG); };
   const dKeys = [["KEY_GLOW", /const KEY_GLOW=`([^`]*)`;/], ["KEY_HELD", /const KEY_HELD=`([^`]*)`;/], ["KEY_COLGLOW", /const KEY_COLGLOW=`([^`]*)`;/],

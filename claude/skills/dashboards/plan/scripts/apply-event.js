@@ -1132,6 +1132,19 @@ function applyEvent(orig, ev, facts, req, now) {
       if (mt.at) next.at = mt.at; if (Array.isArray(mt.commits) && mt.commits.length) next.commits = mt.commits;
       if (mt.applied) applied.push(mt.applied);
       if (mt.warn) WARNINGS.push(mt.warn);
+      /* the display build's records at the landing (verify/slots.json), each owned by one job: one that fails warns, records nothing more, never fails the event */
+      try {
+      /* slot s106 begin */
+      /* the ABI dumps' change at the merge, into impact.dump (plan/scripts/dumpchange.js): the dumps at <merge>^1 and <merge>, read with git show
+         in the main checkout, else the worktree; on an issue board only; on any error nothing is recorded, a warning says why, the event goes on */
+      { const dc = require("./dumpchange.js").record(plan, { merge: next.merge || sha || null, roots: [MAIN, ROOT] });
+        applied.push(...dc.applied); dc.warnings.forEach(x => WARNINGS.push(x)); }
+      /* slot s106 end */
+      } catch (e) { WARNINGS.push(`landed: a record of the board's displays failed (${e.message}); the landing applied without it`); }
+      try {
+      /* slot s107 begin */
+      /* slot s107 end */
+      } catch (e) { WARNINGS.push(`landed: a record of the board's displays failed (${e.message}); the landing applied without it`); }
       plan.asBuilt = next; applied.push("asBuilt");
       builtMilestone(plan, next, next.merge || sha, x => applied.push(x));
       /* the board is built, and its step landed, only once every part is resolved and the merge is recorded (check.js); until the

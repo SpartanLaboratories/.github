@@ -257,6 +257,13 @@ N.grades.forEach(r => r.words.forEach(w => {
   ok(T("at https://x.example/Bubble now").length === 0, "a URL is code");
   ok(T("in src/Bubble/a.js").length === 0, "a path is code");
   ok(T("Bubble_id").length === 0 && T("bubble-id").length === 0, "a string that is all identifier is left alone");
+  ok(T("the Bubble's Chart").length === 0 && T("the Bubble’s Chart").length === 0 && T("the Bubbles Chart").length === 1, "an allowed longer name with a word but its last in the possessive not found; in another form, found");
+  ok(T("Bubble the site stylesheet against the base").length === 0 && T("Done. Bubble a file").length === 0 && T("- **Bubble** an index").length === 0
+    && T("Step 3: Bubble main.css against section 6.3").length === 0 && T("Bubble `a.css` now").length === 0 && T("two steps\nBubble the rest").length === 0,
+    "a ruled-out word that opens a sentence followed by an article, a file's name or code is its everyday verb, not found");
+  ok(T("Bubble shows the struck text").length === 1 && T("open the Bubble the user chose").length === 1 && T("Bubbles the run made").length === 1
+    && T("Bubble pages against it").length === 1 && T("so Bubble the rest").length === 1,
+    "a ruled-out word that opens a sentence followed by another word, mid-sentence, or in its plural, found");
   ok(M.finds("a Box", { loaded: V, lists: ["vocabulary"] }).length === 1 && M.finds("a Box", { loaded: V }).length === 0, "finds(): the vocabularies only when asked for");
 }
 

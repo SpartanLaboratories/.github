@@ -2528,6 +2528,13 @@ catch (e) { console.log(`FAILED   the carry merge cases: ${e.message}`); linkFai
 if (runs()) try { require("./cases-backfill-start.js")({ sk, out, targets, NEEDS_BROWSER, notRun }).forEach(([what, cases]) => report(what, cases)); }
 catch (e) { console.log(`FAILED   the backfill-start cases: ${e.message}`); linkFailures++; }
 
+/* The display build's case files (verify/cases-prp-*.js; verify/slots.json): each its own section, in name order, so every part counts the same
+   sections wherever the tree holds the same files; each is given the helpers every case group is given, and runs on its own too. */
+fs.readdirSync(__dirname).filter(f => /^cases-prp-[\w-]+\.js$/.test(f)).sort().forEach(f => {
+  if (!runs()) return;
+  try { require("./" + f)({ sk, out, targets, dumpDom, inner, chrome, checker, embedJs, checkJs, node, stub, withData, historyRepo, NEEDS_BROWSER, notRun }).forEach(([what, cases]) => report(what, cases)); }
+  catch (e) { report(`${f} cases`, [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); } });
+
 /* A part (the header): its result, written whole (beside it, then renamed), and no rendering or record; the files it ran on must not have
    changed while it ran */
 if (PART) {
@@ -2583,6 +2590,9 @@ targets.forEach(t => {
   if (!ok) { failures++; return; }
   if (linkFailures) { console.log(`  not recorded: a case group above failed`); failures++; return; }
   if (partsProblem) { console.log(`  not recorded: ${partsProblem}`); failures++; return; }
+  /* a Tab label still a placeholder (the template's labels block; verify/slots.js labels): never recorded, so never placed */
+  const labelsLeft = require("./slots.js").labelProblems(tpl);
+  if (labelsLeft.length) { console.log(`  not recorded: ${labelsLeft.join("; ")}`); failures++; return; }
   const { file, key } = recordFile(t.path);
   let rec = {}; try { rec = JSON.parse(fs.readFileSync(file, "utf8")); } catch (e) { /* first record */ }
   rec.$comment = COMMENT;

@@ -1979,7 +1979,8 @@
         "tier": "stable-core",
         "system": "webtools-udp",
         "summary": "Verification case: the one-argument form is gone; `admit(name, credential)` replaces it.",
-        "link": null
+        "link": null,
+        "extendTier": "stable-core"
       },
       {
         "surface": "Verification case: `HandshakeDefect.label`",
@@ -1987,7 +1988,8 @@
         "tier": "stable-core",
         "system": "webtools-udp",
         "summary": "Verification case: deprecated in favour of `HandshakeDefect.code`.",
-        "link": null
+        "link": null,
+        "extendTier": "closed"
       },
       {
         "surface": "Verification case: `REFUSED` reply to a malformed `Iam`",
@@ -2030,7 +2032,66 @@
       }
     ],
     "source": null,
-    "link": null
+    "link": null,
+    "dump": {
+      "computed": {
+        "base": "85cfbbe",
+        "merge": "806ce8e",
+        "from": "git"
+      },
+      "dumps": [
+        {
+          "path": "webtools-udp/api/webtools-udp.api",
+          "module": "webtools-udp",
+          "changed": true,
+          "before": {
+            "lines": 412,
+            "classes": 41,
+            "members": 233
+          },
+          "after": {
+            "lines": 421,
+            "classes": 43,
+            "members": 236
+          },
+          "classes": {
+            "added": [
+              "HandshakeDefect",
+              "HandshakeDefect$Malformed"
+            ],
+            "removed": []
+          },
+          "members": {
+            "added": 4,
+            "removed": [
+              "MultiConnectionUDPServer public fun admit (Ljava/lang/String;)Z"
+            ]
+          },
+          "addedKinds": {
+            "interface": 1,
+            "nested": 1
+          },
+          "seams": [
+            {
+              "name": "HandshakeDefect",
+              "kind": "interface",
+              "members": 1,
+              "implementations": [
+                {
+                  "name": "HandshakeDefect.Malformed",
+                  "nested": true,
+                  "isNew": true
+                }
+              ],
+              "takenBy": [
+                "MultiConnectionUDPServer.onRefused"
+              ],
+              "returnedBy": []
+            }
+          ]
+        }
+      ]
+    }
   },
   "tests": {
     "base": "master",

@@ -125,18 +125,26 @@ const blank = s => s.replace(/[^\n]/g, " ");
 const maskCode = t => String(t).replace(/```[\s\S]*?```/g, blank).replace(/`[^`\n]*`/g, blank).replace(/<(code|pre)\b[^>]*>[\s\S]*?<\/\1>/gi, blank)
   .replace(/\]\([^)]*\)/g, m => "]" + blank(m.slice(1))).replace(/\b[a-z][a-z0-9+.-]*:\/\/\S+/gi, blank).replace(/(?:[\w.-]+\/)+[\w.-]*/g, blank);
 const isIdentifier = t => /^[\w.:/#@-]+$/.test(t) && !/^[A-Z][a-z]/.test(t);
+/* an allowed longer name as written, each word but its last in its possessive as well */
+const allowSource = a => { const ws = String(a).split(" "); return ws.map((w, i) => esc(w) + (i < ws.length - 1 ? `(?:${APOS}s)?` : "")).join(" "); };
 /* Every term pattern of the vocabularies asked for: [{ list, entry, word, re, allow }] */
 function termPatterns(L, which) {
   const out = [];
   which.forEach(key => termList(L, key).lines.forEach(t => {
     const fl = t.case === "any" ? "gi" : "g";
     t.not.forEach(w => out.push({ list: VOCABULARIES[key], entry: t.term, word: w, sayInstead: t.term, source: `\\b${esc(w)}s?\\b`, flags: fl,
-      re: new RegExp(`\\b${esc(w)}s?\\b`, fl), allow: t.allow.map(a => new RegExp(esc(a), fl)) }));
+      re: new RegExp(`\\b${esc(w)}s?\\b`, fl), allow: t.allow.map(a => new RegExp(allowSource(a), fl)) }));
   }));
   return out;
 }
 /* a ruled-out word that a vocabulary names as retired: in double quotes, straight or curly, directly followed by "is retired" */
 const retiring = (s, index, end) => /["“]$/.test(s.slice(Math.max(0, index - 1), index)) && /^["”]\s+is\s+retired\b/.test(s.slice(end, end + 40));
+/* a ruled-out word read as its everyday verb: one capitalised word, as written (not its plural), that opens a sentence (the text, a line, or
+   after a full stop, a question or an exclamation mark or a colon, a list's mark or emphasis between) and is followed directly by "the", "a",
+   "an", a file's name or code */
+const OPENS = /(?:^|[.!?:][ \t]+|\n)[ \t]*(?:(?:[-*+>]|#{1,6}|\d+[.)])[ \t]+)*[*_"“(]*$/;
+const OBJECT = new RegExp(`^[*_]*${WS}(?:(?:the|a|an)${EDGE_AFTER}|\`|(?:[\\w.-]+/)*[\\w-]+\\.[A-Za-z0-9]+${EDGE_AFTER})`, "u");
+const asVerb = (text, word, hit, index, end) => /^[A-Z][a-z]+$/.test(word) && hit === word && OPENS.test(text.slice(0, index)) && OBJECT.test(text.slice(end, end + 200));
 /* Every word a term line rules out, in a text: finds, list the vocabulary's file name and entry the term */
 function termRefs(text, opts) {
   opts = opts || {};
@@ -148,7 +156,7 @@ function termRefs(text, opts) {
     let s = t; p.allow.forEach(a => { s = s.replace(a, blank); });
     p.re.lastIndex = 0; let m;
     while ((m = p.re.exec(s))) {
-      if (retiring(s, m.index, m.index + m[0].length)) continue;
+      if (retiring(s, m.index, m.index + m[0].length) || asVerb(text, p.word, m[0], m.index, m.index + m[0].length)) continue;
       out.push({ index: m.index, end: m.index + m[0].length, hit: m[0], list: p.list, entry: p.entry, word: p.word, sayInstead: p.sayInstead, warn: false });
     }
   });

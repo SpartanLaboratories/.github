@@ -444,6 +444,21 @@ pre.dsl .c{color:var(--muted)} pre.dsl .k{color:var(--server);font-weight:600} p
 footer{margin-top:28px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
 footer code{color:var(--ink-2)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* the displays' wiring (displays:begin in the script): a host stands empty until its display draws; a display that could not be drawn says so in one line */
+.slot-host:empty{display:none}
+.draw-failed{margin:6px 0;padding:6px 10px;border:1px solid var(--line);border-radius:4px;background:var(--surface-2);color:var(--ink-2);font-size:12.5px}
+span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
+/* the slots' CSS (verify/slots.json), each owned by one job */
+/* slot s59 begin */
+/* slot s59 end */
+/* slot s60 begin */
+/* slot s60 end */
+/* slot s61 begin */
+/* slot s61 end */
+/* slot s62 begin */
+/* slot s62 end */
+/* slot s63 begin */
+/* slot s63 end */
 </style>
 <style>
 /* System colours: one categorical slot per top-level system, in registry order (sysColour below); a child system takes its
@@ -1074,7 +1089,7 @@ function selectNode(id){
   if(by.length) html+=`<dt>Used by</dt><dd>${by.map(x=>`← <b>${nm(x[0])}</b>${x[2]?" — "+esc(x[2]):""}`).join("<br>")}</dd>`;
   const sb=s.board||s.page; if(sb) html+=`<dt>Board</dt><dd><a href="${esc(sb)}">${esc(sb)}</a></dd>`;
   const c4id=MODEL.c4[id]; if(c4id&&el(c4id)) html+=`<dt>In the C4 model</dt><dd><button class="linkbtn" data-c4="${c4id}">${esc(el(c4id).name)} · ${el(c4id).tags.slice(2).map(esc).join(", ")||TYPE_LABEL[el(c4id).type].toLowerCase()} → open</button></dd>`;
-  inspect(html+"</dl>");
+  inspect(html+(typeof hook==="function"?hook("structure-inspector",n):"")+"</dl>");
   const b=$("#insp-body .linkbtn[data-c4]"); if(b) b.addEventListener("click",()=>openC4(b.dataset.c4));
 }
 
@@ -1509,9 +1524,104 @@ function sectionKeys(){
 }
 sectionKeys();
 
+/* labels:begin. The labels of the Tabs the displays bring (verify/slots.json "tabs"): each a decided name, or null while it is undecided (the
+   Tab is then never added). In a working copy of the skill an undecided label holds a placeholder, "⟦T-n⟧", which cannot pass for a name: the
+   record of a verification refuses a template that holds one, and verify/slots.js labels --set writes the decided labels and nulls the rest. */
+const TAB_LABELS={"T-6":null,"T-7":null};
+/* labels:end */
+/* display-places:begin. Where the Tabs and the hosts of the displays go (JSON, read by verify/slots.js). A Tab: its label's key, its id ("t-<id>"
+   and "p-<id>"; a sub-Tab of Tests "t-tests-<id>"), its tablist and its place in it, its panel's place, its hosts in their order; "home" on a
+   Tab whose hosts may stand elsewhere instead, one setting ("tab", or "timeline": the Timeline Tab under its Timeline Tile, the inspector
+   beside it). A host outside a Tab: its id and its place. */
+const DISPLAY_TABS=[{"key":"T-6","id":"t6","list":".tabs[role=tablist]","hosts":["slot-s65","slot-s64"]},{"key":"T-7","id":"t7","list":".tabs[role=tablist]","hosts":["slot-s66"]}];
+const DISPLAY_HOSTS=[{"id":"slot-s67","before":[".kpis",".tabs[role=tablist]"]},{"id":"slot-s67-b","after":["#systems-key"]}];
+/* display-places:end */
+/* displays:begin. The displays the slots add (verify/slots.json; SKILL.md, "Files"). A slot's script registers its display with
+   addDisplay({id, host, draw, has, inspect, idle}): host, the id of the element it draws into (its slot's host, "slot-<slot id>"); draw(el),
+   its drawing; has(), whether the board's data gives it anything to draw (its Tab is added only then; none given: always); inspect(key), the
+   inspector's text for a key it drew; idle, the inspector's text on its Tab before anything is chosen. Each display is drawn through
+   safeDraw(): an error draws one line in its place saying it could not be drawn, and the rest of the board stands. A display is drawn only
+   while its host is shown, and again once it is shown after a redraw (draw-on-show: nothing is measured in a hidden Tab). The board has one
+   selection, kept across a live redraw: a key, or a list of keys, that any display may mark (data-sel-key="<key>") and choose
+   (selectKey(key or [keys], its id); selectedKeys() reads it), every element of a chosen key marked, and the choosing display's inspect()
+   given what was chosen (a key, or the list). An issue's key is the same on every board and in every display: issueKey(repo, n),
+   "<owner>/<name>#<n>", the issue's repository in full, its number after "#"; an issue or tracking board's Row the same in every display there, rowKey(id), "row:<id>". A slot adds to
+   what an existing renderer draws through addHook(name, fn): the renderer asks hook(name, ...) where a slot may add, each handler guarded
+   alike. The Tabs the displays bring are added at load (addDisplayPlaces(), from DISPLAY_TABS and TAB_LABELS), only where a display in them
+   has something to draw and the Tab's label is decided; the hosts DISPLAY_HOSTS names, outside a Tab, are added at load too. Every entry
+   point catches its own errors. The block is the same in every template: what differs is DISPLAY_TABS, DISPLAY_HOSTS and the glue after it. */
+var DISPLAYS=[], HOOKS={}, SELECTION=null, DISPLAY_IN_STEPS=false;
+const dEsc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const DRAW_FAILED="This part could not be drawn from the board's data; the rest of the board is unaffected.";
+function drawFailed(e,inline){ const why=dEsc(e&&e.message?e.message:String(e)); return inline?'<span class="draw-failed" role="note" title="'+why+'">not drawn</span>':'<p class="draw-failed" role="note" title="'+why+'">'+dEsc(DRAW_FAILED)+'</p>'; }
+function displayError(e){ try{ console.error(e); }catch(x){} }
+function addDisplay(d){ if(!d||typeof d.id!=="string"||typeof d.draw!=="function"||DISPLAYS.some(x=>x.id===d.id)) return false; DISPLAYS.push(Object.assign({},d,{stale:true})); return true; }
+function addHook(name,fn){ if(typeof name!=="string"||typeof fn!=="function") return false; (HOOKS[name]=HOOKS[name]||[]).push(fn); return true; }
+function hook(name){ const fs=HOOKS[name], a=Array.prototype.slice.call(arguments,1); if(!fs||!fs.length) return ""; return fs.map(fn=>{ try{ const h=fn.apply(null,a); return h==null?"":String(h); }catch(e){ displayError(e); return drawFailed(e,true); } }).join(""); }
+const hostIdOf=d=>d&&typeof d.host==="string"?d.host.replace(/^#/,""):null;
+function displayHost(d){ try{ const h=typeof d.host==="function"?d.host():hostIdOf(d)?document.getElementById(hostIdOf(d)):null; return h||null; }catch(e){ return null; } }
+function hostShown(el){ for(let e=el;e;e=e.parentElement){ if(e.hidden) return false; } return !!el; }
+function displayHas(d){ try{ return typeof d.has!=="function"||!!d.has(); }catch(e){ displayError(e); return true; } }
+function safeDraw(d,el){ el=el||displayHost(d); if(!d||!el) return false; d.stale=false; try{ d.draw(el); return true; }catch(e){ displayError(e); try{ el.innerHTML=drawFailed(e); }catch(x){} return false; } }
+function drawDisplays(all){ try{ DISPLAYS.forEach(d=>{ if(all) d.stale=true; if(!d.stale) return; const el=displayHost(d); if(el&&hostShown(el)) safeDraw(d,el); }); markSelection(); }catch(e){ displayError(e); } }
+function markSelection(){ try{ const ks=new Set(selectedKeys()); document.querySelectorAll("[data-sel-key]").forEach(e=>{ const on=ks.has(e.getAttribute("data-sel-key")); e.classList.toggle("sel",on); if(e.hasAttribute("aria-pressed")) e.setAttribute("aria-pressed",String(on)); }); }catch(e){ displayError(e); } }
+const selectedKeys=()=>SELECTION?SELECTION.keys.slice():[];
+const issueKey=(repo,n)=>`${String(repo==null?"":repo)}#${n}`;
+const rowKey=id=>`row:${id}`;
+function displayInspect(d,key){ if(!d||typeof d.inspect!=="function"||typeof inspect!=="function") return false; let h; try{ h=d.inspect(key); }catch(e){ displayError(e); h=drawFailed(e); } if(!h) return false; try{ displayInspected(d.id,key); inspect(h); }catch(e){ displayError(e); return false; } return true; }
+/* a key, or a list of keys (several marked at once; an empty list, or null, chooses nothing); what was chosen is kept as given (arg), for the inspector and its replay */
+function selectKey(key,from){ const many=Array.isArray(key), keys=(many?key:key==null?[]:[key]).filter(k=>k!=null).map(String);
+  SELECTION=keys.length?{key:keys[0],keys,many,arg:many?keys.slice():keys[0],from:typeof from==="string"?from:null}:null; markSelection();
+  if(SELECTION&&SELECTION.from) displayInspect(DISPLAYS.find(x=>x.id===SELECTION.from),SELECTION.arg); return SELECTION; }
+const selectKeys=(keys,from)=>selectKey(Array.isArray(keys)?keys:[],from);
+function reselect(){ return !!(SELECTION&&SELECTION.from)&&displayInspect(DISPLAYS.find(x=>x.id===SELECTION.from),SELECTION.arg); }
+function placeEl(el,spec){ const one=s=>{ try{ return s?document.querySelector(s):null; }catch(e){ return null; } }, many=v=>Array.isArray(v)?v:v?[v]:[];
+  for(const s of many(spec.before)){ const r=one(s); if(r&&r.parentNode){ r.parentNode.insertBefore(el,r); return true; } }
+  for(const s of many(spec.after)){ const r=one(s); if(r&&r.parentNode){ r.parentNode.insertBefore(el,r.nextSibling); return true; } }
+  for(const s of many(spec.in)){ const r=one(s); if(r){ r.appendChild(el); return true; } }
+  return false; }
+function hostEl(id){ const x=document.createElement("div"); x.className="slot-host"; x.id=id; return x; }
+function addDisplayPlaces(){ try{
+  DISPLAY_HOSTS.forEach(H=>{ if(!document.getElementById(H.id)) placeEl(hostEl(H.id),H); });
+  DISPLAY_TABS.forEach(T=>{ const mine=DISPLAYS.filter(d=>T.hosts.includes(hostIdOf(d))), any=mine.some(displayHas);
+    if(T.home==="timeline"){ if(!mine.length) return; const box=T.timeline||{}; T.hosts.forEach(h=>{ if(!document.getElementById(h)) placeEl(hostEl(h),box); }); if(any) DISPLAY_IN_STEPS=true; return; }
+    const label=TAB_LABELS[T.key]; if(label==null||!any) return;
+    const list=document.querySelector(T.list||".tabs[role=tablist]"); if(!list) return;
+    const id=(T.sub==="tests"?"tests-":"")+T.id, tabs=[...list.querySelectorAll('[role="tab"]')], last=tabs[tabs.length-1];
+    const btn=document.createElement("button"); btn.className=T.cls||"tab"; btn.setAttribute("role","tab"); btn.id="t-"+id; btn.setAttribute("aria-controls","p-"+id); btn.setAttribute("aria-selected","false"); btn.dataset.label=T.key; btn.textContent=String(label);
+    const ref=T.before&&list.querySelector(T.before), aft=T.after&&list.querySelector(T.after);
+    if(ref) list.insertBefore(btn,ref); else if(aft) list.insertBefore(btn,aft.nextSibling); else list.appendChild(btn);
+    const panel=document.createElement(T.panelTag||(T.sub?"div":"section")); panel.className=T.panelCls||"view"; panel.setAttribute("role","tabpanel"); panel.id="p-"+id; panel.setAttribute("aria-labelledby","t-"+id); panel.hidden=true;
+    if(T.heading!==false){ const h=document.createElement("h2"); h.textContent=String(label); panel.appendChild(h); }
+    T.hosts.forEach(h=>panel.appendChild(hostEl(h)));
+    const pref=T.panelBefore&&document.querySelector(T.panelBefore), paft=T.panelAfter&&document.querySelector(T.panelAfter), plast=last&&document.getElementById(last.getAttribute("aria-controls"));
+    if(pref&&pref.parentNode) pref.parentNode.insertBefore(panel,pref); else if(paft&&paft.parentNode) paft.parentNode.insertBefore(panel,paft.nextSibling); else if(plast&&plast.parentNode) plast.parentNode.insertBefore(panel,plast.nextSibling); else list.parentNode.insertBefore(panel,list.nextSibling);
+    displayTabWired(T,btn,panel); });
+}catch(e){ displayError(e); } }
+function displayIdle(D){ try{ DISPLAY_TABS.forEach(T=>{ const idle=DISPLAYS.filter(d=>T.hosts.includes(hostIdOf(d))&&typeof d.idle==="string"&&d.idle).map(d=>d.idle).join(""); if(!idle) return;
+  if(T.home==="timeline"){ if(DISPLAY_IN_STEPS&&!D.steps) D.steps=idle; return; }
+  if(document.getElementById("t-"+(T.sub==="tests"?"tests-":"")+T.id)&&!D[T.id]) D[T.id]=idle; }); }catch(e){ displayError(e); } }
+/* displays:end */
+/* the glue of the displays on a state board: no live redraw, so nothing to replay */
+function displayInspected(id,key){}
+function displayTabWired(T,btn){}
+/* the slots' scripts (verify/slots.json), each owned by one job: a display's registration and its hooks */
+/* slot s64 begin */
+/* slot s64 end */
+/* slot s65 begin */
+/* slot s65 end */
+/* slot s66 begin */
+/* slot s66 end */
+/* slot s67 begin */
+/* slot s67 end */
+/* slot s68 begin */
+/* slot s68 end */
+addDisplayPlaces();
+
 /* ---------- Tabs ---------- */
 const tabs=[...document.querySelectorAll(".tab")];
 const DEFAULT_INSPECT={systems:"<p>Hover or focus a system card for its paths, parent and board link.</p>",structure:"<p>Click a system for what it is for, what it depends on and what uses it, and its place in the C4 model.</p>",threads:"<p>Click a thread or process for the system that owns it, when it starts and what runs on it.</p>",lifecycles:"<p>The lifecycle facts are on the cards themselves, each with its source.</p>"};
+displayIdle(DEFAULT_INSPECT);
 function show(id){
   tabs.forEach(t=>{ const on=t.id===id; t.setAttribute("aria-selected",String(on)); t.tabIndex=on?0:-1; document.getElementById(t.getAttribute("aria-controls")).hidden=!on; });
   const name=id.replace("t-","");
@@ -1526,6 +1636,7 @@ function show(id){
   if(name==="structure"&&node) selectNode(node.dataset.id); else if(name==="threads"&&thread) selectThread(thread.dataset.t);
   else if(name==="c4") inspectC4(); else if(name==="reliable") gotoStep(seq.cur);
   else if(name!=="datagrams") inspect(DEFAULT_INSPECT[name]||"<p>Select an item on this tab to see its details here.</p>");
+  try{ drawDisplays(); }catch(e){}
   try{ localStorage.setItem("dash-tab-"+location.pathname,id); }catch(e){}
 }
 tabs.forEach((t,i)=>{ t.addEventListener("click",()=>show(t.id)); });

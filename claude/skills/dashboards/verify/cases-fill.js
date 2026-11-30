@@ -232,6 +232,21 @@ const reader = async () => { while (!stop) { for (const f of ["plan.json"]) { tr
     c.push(["…and on the Quality Review's and the Correction's snapshots of that pass", H.qa[0].qa[0].note === "What the review found." && H.remediation[0].qa[0].note === "What the review found.", js([H.qa[0].qa, H.remediation[0].qa])]);
     c.push(["…never on the pass running before its verdict, nor on another pass", H.implementation[0].qa.every(q => q.note === undefined), js(H.implementation[0].qa)]);
   });
+
+  guard("wip.stages: a stage's rows reach the snapshots that hold the same stage (SpartanUI #2: a Quality Review had frozen the Implementation visit before the fill)", c => {
+    const B = laid(); fill(B, { function: "F.", rows: [ROW("a", "Gap a."), ROW("b", "Gap b.")] });
+    const st = (id, s, rows) => ({ id, name: id === "S1" ? "One" : "Two", state: "done", rows, started: T(s), finished: T(s + 1) });
+    const p0 = P(B); Object.assign(p0.wip, { stages: [st("S1", 2, []), st("S2", 3, [])] });
+    p0.wip.history = { ...(p0.wip.history || {}), implementation: [{ since: T(1), ended: T(2), endedBy: "halted", to: "halted", stages: [st("S1", 1, [])] },
+      { since: T(2), ended: T(5), endedBy: "qa-pass", to: "qa", stages: [st("S1", 2, []), st("S2", 3, [])] }] };
+    wr(path.join(B.dir, "plan.json"), JSON.stringify(p0, null, 2) + "\n");
+    const f = fill(B, { wip: { stages: [{ id: "S1", rows: ["a"] }, { id: "S2", rows: ["b", "not-a-row"] }] } }), p1 = P(B), V = p1.wip.history.implementation;
+    c.push(["the rows on wip.stages, the board's own Rows only", f.a.status === 0 && js(p1.wip.stages.map(s => s.rows)) === js([["a"], ["b"]]), js([f.a.status, f.S.error, f.S.check, p1.wip.stages.map(s => s.rows)])]);
+    c.push(["…and on the frozen Implementation visit that holds the same stages, each by its id and its start", js(V[1].stages.map(s => s.rows)) === js([["a"], ["b"]]) && (f.S.merged || []).some(x => /^wip\.history: stage S1's rows on 1 snapshot$/.test(x)), js([V[1].stages.map(s => s.rows), f.S.merged])]);
+    c.push(["…never on a snapshot whose stage of that id started at another time", js(V[0].stages[0].rows) === js([]), js(V[0].stages)]);
+    const before = rd(path.join(B.dir, "plan.json")), g = fill(B, { wip: { stages: [{ id: "S1", rows: ["a"] }, { id: "S2", rows: ["b"] }] } });
+    c.push(["the same fill again writes no snapshot", g.a.status === 0 && !(g.S.merged || []).some(x => /^wip\.history/.test(x)) && js(JSON.parse(rd(path.join(B.dir, "plan.json"))).wip.history) === js(JSON.parse(before).wip.history), js(g.S.merged)]);
+  });
   return groups;
 };
 

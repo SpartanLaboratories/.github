@@ -323,6 +323,23 @@ async function main() {
       if (e.kind === "system") { s.version = e.version == null ? null : e.version;
         /* a system under Internal Tooling draws its board in the plain ink (GUIDANCE.md §1): the registry decides, the board reads state.colour */
         if (PAL.colourSlots(R.systems).plain(e.slug)) s.colour = "plain"; else delete s.colour; }
+      /* the display build's blocks of state.json (verify/slots.json), each owned by one job: one that fails is a note, the stamp goes on */
+      try {
+      /* slot s108 begin */
+      /* slot s108 end */
+      } catch (e) { S.notes.push(`${rel}: a block of the board's displays was not written (${e.message})`); }
+      try {
+      /* slot s109 begin */
+      /* slot s109 end */
+      } catch (e) { S.notes.push(`${rel}: a block of the board's displays was not written (${e.message})`); }
+      try {
+      /* slot s110 begin */
+      /* slot s110 end */
+      } catch (e) { S.notes.push(`${rel}: a block of the board's displays was not written (${e.message})`); }
+      try {
+      /* slot s111 begin */
+      /* slot s111 end */
+      } catch (e) { S.notes.push(`${rel}: a block of the board's displays was not written (${e.message})`); }
       /* no private repository (plan/RULES.md §1, "Private repositories"; privaterefs.js): the last amendment's title, quoted, has its name cut to "…";
          any other text of the state that names one throws, nothing written; the board's own text is check-board.js's, which fails it */
       require("./privaterefs.js").guardBoard(s, "state", `${path.relative(ROOT, stFile).split(path.sep).join("/")}`).forEach(l => S.notes.push(l));

@@ -109,7 +109,10 @@ module.exports = function casesSwitches(X) {
     const ih = T["plan-board"];
     c.push(["the issue board's header: the inspector switch between the live indicator and the theme switch", /<span class="livechip" id="live"><\/span><button class="switch" id="inspector-switch" type="button" role="switch" aria-checked="true" aria-controls="inspector"><\/button><button class="switch" id="theme"/.test(ih), "header"]);
     const w = T["work-board"], fw = F.FEATURES.find(f => f.id === "inspector-switch");
-    c.push(["the repository work board has no inspector, so no inspector switch, and the probe says why", !/id="inspector"|inspectorSwitch|dashboards-inspector/.test(w) && !F.applicable("work-board").some(f => f.id === "inspector-switch") && !!fw && !!(fw.notFor || {})["work-board"], fw ? js(fw.notFor) : "no detector"]);
+    /* the work boards' inspector is their own, laid by the display build's slots (verify/slots.json, work-inspector; its cases, cases-prp-work-inspector.js): outside
+       every slot the template holds none, and the issue and state boards' inspector switch is not theirs, so its probe does not apply and says why */
+    const wo = require(sk("verify/slots.js")).outside(w);
+    c.push(["the repository work board: outside its slots no inspector and no inspector switch; the probe of the issue and state boards' switch does not apply to it and says why (its own is the display build's work inspector)", !/id="inspector"|inspectorSwitch|dashboards-inspector/.test(wo) && !/function inspectorSwitch\(/.test(w) && !F.applicable("work-board").some(f => f.id === "inspector-switch") && !!fw && /work inspector/.test((fw.notFor || {})["work-board"] || ""), fw ? js(fw.notFor) : "no detector"]);
   });
 
   guard("a state board brought onto the template carries both switches (splice.js, the head's script before the first paint)", c => {

@@ -107,7 +107,8 @@ module.exports = function casesInspectorHide(X) {
       c.push([`${NAME[k]}: the head a flex row; the button in the boards' neutrals (no accent, no status colour), its hover the ink`, /\.inspector \.insp-head\{display:flex;align-items:center;justify-content:space-between;/.test(cs) && /\.inspector \.insp-head h2\{margin:0\}/.test(cs) && /\.hide-button\{[^}]*border:1px solid var\(--line\)[^}]*background:var\(--surface\);color:var\(--ink-2\)/.test(cs) && /\.hide-button:hover\{color:var\(--ink\);border-color:var\(--ink-2\)\}/.test(cs) && rules.length >= 5 && !rules.some(r => /var\(--(accent|good|warning|serious|critical|on)\)/.test(r)), `${rules.length} rules`]);
       c.push([`${NAME[k]}: no animation of its own (nothing else animates but a switch's knob, GUIDANCE.md §1)`, !rules.some(r => /animation|transition/.test(r)), "css"]);
     });
-    c.push(["the repository work board template has no inspector, so no Hide button", !/id="inspector"|inspector-hide|hide-button/.test(T["work-board"]), "board.html"]);
+    /* the work boards' inspector, and its Hide button, are the display build's work inspector's (its slots; cases-prp-work-inspector.js): outside every slot none */
+    c.push(["the repository work board template: outside its slots no inspector and no Hide button (the work inspector, where its slots are filled, brings its own)", !/id="inspector"|inspector-hide|hide-button/.test(require(sk("verify/slots.js")).outside(T["work-board"])), "board.html"]);
   });
 
   guard("the Hide button's behaviour, against a stand-in for the DOM: one state with the inspector switch, the focus to the switch", c => {

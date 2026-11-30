@@ -1002,6 +1002,190 @@ footer a{text-decoration:none;border-bottom:1px solid var(--line)}
   .context h2{font-size:24px}
   .kpi-tile .v{font-size:32px}
 }
+/* the displays' wiring (displays:begin in the script): a host stands empty until its display draws; a display that could not be drawn says so in one line */
+.slot-host:empty{display:none}
+.draw-failed{margin:6px 0;padding:6px 10px;border:1px solid var(--line);border-radius:4px;background:var(--surface-2);color:var(--ink-2);font-size:12.5px}
+span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
+/* the slots' CSS (verify/slots.json), each owned by one job */
+/* slot s01 begin */
+/* each Quality Review's findings under its slot of a SlotBar (slotBarFindings()): one entry per slot, aligned with the SlotBar's slots, words
+   only; the same block in the issue board's, the repository work board's and the org work board's slots, so any SlotBar of passes draws it */
+.slotbar-findings{display:flex;gap:2px;margin-top:4px}
+.slotbar-findings .slotbar-finding{flex:1 1 0;min-width:0;text-align:center}
+.slotbar-finding b{display:block;font-weight:700;font-size:13px;line-height:1.15;color:var(--ink)}
+.slotbar-finding small{display:block;font-weight:500;font-size:10.5px;line-height:1.25;color:var(--ink-2);letter-spacing:.02em;overflow-wrap:anywhere}
+.slotbar-finding.none b{color:var(--ink-2)}
+.slotbar-findings-line{font-size:12.5px;color:var(--ink-2);margin-top:4px}
+/* slot s01 end */
+/* slot s02 begin */
+/* the ABI dumps' change at the head of Consequences → API changes (plan.json impact.dump), its check, the new top-level types against the
+   API entries, the interfaces and abstract classes new in the dump; the API changes Cards' two tier Badges. Neutral inks throughout: the
+   removed members' red stands beside their count and the check's word; tiers and kinds stay neutral. Stacks to one column under 760 px. */
+.dump-block{display:grid;gap:10px;margin:0 0 12px;min-width:0}
+.dump-lede{margin:0;font-size:13px;color:var(--ink-2);overflow-wrap:anywhere}
+.dump-card{display:grid;gap:8px;min-width:0;padding:10px 12px;border:1px solid var(--line);background:var(--surface)}
+.dump-labels{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin:0;font-size:13.5px;color:var(--ink-2);overflow-wrap:anywhere}
+.dump-labels b{color:var(--ink);font-weight:600}
+.dump-bar{display:flex;gap:2px;height:10px;max-width:640px;background:var(--surface-2)}
+.dump-bar i{display:block;height:100%;min-width:2px}
+.dump-bar i.base,.legend i.dump-key.base{background:color-mix(in srgb,var(--ink-2) 28%,var(--surface))}
+.dump-bar i.added,.legend i.dump-key.added{background:var(--ink-2)}
+.dump-bar i.removed,.legend i.dump-key.removed{background:var(--critical)}
+.legend i.dump-key{display:inline-block;width:18px;height:10px;border:0;border-radius:0}
+.dump-kinds,.dump-named{margin:0;font-size:13px;color:var(--ink-2);overflow-wrap:anywhere}
+.dump-named b{color:var(--ink);font-weight:600}
+.dump-check{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px;color:var(--ink-2)}
+.seam-group{display:grid;gap:0;min-width:0}
+.seam-group .dump-lede{margin:0 0 6px}
+.seam-head,.seam-row{display:grid;grid-template-columns:minmax(0,1fr) 26px minmax(0,1.25fr) 26px minmax(0,1fr);gap:0 6px;align-items:center}
+.seam-head{padding:0 4px 4px;font:600 11px/1.2 var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.seam-row{padding:6px 4px;border-top:1px solid var(--line);cursor:pointer}
+.seam-row:focus-visible{outline:2px solid var(--focus,var(--ink));outline-offset:1px}
+.seam-row.sel{background:color-mix(in srgb,var(--ink) 7%,transparent);box-shadow:inset 3px 0 0 var(--ink)}
+.seam-side{display:flex;flex-wrap:wrap;gap:4px;min-width:0}
+.seam-chip{max-width:100%;padding:1px 5px;border:1px solid var(--line);background:var(--surface);font:500 12px/1.35 var(--mono);color:var(--ink);overflow-wrap:anywhere}
+.seam-chip small{margin-left:5px;font:600 10px/1 var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.seam-none{font-size:12.5px;color:var(--muted)}
+.seam-arrow{position:relative;height:2px;background:var(--ink-2)}
+.seam-arrow::after{content:"";position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left:7px solid var(--ink-2);border-right:0}
+.seam-arrow.none{background:var(--line)}
+.seam-arrow.none::after{border-left-color:var(--line)}
+.seam-card{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;min-width:0;padding:6px 8px;border:1.5px solid var(--ink-2);border-left:5px solid var(--c,var(--muted));background:var(--surface)}
+.seam-name{font:600 13px/1.3 var(--mono);color:var(--ink);overflow-wrap:anywhere}
+.seam-kind{font-size:12px;color:var(--muted)}
+.seam-tiers{display:flex;flex-wrap:wrap;gap:4px}
+.seam-gap{flex-basis:100%;font-size:12px;color:var(--ink-2)}
+.legend .seam-chip{font-size:11.5px}
+.legend i.seam-arrow{display:inline-block;width:18px;height:2px;margin-right:6px;border:0;border-radius:0;background:var(--ink-2)}
+.legend i.seam-bar{display:inline-block;width:5px;height:14px;border:0;border-radius:0;background:var(--c,var(--muted))}
+.badge.tier-call,.badge.tier-implement{font-weight:500}
+.badge.tier-implement.sel{outline:2px solid var(--on,var(--ink));outline-offset:1px}
+@media (max-width:760px){
+  .seam-head{display:none}
+  .seam-row{grid-template-columns:minmax(0,1fr);gap:5px 0}
+  .seam-row .seam-arrow{width:2px;height:12px;margin-left:12px}
+  .seam-row .seam-arrow::after{right:auto;top:auto;left:-4px;bottom:-1px;border:5px solid transparent;border-top:7px solid var(--ink-2);border-bottom:0}
+  .seam-row .seam-arrow.none::after{border-top-color:var(--line)}
+}
+/* slot s02 end */
+/* slot s03 begin */
+/* A tracking board's units' dump figures (rows[].unit.dump): a line in each unit's As built Cell and its inspector entry, and at the head of
+   Consequences → API changes the classes after each unit's merge in landing order, where two or more units changed a dump. Neutral inks: the
+   removed count's red stands beside its minus sign and its word. The line keeps its own width inside a box that scrolls sideways, so no text
+   in it shrinks at phone width. */
+.dump-fig{margin:4px 0 0;font-size:12.5px;color:var(--ink-2);overflow-wrap:anywhere}
+.dump-fig b{color:var(--ink);font-weight:600}
+.dump-fig .dump-rm,.dump-growth .dump-rm,.legend .dump-rm{color:var(--critical);font-weight:600}
+.dump-fig.none{color:var(--muted)}
+.dump-growth{display:grid;gap:6px;margin:0 0 12px;min-width:0}
+.dump-growth-lede,.dump-growth-note{margin:0;font-size:13px;color:var(--ink-2);overflow-wrap:anywhere}
+.dump-growth-box{overflow-x:auto;max-width:100%;border:1px solid var(--line);background:var(--surface)}
+.dump-growth-svg{display:block}
+.dump-growth-svg .step,.dump-growth-svg .run{fill:none;stroke:var(--ink);stroke-width:2}
+.dump-growth-svg .run{stroke:var(--ink-2);stroke-width:1.5}
+.dump-growth-svg .pt circle{fill:var(--ink);stroke:var(--ink);stroke-width:1.5}
+.dump-growth-svg .pt.same circle{fill:var(--surface);stroke:var(--muted)}
+.dump-growth-svg .pt{cursor:pointer;outline:none}
+.dump-growth-svg .pt .hit{fill:transparent;stroke:none}
+.dump-growth-svg .pt:focus-visible .hit,.dump-growth-svg .pt.sel .hit{stroke:var(--focus);stroke-width:2;fill:none}
+.dump-growth-svg .pt.sel circle{stroke:var(--focus);stroke-width:3}
+.dump-growth-svg text{font:500 11px var(--mono);fill:var(--ink-2)}
+.dump-growth-svg text.add{font-weight:700;fill:var(--ink)}
+.dump-growth-svg text.rm{font-weight:700;fill:var(--critical)}
+.dump-growth-svg text.iss{fill:var(--ink)}
+.legend i.dump-pt{display:inline-block;width:10px;height:10px;border-radius:50%;border:1.5px solid var(--ink);background:var(--ink)}
+.legend i.dump-pt.same{background:var(--surface);border-color:var(--muted)}
+.legend i.dump-step{display:inline-block;width:2px;height:14px;border:0;border-radius:0;background:var(--ink)}
+.legend i.dump-run{display:inline-block;width:18px;height:2px;border:0;border-radius:0;background:var(--ink-2)}
+/* slot s03 end */
+/* slot s04 begin */
+/* c4-reach, wave A: what waits on the unit chosen on Landing Order, in the inspector under the graph (its Card wider than the others) and on
+   the graph (.wait-badge on a unit Card's corner: how many waits from the chosen unit; the units nothing ties to it faded) */
+/* waits-css:begin. What waits on an issue, by distance (c4-reach; the same text in the three templates): the half circles round the centre in the
+   party Orbit's geometry (.wait-orbit, numbered beneath by .wait-orbit-label), the centre (.wait-centre) and each issue's numbered circle
+   (.wait-chip) in its state: landed green, complete a green ring, at work the accent ring, up next accent dashed, not started muted dashed,
+   closed without landing and no board neutral; the chain of waits of the one chosen (.wait-path) in ink. */
+.wait-svg{display:block;width:100%;max-width:680px;height:auto}
+.wait-orbit{fill:none;stroke:var(--line);stroke-width:1.5}
+.wait-orbit-label{font:600 10.5px var(--sans);fill:var(--muted)}
+.wait-centre circle{fill:var(--ink)}
+.wait-centre text{font:700 12px var(--mono);fill:var(--surface)}
+.wait-chip circle{fill:var(--surface);stroke:var(--ink-2);stroke-width:1.5}
+.wait-chip text{font:700 10px var(--mono);fill:var(--ink);pointer-events:none}
+.wait-chip.small text{font-size:8px}
+.wait-chip.st-landed circle{stroke:var(--good);stroke-width:2;fill:color-mix(in srgb,var(--good) 18%,var(--surface))}
+.wait-chip.st-complete circle{stroke:var(--good);stroke-width:2}
+.wait-chip.st-work circle{stroke:var(--accent);stroke-width:2.5}
+.wait-chip.st-next circle{stroke:var(--accent);stroke-width:2;stroke-dasharray:3 2.5}
+.wait-chip.st-pending circle{stroke:var(--muted);stroke-dasharray:3 2.5}
+.wait-chip.st-closed circle,.wait-chip.st-none circle{fill:var(--surface-2)}
+.wait-chip.st-closed circle{stroke:var(--muted)}
+.wait-svg .wait-chip{cursor:pointer}
+.wait-svg .wait-chip:focus{outline:none}
+.wait-svg .wait-chip.on circle{stroke:var(--ink);stroke-width:2}
+.wait-svg .wait-chip.picked circle,.wait-svg .wait-chip.sel circle{stroke:var(--ink);stroke-width:3}
+.wait-svg .wait-chip:focus-visible circle{stroke:var(--focus);stroke-width:3}
+.wait-path{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round;pointer-events:none}
+.wait-path-dot{fill:var(--ink)}
+.wait-key{display:inline-block;flex:none;overflow:visible}
+.wait-legend-code{font:700 10px var(--mono);color:var(--ink)}
+.wait-lede{font-size:12.5px;color:var(--ink-2);margin:0 0 6px}
+.wait-orbits{min-width:0}
+.wait-list{list-style:none;margin:8px 0 0;padding:0;font-size:12.5px;columns:2 240px;column-gap:18px}
+.wait-list>li{break-inside:avoid;display:flex;gap:8px;align-items:baseline;padding:4px 2px;border-top:1px solid var(--hair);cursor:pointer;min-width:0}
+.wait-list>li.picked,.wait-list>li.sel{background:var(--surface-2);box-shadow:inset 3px 0 0 var(--ink)}
+.wait-what{min-width:0;overflow-wrap:anywhere}
+.wait-what small{color:var(--muted);font:10.5px var(--mono)}
+.wait-state{font-size:11px;color:var(--ink-2)}
+span.wait-chip{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:30px;height:20px;padding:0 4px;border-radius:10px;border:1.5px solid var(--ink-2);font:700 10px var(--mono);color:var(--ink);background:var(--surface);flex:none}
+span.wait-chip.st-landed{border-color:var(--good);border-width:2px;background:color-mix(in srgb,var(--good) 18%,var(--surface))}
+span.wait-chip.st-complete{border-color:var(--good);border-width:2px}
+span.wait-chip.st-work{border-color:var(--accent);border-width:2.5px}
+span.wait-chip.st-next{border-color:var(--accent);border-width:2px;border-style:dashed}
+span.wait-chip.st-pending{border-color:var(--muted);border-style:dashed}
+span.wait-chip.st-closed,span.wait-chip.st-none{background:var(--surface-2)}
+span.wait-chip.st-closed{border-color:var(--muted)}
+/* waits-css:end */
+.icards>.icard:has(.wait-wrap){flex:2 1 520px}
+.wait-wrap{min-width:0}
+.wait-badge circle{fill:var(--ink)}
+.wait-badge text{font:700 10.5px var(--mono);fill:var(--surface)}
+.chainsvg .wait-badge{pointer-events:none}
+.chainsvg.waits-marked .unit-card:not(.waits-reached):not(.waits-centre){opacity:.45}
+@media (prefers-reduced-motion:no-preference){.chainsvg .unit-card{transition:opacity .15s}}
+/* slot s04 end */
+/* slot s05 begin */
+/* slot s05 end */
+/* slot s06 begin */
+/* slot s06 end */
+/* slot s07 begin */
+/* slot s07 end */
+/* slot s08 begin */
+/* slot s08 end */
+/* slot s09 begin */
+/* slot s09 end */
+/* slot s10 begin */
+/* slot s10 end */
+/* slot s11 begin */
+/* the as-built statements by their state on Final state (host slot-s12): a lede, one ShareBar whose parts are the states, the figure in words,
+   and a Button per part with its mark and count; a part chosen is ringed in ink, on the ShareBar and on its Button, as its one-line Legend says */
+.stmt-sharebar{margin:0 0 14px;padding:0 0 12px;border-bottom:1px solid var(--line)}
+.stmt-sharebar .sharebar-lede{margin:0 0 8px;font-size:13px}
+.stmt-sharebar .sharebar-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.stmt-sharebar .seg-bar{display:flex;flex:1 1 220px;min-width:0;max-width:560px;height:12px;gap:2px;border-radius:0;overflow:visible;background:var(--surface-2)}
+.stmt-sharebar .seg-bar i{display:block;height:100%;min-width:3px;cursor:pointer}
+.stmt-sharebar .seg-bar i.sel{outline:2px solid var(--ink);outline-offset:1px}
+.stmt-sharebar .sharebar-figure{font:600 15px/1.2 var(--display);color:var(--ink-2);letter-spacing:.02em}
+.stmt-sharebar .sharebar-figure b{font-size:18px;color:var(--ink)}
+.stmt-sharebar .sharebar-parts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.stmt-sharebar .sharebar-part{font:inherit;color:inherit;background:none;border:1px solid transparent;border-radius:2px;padding:1px;margin:0;cursor:pointer}
+.stmt-sharebar .sharebar-part:hover{border-color:var(--line)}
+.stmt-sharebar .sharebar-part.sel{border-color:var(--ink)}
+.stmt-sharebar .sharebar-part:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.stmt-sharebar .sharebar-key{margin-top:8px}
+.stmt-sharebar .legend i.sharebar-chosen{border:0;background:var(--line);outline:2px solid var(--ink);outline-offset:1px}
+.inspector dt a[data-sharebar-row]{color:inherit}
+/* slot s11 end */
 </style>
 </head>
 <body>
@@ -1075,6 +1259,7 @@ footer a{text-decoration:none;border-bottom:1px solid var(--line)}
     <div class="bsub" role="tabpanel" id="p-built-final" aria-labelledby="t-built-final">
     <h2>As built: what exists, and every change from the verdict and the planned impact</h2>
     <p class="lede">The verdict is never edited to match what was built: every difference lives here.</p>
+    <div class="slot-host" id="slot-s12"><!-- slot s12 begin --><!-- slot s12 end --></div>
     <div class="ctl" id="built-ctl"></div>
     <div class="bcards" id="built-list"></div>
     <div id="built-impact"></div>
@@ -1360,6 +1545,18 @@ const findingsWords=(f,sev,zero)=>{ const sv=findingParts(sev,FINDING_SEVERITIES
   const counted=[f,sev].some(m=>m&&typeof m==="object"&&Object.values(m).some(n=>Number.isInteger(n)&&n>=0));
   return t||sv.length||(zero&&counted)?`${t} finding${t===1?"":"s"}${sv.length||kinds.length?` (${[sv.join(", "),kinds.join(", ")].filter(Boolean).join("; ")})`:""}`:""; };
 /* names:end */
+/* labels:begin. The labels of the Tabs the displays bring (verify/slots.json "tabs"): each a decided name, or null while it is undecided (the
+   Tab is then never added). In a working copy of the skill an undecided label holds a placeholder, "⟦T-n⟧", which cannot pass for a name: the
+   record of a verification refuses a template that holds one, and verify/slots.js labels --set writes the decided labels and nulls the rest. */
+const TAB_LABELS={"T-1":null,"T-2":null,"T-5":null};
+/* labels:end */
+/* display-places:begin. Where the Tabs and the hosts of the displays go (JSON, read by verify/slots.js). A Tab: its label's key, its id ("t-<id>"
+   and "p-<id>"; a sub-Tab of Tests "t-tests-<id>"), its tablist and its place in it, its panel's place, its hosts in their order; "home" on a
+   Tab whose hosts may stand elsewhere instead, one setting ("tab", or "timeline": the Timeline Tab under its Timeline Tile, the inspector
+   beside it). A host outside a Tab: its id and its place. */
+const DISPLAY_TABS=[{"key":"T-1","id":"t1","sub":"built","list":"#built-tabs","after":"#t-impact","panelAfter":"#p-impact","cls":"stab","panelCls":"bsub","hosts":["slot-s18","slot-s19"],"home":"tab","timeline":{"before":"#timeline-key"}},{"key":"T-2","id":"t2","sub":"tests","list":"#tests-tabs","before":"#t-tests-added","panelBefore":"#p-tests-added","cls":"stab","panelCls":"tsub","heading":false,"first":true,"hosts":["slot-s20"]},{"key":"T-5","id":"t5","list":".tabs[role=tablist]","before":"#t-source","panelBefore":"#p-source","hosts":["slot-s21","slot-s22","slot-s17"]}];
+const DISPLAY_HOSTS=[];
+/* display-places:end */
 /* a run's remediation (wip, or a unit's mirror): its route and the pass it answers, the recorded ones else the last pass that requested changes */
 function runCtx(R){ R=R||{}; const M=R.remediation&&typeof R.remediation==="object"?R.remediation:null, cr=(Array.isArray(R.qa)?R.qa:[]).filter(p=>p&&p.verdict==="changes-requested"), last=cr[cr.length-1];
   const H=R.history&&typeof R.history==="object"&&Array.isArray(R.history.remediation)?R.history.remediation.map(v=>v&&v.remediation).filter(Boolean):[], hv=H[H.length-1];
@@ -2432,6 +2629,8 @@ function renderWip(){
   if(runs.length) legend.push(runKeys(runs));
   if(TRACKING&&!LANDED){ const act=ROWS.filter(r=>r.unit&&rowActive(r)); if(act.some(r=>!PAUSED&&!runPaused(r))) legend.push(KEY_GLOW); if(act.some(r=>PAUSED||runPaused(r))) legend.push(KEY_HELD); }
   if(LANDED) legend.push(`<span>${pill({g:"✓",cls:"good",label:"landed"})} merged; nothing in a FullPulse</span>`);
+  /* a cancelled board draws no steps (its strip red, its mark ✕ Cancelled): its Legend says so, so it is never empty */
+  if(st==="cancelled") legend.push(`<span>${pill({g:"✕",cls:"critical",label:"cancelled"})} red strip: the run was cancelled before it landed; nothing in a FullPulse</span>`);
   const qv=[...new Set(qa.map(p=>p.verdict))].filter(v=>QA[v]); qv.forEach(v=>legend.push(`<span>${pill(QA[v])} ${REVIEW} verdict</span>`)); legend.push(inPlaceKeys(qa));
   legend.push(...depKeys(bl.waitsOn||[],(bl.blocks||[]).length?[holdK]:[]));
   /* a unit card lists every Quality Review of its run; runKeys() named the latest ones, so add the verdicts only earlier ones took */
@@ -2601,12 +2800,13 @@ function renderKpis(){
     `<div class="kpi-tile" data-tile="opts">${TR("opts")}<div class="l">Options weighed</div><div class="v">${OPTS.length}</div><div class="s">${["accepted","partial","deferred","declined"].filter(by).map(v=>`${by(v)} ${v}`).join(" · ")||"none yet"}</div>${OPTS.length?segBar(optParts,`Options weighed: ${optParts.filter(p=>p.n).map(p=>`${p.n} ${p.k.replace("settled-","deferred, settled ")}`).join(", ")}`)+K.opts:""}</div>`,
     `<div class="kpi-tile" data-tile="verdicts">${TR("verdicts")}<div class="l">Verdicts</div>${vbuild+leave?`<div class="v">${vbuild} <small>build</small></div><div class="s">${leave} left for later${vopen?` · ${vopen} not yet written`:""}</div>`:`<div class="v">0${ROWS.length?` <small>of ${ROWS.length}</small>`:""}</div><div class="s">none written yet</div>`}${ROWS.length?segBar([{n:vbuild,cls:"ink",t:`${vbuild} build`},{n:leave,cls:"left",t:`${leave} left for later`},{n:vopen,cls:"dash",t:`${vopen} not yet written`}],`Verdicts: ${vbuild} build, ${leave} left for later, ${vopen} not yet written`)+K.verdicts:""}</div>`,
     `<div class="kpi-tile" data-tile="built">${TR("built")}<div class="l">As built</div><div class="v">${built} <small>/ ${counted.length} ${TRACKING?"units landed":"rows built"}</small></div><div class="s">${[...states.filter(([,n])=>n).map(([k,n])=>`${n} ${STATES[k].label}`),left?`${left} left for later`:""].filter(Boolean).join(" · ")||"—"}${changes?` · ${plural(changes,"change")}`:""}</div>${ROWS.length?bar+K.built:""}</div>`,
-    `<div class="kpi-tile" data-tile="qa">${TR("qa")}<div class="l">${PASS_NAME}s</div><div class="v">${qa.length}${WIP.qaMax?` <small>of at most ${esc(WIP.qaMax)}</small>`:""}</div><div class="s">${qa.length?esc(qa.map(p=>`${passName(p.pass)}: ${(QA[p.verdict]||QA.running).label}${p.inPlace?`, ${inPlaceWords(p)}`:""}`).join(" · ")):`no ${PASS_NAME} yet`}</div>${segBar(qaParts,`${PASS_NAME}s: ${qa.length} of ${plural(qmax,"slot")} used`)+K.qa}</div>`].join("");
+    `<div class="kpi-tile" data-tile="qa">${TR("qa")}<div class="l">${PASS_NAME}s</div><div class="v">${qa.length}${WIP.qaMax?` <small>of at most ${esc(WIP.qaMax)}</small>`:""}</div><div class="s">${qa.length?esc(qa.map(p=>`${passName(p.pass)}: ${qaResult(p)==="none"?QA_RES.none.label:(QA[p.verdict]||QA.running).label}${p.inPlace?`, ${inPlaceWords(p)}`:""}`).join(" · ")):`no ${PASS_NAME} yet`}</div>${segBar(qaParts,`${PASS_NAME}s: ${qa.length} of ${plural(qmax,"slot")} used`)+(typeof hook==="function"?hook("review-tile",qa,qmax):"")+K.qa}</div>`].join("");
 }
 /* A qa pass's result on its slot: running (accent), passed (green), changes requested with minor findings only (yellow: every
    finding minor by severity, or fixed on the spot), changes requested with other findings (red). */
-const QA_RES={pass:{cls:"good",g:"✓",label:"passed"},minor:{cls:"warning",g:"~",label:"minor findings only"},other:{cls:"critical",g:"✕",label:"other findings"},running:{cls:"accent",g:"…",label:"running"}};
-function qaResult(p){ if(!p||p.verdict==="running"||!QA[p.verdict]) return "running"; if(p.verdict==="approved") return "pass";
+const QA_RES={pass:{cls:"good",g:"✓",label:"passed"},minor:{cls:"warning",g:"~",label:"minor findings only"},other:{cls:"critical",g:"✕",label:"other findings"},running:{cls:"accent",g:"…",label:"running"},none:{cls:"neutral",g:"–",label:"no verdict recorded"}};
+/* a review recorded as running on a board that has landed or was cancelled ran to no verdict on record: solid and neutral, never the accent or a dash (pending) */
+function qaResult(p){ if(!p||p.verdict==="running"||!QA[p.verdict]) return LANDED||STOPPED?"none":"running"; if(p.verdict==="approved") return "pass";
   const sv=p.severity&&typeof p.severity==="object"?p.severity:{}, other=Object.entries(sv).filter(([k])=>k!=="minor").reduce((n,[,c])=>n+(+c||0),0);
   return (sv.minor>0&&!other)||p.route==="on-the-spot"?"minor":"other"; }
 let KPI_DRAWN=null;
@@ -2722,7 +2922,7 @@ const builtMark=r=>{ const g=cellGlow(r.id,"built"); return g+(/ fullpulse| held
 function cellVerdict(r){ const v=r.verdict||{}, w=verdictOf(r), leave=w==="leave", chg=!w&&CHARGING(); return `<div class="cell verdict${leave?" leave":""}${chg?` charging${PAUSED?" still":""}`:""}${cellGlow(r.id,"verdict")}" role="button" tabindex="0" data-row="${esc(r.id)}" data-col="verdict" aria-label="Verdict: ${nameText(r)}${w?"":", not yet written"}"><div class="kick">3 · VERDICT${w?` <span class="kind">${leave?"leave as is":"build"}</span>`:""}</div><div class="sum">${verdictBody(r)}</div><div class="meta"><span>${countLabel((v.steps||[]).length,"step")} · ${countLabel((v.tests||[]).length,"test")} · ${countLabel((v.risks||[]).length,"risk")}</span>${moreLink(v.link,"plan")}</div></div>`; }
 function cellBuilt(r){ const st=stateOf(r), b=r.asBuilt||{}, S=STATES[st]; const extra=st==="deferred"&&b.issue?` → ${ilink(b.issue)}`:"";
   const link=b.link||(r.unit&&(unitHref(r)||r.unit.folder))||"";
-  return `<div class="cell built ${S.cls}${st==="pending"?" pending":""}${st==="deferred"?" deferred":""}${builtMark(r)}" role="button" tabindex="0" data-row="${esc(r.id)}" data-col="built" aria-label="As built: ${nameText(r)}, ${S.label}${isNext(r)?", up next":""}${runOf(r)?`, its run: ${esc(runShort(runOf(r)).slice(2))}`:""}"><div class="kick">4 · AS BUILT ${badge(st,extra)}${nextTags(r)}</div>${landingChips(r)}<div class="sum">${builtBody(r,st)}</div>${runLine(r)}<div class="meta"><span>${countLabel((b.changes||[]).length,"change")} · ${countLabel((b.commits||[]).length,"commit")}</span>${moreLink(link,r.unit?(unitHref(r)?"board":"folder"):"record")}</div></div>`; }
+  return `<div class="cell built ${S.cls}${st==="pending"?" pending":""}${st==="deferred"?" deferred":""}${builtMark(r)}" role="button" tabindex="0" data-row="${esc(r.id)}" data-col="built" aria-label="As built: ${nameText(r)}, ${S.label}${isNext(r)?", up next":""}${runOf(r)?`, its run: ${esc(runShort(runOf(r)).slice(2))}`:""}"><div class="kick">4 · AS BUILT ${badge(st,extra)}${nextTags(r)}</div>${landingChips(r)}<div class="sum">${builtBody(r,st)}</div>${runLine(r)}${(typeof hook==="function"?hook("built-cell",r):"")}<div class="meta"><span>${countLabel((b.changes||[]).length,"change")} · ${countLabel((b.commits||[]).length,"commit")}</span>${moreLink(link,r.unit?(unitHref(r)?"board":"folder"):"record")}</div></div>`; }
 const GROUP_ORDER=["Code","Tests","Documents","Release","Left for later"];
 function grouped(){ const groups=[]; ROWS.forEach(r=>{ const g=r.group||""; let G=groups.find(x=>x.name===g); if(!G){ G={name:g,rows:[]}; groups.push(G); } G.rows.push(r); });
   /* an issue board orders its groups Code, Tests, Documents, Release, Left for later; a tracking board keeps landing order */
@@ -2807,7 +3007,7 @@ function inspectOption(r,o){ if(!o){ inspect(`<div class="kicker">2 · CONSIDERE
 function inspectVerdict(r){ const v=r.verdict||{}, w=verdictOf(r);
   inspect(`<div class="kicker">3 · VERDICT${w?` · ${w==="leave"?"LEAVE AS IS":"BUILD"}`:""}</div><div class="name">${codeOnly(r.name)}</div><div class="vis">${whereOf(r)}</div>${w&&stmtsOf(v).length?stmtsHtml(r,"verdict"):`<p class="lead">${w?rich(v.summary):"Not yet written."}</p>`}${v.defense?`<p>${rich(v.defense)}</p>`:""}<dl>${v.steps&&v.steps.length?`<dt>Steps</dt><dd><ol class="steps-list">${v.steps.map(s=>`<li><b>${esc(s.id||"·")}</b><span>${rich(s.what||"")}${fileTree(s.files)}${s.check?`<span class="check">${rich(s.check)}</span>`:""}${s.link?` ${moreLink(s.link,"in the plan")}`:""}</span></li>`).join("")}</ol></dd>`:""}${v.tests&&v.tests.length?`<dt>Tests</dt><dd>${list(v.tests)}</dd>`:""}${v.leaves&&v.leaves.length?`<dt>Leaves to other units</dt><dd>${list(v.leaves)}</dd>`:""}${v.risks&&v.risks.length?`<dt>Risks and what bounds them</dt><dd>${list(v.risks)}</dd>`:""}${v.source?`<dt>Source</dt><dd>${refHtml(v.source)}</dd>`:""}${v.link?`<dt>Detail</dt><dd>${refHtml(v.link)}</dd>`:""}</dl>`); }
 function inspectBuilt(r){ const b=r.asBuilt||{}, st=stateOf(r), a=PLAN.asBuilt||{}, u=r.unit;
-  inspect(`<div class="kicker">4 · AS BUILT${a.sha?` · AT ${esc(a.sha).toUpperCase()}`:""}</div><div class="name">${codeOnly(r.name)}</div><div class="vis">${badge(st,st==="deferred"&&b.issue?` → ${ilink(b.issue)}`:"")} ${esc(STATES[st].desc)}</div>${landingChips(r)}${stmtsOf(b).length?buildingLead(r,st,"lead")+stmtsHtml(r,"built"):`<p class="lead">${rich(b.summary||(st==="pending"?"Not built yet.":""))}</p>`}<dl>${b.changes&&b.changes.length?`<dt>Changes from the verdict</dt><dd><ol>${b.changes.map(c=>`<li><b>${rich(c.what||"")}</b>${c.why?` — ${rich(c.why)}`:""}${c.when||c.ref||c.link?`<br><small>${esc(c.when||"")}${c.ref?` · ${refHtml(c.ref)}`:""}${c.link?` · ${refHtml(c.link,"the reason")}`:""}</small>`:""}</li>`).join("")}</ol></dd>`:""}${ftTree(b.files).kids.length?`<dt>Files</dt><dd>${fileTree(b.files)}</dd>`:""}${b.tests?`<dt>Tests</dt><dd>${rich(b.tests)}</dd>`:""}${b.commits&&b.commits.length?`<dt>Commits</dt><dd>${b.commits.map(c=>refHtml(c)).join(" · ")}</dd>`:""}${b.verified?`<dt>Verified</dt><dd>${rich(b.verified)}</dd>`:""}${b.issue?`<dt>Moved to</dt><dd>${ilink(b.issue)}</dd>`:""}${u?`<dt>Unit</dt><dd>${esc(u.n)}. ${u.issue?pair(u.issue,u.slug||r.id):esc(u.slug||"")}${u.blockedBy&&u.blockedBy.length?`<br>depends on <span class="deplist">${unitDeps(r).map(x=>`<span>${bref(x)} ${depPill(x)}</span>`).join("")}</span>`:""}${unitHolds(r).length?`<br>blocks · enables <span class="deplist">${unitHolds(r).map(x=>`<span>${bref(x)} ${pill(HOLD[unitLanded(r)?"enables":"blocks"])}</span>`).join("")}</span>`:""}${(u.blockedBy||[]).length||unitHolds(r).length?`<div class="legend">${depKeys(unitDeps(r),unitHolds(r).length?[unitLanded(r)?"enables":"blocks"]:[]).join("")}</div>`:""}${u.versions?`<br>versions: ${rich(u.versions)}`:""}${u.branch&&!unitLanded(r)?`<br>branch <code>${esc(u.branch)}</code>`:""}${u.board?"":`<br>${u.folder?refHtml(u.folder,"its folder"):"no plan folder yet"}`}</dd>`:""}${runOf(r)?inspectRun(r):""}${b.link?`<dt>Detail</dt><dd>${refHtml(b.link)}</dd>`:""}</dl>`); }
+  inspect(`<div class="kicker">4 · AS BUILT${a.sha?` · AT ${esc(a.sha).toUpperCase()}`:""}</div><div class="name">${codeOnly(r.name)}</div><div class="vis">${badge(st,st==="deferred"&&b.issue?` → ${ilink(b.issue)}`:"")} ${esc(STATES[st].desc)}</div>${landingChips(r)}${stmtsOf(b).length?buildingLead(r,st,"lead")+stmtsHtml(r,"built"):`<p class="lead">${rich(b.summary||(st==="pending"?"Not built yet.":""))}</p>`}<dl>${b.changes&&b.changes.length?`<dt>Changes from the verdict</dt><dd><ol>${b.changes.map(c=>`<li><b>${rich(c.what||"")}</b>${c.why?` — ${rich(c.why)}`:""}${c.when||c.ref||c.link?`<br><small>${esc(c.when||"")}${c.ref?` · ${refHtml(c.ref)}`:""}${c.link?` · ${refHtml(c.link,"the reason")}`:""}</small>`:""}</li>`).join("")}</ol></dd>`:""}${ftTree(b.files).kids.length?`<dt>Files</dt><dd>${fileTree(b.files)}</dd>`:""}${b.tests?`<dt>Tests</dt><dd>${rich(b.tests)}</dd>`:""}${b.commits&&b.commits.length?`<dt>Commits</dt><dd>${b.commits.map(c=>refHtml(c)).join(" · ")}</dd>`:""}${b.verified?`<dt>Verified</dt><dd>${rich(b.verified)}</dd>`:""}${b.issue?`<dt>Moved to</dt><dd>${ilink(b.issue)}</dd>`:""}${u?`<dt>Unit</dt><dd>${esc(u.n)}. ${u.issue?pair(u.issue,u.slug||r.id):esc(u.slug||"")}${u.blockedBy&&u.blockedBy.length?`<br>depends on <span class="deplist">${unitDeps(r).map(x=>`<span>${bref(x)} ${depPill(x)}</span>`).join("")}</span>`:""}${unitHolds(r).length?`<br>blocks · enables <span class="deplist">${unitHolds(r).map(x=>`<span>${bref(x)} ${pill(HOLD[unitLanded(r)?"enables":"blocks"])}</span>`).join("")}</span>`:""}${(u.blockedBy||[]).length||unitHolds(r).length?`<div class="legend">${depKeys(unitDeps(r),unitHolds(r).length?[unitLanded(r)?"enables":"blocks"]:[]).join("")}</div>`:""}${u.versions?`<br>versions: ${rich(u.versions)}`:""}${u.branch&&!unitLanded(r)?`<br>branch <code>${esc(u.branch)}</code>`:""}${u.board?"":`<br>${u.folder?refHtml(u.folder,"its folder"):"no plan folder yet"}`}</dd>`:""}${runOf(r)?inspectRun(r):""}${(typeof hook==="function"?hook("built-inspector",r):"")}${b.link?`<dt>Detail</dt><dd>${refHtml(b.link)}</dd>`:""}</dl>`); }
 /* the inspector's entry for a unit's run, from its mirror: the pill, its qa passes, the step, its steps (no mark) and its detail */
 function inspectRun(r){ const L=runOf(r);
   return `<dt>Its run now · from its board</dt><dd><div class="run">${runPill(L)}${runAt(L)}${qaShown(L).map(qaPill).join("")}</div>step <b>${esc(stepLabel(L.step,runCtx(L))||"—")}</b>${L.since?` since ${when(L.since)}`:""}${L.updated?` · updated ${when(L.updated)}`:""}${L.branch?` · branch <code>${esc(L.branch)}</code>`:""}${runBlock(r,true)}</dd>`; }
@@ -2857,6 +3057,8 @@ function renderBuilt(){
    its name, never the number), with its test count, its latest result and the board rows it verifies. testslib.js TEST_SETS, testSetOf() and
    mergeTests() are the same rules for the scripts. */
 const TEST_SUBS=[{k:"added",label:"Added"},{k:"amended",label:"Amended"},{k:"relevant",label:"Relevant"},{k:"other",label:"Other"}];
+/* the sub-Tabs of Tests a display adds (displays:begin; displayTabWired()) */
+const TESTS_EXTRA=[];
 const TLV_ORDER=["1","2","3","4a","4b","4c","5","none"];
 const TLV={"1":"gating","2":"component","3":"integration","4a":"deterministic","4b":"e2e","4c":"nonfunctional","5":"uat","none":"no test set"};
 const TLV_SEG={gating:"1",component:"2",integration:"3",deterministic:"4a",e2e:"4b",nonfunctional:"4c",uat:"5"};
@@ -2941,9 +3143,9 @@ function inspectTest(tk){ const x=findTest(tk); if(!x){ INSPECTED=null; inspect(
   bindGoRow($("#insp-body")); }
 const stabs=[...document.querySelectorAll("#tests-tabs .stab")];
 /* a sub-Tab of the Tests tab; selecting one from elsewhere shows the Tests tab first (keep: a redraw, which leaves the tab as it is) */
-function showTestsSub(k,keep){ if(!TEST_SUBS.some(s=>s.k===k)) k="added"; TESTS_SUB=k;
+function showTestsSub(k,keep){ if(!TEST_SUBS.some(s=>s.k===k)&&!TESTS_EXTRA.includes(k)) k="added"; TESTS_SUB=k;
   if(!keep&&CUR_TAB!=="tests") show("t-tests");
-  stabs.forEach(t=>{ const on=t.id==="t-tests-"+k; t.setAttribute("aria-selected",String(on)); t.tabIndex=on?0:-1; const p=document.getElementById(t.getAttribute("aria-controls")); if(p) p.hidden=!on; }); }
+  stabs.forEach(t=>{ const on=t.id==="t-tests-"+k; t.setAttribute("aria-selected",String(on)); t.tabIndex=on?0:-1; const p=document.getElementById(t.getAttribute("aria-controls")); if(p) p.hidden=!on; }); try{ drawDisplays(); }catch(e){} }
 stabs.forEach(t=>t.addEventListener("click",()=>{ showTestsSub(t.id.replace("t-tests-","")); try{ history.replaceState(null,"","#tests."+TESTS_SUB); }catch(e){} }));
 
 /* ---------- Impact changes from the plan, on the As built tab (plan/RULES.md §2, "As built") ----------
@@ -3059,7 +3261,7 @@ const IMP_SECTIONS=[
   {key:"adaptation",title:"Adaptation requirements",q:"What a consumer or another system must change to adopt it.",head:x=>x.who,
     tags:x=>[IMP_NEED[x.need]?ibadge(IMP_NEED[x.need],x.need==="none"?"":`${IMP_NEED[x.need].label} change`,needCls(x)):""]},
   {key:"api",title:"API changes",q:"Public surface added, changed, deprecated or removed, with its stability tier where known.",head:x=>x.surface,
-    tags:x=>[IMP_CHANGE[x.change]?ibadge(IMP_CHANGE[x.change]):"",`<span class="badge">${x.tier&&IMP_TIER[x.tier]?esc(IMP_TIER[x.tier]):"tier not stated"}</span>`]},
+    tags:x=>[IMP_CHANGE[x.change]?ibadge(IMP_CHANGE[x.change]):"",(typeof hook==="function"?hook("impact-api-tags",x):"")]},
   {key:"conversion",title:"Conversion steps",q:"The ordered migration steps a consumer follows.",head:(x,i)=>`Step ${i+1}`,tags:()=>[]}];
 const impItems=k=>IMPACT&&Array.isArray(IMPACT[k])?IMPACT[k]:[];
 const impSlug=x=>x&&x.system&&sysOf(x.system)?x.system:"";
@@ -3089,7 +3291,7 @@ function renderImpact(){
   if(!I) h+=`<div class="inone"><p class="lead">No downstream impact recorded yet.</p><p>Source: nothing written so far${STEP?` (the run is at ${esc(stepLabel(STEP,runCtx(WIP)))})`:""}. This tab is filled from <code>consequences.md</code>, and <code>plan.md</code> where it states API or migration facts, when the plan is accepted, and reconciled from <code>final-implementation.md</code> at the landing.</p></div>`;
   else if(I.none||noBump||!any) h+=`<div class="inone"><p class="lead">No downstream impact recorded.</p>${I.none?`<p>${rich(I.none)}</p>`:""}${noBump?`<p>No downstream effect, so no version moves: a version moves only when a consumer of a published artifact would see a difference.</p>`:""}<p>Source: ${I.source?refHtml(I.source):"not stated"}.</p></div>`;
   if(I) IMP_SECTIONS.forEach(s=>{ const xs=impItems(s.key);
-    h+=`<div class="isec"><h3>${esc(s.title)} <small>${xs.length}</small></h3><p class="q">${esc(s.q)}</p>${xs.length?`<div class="icards">${xs.map((x,i)=>impCard(s.key,x,i)).join("")}</div>`:`<p class="empty">None recorded.</p>`}</div>`; });
+    h+=`<div class="isec"><h3>${esc(s.title)} <small>${xs.length}</small></h3><p class="q">${esc(s.q)}</p>${(typeof hook==="function"?hook("impact-section",s.key,xs):"")}${xs.length?`<div class="icards">${xs.map((x,i)=>impCard(s.key,x,i)).join("")}</div>`:`<p class="empty">None recorded.</p>`}</div>`; });
   if(TRACKING) h+=`<div class="isec"><h3>Units <small>${count(units,r=>uEntries.has(r.id))} of ${units.length} recorded</small></h3><p class="q">Each unit's own impact in a sentence or two; its board holds the rest.</p>${units.length?`<div class="icards">${units.map(r=>impUnitCard(r,uEntries.get(r.id))).join("")}</div>`:`<p class="empty">No units yet: they appear when the architecture is signed off.</p>`}</div>`;
   $("#impact-body").innerHTML=h; paint($("#impact-body"));
   document.querySelectorAll("#impact-body .icard").forEach(c=>{ const go=()=>{ document.querySelectorAll("#impact-body .icard.sel").forEach(x=>x.classList.remove("sel")); c.classList.add("sel"); INSPECTED={k:"imp",ref:c.dataset.imp}; inspectImpact(c.dataset.imp); }; c.addEventListener("click",e=>{ if(e.target.closest("a")) return; go(); }); c.addEventListener("keydown",e=>{ if(e.target!==c) return; if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } }); });
@@ -3109,9 +3311,9 @@ function renderImpact(){
     +used("downstream",x=>IMP_EFFECT[x.effect]?x.effect:null).map(k=>`<span>${ibadge(IMP_EFFECT[k])} effect downstream</span>`).join("")
     +used("adaptation",x=>IMP_NEED[x.need]?x.need+"|"+needCls(x):null).map(kc=>{ const [k,c]=kc.split("|"); return `<span>${ibadge(IMP_NEED[k],k==="none"?"":`${IMP_NEED[k].label} change`,c)} what a consumer must change${c==="critical"?": not adapting breaks it":c==="warning"?": it does not break":""}</span>`; }).join("")
     +used("api",x=>IMP_CHANGE[x.change]?x.change:null).map(k=>`<span>${ibadge(IMP_CHANGE[k])} API change</span>`).join("")
-    +(impItems("api").length?`<span><span class="badge">Stable Core</span> stability tier</span>`:"")
     +(rel?`<span><span class="badge">version · …</span> the release this change takes${relMark("unreleased")?"; new, unreleased: the artifact has no release yet, so no existing version moves":""}${relMark("nothingPublished")?"; nothing published: the change touches no published artifact, so no version moves":""}</span>`:"");
   if(noneBox) key+=`<span><i class="inb"></i>box: no downstream impact recorded${I?"":" yet"}</span>`;
+  key+=(typeof hook==="function"?hook("impact-legend"):"");
   $("#impact-key").innerHTML=key; paint($("#impact-key"));
 }
 /* ---------- Who feels it (plan/RULES.md §2, "Who feels it"; the As built tab's second sub-Tab) ----------
@@ -3193,12 +3395,13 @@ function renderChain(){
   let s=`<svg class="chainsvg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Units and what blocks them"><defs><marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="arrow" d="M0,0 L8,4 L0,8 z"/></marker></defs>`;
   units.forEach(r=>deps(r).forEach(b=>{ const p=pos.get(b.id), q=pos.get(r.id); const x1=p.x+W,y1=p.y+H/2,x2=q.x-2,y2=q.y+H/2,mx=(x1+x2)/2; s+=`<path class="edge${unitLanded(b)?"":" todo"}" d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" marker-end="url(#arr)"/>`; }));
   units.forEach(r=>{ const p=pos.get(r.id), st=stateOf(r), S=STATES[st], act=rowActive(r)&&!LANDED&&!STOPPED?(PAUSED||runPaused(r)?" held":" fullpulse"):isNext(r)?" upnext-ring":"", L=runOf(r);
-    s+=`<g class="unit-card ${S.cls}${st==="pending"?" pending":""}${act}" data-row="${esc(r.id)}" data-sys="${esc(r.system)}" tabindex="0" role="button" aria-label="Unit ${esc(r.unit.n)}: ${nameText(r)}, ${S.label}${L?`, its run: ${esc(runShort(L).slice(2))}`:""}" transform="translate(${p.x},${p.y})"><rect class="box" width="${W}" height="${H}" rx="5"/><rect class="bar" width="5" height="${H}" rx="2"/>${st!=="pending"?`<rect class="st" x="${W-6}" width="6" height="${H}" rx="2"/>`:""}<text class="t" x="12" y="19">${esc(r.unit.n)} · ${esc((r.unit.slug||r.id).slice(0,chars))}</text><text class="s" x="12" y="37">${esc(fit(`${r.unit.issue?`#${r.unit.issue} · `:"not filed yet · "}${L?runShort(L):`${S.g} ${S.label}`}`,Math.floor((W-24)/6.2)))}</text>${isNext(r)?`<rect class="tagbox" x="${W-60}" y="-7" width="54" height="14" rx="3"/><text class="tagtx" x="${W-33}" y="3" text-anchor="middle">UP NEXT</text>`:""}</g>`; });
+    s+=`<g class="unit-card ${S.cls}${st==="pending"?" pending":""}${act}" data-row="${esc(r.id)}" data-sys="${esc(r.system)}" tabindex="0" role="button" aria-label="Unit ${esc(r.unit.n)}: ${nameText(r)}, ${S.label}${L?`, its run: ${esc(runShort(L).slice(2))}`:""}" transform="translate(${p.x},${p.y})"><rect class="box" width="${W}" height="${H}" rx="5"/><rect class="bar" width="5" height="${H}" rx="2"/>${st!=="pending"?`<rect class="st" x="${W-6}" width="6" height="${H}" rx="2"/>`:""}<text class="t" x="12" y="19">${esc(r.unit.n)} · ${esc((r.unit.slug||r.id).slice(0,chars))}</text><text class="s" x="12" y="37">${esc(fit(`${r.unit.issue?`#${r.unit.issue} · `:"not filed yet · "}${L?runShort(L):`${S.g} ${S.label}`}`,Math.floor((W-24)/6.2)))}</text>${isNext(r)?`<rect class="tagbox" x="${W-60}" y="-7" width="54" height="14" rx="3"/><text class="tagtx" x="${W-33}" y="3" text-anchor="middle">UP NEXT</text>`:""}${(typeof hook==="function"?hook("chain-card",r,{w:W,h:H}):"")}</g>`; });
   s+=`</svg>`;
   $("#chain-frame").innerHTML=s; paint($("#chain-frame"));
   document.querySelectorAll(".chainsvg .unit-card").forEach(g=>{ const go=()=>{ document.querySelectorAll(".chainsvg .unit-card.sel").forEach(e=>e.classList.remove("sel")); g.classList.add("sel"); INSPECTED={k:"unit",row:g.dataset.row}; inspectBuilt(ROWS.find(x=>x.id===g.dataset.row)); }; g.addEventListener("click",go); g.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } }); });
   const usedSt=[...new Set(units.map(stateOf))];
   $("#chain-key").innerHTML=sysKey(units.map(r=>r.system))+Object.keys(STATES).filter(k=>usedSt.includes(k)&&k!=="pending").map(k=>`<span>${badge(k)} ${["as-planned","amended","deviated"].includes(k)?"landed: ":""}${esc(STATES[k].desc)}</span>`).join("")+(usedSt.includes("pending")?`<span><i class="pln"></i>dashed: unit not built</span>`:"")+`<span><i class="ln"></i>arrow: blocks</span>`+(units.some(r=>deps(r).some(b=>!unitLanded(b)))?`<span><i class="ln dash"></i>dashed arrow: its blocker has not landed</span>`:"")+(!LANDED&&!STOPPED&&units.some(r=>rowActive(r)&&!PAUSED&&!runPaused(r))?`<span><i class="gl"></i>accent fill, breathing: the unit being worked on now</span>`:"")+(!LANDED&&!STOPPED&&units.some(r=>rowActive(r)&&(PAUSED||runPaused(r)))?`<span><i class="hold"></i>active unit, paused while its run waits on you</span>`:"")+(units.some(runOf)?`<span>▶ step · ⏸ waiting on you: a unit in progress, its own run from its board</span>`:"")+(NEXT_ROW?`<span><i class="nx"></i>${TAG_NEXT} still outer Ring: the next unit, not started</span>`:"");
+  { const k=(typeof hook==="function"?hook("chain-legend"):""); if(k) $("#chain-key").innerHTML+=k; }
 }
 
 /* ---------- Source ---------- */
@@ -3279,8 +3482,515 @@ derive();
 
 /* ---------- Tabs and deep links ---------- */
 if(!TRACKING){ const t=$("#t-landing-order"), p=$("#p-landing-order"); if(t) t.remove(); if(p) p.remove(); }
+/* displays:begin. The displays the slots add (verify/slots.json; SKILL.md, "Files"). A slot's script registers its display with
+   addDisplay({id, host, draw, has, inspect, idle}): host, the id of the element it draws into (its slot's host, "slot-<slot id>"); draw(el),
+   its drawing; has(), whether the board's data gives it anything to draw (its Tab is added only then; none given: always); inspect(key), the
+   inspector's text for a key it drew; idle, the inspector's text on its Tab before anything is chosen. Each display is drawn through
+   safeDraw(): an error draws one line in its place saying it could not be drawn, and the rest of the board stands. A display is drawn only
+   while its host is shown, and again once it is shown after a redraw (draw-on-show: nothing is measured in a hidden Tab). The board has one
+   selection, kept across a live redraw: a key, or a list of keys, that any display may mark (data-sel-key="<key>") and choose
+   (selectKey(key or [keys], its id); selectedKeys() reads it), every element of a chosen key marked, and the choosing display's inspect()
+   given what was chosen (a key, or the list). An issue's key is the same on every board and in every display: issueKey(repo, n),
+   "<owner>/<name>#<n>", the issue's repository in full, its number after "#"; an issue or tracking board's Row the same in every display there, rowKey(id), "row:<id>". A slot adds to
+   what an existing renderer draws through addHook(name, fn): the renderer asks hook(name, ...) where a slot may add, each handler guarded
+   alike. The Tabs the displays bring are added at load (addDisplayPlaces(), from DISPLAY_TABS and TAB_LABELS), only where a display in them
+   has something to draw and the Tab's label is decided; the hosts DISPLAY_HOSTS names, outside a Tab, are added at load too. Every entry
+   point catches its own errors. The block is the same in every template: what differs is DISPLAY_TABS, DISPLAY_HOSTS and the glue after it. */
+var DISPLAYS=[], HOOKS={}, SELECTION=null, DISPLAY_IN_STEPS=false;
+const dEsc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const DRAW_FAILED="This part could not be drawn from the board's data; the rest of the board is unaffected.";
+function drawFailed(e,inline){ const why=dEsc(e&&e.message?e.message:String(e)); return inline?'<span class="draw-failed" role="note" title="'+why+'">not drawn</span>':'<p class="draw-failed" role="note" title="'+why+'">'+dEsc(DRAW_FAILED)+'</p>'; }
+function displayError(e){ try{ console.error(e); }catch(x){} }
+function addDisplay(d){ if(!d||typeof d.id!=="string"||typeof d.draw!=="function"||DISPLAYS.some(x=>x.id===d.id)) return false; DISPLAYS.push(Object.assign({},d,{stale:true})); return true; }
+function addHook(name,fn){ if(typeof name!=="string"||typeof fn!=="function") return false; (HOOKS[name]=HOOKS[name]||[]).push(fn); return true; }
+function hook(name){ const fs=HOOKS[name], a=Array.prototype.slice.call(arguments,1); if(!fs||!fs.length) return ""; return fs.map(fn=>{ try{ const h=fn.apply(null,a); return h==null?"":String(h); }catch(e){ displayError(e); return drawFailed(e,true); } }).join(""); }
+const hostIdOf=d=>d&&typeof d.host==="string"?d.host.replace(/^#/,""):null;
+function displayHost(d){ try{ const h=typeof d.host==="function"?d.host():hostIdOf(d)?document.getElementById(hostIdOf(d)):null; return h||null; }catch(e){ return null; } }
+function hostShown(el){ for(let e=el;e;e=e.parentElement){ if(e.hidden) return false; } return !!el; }
+function displayHas(d){ try{ return typeof d.has!=="function"||!!d.has(); }catch(e){ displayError(e); return true; } }
+function safeDraw(d,el){ el=el||displayHost(d); if(!d||!el) return false; d.stale=false; try{ d.draw(el); return true; }catch(e){ displayError(e); try{ el.innerHTML=drawFailed(e); }catch(x){} return false; } }
+function drawDisplays(all){ try{ DISPLAYS.forEach(d=>{ if(all) d.stale=true; if(!d.stale) return; const el=displayHost(d); if(el&&hostShown(el)) safeDraw(d,el); }); markSelection(); }catch(e){ displayError(e); } }
+function markSelection(){ try{ const ks=new Set(selectedKeys()); document.querySelectorAll("[data-sel-key]").forEach(e=>{ const on=ks.has(e.getAttribute("data-sel-key")); e.classList.toggle("sel",on); if(e.hasAttribute("aria-pressed")) e.setAttribute("aria-pressed",String(on)); }); }catch(e){ displayError(e); } }
+const selectedKeys=()=>SELECTION?SELECTION.keys.slice():[];
+const issueKey=(repo,n)=>`${String(repo==null?"":repo)}#${n}`;
+const rowKey=id=>`row:${id}`;
+function displayInspect(d,key){ if(!d||typeof d.inspect!=="function"||typeof inspect!=="function") return false; let h; try{ h=d.inspect(key); }catch(e){ displayError(e); h=drawFailed(e); } if(!h) return false; try{ displayInspected(d.id,key); inspect(h); }catch(e){ displayError(e); return false; } return true; }
+/* a key, or a list of keys (several marked at once; an empty list, or null, chooses nothing); what was chosen is kept as given (arg), for the inspector and its replay */
+function selectKey(key,from){ const many=Array.isArray(key), keys=(many?key:key==null?[]:[key]).filter(k=>k!=null).map(String);
+  SELECTION=keys.length?{key:keys[0],keys,many,arg:many?keys.slice():keys[0],from:typeof from==="string"?from:null}:null; markSelection();
+  if(SELECTION&&SELECTION.from) displayInspect(DISPLAYS.find(x=>x.id===SELECTION.from),SELECTION.arg); return SELECTION; }
+const selectKeys=(keys,from)=>selectKey(Array.isArray(keys)?keys:[],from);
+function reselect(){ return !!(SELECTION&&SELECTION.from)&&displayInspect(DISPLAYS.find(x=>x.id===SELECTION.from),SELECTION.arg); }
+function placeEl(el,spec){ const one=s=>{ try{ return s?document.querySelector(s):null; }catch(e){ return null; } }, many=v=>Array.isArray(v)?v:v?[v]:[];
+  for(const s of many(spec.before)){ const r=one(s); if(r&&r.parentNode){ r.parentNode.insertBefore(el,r); return true; } }
+  for(const s of many(spec.after)){ const r=one(s); if(r&&r.parentNode){ r.parentNode.insertBefore(el,r.nextSibling); return true; } }
+  for(const s of many(spec.in)){ const r=one(s); if(r){ r.appendChild(el); return true; } }
+  return false; }
+function hostEl(id){ const x=document.createElement("div"); x.className="slot-host"; x.id=id; return x; }
+function addDisplayPlaces(){ try{
+  DISPLAY_HOSTS.forEach(H=>{ if(!document.getElementById(H.id)) placeEl(hostEl(H.id),H); });
+  DISPLAY_TABS.forEach(T=>{ const mine=DISPLAYS.filter(d=>T.hosts.includes(hostIdOf(d))), any=mine.some(displayHas);
+    if(T.home==="timeline"){ if(!mine.length) return; const box=T.timeline||{}; T.hosts.forEach(h=>{ if(!document.getElementById(h)) placeEl(hostEl(h),box); }); if(any) DISPLAY_IN_STEPS=true; return; }
+    const label=TAB_LABELS[T.key]; if(label==null||!any) return;
+    const list=document.querySelector(T.list||".tabs[role=tablist]"); if(!list) return;
+    const id=(T.sub==="tests"?"tests-":"")+T.id, tabs=[...list.querySelectorAll('[role="tab"]')], last=tabs[tabs.length-1];
+    const btn=document.createElement("button"); btn.className=T.cls||"tab"; btn.setAttribute("role","tab"); btn.id="t-"+id; btn.setAttribute("aria-controls","p-"+id); btn.setAttribute("aria-selected","false"); btn.dataset.label=T.key; btn.textContent=String(label);
+    const ref=T.before&&list.querySelector(T.before), aft=T.after&&list.querySelector(T.after);
+    if(ref) list.insertBefore(btn,ref); else if(aft) list.insertBefore(btn,aft.nextSibling); else list.appendChild(btn);
+    const panel=document.createElement(T.panelTag||(T.sub?"div":"section")); panel.className=T.panelCls||"view"; panel.setAttribute("role","tabpanel"); panel.id="p-"+id; panel.setAttribute("aria-labelledby","t-"+id); panel.hidden=true;
+    if(T.heading!==false){ const h=document.createElement("h2"); h.textContent=String(label); panel.appendChild(h); }
+    T.hosts.forEach(h=>panel.appendChild(hostEl(h)));
+    const pref=T.panelBefore&&document.querySelector(T.panelBefore), paft=T.panelAfter&&document.querySelector(T.panelAfter), plast=last&&document.getElementById(last.getAttribute("aria-controls"));
+    if(pref&&pref.parentNode) pref.parentNode.insertBefore(panel,pref); else if(paft&&paft.parentNode) paft.parentNode.insertBefore(panel,paft.nextSibling); else if(plast&&plast.parentNode) plast.parentNode.insertBefore(panel,plast.nextSibling); else list.parentNode.insertBefore(panel,list.nextSibling);
+    displayTabWired(T,btn,panel); });
+}catch(e){ displayError(e); } }
+function displayIdle(D){ try{ DISPLAY_TABS.forEach(T=>{ const idle=DISPLAYS.filter(d=>T.hosts.includes(hostIdOf(d))&&typeof d.idle==="string"&&d.idle).map(d=>d.idle).join(""); if(!idle) return;
+  if(T.home==="timeline"){ if(DISPLAY_IN_STEPS&&!D.steps) D.steps=idle; return; }
+  if(document.getElementById("t-"+(T.sub==="tests"?"tests-":"")+T.id)&&!D[T.id]) D[T.id]=idle; }); }catch(e){ displayError(e); } }
+/* displays:end */
+/* the glue of the displays on an issue board or a tracking board: a display's entry in the inspector is replayed after a live redraw
+   (replayInspect(), INSPECTED {k:"display"}); a sub-Tab of Tests a display adds is selected first (TESTS_EXTRA, showTestsSub(), its click);
+   a sub-Tab of As built joins BUILT_SUBS once that list is made, below */
+function displayInspected(id,key){ INSPECTED={k:"display",id,key}; }
+function displayTabWired(T,btn){ if(T.sub!=="tests") return; const k=T.id; if(!TESTS_EXTRA.includes(k)) TESTS_EXTRA.push(k); if(T.first){ stabs.unshift(btn); TESTS_SUB=k; } else stabs.push(btn);
+  btn.addEventListener("click",()=>{ showTestsSub(k); try{ history.replaceState(null,"","#tests."+TESTS_SUB); }catch(e){} }); }
+/* the slots' scripts (verify/slots.json), each owned by one job: a display's registration and its hooks */
+/* slot s13 begin */
+/* each Quality Review's findings (the display build, A3): under its slot of a SlotBar, and beside its Pill in a Quality Reviews column. This
+   block is the same text in the issue board's, the repository work board's and the org work board's slot (verify/cases-prp-a3-findings.js).
+   passFindingCounts(p): a pass's findings as recorded, "counted" (its total: the kinds' counts, else the severities'; its kinds in order, each
+   zero left out; its severities in order, minor then other, each zero left out), "uncounted" (no count recorded) or "running" (no verdict yet). slotBarFindings(qa, slots, o): the row under a SlotBar of
+   `slots` slots drawn from the passes `qa` in the SlotBar's order: under each slot its count and its kinds ("test 2 · code 1"), "not used"
+   under an empty one, "in progress" under the pass running, "?" over "not recorded" under a pass that counts nothing, then "findings, pass by
+   pass: 3 → 5". A pass with no verdict on a closed board reads as its SlotBar reads it: o.none(p) true (the template's own reading:
+   qaResult() on an issue board, qaKey() on a work board), else o.closed and the pass recorded running; it is drawn with the template's glyph
+   for it alone, the words "no verdict recorded" left to the template, which says them once. o.running(p), where given, is the template's
+   reading of a pass running; o.line false, no line. The Quality Reviews Tile calls it, and any other SlotBar of passes calls it the same way.
+   passFindingsLabel(p): a Quality Review's findings line beside a pass's Pill, the count, then the severities, then the kinds, each zero left
+   out, in the words of the issue board's findings line ("18 findings (2 minor, 16 other; 3 documentation, 15 code)", "4 findings (4 minor)");
+   nothing beside a pass with no verdict, whose Pill says what it is.
+   Words only: no mark, no colour of their own. Function declarations alone, so a slot anywhere in the script may call them. */
+function passFindingCounts(p){ const none={state:"uncounted",total:null,kinds:[],byKind:false,severities:[]}, ORDER=["documentation","test","code"], SEVERITY=["minor","other"];
+  if(!p||typeof p!=="object") return none; if(p.verdict==="running") return {state:"running",total:null,kinds:[],byKind:false,severities:[]};
+  const num=m=>m&&typeof m==="object"&&!Array.isArray(m)?Object.entries(m).filter(([,n])=>Number.isInteger(n)&&n>=0):[], f=num(p.findings), s=num(p.severity);
+  if(!f.length&&!s.length) return none;
+  const sum=a=>a.reduce((t,[,n])=>t+n,0), rank=(o,k)=>{ const i=o.indexOf(k); return i<0?o.length:i; }, inOrder=(a,o)=>a.filter(([,n])=>n>0).sort((x,y)=>rank(o,x[0])-rank(o,y[0])), kinds=inOrder(f,ORDER);
+  return {state:"counted",total:sum(f)||sum(s),kinds,byKind:kinds.length>0,severities:inOrder(s,SEVERITY)}; }
+function findingKindsText(F){ return F.kinds.map(([k,n])=>`${k} ${n}`).join(" · "); }
+function findingsCount(n){ return `${n} finding${n===1?"":"s"}`; }
+/* the glyph the template draws for a pass with no verdict on a closed board (QA_RES.none on an issue board, QA.none on a work board) */
+function noVerdictGlyph(){ try{ if(typeof QA_RES!=="undefined"&&QA_RES&&QA_RES.none) return QA_RES.none.g; }catch(e){} try{ if(typeof QA!=="undefined"&&QA&&QA.none) return QA.none.g; }catch(e){} return "–"; }
+function slotBarFindings(qa,slots,o){ o=o||{}; const ps=Array.isArray(qa)?qa:[], n=Math.max(ps.length,Number.isInteger(slots)&&slots>0?slots:0); if(!n) return "";
+  const ask=(f,p)=>{ try{ return typeof f==="function"&&!!f(p); }catch(e){ return false; } };
+  const cells=[], said=[], seq=[]; let counted=0;
+  for(let i=0;i<n;i++){ const p=ps[i];
+    if(!p||typeof p!=="object"){ cells.push(`<span class="slotbar-finding unused"><small>not used</small></span>`); said.push(`a ${REVIEW} not used`); continue; }
+    const F=passFindingCounts(p), name=passName(p.pass!=null?p.pass:i+1);
+    const noVerdict=typeof o.none==="function"?ask(o.none,p):!!o.closed&&F.state==="running";
+    if(noVerdict){ cells.push(`<span class="slotbar-finding none"><b>${dEsc(noVerdictGlyph())}</b></span>`); said.push(`${name}: no verdict recorded`); continue; }
+    if(typeof o.running==="function"?ask(o.running,p):F.state==="running"){ cells.push(`<span class="slotbar-finding"><small>in progress</small></span>`); said.push(`${name}: in progress`); continue; }
+    if(F.state!=="counted"){ seq.push("?"); cells.push(`<span class="slotbar-finding"><b>?</b><small>not recorded</small></span>`); said.push(`${name}: findings not recorded`); continue; }
+    counted++; seq.push(String(F.total)); const k=F.total===0?"no findings":F.byKind?findingKindsText(F):"by kind not recorded";
+    cells.push(`<span class="slotbar-finding"><b>${F.total}</b><small>${dEsc(k)}</small></span>`); said.push(`${name}: ${findingsCount(F.total)}${F.byKind?` (${F.kinds.map(([x,m])=>`${x} ${m}`).join(", ")})`:""}`); }
+  const line=o.line===false||!counted?"":counted>1?`findings, pass by pass: ${seq.join(" → ")}`:`under each slot: its ${REVIEW}'s findings, by kind`;
+  return `<div class="slotbar-findings" role="img" aria-label="${dEsc(`findings under each slot: ${said.join("; ")}`)}">${cells.join("")}</div>${line?`<div class="slotbar-findings-line">${dEsc(line)}</div>`:""}`; }
+function findingsLineText(F){ const parts=[F.severities,F.kinds].map(a=>a.map(([k,n])=>`${n} ${k}`).join(", ")).filter(Boolean); return findingsCount(F.total)+(parts.length?` (${parts.join("; ")})`:""); }
+function passFindingsLabel(p){ const F=passFindingCounts(p);
+  const w=F.state==="running"?"":F.state==="uncounted"?"findings not recorded":findingsLineText(F);
+  return w?`<span class="review-findings">${dEsc(w)}</span>`:""; }
+/* the Quality Reviews Tile: the row under its SlotBar, each pass read as the SlotBar reads it (qaResult(): "none" for a pass with no
+   verdict on a landed or cancelled board, "running" for the pass running) */
+addHook("review-tile",(qa,qmax)=>slotBarFindings(qa,qmax,{none:p=>qaResult(p)==="none",running:p=>qaResult(p)==="running"}));
+/* slot s13 end */
+/* slot s14 begin */
+/* The ABI dumps' change on an issue board (plan.json impact.dump, written at the landing from the dumps before and after the merge), drawn at
+   the head of Consequences → API changes through the impact-section hook: per changed dump its figures before → after (lines, classes,
+   members, each with what was added and removed), a Bar of its members (at the base, removed in red, added), the new classes by kind, the
+   check's mark (✓ nothing removed; ✕ red, a class or member lost that no API entry records as removed or breaking; ! yellow, one that an
+   entry records), the new top-level types against the types the API entries name, and the interfaces and abstract classes new in the dump,
+   each with the implementations the dump supplies, the members that take or return it, its tiers from the API entry naming it, the opt-in
+   gate that entry names as a CodeLabel and what the dump cannot show; "the dumps did not change"; "no ABI dump in this repository"; on a
+   landed board with no record, "not recorded". Every API changes Card carries two neutral Badges (impact-api-tags), its only tier: the tier to call it
+   (impact.api[].tier) and the tier to implement or subclass it (impact.api[].extendTier; closed where nothing can), "not stated ?" where
+   none is recorded. The Legend's entries (impact-legend) are what was drawn. A new interface or abstract class opens in the inspector as
+   the board's one selection (selectKey), kept across a live redraw, and marks the implement Badge of its API entry's Card. A tracking
+   board's dump figures are its units' (another slot's), so there only the Badges are drawn. */
+try{ (function(){
+  const ID="s3-dump-view", UNSTATED="not stated ?", EXT_TIER=Object.assign({},IMP_TIER,{closed:"closed"});
+  const KINDS=[["interface","interface","interfaces"],["abstract","abstract class","abstract classes"],["open","open class","open classes"],["final","final class","final classes"],["annotation","annotation class","annotation classes"],["nested","nested class","nested classes"]];
+  const kindWord=k=>k==="abstract"?"abstract class":k==="interface"?"interface":String(k||"type");
+  const list=v=>Array.isArray(v)?v:[], num=v=>typeof v==="number"&&isFinite(v)?v:Array.isArray(v)?v.length:0;
+  const spans=s=>String(s==null?"":s).split("`").filter((x,i)=>i%2===1).map(c=>c.trim());
+  /* the top-level types an entry names: the first name of each code span in its surface that starts with a capital */
+  const namesOf=x=>{ const out=[]; spans(x&&x.surface).forEach(c=>{ const m=/^([A-Z][A-Za-z0-9_]*)/.exec(c); if(m&&!out.includes(m[1])) out.push(m[1]); }); return out; };
+  /* the opt-in gate an entry names: a code span of its summary that is an opt-in annotation */
+  const gateOf=x=>spans(x&&x.summary).find(c=>/^@(?:SubclassOptInRequired|OptIn)\(/.test(c))||"";
+  const api=()=>typeof impItems==="function"?impItems("api"):[];
+  const dumpOf=()=>{ const d=IMPACT&&IMPACT.dump; return !TRACKING&&d&&typeof d==="object"&&Array.isArray(d.dumps)?d:null; };
+  const landed=()=>!!(LANDED||(PLAN&&PLAN.status==="built"));
+  /* the API entry naming a type, an added one first: its index in impact.api, or -1 */
+  const entryFor=name=>{ const xs=api(); let i=xs.findIndex(x=>x&&x.change==="added"&&namesOf(x).includes(name)); if(i<0) i=xs.findIndex(x=>x&&x.change!=="removed"&&namesOf(x).includes(name)); return i; };
+  const seamsAll=()=>{ const D=dumpOf(), out=[]; if(!D) return out; D.dumps.forEach((d,di)=>{ if(d&&d.changed) list(d.seams).forEach(s=>{ if(s&&typeof s.name==="string"&&s.name) out.push({d,di,s,key:"dump-seam:"+(d.path||di)+"|"+s.name}); }); }); return out; };
+  const lostOf=d=>({c:num(d.classes&&d.classes.removed),m:num(d.members&&d.members.removed)});
+  const recorded=()=>api().some(x=>x&&(x.change==="removed"||compatOf("api",x)==="breaking"));
+  const callWord=x=>x&&IMP_TIER[x.tier]?IMP_TIER[x.tier]:UNSTATED, implWord=x=>x&&EXT_TIER[x.extendTier]?EXT_TIER[x.extendTier]:UNSTATED;
+  const badges=(x,key)=>`<span class="badge tier-call" title="the tier to call it">call · ${esc(callWord(x))}</span><span class="badge tier-implement"${key?` data-sel-key="${esc(key)}"`:""} title="the tier to implement or subclass it">implement · ${esc(implWord(x))}</span>`;
+  const gapOf=(x,gate)=>gate?"the dump does not record this gate":!x?"no API entry names it, so its tiers are not stated":["experimental","supported-extension"].includes(x.extendTier)?"the dump does not record an opt-in gate, and its entry names none":"";
+  const codes=ns=>ns.map(n=>`<code>${esc(n)}</code>`).join(", ");
+  function checkHtml(lost){
+    if(!lost.c&&!lost.m) return `<div class="dump-check">${pill({g:"✓",label:"nothing removed",cls:"good"})}<span>No class or member the dump held at the base is gone.</span></div>`;
+    const what=`The dump lost ${plural(lost.c,"class","classes")} and ${plural(lost.m,"member")}`;
+    return recorded()?`<div class="dump-check">${pill({g:"!",label:"a recorded removal",cls:"warning"})}<span>${what}; an API entry records a removal or a breaking change.</span></div>`
+      :`<div class="dump-check">${pill({g:"✕",label:"an unrecorded removal",cls:"critical"})}<span>${what}, and no API entry records a removal or a breaking change.</span></div>`; }
+  function barHtml(before,added,rm){ const kept=Math.max(0,before-rm), seg=(cls,n)=>n>0?`<i class="${cls}" style="flex:${n} 1 0"></i>`:"";
+    return `<div class="dump-bar" role="img" aria-label="members: ${before} at the base, ${added} added, ${rm} removed">${seg("base",kept)}${seg("removed",rm)}${seg("added",added)}</div>`; }
+  function seamRow(o){ const s=o.s, ei=entryFor(s.name), x=ei>=0?api()[ei]:null, gate=x?gateOf(x):"", gap=gapOf(x,gate), slug=x?impSlug(x):"";
+    const impls=list(s.implementations), takes=list(s.takenBy), gives=list(s.returnedBy), kw=kindWord(s.kind);
+    const short=i=>{ const n=String(i&&i.name||""); return i&&i.nested&&n.startsWith(s.name+".")?n.slice(s.name.length):n; };
+    return `<div class="seam-row" role="button" tabindex="0" data-sel-key="${esc(o.key)}" aria-pressed="false" aria-label="${esc(`${kw} ${s.name}: ${plural(impls.length,"supplied implementation")}, taken by ${plural(takes.length,"member")}`)}">`
+      +`<div class="seam-side">${impls.length?impls.map(i=>`<span class="seam-chip">${esc(short(i))}${i&&i.isNew?"<small>new</small>":""}</span>`).join(""):`<span class="seam-none">none supplied</span>`}</div>`
+      +`<div class="seam-arrow${impls.length?"":" none"}" aria-hidden="true"></div>`
+      +`<div class="seam-card" data-sys="${esc(slug)}"><b class="seam-name">${esc(s.name)}</b><span class="seam-kind">${esc(kw)} · ${plural(num(s.members),"member")}</span><span class="seam-tiers">${badges(x)}</span>${gate?`<code>${esc(gate)}</code>`:""}${gap?`<span class="seam-gap">⚠ gap: ${esc(gap)}</span>`:""}</div>`
+      +`<div class="seam-arrow${takes.length+gives.length?"":" none"}" aria-hidden="true"></div>`
+      +`<div class="seam-side">${takes.map(m=>`<span class="seam-chip">${esc(m)}</span>`).join("")}${gives.map(m=>`<span class="seam-chip" title="returns it">${esc(m)} ↩</span>`).join("")}${takes.length+gives.length?"":`<span class="seam-none">no member of the dump takes it</span>`}</div></div>`; }
+  function dumpCard(d,di){ const b=d.before||{}, a=d.after||{}, addC=list(d.classes&&d.classes.added), addM=num(d.members&&d.members.added), lost=lostOf(d);
+    const kinds=KINDS.filter(k=>d.addedKinds&&num(d.addedKinds[k[0]])).map(k=>plural(num(d.addedKinds[k[0]]),k[1],k[2]));
+    const top=addC.map(String).filter(n=>!n.includes("$")), fac=top.filter(n=>/Kt$/.test(n)), types=top.filter(n=>!/Kt$/.test(n)), named=new Set(api().flatMap(namesOf)), un=types.filter(n=>!named.has(n));
+    const seams=seamsAll().filter(o=>o.di===di);
+    return `<div class="dump-card"><div class="dump-labels"><code>${esc(d.path||"")}</code><span>${num(b.lines)} → ${num(a.lines)} lines</span><span><b>${num(b.classes)} → ${num(a.classes)}</b> classes (+${addC.length} −${lost.c})</span><span><b>${num(b.members)} → ${num(a.members)}</b> members (+${addM} −${lost.m})</span></div>`
+      +barHtml(num(b.members),addM,lost.m)
+      +(kinds.length?`<p class="dump-kinds">New classes: ${esc(kinds.join(" · "))}.</p>`:"")
+      +checkHtml(lost)
+      +(types.length||fac.length?`<p class="dump-named"><b>Named by an entry:</b> ${types.length-un.length} of the ${plural(types.length,"new top-level type")}${fac.length?` (and ${plural(fac.length,"file facade")} for top-level functions)`:""}.${un.length?` Not named by any entry: ${codes(un)}.`:""}</p>`:"")
+      +(seams.length?`<div class="seam-group"><p class="dump-lede">The interfaces and abstract classes new in this dump, each with the implementations the dump supplies and the members that take it; click one for its detail.</p><div class="seam-head" aria-hidden="true"><span>supplied implementations</span><span></span><span>new in the dump</span><span></span><span>taken by</span></div>${seams.map(seamRow).join("")}</div>`:"")
+      +`</div>`; }
+  function sectionHtml(){ const D=dumpOf();
+    if(!D) return !TRACKING&&IMPACT&&landed()?`<div class="dump-block"><p class="dump-lede">The ABI dumps' change is not recorded on this board.</p></div>`:"";
+    const C=D.computed||{}, from=C.base&&C.merge?` Read from the dumps at the base <code>${esc(C.base)}</code> and at the merge <code>${esc(C.merge)}</code>.`:"";
+    if(!D.dumps.length) return `<div class="dump-block"><p class="dump-lede">No ABI dump in this repository: no figure to draw and nothing for the check to compare.</p></div>`;
+    const ds=D.dumps.filter(d=>d&&typeof d==="object"), ch=ds.filter(d=>d.changed), same=ds.filter(d=>!d.changed);
+    const sameLine=same.length?`${ch.length?`${plural(same.length,"other dump")} did not change`:"The dumps did not change"}: ${same.map(d=>`<code>${esc(d.path||"")}</code> ${plural(num((d.after||{}).classes),"class","classes")}`).join(", ")}; nothing added or removed.`:"";
+    if(!ch.length) return `<div class="dump-block"><div class="dump-card"><p class="dump-lede">${sameLine}${from}</p>${checkHtml({c:0,m:0})}</div></div>`;
+    const newTop=new Set(ch.flatMap(d=>list(d.classes&&d.classes.added).map(String).filter(n=>!n.includes("$"))));
+    const notNew=[...new Set(api().filter(x=>x&&x.change==="added"&&x.tier!=="internal").flatMap(namesOf))].filter(n=>!newTop.has(n));
+    return `<div class="dump-block"><p class="dump-lede">The ABI dumps compared: what the public surface gained and lost.${from}</p>${ds.map((d,di)=>d.changed?dumpCard(d,D.dumps.indexOf(d)):"").join("")}`
+      +(sameLine?`<p class="dump-lede">${sameLine}</p>`:"")
+      +(notNew.length?`<p class="dump-named"><b>Named by an added entry, not a new class in the dump:</b> ${codes(notNew)}.</p>`:"")+`</div>`; }
+  function legendHtml(){ const xs=api(), S=seamsAll(), D=dumpOf(), out=[];
+    const seamEntries=S.map(o=>{ const i=entryFor(o.s.name); return i>=0?xs[i]:null; }), shown=[...xs,...seamEntries];
+    if(shown.length){ const closed=shown.some(x=>x&&x.extendTier==="closed"), unstated=shown.some(x=>!x||!IMP_TIER[x.tier]||!EXT_TIER[x.extendTier]);
+      out.push(`<span><span class="badge tier-call">call · …</span><span class="badge tier-implement">implement · …</span> its stability tiers, to call it and to implement or subclass it, as its API entry records them${closed?"; closed: nothing can implement it":""}${unstated?`; ${esc(UNSTATED)}: none recorded`:""}</span>`); }
+    if(D&&D.dumps.length){ const ch=D.dumps.filter(d=>d&&d.changed), lost=ch.map(lostOf), rec=recorded();
+      if(ch.length) out.push(`<span><i class="dump-key base"></i>members at the base</span><span><i class="dump-key added"></i>members added</span>`+(lost.some(l=>l.m)?`<span><i class="dump-key removed"></i>members removed</span>`:""));
+      if(lost.some(l=>!l.c&&!l.m)||!ch.length) out.push(`<span>${pill({g:"✓",label:"nothing removed",cls:"good"})} the dump lost no class or member</span>`);
+      if(lost.some(l=>l.c||l.m)) out.push(rec?`<span>${pill({g:"!",label:"a recorded removal",cls:"warning"})} the dump lost a class or member, and an API entry records it</span>`:`<span>${pill({g:"✕",label:"an unrecorded removal",cls:"critical"})} the dump lost a class or member that no API entry records</span>`); }
+    if(S.length){ const ents=S.map(o=>{ const i=entryFor(o.s.name); return {o,x:i>=0?xs[i]:null}; });
+      out.push(`<span><span class="seam-chip">Name</span> a supplied implementation (a nested one as <code>.Name</code>)</span>${S.some(o=>list(o.s.implementations).some(i=>i&&i.isNew))?`<span><span class="seam-chip">Name<small>new</small></span> the change added it</span>`:""}<span><i class="seam-arrow" aria-hidden="true"></i>implements it, then is taken by a member</span>`);
+      if(S.some(o=>list(o.s.returnedBy).length)) out.push(`<span>↩ a member that returns it</span>`);
+      if(ents.some(e=>e.x&&gateOf(e.x))) out.push(`<span><code>@OptIn(…)</code> the opt-in gate its API entry names</span>`);
+      if(ents.some(e=>gapOf(e.x,e.x?gateOf(e.x):""))) out.push(`<span>⚠ gap: what the dump cannot show</span>`);
+      const lit=ents.filter(e=>e.x&&impSlug(e.x)), dim=ents.filter(e=>!e.x||!impSlug(e.x));
+      if(lit.length) out.push(`<span><i class="seam-bar" data-sys="${esc(impSlug(lit[0].x))}"></i>the left bar: the system of its API entry</span>`);
+      if(dim.length) out.push(`<span><i class="seam-bar"></i>muted: no API entry with a system names it</span>`); }
+    return out.join(""); }
+  function inspectSeam(key){ const o=seamsAll().find(z=>z.key===key); if(!o) return "";
+    const s=o.s, ei=entryFor(s.name), x=ei>=0?api()[ei]:null, gate=x?gateOf(x):"", kw=kindWord(s.kind), C=(dumpOf()||{}).computed||{};
+    const impls=list(s.implementations), takes=list(s.takenBy), gives=list(s.returnedBy);
+    return `<div class="kicker">ABI DUMP · NEW ${esc(kw.toUpperCase())}</div><div class="name"><code>${esc(s.name)}</code></div><div class="vis">${badges(x)}</div>`
+      +`<p class="lead">${esc(kw.charAt(0).toUpperCase()+kw.slice(1))} new in <code>${esc(o.d.path||"")}</code>, with ${plural(num(s.members),"member")} in the dump.</p><dl>`
+      +`<dt>Supplied implementations</dt><dd>${impls.length?impls.map(i=>`<code>${esc(i&&i.name||"")}</code>${i&&i.isNew?" (new)":""}`).join("<br>"):"none in the dump"}</dd>`
+      +`<dt>Taken by</dt><dd>${takes.length?takes.map(m=>`<code>${esc(m)}</code>`).join("<br>"):"no member of the dump takes it"}</dd>`
+      +(gives.length?`<dt>Returned by</dt><dd>${gives.map(m=>`<code>${esc(m)}</code>`).join("<br>")}</dd>`:"")
+      +`<dt>Its opt-in gate</dt><dd>${gate?`<code>${esc(gate)}</code>, as its API entry names it; the dump does not record it`:`the dump records none${x?", and its API entry names none":""}`}</dd>`
+      +`<dt>Its API entry</dt><dd>${x?`<a href="#impact.api.${ei}" data-dump-imp="api.${ei}">${esc(String(x.surface||"").replace(/`/g,""))}</a>`:"no API entry names it"}</dd>`
+      +(C.base&&C.merge?`<dt>Read from</dt><dd>the dumps at <code>${esc(C.base)}</code> and <code>${esc(C.merge)}</code></dd>`:"")+`</dl>`; }
+  addDisplay({id:ID,draw:function(){},inspect:inspectSeam});
+  addHook("impact-section",key=>key==="api"?sectionHtml():"");
+  addHook("impact-api-tags",x=>{ const i=api().indexOf(x), o=i<0?null:seamsAll().find(z=>entryFor(z.s.name)===i); return badges(x,o?o.key:null); });
+  addHook("impact-legend",legendHtml);
+  const seamOf=t=>t&&t.closest?t.closest(".seam-row[data-sel-key]"):null;
+  document.addEventListener("click",e=>{ try{ const t=e.target, row=seamOf(t); if(row){ selectKey(row.getAttribute("data-sel-key"),ID); return; }
+    const a=t&&t.closest?t.closest("#insp-body a[data-dump-imp]"):null; if(a){ e.preventDefault(); goImpact(a.getAttribute("data-dump-imp")); if(SELECTION&&SELECTION.from===ID) selectKey(null); return; }
+    if(t&&t.closest&&t.closest("#impact-body .icard")&&SELECTION&&SELECTION.from===ID) selectKey(null); }catch(x){ displayError(x); } });
+  document.addEventListener("keydown",e=>{ try{ const row=seamOf(e.target); if(row&&e.target===row&&(e.key==="Enter"||e.key===" ")){ e.preventDefault(); selectKey(row.getAttribute("data-sel-key"),ID); } }catch(x){ displayError(x); } });
+})(); }catch(e){ displayError(e); }
+/* slot s14 end */
+/* slot s15 begin */
+/* A tracking board's units' dump figures (rows[].unit.dump, mirrored at every embed from each unit's own board's impact.dump, summed over its
+   dumps): in each unit's As built Cell a line (built-cell), its classes and members at the base → after the merge with what was added and
+   removed, "the dumps did not change", "no ABI dump", or, on a landed unit, "not recorded"; in its inspector entry (built-inspector, a unit
+   chosen on Landing Order too) the whole figure, lines included, with the merge it was read at, and in words where none is recorded. At the
+   head of Consequences → API changes (impact-section), only where two or more units changed a dump, the classes after each unit's merge in
+   landing order: a filled point where its merge changed a dump, hollow where it changed none, the step from the classes at its base, a run
+   between two units only where nothing changed between them, a break where something did; no scale, no projection: each figure is the
+   count recorded at that merge; the units not drawn named in words under it. A point opens its unit in the inspector as the board's one
+   selection (issueKey()), kept across a live redraw. The Legend's entries (impact-legend) are what was drawn. On an issue board it draws
+   nothing (its own dump is another slot's). */
+try{ (function(){
+  const ID="s4-unit-dump";
+  const isN=v=>Number.isInteger(v)&&v>=0, two=v=>Array.isArray(v)&&v.length===2&&v.every(isN), cnt=v=>!!v&&typeof v==="object"&&isN(v.classes)&&isN(v.members);
+  const figOf=r=>{ const d=r&&r.unit?r.unit.dump:null; return d&&typeof d==="object"&&!Array.isArray(d)&&isN(d.dumps)&&typeof d.changed==="boolean"&&two(d.lines)&&two(d.classes)&&two(d.members)&&cnt(d.added)&&cnt(d.removed)?d:null; };
+  const units=()=>TRACKING&&Array.isArray(ROWS)?ROWS.filter(r=>r&&r.unit):[];
+  const keyOf=r=>issueKey(PLAN.repo,r.unit.issue);
+  const rm=n=>n?`<span class="dump-rm">−${n}</span>`:"−0";
+  const moved=(a,r)=>`+${a} ${rm(r)}`;
+  const dumpsWord=d=>d.dumps===1?"the ABI dump":`the ${d.dumps} ABI dumps`;
+  /* the figure in words: short in a Cell, whole (lines too) in the inspector */
+  function figHtml(d,whole){
+    if(!d.dumps) return "no ABI dump in this repository at its merge";
+    if(!d.changed) return `${dumpsWord(d)} did not change: <b>${d.classes[1]}</b> classes, ${d.members[1]} members`;
+    return `${whole?`${d.lines[0]} → ${d.lines[1]} lines · `:""}<b>${d.classes[0]} → ${d.classes[1]}</b> classes (${moved(d.added.classes,d.removed.classes)}) · <b>${d.members[0]} → ${d.members[1]}</b> members (${moved(d.added.members,d.removed.members)})`; }
+  function entryHtml(r){ const d=figOf(r);
+    if(!d) return unitLanded(r)?"Not recorded for this unit.":"Not recorded yet: it is recorded when the unit lands.";
+    return `<span class="dump-fig">${figHtml(d,true)}</span><br><small>read at its merge ${clink(d.merge)}${d.dumps>1?`, summed over its ${d.dumps} dumps`:""}${d.changed&&unitHref(r)?`; each dump on its <a href="${esc(unitHref(r))}">board</a>`:""}</small>`; }
+  /* the line's points: the units with a figure of at least one dump, in landing order; drawn only where two or more changed a dump */
+  function points(){ const pts=units().map(r=>({r,d:figOf(r)})).filter(x=>x.d&&x.d.dumps>0); return pts.filter(x=>x.d.changed).length>=2?pts:null; }
+  function growth(){ const pts=points(); if(!pts) return "";
+    const n=pts.length, L=40, R=40, top=30, H=96, bot=44, W=Math.max(320,L+R+76*(n-1)), Ht=top+H+bot;
+    const vals=pts.flatMap(x=>x.d.classes), lo=Math.min(...vals), hi=Math.max(...vals);
+    const X=i=>n<=1?W/2:L+(W-L-R)*i/(n-1), Y=v=>hi===lo?top+H/2:top+H*(1-(v-lo)/(hi-lo));
+    let lines="", marks="", gaps=0;
+    pts.forEach((x,i)=>{ const d=x.d, b=d.classes[0], a=d.classes[1], prev=i?pts[i-1].d.classes[1]:null;
+      if(i&&prev===b) lines+=`<path class="run" d="M${X(i-1)} ${Y(prev)}H${X(i)}"/>`; else if(i) gaps++;
+      if(b!==a) lines+=`<path class="step" d="M${X(i)} ${Y(b)}V${Y(a)}"/>`;
+      const base=(i===0||prev!==b)&&b!==a?`<text x="${X(i)+6}" y="${Y(b)+4}">${b}</text>`:"";
+      const nm=String(x.r.name||x.r.unit.slug||x.r.id||"").replace(/`/g,"");
+      const label=d.changed?`#${x.r.unit.issue} ${nm}: classes ${b} → ${a}, ${d.added.classes} added, ${d.removed.classes} removed`:`#${x.r.unit.issue} ${nm}: the dumps did not change, ${a} classes`;
+      marks+=`<g class="pt${d.changed?"":" same"}" role="button" tabindex="0" aria-pressed="false" data-sel-key="${esc(keyOf(x.r))}" aria-label="${esc(label)}"><rect class="hit" x="${X(i)-16}" y="${top-24}" width="32" height="${H+bot+20}" rx="3"/><circle cx="${X(i)}" cy="${Y(a)}" r="${d.changed?5:4.5}"/>`
+        +(d.changed?`<text class="add" x="${X(i)}" y="${Y(a)-10}" text-anchor="${d.removed.classes?"end":"middle"}">+${d.added.classes}</text>${d.removed.classes?`<text class="rm" x="${X(i)+3}" y="${Y(a)-10}">−${d.removed.classes}</text>`:""}`:"")
+        +`${base}<text class="iss" x="${X(i)}" y="${top+H+20}" text-anchor="middle">#${esc(x.r.unit.issue)}</text><text x="${X(i)}" y="${top+H+34}" text-anchor="middle">${a}</text></g>`; });
+    const changed=pts.filter(x=>x.d.changed).length;
+    const missing=units().filter(r=>!figOf(r)&&unitLanded(r)), noDump=units().filter(r=>{ const d=figOf(r); return d&&!d.dumps; }), toCome=units().filter(r=>!figOf(r)&&!unitLanded(r));
+    const notes=[missing.length?`not recorded for ${missing.map(r=>ilink(r.unit.issue)).join(", ")}`:"",noDump.length?`no ABI dump at the merge of ${noDump.map(r=>ilink(r.unit.issue)).join(", ")}`:"",toCome.length?`${plural(toCome.length,"unit")} still to land`:""].filter(Boolean);
+    return `<div class="dump-growth"><p class="dump-growth-lede">The classes in the ABI dumps after each unit's merge, in landing order: ${changed} of ${plural(n,"unit")} drawn changed a dump. Click one for its unit.</p>`
+      +`<div class="dump-growth-box"><svg class="dump-growth-svg" width="${W}" height="${Ht}" viewBox="0 0 ${W} ${Ht}" role="group" aria-label="Classes in the ABI dumps after each unit's merge, in landing order">${lines}${marks}</svg></div>`
+      +(notes.length?`<p class="dump-growth-note">Not drawn: ${notes.join("; ")}.</p>`:"")+`</div>`; }
+  function legendHtml(){ const pts=points(); if(!pts) return "";
+    const any=f=>pts.some(f), out=[];
+    out.push(`<span><i class="dump-pt"></i>a unit whose merge changed an ABI dump: under it, its issue and the classes after its merge; "+n" above it, the classes it added${any(x=>x.d.removed.classes)?`, and <span class="dump-rm">"−n"</span> in red, those it removed`:""}</span>`);
+    if(any(x=>!x.d.changed)) out.push(`<span><i class="dump-pt same"></i>a unit whose merge changed no dump</span>`);
+    if(any(x=>x.d.classes[0]!==x.d.classes[1])) out.push(`<span><i class="dump-step"></i>the step its merge made, from the classes at its base</span>`);
+    if(any((x,i)=>i&&pts[i-1].d.classes[1]===x.d.classes[0])) out.push(`<span><i class="dump-run"></i>nothing changed between one unit's merge and the next unit's base</span>`);
+    if(any((x,i)=>i&&pts[i-1].d.classes[1]!==x.d.classes[0])) out.push(`<span>a break in the line: the classes at a unit's base differ from those after the unit before it, the figure at the step's foot</span>`);
+    out.push(`<span>no scale: each figure is the count recorded at that merge, and the line stops at the last unit recorded</span>`);
+    return out.join(""); }
+  function inspectUnit(key){ const r=units().find(x=>x.unit.issue&&keyOf(x)===key); if(!r) return "";
+    const pts=points()||[], k=pts.findIndex(x=>x.r===r);
+    return `<div class="kicker">UNIT ${esc(r.unit.n)} · ABI DUMP</div><div class="name">${codeOnly(r.name||r.unit.slug||r.id)}</div>`
+      +`<p class="lead">${k>=0?`Drawn ${k+1} of ${pts.length} at the head of Consequences → API changes, in landing order.`:"Not drawn at the head of Consequences → API changes."}</p>`
+      +`<dl><dt>ABI dump at its merge</dt><dd>${entryHtml(r)}</dd><dt>Unit</dt><dd>${esc(r.unit.n)}. ${pair(r.unit.issue,r.unit.slug||r.id)}</dd></dl>`; }
+  addDisplay({id:ID,draw:function(){},inspect:inspectUnit});
+  addHook("built-cell",r=>{ if(!TRACKING||!r||!r.unit) return ""; const d=figOf(r);
+    if(d) return `<div class="dump-fig">ABI dump · ${figHtml(d,false)}</div>`;
+    return unitLanded(r)?`<div class="dump-fig none">ABI dump · not recorded</div>`:""; });
+  addHook("built-inspector",r=>TRACKING&&r&&r.unit?`<dt>ABI dump at its merge</dt><dd>${entryHtml(r)}</dd>`:"");
+  addHook("impact-section",key=>key==="api"&&TRACKING?growth():"");
+  addHook("impact-legend",()=>TRACKING?legendHtml():"");
+  const ptOf=t=>t&&t.closest?t.closest(".dump-growth-svg .pt[data-sel-key]"):null;
+  document.addEventListener("click",e=>{ try{ const p=ptOf(e.target); if(p){ selectKey(p.getAttribute("data-sel-key"),ID); return; }
+    if(e.target&&e.target.closest&&e.target.closest("#impact-body .icard")&&SELECTION&&SELECTION.from===ID) selectKey(null); }catch(x){ displayError(x); } });
+  document.addEventListener("keydown",e=>{ try{ const p=ptOf(e.target); if(p&&e.target===p&&(e.key==="Enter"||e.key===" ")){ e.preventDefault(); selectKey(p.getAttribute("data-sel-key"),ID); } }catch(x){ displayError(x); } });
+})(); }catch(e){ displayError(e); }
+/* slot s15 end */
+/* slot s16 begin */
+/* c4-reach, wave A (plan/RULES.md §2, "Landing Order"): on a tracking board, what waits on the unit chosen on Landing Order. In the inspector,
+   each unit that waits on it, directly or through others, on the half circle of its longest chain of waits from it, with their list and its
+   Legend; on the graph together, that count on the corner of each such unit's Card, the units nothing ties to it faded, while the unit is
+   chosen. Drawn from unit.blockedBy alone (blockersOf()), when drawn; nothing is stored. A unit picked in the drawing draws its chain of
+   waits back to the centre, kept across a live redraw, and the keyboard focus on it with it. */
+(function(){
+/* waits:begin. What waits on an issue, by distance: the same text in the issue board template (a tracking board's Landing Order) and the two
+   work board templates (verify/cases-prp-c4-reach.js holds the three equal). Who waits on a centre, directly or through others, each placed by
+   its longest chain of waits from it (if the centre slips, how far it ripples), on half circles round it, one per step of distance, in the
+   party Orbit's geometry; more than fit on a half circle stand on two radii, alternately; a chosen one draws its chain of waits back to the
+   centre. Nothing is stored: the distances are computed from the recorded waits when drawn. */
+function waitsKit(){
+  const E=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  const R0=80, RMIN=300, GAP=40, STAG=14, CHIP=15, CHIP2=13, M=32;
+  const f=v=>String(Math.round(v*10)/10);
+  /* nodes: [{key, order, deps: the keys it waits on}] → {N: key → node, up: key → the keys that wait on it, in order, cmp} */
+  function graph(nodes){ const N=new Map(), up=new Map();
+    (nodes||[]).forEach(n=>{ if(n&&n.key!=null&&!N.has(String(n.key))) N.set(String(n.key),n); });
+    const cmp=(a,b)=>{ const x=N.get(a), y=N.get(b), ox=x&&Number.isFinite(x.order)?x.order:1e12, oy=y&&Number.isFinite(y.order)?y.order:1e12; return ox-oy||(a<b?-1:a>b?1:0); };
+    N.forEach((n,k)=>(Array.isArray(n.deps)?n.deps:[]).forEach(d=>{ d=String(d); if(d===k||!N.has(d)) return; if(!up.has(d)) up.set(d,[]); if(!up.get(d).includes(k)) up.get(d).push(k); }));
+    up.forEach(l=>l.sort(cmp));
+    return {N,up,cmp}; }
+  /* the longest chain of waits from the centre to each node that waits on it, directly or through others (via: the node before it on
+     that chain); relaxed round by round, so a loop in the recorded waits stops after as many rounds as there are nodes (loop: true) */
+  function reach(G,c){ c=String(c); const dist=new Map(), via=new Map(); let loop=false;
+    if(G.N.has(c)){ const seen=[c], has=new Set(seen);
+      for(let i=0;i<seen.length;i++) (G.up.get(seen[i])||[]).forEach(w=>{ if(!has.has(w)){ has.add(w); seen.push(w); } });
+      dist.set(c,0); let changed=true, round=0;
+      while(changed){ if(round++>seen.length){ loop=true; break; } changed=false;
+        seen.forEach(x=>{ if(!dist.has(x)) return; const v=dist.get(x)+1; (G.up.get(x)||[]).forEach(w=>{ if(w===c) return; if(!dist.has(w)||dist.get(w)<v){ dist.set(w,v); via.set(w,x); changed=true; } }); }); } }
+    let K=0; dist.forEach(v=>{ if(v>K) K=v; });
+    const per=[]; dist.forEach(v=>{ if(v>0) per[v-1]=(per[v-1]||0)+1; });
+    return {c,dist,via,K,loop,n:dist.size?dist.size-1:0,per}; }
+  /* a node's chain of waits back to the centre, itself first; empty when it has none */
+  function chain(R,key){ const out=[]; let x=key==null?null:String(key), g=0;
+    while(x!=null&&R.dist.has(x)&&g++<=R.dist.size){ out.push(x); if(x===R.c) return out; x=R.via.has(x)?R.via.get(x):null; }
+    return []; }
+  /* where everything stands: one half circle per step of distance, R0 innermost, spread out to RMIN where they leave room. A half circle that
+     holds more than fit on it stands them on two radii STAG either side of it, alternately, and moves out as far as two radii need; the
+     drawing grows with it, so no two overlap however many there are. A step's nodes stand in the order of the node they wait through, left to
+     right, then in their own order. */
+  const one=n=>(CHIP+2)/Math.sin(Math.PI/(2*(n+1))), both=n=>STAG+(CHIP2+0.5)/Math.sin(Math.PI/(n+1));
+  function layout(G,R){ const K=R.K, on=[], rad=[], two=[], pos=new Map();
+    for(let k=1;k<=K;k++) on[k]=[];
+    R.dist.forEach((k,x)=>{ if(k>0) on[k].push(x); });
+    for(let k=1;k<=K;k++){ let r=k>1?rad[k-1]+GAP+(two[k-1]?STAG:0):R0; const n=on[k].length;
+      if(K===1) r=Math.max(r,190);
+      if(n>1&&one(n)>r){ if(k>1) r+=STAG; r=Math.max(r,both(n)); two[k]=true; } else two[k]=false;
+      rad[k]=r; }
+    if(K>1&&rad[K]<RMIN){ const s=(RMIN-rad[1])/(rad[K]-rad[1]); for(let k=2;k<=K;k++) rad[k]=rad[1]+(rad[k]-rad[1])*s; }
+    for(let k=1;k<=K;k++) two[k]=on[k].length>1&&one(on[k].length)>rad[k];
+    const rMax=Math.max(RMIN,K?rad[K]+(two[K]?STAG:0):0), W=Math.round(2*(rMax+M)), cx=W/2, cy=Math.round(rMax+M), H=cy+34;
+    pos.set(R.c,{x:cx,y:cy-6,rc:26,k:0,a:Math.PI/2});
+    for(let k=1;k<=K;k++){ const angle=x=>{ const p=pos.get(R.via.get(x)); return p?p.a:Math.PI/2; };
+      const xs=on[k].slice().sort((a,b)=>k>1?(angle(b)-angle(a))||G.cmp(a,b):G.cmp(a,b)), n=xs.length, rc=two[k]?CHIP2:CHIP;
+      xs.forEach((x,j)=>{ const a=Math.PI*(1-(j+1)/(n+1)), rr=rad[k]+(two[k]?(j%2?-STAG:STAG):0); pos.set(x,{x:cx+rr*Math.cos(a),y:cy-rr*Math.sin(a),rc,k,a}); }); }
+    return {W,H,cx,cy,rad,two,pos,K}; }
+  /* the drawing. o: label(key) its short label; cls(key) its state class; aria(key, step) its words for a screen reader; sel(key) its
+     selection key, or none; pick, the key whose chain of waits is drawn; centre, the centre's label; title, the drawing's name */
+  function svg(G,R,L,o){
+    const orbits=L.rad.slice(1).map(r=>`<path class="wait-orbit" d="M${f(L.cx-r)} ${L.cy} A${f(r)} ${f(r)} 0 0 1 ${f(L.cx+r)} ${L.cy}"/>`).join("");
+    const labs=L.rad.slice(1).map((r,i)=>`<text class="wait-orbit-label" x="${f(L.cx-(r+(i?L.rad[i]:30))/2)}" y="${L.cy+18}" text-anchor="middle">${i+1}</text>`).join("");
+    const ch=o.pick!=null&&String(o.pick)!==R.c?chain(R,o.pick):[], pts=ch.map(x=>L.pos.get(x)).filter(Boolean);
+    const path=pts.length>1?`<polyline class="wait-path" points="${pts.map(p=>f(p.x)+","+f(p.y)).join(" ")}"/>${pts.slice(1,-1).map(p=>`<circle class="wait-path-dot" cx="${f(p.x)}" cy="${f(p.y)}" r="2.5"/>`).join("")}`:"";
+    let chips="";
+    L.pos.forEach((p,x)=>{ if(x===R.c) return; const sk=o.sel?o.sel(x):null, lb=String(o.label(x));
+      chips+=`<g class="wait-chip ${E(o.cls(x))}${p.rc<CHIP2||lb.length>4?" small":""}${ch.length&&x===ch[0]?" picked":ch.includes(x)?" on":""}" data-wait="${E(x)}"${sk!=null?` data-sel-key="${E(sk)}"`:""} role="button" tabindex="0" aria-label="${E(o.aria(x,p.k))}"><circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(p.rc)}"/><text x="${f(p.x)}" y="${f(p.y+3.5)}" text-anchor="middle">${E(lb)}</text></g>`; });
+    return `<svg class="wait-svg" viewBox="0 0 ${L.W} ${L.H}" role="group" aria-label="${E(o.title)}"><title>${E(o.title)}</title>${orbits}${labs}<g class="wait-paths">${path}</g><g class="wait-centre"><circle cx="${f(L.cx)}" cy="${f(L.cy-6)}" r="26"/><text x="${f(L.cx)}" y="${f(L.cy-2)}" text-anchor="middle">${E(o.centre)}</text></g>${chips}</svg>`; }
+  /* the list beside it: nearest first; each its label, o.name(key) (HTML), its state in words (o.state) and how it waits on the centre */
+  function list(G,R,o){ const ch=o.pick!=null?chain(R,o.pick):[], xs=[...R.dist.keys()].filter(x=>x!==R.c).sort((a,b)=>R.dist.get(a)-R.dist.get(b)||G.cmp(a,b));
+    return `<ol class="wait-list">${xs.map(x=>{ const k=R.dist.get(x), v=R.via.get(x), sk=o.sel?o.sel(x):null;
+      return `<li class="wait-entry${ch.length&&x===ch[0]?" picked":""}" data-wait="${E(x)}"${sk!=null?` data-sel-key="${E(sk)}"`:""}><span class="wait-chip ${E(o.cls(x))}" aria-hidden="true">${E(o.label(x))}</span><span class="wait-what">${o.name(x)} <span class="wait-state">${E(o.state(x))}</span><br><small>${k===1?`waits on ${E(o.centre)} directly`:`${k} waits from ${E(o.centre)}${v!=null&&v!==R.c?` · via ${E(o.label(v))}`:""}`}</small></span></li>`; }).join("")}</ol>`; }
+  /* its Legend: exactly what was drawn. words: state class → its words */
+  function legend(G,R,L,o,words){ const xs=[...R.dist.keys()].filter(x=>x!==R.c), used=[...new Set(xs.map(o.cls))];
+    const chip=c=>`<svg class="wait-key" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><g class="wait-chip ${E(c)}"><circle cx="9" cy="9" r="7"/></g></svg>`;
+    let h=`<span><svg class="wait-key" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><g class="wait-centre"><circle cx="9" cy="9" r="7"/></g></svg>at the centre, ${E(o.centre)}: the issue whose waits are drawn</span>`;
+    h+=`<span><svg class="wait-key" width="24" height="14" viewBox="0 0 24 14" aria-hidden="true"><path class="wait-orbit" d="M2 13 A10 10 0 0 1 22 13"/></svg>a half circle round it: what waits on it that many waits away (the number beneath), by its longest chain of waits; nearer first</span>`;
+    Object.keys(words).filter(c=>used.includes(c)).forEach(c=>{ h+=`<span>${chip(c)}${E(words[c])}</span>`; });
+    if(o.letters||xs.some(x=>/^[A-Z0-9]{2}#/.test(String(o.label(x))))) h+=`<span><b class="wait-legend-code">XX#n</b>${E(o.letters||"an issue of another repository: its first two letters and its number, the repository named in full in the list")}</span>`;
+    if(L.two.some(Boolean)) h+=`<span>two radii, alternately, round one half circle: more on it than fit on one</span>`;
+    if(o.pick!=null&&chain(R,o.pick).length>1) h+=`<span><svg class="wait-key" width="24" height="10" viewBox="0 0 24 10" aria-hidden="true"><path class="wait-path" d="M2 5 H22"/></svg>the line from the one chosen back to the centre: its chain of waits</span>`;
+    if(R.loop) h+=`<span>the waits recorded form a loop: an issue in it stands as far out as the loop allowed, not by a longest chain</span>`;
+    return h; }
+  return {graph,reach,chain,layout,svg,list,legend,E}; }
+/* waits:end */
+const W=waitsKit(), PICK={c:null,x:null}, FOCUS={c:null,x:null};
+/* the units' states, as the Landing Order and the As built Pills read them */
+const WSTATE={"st-landed":"landed","st-complete":"complete · not merged","st-work":"at work","st-next":"up next · not started","st-pending":"not started","st-closed":"not built in this plan: dropped, deferred or left for later"};
+const units=()=>(Array.isArray(ROWS)?ROWS:[]).filter(r=>r&&r.unit);
+const rowOf=k=>units().find(r=>r.id===k)||null;
+const graphNow=()=>W.graph(units().map(r=>({key:r.id,order:Number(r.unit.n)||0,deps:blockersOf(r).map(x=>x.row).filter(b=>b&&b!==r&&b.unit).map(b=>b.id)})));
+const label=k=>{ const r=rowOf(k); return !r?String(k):r.unit.issue?`#${r.unit.issue}`:`u${r.unit.n}`; };
+function cls(k){ const r=rowOf(k); if(!r) return "st-pending"; const s=stateOf(r);
+  if(unitLanded(r)) return "st-landed"; if(s==="complete") return "st-complete"; if(["dropped","deferred"].includes(s)||leftForLater(r)) return "st-closed";
+  if(rowActive(r)&&!LANDED&&!STOPPED) return "st-work"; if(isNext(r)) return "st-next"; return "st-pending"; }
+function words(k){ const r=rowOf(k), c=cls(k); if(!r) return WSTATE[c]; const s=stateOf(r);
+  if(c==="st-closed") return ["dropped","deferred"].includes(s)?STATES[s].label:"left for later";
+  if(c==="st-work"&&(PAUSED||runPaused(r))) return "at work · waiting on you";
+  return WSTATE[c]; }
+const name=k=>{ const r=rowOf(k); if(!r) return esc(k); return `<b>${esc(r.unit.n)} · ${esc(r.unit.slug||r.id)}</b> ${r.unit.issue?ilink(r.unit.issue):"<small>not filed yet</small>"}`; };
+/* a filed unit's selection key, the board's one issue key (issueKey()): marked wherever another display selects it, alone or in a list; a unit
+   not filed yet has none. Picking in the drawing selects nothing: the unit chosen on Landing Order stays the centre */
+const selOf=k=>{ const r=rowOf(k); return r&&r.unit.issue?issueKey(PLAN.repo,r.unit.issue):null; };
+const unitWord=r=>`unit ${r.unit.n}${r.unit.issue?` (#${r.unit.issue})`:""}`;
+/* what the inspector shows of a unit: its waits drawn, or one line when nothing waits on it */
+function body(r){ const G=graphNow(), R=W.reach(G,r.id), c=label(r.id);
+  if(!R.n) return `<p class="wait-lede">Nothing on this board waits on unit ${esc(r.unit.n)}.</p>`;
+  const pick=PICK.c===r.id&&PICK.x!==r.id&&R.dist.has(PICK.x)?PICK.x:null, L=W.layout(G,R);
+  const o={label,cls,state:words,name,centre:c,pick,sel:selOf,title:`What waits on ${unitWord(r)}, by its longest chain of waits`,
+    aria:(x,k)=>{ const u=rowOf(x); return `${u?unitWord(u):x}: ${words(x)}, ${plural(k,"wait")} from ${c}`; }};
+  return `<p class="wait-lede">${plural(R.n,"unit")} ${R.n===1?"waits":"wait"} on it, directly or through others; the longest chain is ${plural(R.K,"wait")}. Choose one for its chain.</p><div class="wait-orbits">${W.svg(G,R,L,o)}</div>${W.list(G,R,o)}<div class="legend">${W.legend(G,R,L,o,WSTATE)}</div>`; }
+/* the unit chosen on Landing Order (INSPECTED, the template's own record of it), or none */
+function chosen(){ const I=typeof INSPECTED!=="undefined"?INSPECTED:null; if(!TRACKING||CUR_TAB!=="landing-order"||!I||I.k!=="unit") return null; return rowOf(I.row); }
+const badge=k=>`<g class="wait-badge" aria-hidden="true"><circle cx="0" cy="0" r="9"/><text x="0" y="3.5" text-anchor="middle">${k}</text></g>`;
+const KEY=`<span data-wait-key="1"><svg class="wait-key" width="18" height="18" viewBox="-9 -9 18 18" aria-hidden="true"><g class="wait-badge"><circle r="8"/><text y="3.5" text-anchor="middle">2</text></g></svg>a number on a unit's corner, while a unit is chosen: how many waits it is from the chosen one, by its longest chain; the units nothing ties to it faded</span>`;
+/* the graph's marks and their Legend entry, from the unit chosen now: after the graph is drawn, after a unit is chosen, and after a Tab
+   or a redraw changed what is chosen */
+function syncMarks(){ const svg=document.querySelector(".chainsvg"); if(!svg) return; const r=chosen(), R=r?W.reach(graphNow(),r.id):null, on=!!R&&R.n>0;
+  svg.classList.toggle("waits-marked",on);
+  svg.querySelectorAll(".unit-card[data-row]").forEach(g=>{ g.querySelectorAll(".wait-badge").forEach(e=>e.remove()); const k=on?R.dist.get(g.getAttribute("data-row")):undefined;
+    g.classList.toggle("waits-reached",k!=null&&k>0); g.classList.toggle("waits-centre",k===0); if(k>0) g.insertAdjacentHTML("beforeend",badge(k)); });
+  const key=document.getElementById("chain-key"); if(key){ key.querySelectorAll("[data-wait-key]").forEach(e=>e.remove()); if(on) key.insertAdjacentHTML("beforeend",KEY); } }
+/* the keyboard focus on a unit in the drawing, given back once a redraw has replaced it */
+function refocus(){ if(FOCUS.x==null) return; const a=document.activeElement; if(a&&a!==document.body&&a!==document.documentElement) return;
+  const w=[...document.querySelectorAll(".wait-wrap")].find(e=>e.getAttribute("data-wait-centre")===FOCUS.c), n=w&&[...w.querySelectorAll("g[data-wait]")].find(e=>e.getAttribute("data-wait")===FOCUS.x);
+  if(n) try{ n.focus({preventScroll:true}); }catch(e){} }
+let soon=false;
+function syncSoon(){ if(soon) return; soon=true; setTimeout(()=>{ soon=false; try{ syncMarks(); refocus(); markSelection(); }catch(e){ displayError(e); } },0); }
+addHook("built-inspector",r=>{ syncSoon(); if(!TRACKING||!r||!r.unit||CUR_TAB!=="landing-order") return "";
+  return `<dt>What waits on unit ${esc(r.unit.n)}</dt><dd><div class="wait-wrap" data-wait-centre="${esc(r.id)}">${body(r)}</div></dd>`; });
+addHook("chain-card",r=>{ syncSoon(); const c=chosen(); if(!c||!r) return ""; const k=W.reach(graphNow(),c.id).dist.get(r.id); return k>0?badge(k):""; });
+addHook("chain-legend",()=>{ const c=chosen(); return c&&W.reach(graphNow(),c.id).n?KEY:""; });
+/* a unit picked in the drawing: its chain drawn back to the centre (again: none), the drawing redrawn in place */
+function pickIn(t){ const w=t.closest(".wait-wrap"); if(!w) return; const c=w.getAttribute("data-wait-centre"), x=t.getAttribute("data-wait"), r=rowOf(c); if(!r) return;
+  if(PICK.c===c&&PICK.x===x){ PICK.c=null; PICK.x=null; } else { PICK.c=c; PICK.x=x; }
+  const g=String(t.tagName||"").toLowerCase()==="g"; w.innerHTML=body(r);
+  if(g){ const n=[...w.querySelectorAll("g[data-wait]")].find(e=>e.getAttribute("data-wait")===x); if(n) try{ n.focus({preventScroll:true}); }catch(e){} } }
+document.addEventListener("click",ev=>{ try{ const t=ev.target&&ev.target.closest?ev.target.closest(".wait-wrap [data-wait]"):null; if(!t||ev.target.closest("a")) return; pickIn(t); }catch(e){ displayError(e); } });
+document.addEventListener("keydown",ev=>{ try{ if(ev.key!=="Enter"&&ev.key!==" ") return; const t=ev.target&&ev.target.closest?ev.target.closest(".wait-wrap g[data-wait]"):null; if(!t) return; ev.preventDefault(); pickIn(t); }catch(e){ displayError(e); } });
+document.addEventListener("focusin",ev=>{ const t=ev.target&&ev.target.closest?ev.target.closest(".wait-wrap g[data-wait]"):null;
+  if(t){ FOCUS.c=t.closest(".wait-wrap").getAttribute("data-wait-centre"); FOCUS.x=t.getAttribute("data-wait"); } else if(ev.target&&ev.target!==document.body){ FOCUS.c=null; FOCUS.x=null; } });
+})();
+/* slot s16 end */
+/* slot s17 begin */
+/* slot s17 end */
+/* slot s18 begin */
+/* slot s18 end */
+/* slot s19 begin */
+/* slot s19 end */
+/* slot s20 begin */
+/* slot s20 end */
+/* slot s21 begin */
+/* slot s21 end */
+/* slot s22 begin */
+/* slot s22 end */
+/* slot s23 begin */
+/* The as-built statements by their state on an issue board's As built → Final state, under its lede (host slot-s12): every statement the
+   Rows' As built Cells record (rows[].asBuilt.statements[], each state as planned, amended or deviated) counted by its state, one ShareBar
+   whose parts are those states in the order the statements' marks keep, the figure in words ("23 of 64 not as planned"; "so far" while the
+   run is live), one Button per part with its mark and its count, and under them a one-line Legend of the ink ring a chosen part takes
+   (Final state's own Legend asks no hook). A part, on the ShareBar or its Button, is the board's one selection
+   (selectKey), kept across a live redraw; the inspector lists that state's statements Row by Row, each with its section chip, each Row's
+   name opening that Row's As built entry. Nothing is drawn while no statement is recorded (the host stands empty), nor on a tracking board,
+   whose unit Rows carry none: each unit's statements are on its own board. No hook: the host is its own. */
+try{ (function(){
+  const ID="statements-strip", PRE="stmt-state:", keyOf=k=>PRE+k, stateOfKey=k=>typeof k==="string"&&k.startsWith(PRE)?k.slice(PRE.length):null;
+  /* the recorded statements: on an issue board's Rows that are no unit, each with a text and a state of the three */
+  const recorded=()=>TRACKING?[]:ROWS.filter(r=>r&&typeof r==="object"&&!r.unit).flatMap(r=>stmtsRaw(r.asBuilt).map((s,i)=>({r,s,i})).filter(o=>stmtOk(o.s)&&STMT_STATES.includes(o.s.state)));
+  const live=()=>!LANDED&&!STOPPED;
+  function figure(all){ const N=all.length, off=all.filter(o=>o.s.state!=="as-planned").length, soFar=live()?" so far":"";
+    return off?`<b>${off} of ${N}</b> not as planned${soFar}`:`<b>${N===1?"1 of 1":"all "+N}</b> as planned${soFar}`; }
+  function draw(el){ const all=recorded(); if(!all.length){ el.innerHTML=""; return; }
+    const parts=STMT_STATES.map(k=>({k,n:all.filter(o=>o.s.state===k).length})).filter(p=>p.n>0), words=parts.map(p=>`${p.n} ${STATES[p.k].label}`).join(", ");
+    el.innerHTML=`<div class="stmt-sharebar"><p class="lede sharebar-lede">Every As built statement by its state; click a part for its statements in the inspector.</p>`
+      +`<div class="sharebar-row"><div class="seg-bar" role="img" aria-label="${esc(`${plural(all.length,"statement")}: ${words}`)}">${parts.map(p=>`<i class="${STATES[p.k].cls}" style="flex:${p.n} 1 0" data-sel-key="${esc(keyOf(p.k))}" title="${esc(`${plural(p.n,"statement")} ${STATES[p.k].label}: click for them in the inspector`)}"></i>`).join("")}</div>`
+      +`<span class="sharebar-figure">${figure(all)}</span></div>`
+      +`<div class="sharebar-parts">${parts.map(p=>`<button type="button" class="sharebar-part" data-sel-key="${esc(keyOf(p.k))}" aria-pressed="false" aria-label="${esc(`${plural(p.n,"statement")} ${STATES[p.k].label}: show them in the inspector`)}" title="${esc(STATES[p.k].desc)}">${pill(STATES[p.k],"",`${p.n} ${STATES[p.k].label}`)}</button>`).join("")}</div>`
+      +`<div class="legend sharebar-key"><span><i class="sharebar-chosen" aria-hidden="true"></i>ringed in ink: the part whose statements the inspector shows, on the ShareBar and its Button</span></div></div>`; }
+  /* the inspector's entry for a part (or several, a list): that state's statements, Row by Row, in the Rows' order */
+  function stateEntry(k,all){ const xs=all.filter(o=>o.s.state===k); if(!xs.length) return ""; const S=STATES[k], rows=[...new Set(xs.map(o=>o.r))];
+    return `<div class="kicker">4 · AS BUILT · STATEMENTS · ${esc(S.label.toUpperCase())}</div><div class="name">${plural(xs.length,"statement")} ${esc(S.label)}</div><div class="vis">${pill(S)} ${esc(S.desc)}</div>`
+      +`<p class="lead">${xs.length} of the ${plural(all.length,"statement")} the As built Cells record, in ${plural(rows.length,"Row")}.</p>`
+      +`<dl>${rows.map(r=>{ const num=(r.verdict||{}).list==="numbered", items=xs.filter(o=>o.r===r).map(o=>`<li>${num?`<span class="n">${o.i+1}.</span>`:""}<span>${rich(o.s.text)}${stmtRef(o.s,r.id,"built",o.i)}</span></li>`).join("");
+        return `<dt><a href="#${esc(r.id)}.built" data-sharebar-row="${esc(r.id)}" title="the Row's As built entry">${codeOnly(r.name)}</a></dt><dd><ol class="stmts marked${num?" num":""}">${items}</ol></dd>`; }).join("")}</dl>`; }
+  function inspectParts(key){ const all=recorded(), ks=(Array.isArray(key)?key:[key]).map(stateOfKey).filter(k=>STMT_STATES.includes(k));
+    return [...new Set(ks)].map(k=>stateEntry(k,all)).filter(Boolean).join(""); }
+  addDisplay({id:ID,host:"slot-s12",draw,has:()=>recorded().length>0,inspect:inspectParts});
+  const partOf=t=>t&&t.closest?t.closest(".stmt-sharebar [data-sel-key]"):null;
+  document.addEventListener("click",e=>{ try{ const t=e.target, p=partOf(t); if(p){ selectKey(p.getAttribute("data-sel-key"),ID); return; }
+    const a=t&&t.closest?t.closest("#insp-body a[data-sharebar-row]"):null;
+    if(a){ if(e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey) return; e.preventDefault(); const r=ROWS.find(x=>x.id===a.getAttribute("data-sharebar-row")); if(!r) return; if(SELECTION&&SELECTION.from===ID) selectKey(null); INSPECTED={k:"built",row:r.id}; inspectBuilt(r); return; }
+    if(t&&t.closest&&t.closest("#built-list .bcard")&&SELECTION&&SELECTION.from===ID) selectKey(null); }catch(x){ displayError(x); } });
+})(); }catch(e){ displayError(e); }
+/* slot s23 end */
+addDisplayPlaces();
 const tabs=[...document.querySelectorAll(".tab")];
 const DEFAULT_INSPECT={design:"<p>Click a cell for its detail: the gap's evidence, an option's reasons, the verdict's steps, tests and risks, or the as-built changes with their reasons. Each cell links the Markdown section that holds the rest.</p>",decisions:"<p>Click a row for the option's full reasons and the options it was weighed against.</p>",built:"<p>Click a card for the row's files, commits, verification and every change from the verdict. Each impact change opens the Impact card it changed.</p>",who:"<p>Click a mark or a line for its entry: the party affected, its system, its effect, and the Markdown section that holds the rest.</p>",impact:"<p>Click a card for its detail: the party affected or the surface that moves, its system, its tier, and the Markdown section that holds the rest.</p>",tests:"<p>Click a class for its detail: its path, its module and test set, its test count, its latest result and the board rows it verifies.</p>","landing-order":"<p>Click a unit for its as-built state, its issue and its board or folder, and its run in full.</p>",source:"<p>The committed <code>plan.json</code>. Edit the file, then run <code>plan/scripts/embed.js</code> on the folder.</p>"};
+displayIdle(DEFAULT_INSPECT);
 let CUR_TAB="";
 /* the As built tab's sub-Tabs (plan/RULES.md §2): "built" is Final state (its ids t-built-final / p-built-final; t-built itself opens it),
    "who" Who feels it, "impact" Consequences. BUILT_SUB remembers the one shown, so a click on As built shows it again; a link, a deep link
@@ -3288,12 +3998,14 @@ let CUR_TAB="";
 const BUILT_SUBS=["built","who","impact"]; let BUILT_SUB="built";
 const bstabs=[...document.querySelectorAll("#built-tabs .stab")];
 const bsubOf=t=>t.id==="t-built-final"?"built":t.id.replace("t-","");
+/* a sub-Tab of As built a display adds (displays:begin) */
+DISPLAY_TABS.forEach(T=>{ if(T.sub==="built"&&T.home!=="timeline"&&document.getElementById("t-"+T.id)&&!BUILT_SUBS.includes(T.id)) BUILT_SUBS.push(T.id); });
 function show(id,keep){
   const name0=id==="t-built-final"?"built":id.replace("t-",""); CUR_TAB=name0;
   const inBuilt=BUILT_SUBS.includes(name0); if(inBuilt) BUILT_SUB=name0;
   const top=inBuilt?"t-built":id;
   /* the Landing Order tab gives its graph the whole width and puts the inspector under it, as cards */
-  const stage=document.querySelector(".stage"); if(stage){ stage.classList.toggle("below",name0==="landing-order"); stage.classList.toggle("solo",name0==="steps"); }
+  const stage=document.querySelector(".stage"); if(stage){ stage.classList.toggle("below",name0==="landing-order"); stage.classList.toggle("solo",name0==="steps"&&!DISPLAY_IN_STEPS); }
   tabs.forEach(t=>{ const on=t.id===top; t.setAttribute("aria-selected",String(on)); t.tabIndex=on?0:-1; document.getElementById(t.getAttribute("aria-controls")).hidden=!on; });
   bstabs.forEach(t=>{ const on=bsubOf(t)===BUILT_SUB; t.setAttribute("aria-selected",String(on)); t.tabIndex=on?0:-1; const p=document.getElementById(t.getAttribute("aria-controls")); if(p) p.hidden=!on; });
   const name=name0;
@@ -3306,6 +4018,7 @@ function show(id,keep){
   if(name==="source") renderSource();
   if(name==="steps") setTimeout(drawTracers,0);
   if(!keep){ INSPECTED=null; if(DEFAULT_INSPECT[name]) inspect(DEFAULT_INSPECT[name]); }
+  try{ drawDisplays(); }catch(e){}
 }
 /* Show again what the inspector showed, after a live redraw: by ids, so it is read from the new plan (the default when it is gone). */
 function replayInspect(I){ const r=I&&I.row?ROWS.find(x=>x.id===I.row):null, dflt=()=>{ INSPECTED=null; if(DEFAULT_INSPECT[CUR_TAB]) inspect(DEFAULT_INSPECT[CUR_TAB]); };
@@ -3319,6 +4032,8 @@ function replayInspect(I){ const r=I&&I.row?ROWS.find(x=>x.id===I.row):null, dfl
      text when the sub-Tab shown has lost it */
   if(I.k==="imp"){ const c=[...document.querySelectorAll("#impact-body .icard")].find(x=>x.dataset.imp===I.ref), w=[...document.querySelectorAll("#who-body .who-orbits .entry-chip, #who-body .who-list>li")].filter(x=>x.dataset.imp===I.ref);
     if(!c&&CUR_TAB==="impact"||!w.length&&CUR_TAB==="who") return dflt(); if(c) c.classList.add("sel"); w.forEach(x=>x.classList.add("on")); INSPECTED=I; inspectImpact(I.ref); return; }
+  /* a display's entry (displays:begin): read again from its display, the default when it gives none */
+  if(I.k==="display"){ const d=DISPLAYS.find(x=>x.id===I.id); if(!d||!displayInspect(d,I.key)) return dflt(); markSelection(); return; }
   dflt(); }
 /* a click on As built shows its sub-Tab shown last (Final state at first) */
 const tabTarget=id=>id==="t-built"?"t-"+BUILT_SUB:id;
@@ -3411,7 +4126,7 @@ function liveChip(){ const c=$("#live"); if(!c) return;
   c.innerHTML=quiet?`<span class="ld" aria-hidden="true"></span>LIVE${vw} · no change for ${ago(since)}`:`<span class="ld" aria-hidden="true">●</span>LIVE${vw} · updated ${ago(since)} ago`;
   c.title=`Re-read from plan.js every ${LIVE_POLL_MS/1000} s${FOLLOW.on?", and from the live view's copy on this machine":""}${PAUSED?"; the run waits on you":""}.`; }
 /* Everything the board draws from the plan, in place. */
-function renderAll(){ renderHeader(); renderWip(); renderKpis(); renderBoard(); renderContext(); localizeTimes(); if(CUR_TAB==="steps") setTimeout(drawTracers,0); }
+function renderAll(){ renderHeader(); renderWip(); renderKpis(); renderBoard(); renderContext(); localizeTimes(); if(CUR_TAB==="steps") setTimeout(drawTracers,0); try{ drawDisplays(true); }catch(e){} }
 function dashboardRedraw(data){
   if(!data||typeof data!=="object") return false;
   const j=JSON.stringify(data); if(j===LIVE.json){ liveChip(); return false; }
@@ -3497,6 +4212,7 @@ const hash=decodeURIComponent(location.hash.replace("#",""));
 let start="t-design"; if(hash&&document.getElementById("t-"+hash)) start="t-"+hash; else if(hash==="timeline"||hash==="p-timeline") start="t-design"; else if(hash==="chain"&&document.getElementById("t-landing-order")) start="t-landing-order"; /* the tab's old name */
 else if(/^impact\./.test(hash)&&document.getElementById("t-impact")) start="t-impact"; /* an Impact card, "#impact.<entry>" */
 else if(/^tests\.(added|amended|relevant|other)$/.test(hash)&&document.getElementById("t-tests")){ start="t-tests"; TESTS_SUB=hash.slice(6); } /* a sub-Tab of Tests, "#tests.<sub>" */
+if(/^tests\.[\w-]+$/.test(hash)&&TESTS_EXTRA.includes(hash.slice(6))){ start="t-tests"; TESTS_SUB=hash.slice(6); } /* a sub-Tab of Tests a display adds */
 show(start);
 if(/^impact\./.test(hash)) goImpact(hash.slice("impact.".length));
 else if(hash&&hash!=="chain"&&!/^tests\./.test(hash)&&!document.getElementById("t-"+hash)){ const [rowId,col,optId]=hash.split("."); if(ROWS.some(r=>r.id===rowId)){

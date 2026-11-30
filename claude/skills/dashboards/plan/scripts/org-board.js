@@ -106,6 +106,11 @@ function buildRepo(owner, name, privates, branchTrees) {
   (raw.rows || []).forEach(x => { x.waitsOn = (x.waitsOn || []).filter(d => !privateDep(d)); x.blocks = (x.blocks || []).filter(d => !privateDep(d)); });
   /* a private repository's name in a public repository's text is elided: a quoted title gives way to it on this board */
   { const seen = { n: 0 }; elideAll(raw, privates, seen); if (seen.n) process.stderr.write(`private repositories: ${seen.n} name${seen.n === 1 ? "" : "s"} elided in ${name}\n`); }
+  /* the display build's pass-through (verify/slots.json) */
+  try {
+  /* slot s102 begin */
+  /* slot s102 end */
+  } catch (e) { throw new Error(`${name}: the pass-through of the board's displays failed: ${e.message}`); }
   r.source = { file: src.file, view: src.view, generated: raw.generated || null, asOf: raw.asOf || null };
   r.board = raw;
   issuesWith.forEach((b, issue) => {

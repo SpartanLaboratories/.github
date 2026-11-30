@@ -233,6 +233,11 @@ function stateProblems(s) {
     else { if (!Number.isInteger(s.lastAmended.issue)) p.push("lastAmended.issue is not an issue number"); ["title", "sha"].forEach(k => { if (s.lastAmended[k] != null && typeof s.lastAmended[k] !== "string") p.push(`lastAmended.${k} is not a string`); }); }
   }
   if (s.written != null && (typeof s.written !== "object" || typeof s.written.sha !== "string")) p.push("written is not {sha}");
+  /* the display build's shape checks (verify/slots.json) */
+  try {
+  /* slot s80 begin */
+  /* slot s80 end */
+  } catch (e) { p.push(`a check of the board's displays could not run: ${e.message}`); }
   return p;
 }
 /* Where a board's state and its registry entry disagree: [field, page value, registry value] */
@@ -313,3 +318,7 @@ function codeStatus(reg, root, sha) {
 }
 
 module.exports = { registryRoot, codePresence, codeStatus, stateText, norm, blockText, embedInto, findRegistry, isAncestor, inline, editRegistryText, dslElements, dslProblems, setPlannedTag, restampDsl, stateProblems, stateVsRegistry, partRefs };
+/* the display build's helpers (verify/slots.json) */
+/* slot s81 begin */
+/* slot s81 end */
+

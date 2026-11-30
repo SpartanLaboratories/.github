@@ -13,7 +13,8 @@
 //    number beside each line of its list an entry Chip too (the feature probe who-orbit-classes failing it under the older .wk).
 // 5. A term line's "case": case-sensitive by default, "case":"any" in any case (lower case, plural), its "allow" still exempting, a bad value named.
 // 6. check.js and check-board.js warn and fail nothing for it; a quoted title, a signature, a key and a statement's plan excerpt (its heading and paragraph, a
-//    quotation held to its source) are left out, the statement's own text still read; the worked example warns on no word.
+//    quotation held to its source) are left out, the statement's own text still read; the worked example warns on no word; check-board.js's plain browser
+//    pass prints and counts every check its pass without a browser runs, the term and title checks among them (read from the script).
 // 7. glossaryFiles() finds each file on its own: boards.md in the organization repository's checkout (policy/nomenclature/), ui.md in SpartanUI's (docs/nomenclature/,
 //    the override variable or the sibling folder), each variable from the environment, then the stored value; then, each apart, the old homes, the folder beside
 //    the skill (<root>/nomenclature for <root>/skills/dashboards) before ~/.claude/nomenclature; a folder under skills/ is not it, and a file with no term row is not taken.
@@ -70,7 +71,8 @@ module.exports = function casesTermrefs(X) {
     const banned = t => r(t).banned.map(b => b.hit), unknown = t => r(t).unknown;
     const cases = [["the Bubble on the Card", ["Bubble"], []], ["two Bubbles", ["Bubbles"], []], ["the Page and the Glow", ["Page", "Glow"], []], ["a web page, a cream glow, Dokka pages", [], []], ["GitHub Pages site", [], []], ["`Bubble` and `Page`", [], []], ["<code>Bubble</code>", [], []], ["[x](docs/Page.md)", [], []], ["https://x.y/Page", [], []],
       ["the Status Pill and a ProgressBar", [], ["Status Pill", "ProgressBar"]], ["the Guarantees Panel, the Verdict Cell, a FullPulse and a Timeline Tile", [], []], ["The Row was fixed. A Card too.", [], []], ["the Quality Reviews Tile", [], []], ["two Foo Tiles", [], ["Foo Tile"]], ["a status Pill, an issue Chip", [], []], ["Docker Image, Command Line", [], []], ["some-identifier/Bubble", [], []], ["ALL_CAPS", [], []],
-      ["the Pages site and the Pages deployment", [], []], ["the CI, Pages and release workflows", ["Pages"], []],
+      ["the Pages site and the Pages deployment", [], []], ["the CI, Pages and release workflows", ["Pages"], []], ["GitHub's Pages actions", [], []],
+      ["Diff the site stylesheet. Diff shows it", ["Diff"], []],
       ["the sub-tabs and a sub-tab", ["sub-tabs", "sub-tab"], []], ["a sub-Tab, Sub-tab, the sub-tablist", [], []], ["a subtab", ["subtab"], []], ["a SubTab", ["SubTab"], ["SubTab"]],
       ["the party Orbits and an entry Chip", [], []], ["a Foo Orbit", [], ["Foo Orbit"]],
       ['"Bubble" is retired', [], []], ['the "Bubble" here', ["Bubble"], []], ["“Glow” is\nretired, and “Page” is retired", [], []], ["the Bubble is retired", ["Bubble"], []], ['"Bubble" was retired', ["Bubble"], []],
@@ -148,6 +150,12 @@ module.exports = function casesTermrefs(X) {
     const ret = wr(path.join(sc, "state3", "index.html"), rd(sk("system/template/system.html")).replace("</body>", '<p>"Bubble" is retired, &ldquo;Page&rdquo; is retired</p><i class="entry"></i><b class="entry-chip warning"></b></body>'));
     const b3 = run("system/scripts/check-board.js", [ret, "--auto", "--no-browser"]), l3 = (b3.stdout || "").split(/\r?\n/).filter(l => /TERM /.test(l));
     c.push(["check-board.js: a word quoted as retired gives no TERM BANNED WORD; a bare .entry a TERM CLASS, its entry Chip beside a colour none", !l3.some(l => /TERM BANNED/.test(l)) && l3.some(l => /warning: TERM CLASS: .*\.entry \(Chip\)/.test(l)) && !l3.some(l => /\.entry-chip/.test(l)) && b3.status === b0.status, js([l3, b3.status])]);
+    /* the plain browser pass (no --auto) prints and counts the checks that need no browser as the --auto and --no-browser passes do: read from
+       the script, since the verification runs no browser; the registry, board-link and state checks each have a line of their own, every other check is in its list */
+    const cbs = rd(sk("system/scripts/check-board.js")).replace(/\r\n/g, "\n"), listOf = re => { const m = re.exec(cbs); return m ? m[1].split(",").map(s => s.trim()).filter(Boolean) : []; };
+    const stat = listOf(/^const staticChecks = \[([^\]]*)\]\.filter\(Boolean\);$/m), brow = listOf(/^\[([^\]]*)\]\.filter\(Boolean\)\.forEach\(c => \{ \(c\.notes \|\| \[\]\)\.forEach\(n => console\.log\("CHECK " \+ n\)\); c\.problems\.forEach\(p => \{ console\.log\("CHECK " \+ p\); errors\.push\(p\); \}\); \}\);$/m);
+    const own = ["regCheck", "boardCheck", "stateCheck"].filter(x => new RegExp(`^if \\(${x}\\) \\{.*errors\\.push\\(p\\)`, "m").test(cbs)), lost = stat.filter(x => !brow.includes(x) && !own.includes(x));
+    c.push(["check-board.js's plain browser pass prints and counts every check of the pass without a browser, the title and term checks among them", stat.length > 0 && brow.length > 0 && own.length === 3 && !lost.length && brow.includes("titleCheck") && brow.includes("termCheck"), js({ stat, brow, own, lost })]);
     fs.rmSync(sc, { recursive: true, force: true });
   });
 

@@ -286,6 +286,21 @@ else it changes is a divergence (§7). An issue board or the repository work boa
 data, byte for byte (`new.js`, `board.js`, or a copy and `embed.js`). A system board keeps the
 template's CSS, Tab set and renderer script.
 
+**The displays block.** Every template carries one block of script, the same text in each (`/* displays:begin` … `/* displays:end */`),
+through which the displays added in the templates' code slots draw (the marked regions of a template's or a script's code, each written
+by one owner; R-1215 (Files) [1215-T1], `verify/slots.js`; no board element, and not a SlotBar's slot): a display registers itself with its
+host (`addDisplay()`), is drawn only while its host is shown and again once it is shown after a redraw, and an error in it draws one line
+in its place, "This part could not be drawn from the board's data; the rest of the board is unaffected.", while the rest of the board
+stands. The board keeps one selection across a live redraw: a key, or a list of keys (a day of the flow choosing its issues), that any
+display may mark and choose; every element of a chosen key is marked, and the display that chose them shows them in the inspector. An
+issue is chosen by one key on every board and in every display, its repository in full and its number, "<owner>/<name>#<n>"
+(`issueKey()`); other kinds of key take a prefix of their own ("day:2026-11-03"; an issue board's Row, "row:<id>"). A display adds to
+what an existing renderer draws only where the renderer asks (`hook()`), each addition guarded alike; on a state board the component
+map's entry in the inspector is one such place, so a display can say there what the part it shows is on its own Tab. The Tabs the
+displays bring are added by the renderer at load, only where a display in them has something to draw and the Tab's label is decided;
+their labels are in the template's labels block, beside its names block, and where they go in its places block. A board made from a
+template carries the block, its code slots and their markers as the template has them; a divergence never writes in a code slot.
+
 **The footer.** Every board ends with one line: "Corresponds to `<source>`." and the authority sentence,
 and nothing more. The source is the data file the board renders from: an issue board's
 `<folder>/plan.json`, the repository work board's `docs/plans/board.json` (`docs/plans/.live/board.json` for the
@@ -327,7 +342,7 @@ set is called by its name, never by a number** (R-10025 (set) [10025-T1];
 admin-team/dashboards-skill/35): a set written by its old number ("L2 test", "tests (L3)", "regression test (L2)", "L2 component test",
 "L4a deterministic") is written by its set's name by the fast path ("component test", "tests (integration)", "deterministic"; "L4",
 the three project-wide sets together, "project-wide"; `levelrefs.js` `nameTestLevels()`), and `check.js` warns on one a board still
-carries (`TEST SET BY NUMBER`).
+carries (`TEST SET BY NUMBER`), as `check-board.js` does on one a state board shows or carries.
 
 **No internal names** (dashboards-skill/33). Nothing a board shows or its data carries — its text, its Labels, its data blocks, its
 comments, the fixed text of its template — names the pipeline's agents, sessions or roles, refers to the approval flow or states a
@@ -496,11 +511,13 @@ the footer names (an issue board and the repository work board carry no "board" 
 hand-written header keeps the same form (R-1206 (2. The sources of a system board) [1206-T1]).
 
 **The inspector Switch** (admin-team/dashboards-skill/inspector-switch). Every board with an inspector — system, supersystem and
-repository state boards, issue and tracking boards — carries an **inspector Switch** in its topbar, left of the theme Switch and in
+repository state boards, issue and tracking boards, and the repository and org work boards while a display on them can open entries in
+the inspector — carries an **inspector Switch** in its topbar, left of the theme Switch and in
 its look (a Switch, §12): the word "inspector", then the track, its knob right and its track filled while the inspector is shown. The
 inspector is shown when a board opens until the Switch hides it; the choice is remembered across boards and reloads as the theme's
 is (`localStorage` key `dashboards-inspector`, shared by every dashboard of the same origin, applied in the board's head before its
-first paint). Hidden, the inspector leaves the stage and the Tab's content takes its width. Clicking an item while it is hidden — a
+first paint; on the work boards, by the inspector's own script before the board's first render, and nothing of the inspector is drawn
+before it). Hidden, the inspector leaves the stage and the Tab's content takes its width. Clicking an item while it is hidden — a
 Cell, a Card, a component, a thread, a step, anything that writes into the inspector, a Tab aside — shows it again and flips the
 Switch to shown. **The inspector's Hide Button** (admin-team/dashboards/inspector-hide-button, the user's decision of 2026-11-07): the
 inspector itself carries a Button (R-1116 (2. Specific elements) [1116-T1], Button) in its head, right of its heading — an eye struck through, an inline SVG drawn in the
@@ -508,7 +525,7 @@ current text colour, and the word "Hide" beside it, in the boards' neutrals (nev
 "Hide the inspector". It hides the inspector exactly as the Switch does, driving the same remembered state, so the Switch is always in
 step (unchecked once it is hidden); the focus moves to the inspector Switch in the topbar, which, or an item clicked, shows it again. The
 Switch stays. A board whose inspector was drawn before the Button gets it from its renderer, its heading wrapped with it. The repository
-work board has no inspector, so no inspector Switch and no Hide Button.
+and org work boards carry both only while their inspector stands (R-1199 (5. The repository work board) [1199-T6], "The inspector").
 
 **Sidecars.** An issue board's `plan.js` (and the repository work board's `board.js`) is committed with its board: a clone opened from disk then polls it
 while the run is live, as the board on this machine does; the committed repository work board, which is not live, reads it but never polls.
@@ -550,6 +567,17 @@ over the fixtures covering its states and, when they pass, records the template'
 every template change; until it has run, a changed template counts as a divergence on every
 board made from it.
 
+**No placeholder is recorded.** A Tab label still undecided holds a placeholder in a working copy, `⟦T-n⟧`, which cannot pass for a
+name; `verify-templates.js` records no template that holds one, and `verify/slots.js labels --check` fails on one, so none reaches a
+placing. A join writes the decided labels and nulls the rest (`labels --set`) before its verification; a Tab whose label is null is never
+added. The mark-class browser fixture leaves the code slots' CSS out (`verify/cases-mark-classes.js`), so a code slot filled keeps it
+current. **A display's feature probe passes a board drawn before it** (below, "Features"): a board drawn before the display's code slots,
+or before the hook it draws through, passes until that board's next re-render (`features.js` `drawnBefore()`), and a display that draws
+through no hook passes a board whose script slot for it stands empty (`slotEmpty()`); an in-flight board takes the feature at its next
+event, and a closed board is kept as it closed (§11, "Re-rendering"). The probes of one wave share one skill step, which the wave's join
+sets (`PRP_SINCE`, `verify/slots.js since`), and `since --check` fails while a wave whose probe slots are filled still holds its
+placeholder.
+
 **A skill or template change gets no browser pass from the presenter.** For a change to this
 skill (a template, a script, a template's `verify/verify-templates.js` run), the presenter runs
 no headless or other browser pass. Its report lists exactly what the user should check in a
@@ -588,7 +616,7 @@ to #n", the structure map's recorded height, a
 issue board's finished steps clickable, each unit Row's label carrying its own FullPulse while it is filed, the Timeline Tile's figure the sum of
 its visits, an issue's title quoted and marked, every Quality Review and the one running, each by its number, every name from the template's names block (the
 steps, the Quality Reviews and what follows them; §4), the classes that carry their element's type (`.kpi-tile`, `.verdict-pill`, `.legend`,
-`.c4-legend`), the marks' classes (`.fullpulse`, `.upnext-ring`, `.fillpulse`), the dependency DualStatePills, the CodeLabel, an option's signature beneath its name, a step's files nested by their folders, the Verdict's section Chip and count Labels, a unit's PR and merge Chips, the StepBar, the Timeline Tile's Legend naming a split Quality Review's, Correction's or Resolution's parts by their pass and part ("Quality Review 1 · visit 2") and a finished step's Panel and its brief heading them alike, the Consequences Tab's version Badge reading "nothing published" where `release.nothingPublished` is set (on the Tab, a unit's Card and its inspector, with its Legend entry) — and
+`.c4-legend`), the marks' classes (`.fullpulse`, `.upnext-ring`, `.fillpulse`), the dependency DualStatePills, the CodeLabel, an option's signature beneath its name, a step's files nested by their folders, the Verdict's section Chip and count Labels, a unit's PR and merge Chips, the StepBar, the Timeline Tile's Legend naming a split Quality Review's, Correction's or Resolution's parts by their pass and part ("Quality Review 1 · visit 2") and a finished step's Panel and its brief heading them alike, the Consequences Tab's version Badge reading "nothing published" where `release.nothingPublished` is set (on the Tab, a unit's Card and its inspector, with its Legend entry), and the display build's wave A (each passing a board drawn before it, above): each Quality Review's findings under its slot of the Quality Reviews SlotBar and beside its Pill in a Quality Reviews column, the repository work board's and the org work board's in each repository Panel (`review-findings`), the ABI dumps' change at the head of Consequences → API changes with each API changes Card's two tier Badges (`dump-change`, issue and tracking boards), what waits on the unit chosen on a tracking board's Landing Order, by its longest chain of waits, in the inspector and on the graph together (`waits-landing-order`), the issues on a work board filed and landed over time (the repository work board on Runs, the org work board one per repository Panel, the dates shared; `flow-work`), and Final state's ShareBar of the as-built statements by their state with its figure in words, a Button per part and its one-line Legend (`statements-sharebar`) — and
 the browser pass, on a board that gets one, the layout ones (the header's halves, the wide board, the Legends shown). A missing feature fails, as `FEATURE MISSING:
 <feature> (template since dashboards-skill/N)`, **through a declared divergence too**: a divergence adds or argues a removal; it never
 excuses a board that lags its template. A landed or cancelled issue board is the exception: it is kept as it landed and never
@@ -597,8 +625,9 @@ the splice (§11). On the data-only path (`apply-state.js`) the misses are notes
 The org work board is a kind of its own (`org-work-board`, R-1204 (10. The org work board) [1204-T4]), held to the features `features.js` names for it: of those above, the
 theme Switch, drawn as a Switch, and its script before the first paint, the dark palette, the 1500 px layout, one-line ledes, reduced motion, a tabindex on
 every role=button, the tablist's keys, the Legend of Context, the CodeLabel, the classes that carry their element's type and no grade in its data; and its own,
-a repository Panel per repository with its Legend and an organization Panel per sub-organization, its links by where it is opened, and its live view following
-the sibling checkouts.
+a repository Panel per repository with its Legend and an organization Panel per sub-organization, its links by where it is opened, its live view following
+the sibling checkouts, each Quality Review's findings in its Panels' Quality Reviews column (`review-findings`), and each repository Panel's issues filed
+and landed on the shared dates (`flow-work`).
 
 Then the presenter looks once at the screenshots of the boards that had a browser pass, for what
 a script cannot see: a Legend that doesn't match its Panel, clipped Labels, overlaps, a Card off
@@ -958,10 +987,11 @@ refresh on its branch: the committed repository work board, and the repository s
   detail and the trail entry `apply-event.js` writes at a returned pass (`passnames.js` `findingsWords()`), the step Panel's Quality
   Review card (one line where it drew "by kind:" and "by severity:" apart, the kinds abbreviated), the WIP Panel's Quality Review Pills,
   and a tracking board's step Panel of a unit's run (its mirror, `unit.live`), drawn with the same card. The text a board carries in the order before it is
-  reworded by every rewrite and failed in flight (`BOARD WORDING`). Held by the `findings-line` probe. To the repository work board as
-  text only: its Rows draw each pass as a Pill with no count, and the detail a Row carries is reworded by `board.js` as it generates
-  `board.json`. The Quality Reviews Tile counts no findings (its slots and sub-line show each pass's result), so nothing there changes.
-  Not to the state boards: as-is, no run and no Quality Review.
+  reworded by every rewrite and failed in flight (`BOARD WORDING`). Held by the `findings-line` probe. To the repository work board and
+  the org work board: the detail a Row carries is reworded by `board.js` as it generates `board.json`, and the findings beside each pass's
+  Pill in the Quality Reviews column, which the display build adds (A3, "Each Quality Review's findings", below), are drawn in this order
+  too, held by the `review-findings` probe. Under the Quality Reviews Tile's SlotBar each slot draws its pass's count and kinds alone
+  (A3), not this line. Not to the state boards: as-is, no run and no Quality Review.
 
 **Two defects with it** (dated dashboards-skill/51):
 
@@ -998,8 +1028,8 @@ refresh on its branch: the committed repository work board, and the repository s
   the focus moved to it. Applied to every board with an inspector: system boards, supersystem and repository state boards (their renderer
   adds it to an inspector drawn before it, so a board brought onto the template by the splice carries it without its HTML being rewritten),
   issue boards and tracking boards (on a tracking board's Landing Order Tab too, where the inspector stands under the graph). Held by the
-  `inspector-hide` probe. Not to the repository work board: it has no inspector, as it has no inspector Switch (one Row per run, each run's
-  detail on its own board). A landed board keeps its rendering (§11, "Re-rendering"); a board in flight takes it at its next event, a state
+  `inspector-hide` probe. The repository and org work boards carry it with their inspector since the display build's wave A, as they
+  carry the inspector Switch (R-1199 (5. The repository work board) [1199-T7], "The inspector"). A landed board keeps its rendering (§11, "Re-rendering"); a board in flight takes it at its next event, a state
   board at the Document step's state-boards task.
 
 **The user's nomenclature decisions of 2026-11-07** (dated dashboards-skill/48), weighed for every type:
@@ -1128,6 +1158,65 @@ console/board-as-built-subtabs), each weighed for every type:
 - **The As built Tab's sub-Tabs, Who feels it among them** (R-10097 (The As built Tab's sub-Tabs) [10097-T2]): issue boards and tracking
   boards, the only types with an As built Tab and an impact. Not to the repository work board, one Row per run whose impact is on the run's
   own board (its reconciliation Chip stays on the Row), nor to the state boards, which show the code at a commit and no change's impact.
+
+**The display build's wave A** (the user's direction console/prp-apply-to-templates: the prototyped displays into the templates, with
+the presenter's recommendations; dated by the skill step its join sets, `PRP_SINCE.A`), each weighed for every type. A landed board keeps
+its rendering (§11, "Re-rendering"); a board in flight takes each at its next event, the live repository work board at its next event,
+the committed one at its next regeneration and the org work board at its next landing, as the table above says; none re-renders a state
+board.
+
+- **The displays block, the one selection and the code slots** (§3, "The displays block"; §8, "No placeholder is recorded"): in all five
+  templates, so on every type, as the code the displays draw through. Nothing a reader sees changes with it alone.
+- **The inspector on the work boards** (R-1199 (5. The repository work board) [1199-T8], "The inspector"; R-1204 (10. The org work board) [1204-T20]): the
+  side Panel that shows what the board's one selection chose, on the repository work board and the org work board, with the inspector
+  Switch and the Hide Button of every board with an inspector, and one remembered state with theirs, sticky beside the Tab panels from
+  1500 px and after the display used below. Not on the state boards, issue boards or tracking boards, which have their own inspector
+  already. Held by `verify/cases-prp-work-inspector.js`.
+- **Each Quality Review's findings** (R-10092 (The KPI Tiles) [10092-T8]; R-1199 (5. The repository work board) [1199-T9], "Quality Reviews"; R-1204 (10. The
+  org work board) [1204-T21]): applied to issue boards and tracking boards (under the Quality Reviews Tile's SlotBar), to the repository work board
+  and to the org work board (beside each pass in the Quality Reviews column, in each repository Panel on the org work board). Beside a
+  pass the findings are a Quality Review's findings line, in call-5's order (above): the count, then the severities, then the kinds, each
+  zero left out, "18 findings (2 minor, 16 other; 3 documentation, 15 code)", "4 findings (4 minor)"; under a SlotBar's slot, its count
+  and its kinds alone ("test 2 · code 1"). A tracking
+  board's own Tile records no pass (its passes are its units'), so every slot there reads "not used"; its units' passes take the same
+  counts where a display draws their SlotBar, through the same function (`slotBarFindings()`). Not to system, supersystem and repository
+  state boards, which show the code at a commit and run no review. The Tile's figure stays the number of passes on every board. Held by
+  the `review-findings` probe.
+- **No verdict recorded** (R-10092 (The KPI Tiles) [10092-T9], "No verdict recorded"): a review recorded as running on a board that has landed or
+  was cancelled drawn solid and neutral, "–" and "no verdict recorded", on the Quality Reviews Tile of issue boards and tracking boards
+  and in the Quality Reviews column of the repository and org work boards. Not to the state boards: no review.
+- **The ABI dumps' change and an API entry's two tiers** (R-10094 (Consequences) [10094-T2], "The ABI dumps' change, `impact.dump`", "The two
+  tiers of an API entry", "The ABI dumps' change, at the head of API changes"; R-1198 (4. Events: what updates a board) [1198-T16], `landed`;
+  R-1202 (8. What `check.js` enforces) [1202-T3]): the record at each issue board's landing and its warnings, and its figures, its members' Bar,
+  the new classes by kind, the check's mark, the new top-level types named by an entry and the interfaces and abstract classes new in the
+  dump, at the head of Consequences → API changes, applied to the issue boards; the two tier Badges, each API changes Card's only tier,
+  applied to the issue boards and the tracking boards. Held by the `dump-change` probe. A tracking board records no dump change of its
+  own and draws its units' figures instead (below). Not to the repository work board or the org work board: one Row per run, each run's
+  dump change on its own board. Not to the state boards: they show the code at a commit, not a change to it.
+- **The units' dump figures and the classes after each unit's merge** (R-1197 (3. Work in progress) [1197-T30], "The units' dump figures";
+  R-10094 (Consequences) [10094-T3], "On a tracking board, the classes after each unit's merge"): tracking boards, mirrored from each unit's own
+  record at every embed. Not the issue board (its own dump change is the issue board's form, from its own `impact.dump`); not the
+  repository or org work board (a change's surface belongs on its own board); not the state boards (as-is, no change). Held by
+  `verify/cases-prp-s4-unit-dump.js`; no feature probe was laid for it.
+- **What waits on a unit, by its longest chain of waits** (R-10096 (The Tabs) [10096-T4], "What waits on a unit"): on tracking boards, for the unit
+  chosen on Landing Order, in the inspector and on the graph together. Not on issue boards that are no tracking board (a sub-issue's
+  reach is its tracking board's; a lone issue's "blocks · enables" already lists what it holds up), nor on the state boards (they show
+  the code at a commit, not an issue's waits). Not yet on the repository and org work boards, which take it in a later wave, on a Tab of
+  their own. Held by the `waits-landing-order` probe.
+- **The issues filed and landed over time** (R-1199 (5. The repository work board) [1199-T10], "The issues filed and landed over time"; R-1204
+  (10. The org work board) [1204-T22], "Each repository's issues filed and landed"): applied to the repository work board and the org work board.
+  Not yet to the tracking board, whose units' dates are not mirrored. Judged not to fit an issue board (one issue: one point filed, one
+  landed) nor the system, supersystem and repository state boards (they show the code at a commit, no run). Held by the `flow-work`
+  probe.
+- **The as-built statements by their state** (R-10097 (The As built Tab's sub-Tabs) [10097-T3], Final state): on issue boards. Not on tracking
+  boards: their unit Rows carry no as-built statements (each unit's are on its own board), and a sum across the units' boards would need
+  a mirror of each unit's statements that no board keeps; not on the repository or org work board: one Row per run, each run's
+  statements on its own board; not on the state boards: no As built Tab, a state board shows the code at a commit. Held by the
+  `statements-sharebar` probe.
+- **The plan document views** (R-1195 (1. Files) [1195-T12], "The plan document views"): the annotated plan and the redline in the rendered copy of
+  an issue board's `plan.md`, the only boards with a plan; not over a tracking board's architecture (issue plans first, q-546); not the
+  repository or org work boards nor the state boards, which have no plan. A closed board's copy is rendered from its folder like every
+  copy, as a cache of this machine, and changes nothing committed. Held by `verify/cases-prp-plan-document.js`.
 
 ## 12. Elements — one name per function
 {"name":"12. Elements — one name per function","code":"G-S-DB-E","id":1193}

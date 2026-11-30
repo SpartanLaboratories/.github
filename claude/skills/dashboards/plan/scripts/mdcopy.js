@@ -202,7 +202,15 @@ function copyDocs(root, rels, opts) {
       return posix(path.relative(path.dirname(out), target)) + (m[1] ? "" : "") + m[2];
     };
     const title = ((/^#\s+(.+)$/m.exec(md) || [])[1] || path.basename(rel)).replace(/[`*_]/g, "");
-    const html = page(title, rel, opts.repo, render(md, link));
+    let html = page(title, rel, opts.repo, render(md, link));
+    /* the display build's copies (verify/slots.json): a failure keeps the plain copy */
+    { const plain = html;
+    try {
+    /* slot s112 begin */
+    /* an issue board's plan.md: the plan document views, the annotated plan and the redline, as forms of its copy (plandoc.js) */
+    { const forms = require("./plandoc.js").planCopy({ html, md, rel, src, link, opts }); if (typeof forms === "string") html = forms; }
+    /* slot s112 end */
+    } catch (e) { html = plain; } }
     fs.mkdirSync(path.dirname(out), { recursive: true });
     let old = null; try { old = fs.readFileSync(out, "utf8"); } catch (e) { /* new */ }
     if (old !== html) { fs.writeFileSync(out, html); wrote.push(copyRel(rel)); }
@@ -225,6 +233,6 @@ function writeIndex(root) {
   if (old !== text) fs.writeFileSync(f, text);
 }
 /* A board's copies: the Markdown its data links, rendered into its tree's .live/docs/. */
-function copyBoardDocs(plan, dir) { const root = treeRoot(dir); if (!root) return { wrote: [], skipped: "no tree root" }; return copyDocs(root, linkedDocs(plan, dir), { repo: plan && plan.repo }); }
+function copyBoardDocs(plan, dir) { const root = treeRoot(dir); if (!root) return { wrote: [], skipped: "no tree root" }; return copyDocs(root, linkedDocs(plan, dir), { repo: plan && plan.repo, plan }); }
 
 module.exports = { render, page, linkedDocs, copyDocs, copyBoardDocs, indexed, writeIndex, liveWritable, copyRel, treeRoot };

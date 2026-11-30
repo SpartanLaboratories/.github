@@ -21,6 +21,15 @@ const body = h => h.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<style[\s
 const text = s => s.replace(/<!--[\s\S]*?-->/g, "").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&[a-z#0-9]+;/gi, "x").replace(/\s+/g, " ").trim();
 const need = (ok, why) => ok ? true : why;
 
+/* The display build's probes (verify/slots.json "notes"): a board drawn before the slots, or before the hook its display draws through, passes
+   until its next re-render (plan §5: an in-flight board is re-rendered at its next event, a closed one never), so every display's probe first
+   asks drawnBefore(h, hook) and returns true when it holds; and its since is PRP_SINCE.<wave>, a placeholder the join of that wave sets to
+   the one number the wave places as. */
+const drawnBefore = (h, hookName) => !/\/\* displays:begin\b/.test(h) || (!!hookName && !String(h).includes(`hook(${JSON.stringify(hookName)}`));
+/* a display that draws through no hook (its own Tab or host) asks slotEmpty(h, "<its script slot>") as well: a board whose slot stands empty, or that
+   carries no such slot, is drawn before it */
+const slotEmpty = (h, id) => { const m = new RegExp(`/\\* slot ${id} begin \\*/([\\s\\S]*?)/\\* slot ${id} end \\*/`).exec(String(h)); return !m || !/\S/.test(m[1]); };
+const PRP_SINCE = { A: 63, S: "wave-S", B: "wave-B" };
 const FEATURES = [
   { id: "theme-prepaint", name: "the theme switch's choice applied before the first paint (a script in the head)", since: 17, types: ALL,
     test: h => need(/localStorage\.getItem\("dashboards-theme"\)/.test(head(h)), "no script in <head> reads localStorage \"dashboards-theme\"") },
@@ -252,7 +261,7 @@ const FEATURES = [
     test: h => { const s = scripts(h), c = css(h); return need(/class="switch-track"/.test(h) && /setAttribute\("role","switch"\)|role="switch"/.test(h) && /setAttribute\("aria-checked"/.test(s) && /\.switch-knob\{/.test(c) && /prefers-reduced-motion:\s*reduce\)\{\.switch-track,\.switch-knob\{transition:none\}/.test(c),
       "the theme control is a button that reads its state as a word (☀ light, ☾ night), not a switch with a knob (.switch-track, .switch-knob, role=switch, aria-checked)"); } },
   { id: "inspector-switch", name: "the inspector switch: shown by default, the choice remembered across boards and reloads, an item clicked while hidden showing it again, the tab taking the freed width", since: 39, types: ["system", "supersystem", "plan-board"],
-    notFor: { "work-board": "no inspector: one row per run, each run's detail on its own board" },
+    notFor: { "work-board": "its inspector, where it has one, is its own: the display build's work inspector (verify/slots.json, its slots; cases-prp-work-inspector.js), not this one" },
     test: h => { const s = scripts(h), c = css(h); return need(/"dashboards-inspector"/.test(s) && /localStorage\.getItem\("dashboards-inspector"\)/.test(head(h)) && /function inspectorSwitch\(/.test(s) && /:root\[data-inspector="hidden"\] \.inspector\{display:none\}/.test(c) && /:root\[data-inspector="hidden"\] \.stage\{grid-template-columns:minmax\(0,1fr\)\}/.test(c),
       "no inspector switch (inspectorSwitch(), localStorage \"dashboards-inspector\" read in the head, :root[data-inspector=\"hidden\"])"); } },
   /* dashboards/inspector-hide-button, dated 46: the inspector's Hide button (GUIDANCE.md §6,
@@ -260,7 +269,7 @@ const FEATURES = [
      state and moving the focus to the switch. A board drawn before it gets the button from its renderer once its script is the template's
      (the splice, its next event); a landed issue board is kept as it landed (§11). */
   { id: "inspector-hide", name: "the inspector's Hide button: an eye struck through and the word \"Hide\" at the inspector's head, hiding it as the inspector switch does (the switch kept in step), the focus moved to the switch", since: 46, types: ["system", "supersystem", "plan-board"],
-    notFor: { "work-board": "no inspector: one row per run, each run's detail on its own board" },
+    notFor: { "work-board": "its inspector, where it has one, is its own: the display build's work inspector (verify/slots.json, its slots; cases-prp-work-inspector.js), not this one" },
     test: h => { const s = scripts(h), c = css(h); return need(/let hb=document\.getElementById\("inspector-hide"\);/.test(s) && /hb\.setAttribute\("aria-label","Hide the inspector"\)/.test(s) && /hb\.addEventListener\("click",\(\)=>\{ set\(false\); try\{ sw\.focus\(\); \}catch\(e\)\{\} \}\);/.test(s) && /g\.closest\('\[role="tab"\],\[role="switch"\],\.hide-button'\)/.test(s) && /\.inspector \.insp-head\{display:flex;/.test(c) && /(?:^|\n)\.hide-button\{[^}]*color:var\(--ink-2\)/.test(c),
       "the inspector has no Hide button (hb in inspectorSwitch(): #inspector-hide, its aria-label, set(false) and the switch focused; .insp-head, .hide-button)"); } },
   /* dashboards/code-label-and-sigblock, dated 42: the code label on every type
@@ -341,7 +350,7 @@ const FEATURES = [
      order before it. A board drawn before it shows the two lines it drew until its next rebuild (its next event, the splice); a landed issue
      board is kept as it landed (§11). */
   { id: "findings-line", name: "a Quality Review's findings line: the count, then the severities, then the kinds, \"18 findings (2 minor, 16 other; 3 documentation, 15 code)\" (the step panel's Quality Review cards, the WIP panel's Quality Review Pills)", since: 51, types: ["plan-board"],
-    notFor: { system: "no run: a state board shows the code at a commit, not a run's Quality Reviews", supersystem: "no run: a state board shows the code at a commit, not a run's Quality Reviews", "work-board": "one row per run: its Quality Reviews are Pills with no findings line; the text a row carries comes from board.json, which board.js rewords into the order" },
+    notFor: { system: "no run: a state board shows the code at a commit, not a run's Quality Reviews", supersystem: "no run: a state board shows the code at a commit, not a run's Quality Reviews", "work-board": "no step panel and no WIP panel: the findings beside each pass in its Quality Reviews column, in the same order, are the review-findings probe's; the text a row carries comes from board.json, which board.js rewords into the order" },
     test: h => { const s = scripts(h); return need(/const FINDING_KINDS=\["documentation","test","code"\], FINDING_SEVERITIES=\["minor","other"\];/.test(s) && /const findingsWords=\(f,sev,zero\)=>/.test(s) && /function qaBlock\(p,keys\)\{ const d=QA\[p\.verdict\]\|\|QA\.running, fl=findingsWords\(p\.findings,p\.severity,true\);/.test(s) && /const d=QA\[p\.verdict\]\|\|QA\.running, fl=findingsWords\(p\.findings,p\.severity,true\); return `\$\{pill\(d,"",/.test(s) && !/finding\$\{nf===1\?"":"s"\} by kind:/.test(s),
       "a Quality Review's findings drawn in two lines, the kinds first (\"18 findings by kind: 3 doc · 15 code\", \"by severity: 2 minor · 16 other\"): no findingsWords() in the names block, the step panel's Quality Review card or the WIP panel's Pills"); } },
   /* dashboards/call-5, two defects, dated 51: a run's step by its name, never its id, where a line still showed the id: the
@@ -464,7 +473,82 @@ const FEATURES = [
   { id: "org-links-by-opened", name: "links by where the board is opened: the live files in the sibling checkouts from disk, the website's form (one function, siteUrl()) otherwise", since: 55, types: [ORG], notFor: { system: "the org work board's own", supersystem: "the org work board's own", "plan-board": "the org work board's own", "work-board": "the org work board's own" },
     test: h => { const s = scripts(h); return need(/const siteUrl=\(/.test(s) && /location\.protocol==="file:"/.test(s) && /const seen=/.test(s) && /const repoFile=/.test(s), "no siteUrl() or no choice of link form by where the board was opened"); } },
   { id: "org-follows-checkouts", name: "the live view follows the sibling checkouts as they change: their live data read again every few seconds, each Panel redrawn in place", since: 55, types: [ORG], notFor: { system: "the org work board's own", supersystem: "the org work board's own", "plan-board": "the org work board's own", "work-board": "the org work board's own" },
-    test: h => { const s = scripts(h); return need(/function readSiblings\(\)/.test(s) && /setInterval\(readSiblings,LIVE_POLL_MS\)/.test(s) && /const isLive=\(\)=>!!B\.live&&LOCAL/.test(s) && /\.live\/org-work-board\/index\.js/.test(s), "the board does not follow the sibling checkouts' live data, or does not name its live view"); } }
+    test: h => { const s = scripts(h); return need(/function readSiblings\(\)/.test(s) && /setInterval\(readSiblings,LIVE_POLL_MS\)/.test(s) && /const isLive=\(\)=>!!B\.live&&LOCAL/.test(s) && /\.live\/org-work-board\/index\.js/.test(s), "the board does not follow the sibling checkouts' live data, or does not name its live view"); } },
+  /* the display build's probes (verify/slots.json), each owned by one job */
+  /* slot s82 begin */
+  /* the display build's A3: each Quality Review's findings under its slot of the Quality Reviews SlotBar and beside its Pill in a Quality Reviews
+     column, drawn through the renderers' hooks (verify/slots.json "hooks"): review-tile on an issue or tracking board, review-cell on the work
+     boards. A board drawn before that hook passes (drawnBefore(), verify/slots.json notes.probes) */
+  { id: "review-findings", name: "each Quality Review's findings under its slot of the Quality Reviews SlotBar (its count and kinds, \"not used\" under an empty slot, \"findings, pass by pass: 3 → 5\") and beside its Pill in a Quality Reviews column, as a Quality Review's findings line: the count, then the severities, then the kinds (\"18 findings (2 minor, 16 other; 3 documentation, 15 code)\")", since: PRP_SINCE.A, types: ["plan-board", "work-board", ORG],
+    notFor: { system: "no Quality Review: a state board shows the code at a commit", supersystem: "no Quality Review: a state board shows the code at a commit" },
+    test: (h, k) => drawnBefore(h, k === "plan-board" ? "review-tile" : "review-cell") || need(
+      /function passFindingCounts\(p\)\{/.test(scripts(h)) && /function slotBarFindings\(qa,slots,o\)\{/.test(scripts(h)) && /function passFindingsLabel\(p\)\{/.test(scripts(h))
+        && /return \{state:"counted",total:sum\(f\)\|\|sum\(s\),kinds,byKind:kinds\.length>0,severities:inOrder\(s,SEVERITY\)\}; \}/.test(scripts(h)) && /function findingsLineText\(F\)\{ const parts=\[F\.severities,F\.kinds\]\.map\(/.test(scripts(h)) && /:F\.state==="uncounted"\?"findings not recorded":findingsLineText\(F\);/.test(scripts(h))
+        && (k === "plan-board" ? /addHook\("review-tile",\(qa,qmax\)=>slotBarFindings\(/.test(scripts(h)) && /\.slotbar-findings\{/.test(css(h)) : /addHook\("review-cell",\(r,p\)=>passFindingsLabel\(/.test(scripts(h)) && /addHook\("runs-legend",/.test(scripts(h)) && /\.review-findings\{/.test(css(h))),
+      k === "plan-board" ? "the Quality Reviews Tile draws no findings under its slots (slotBarFindings() through the review-tile hook, .slotbar-findings), or the findings beside a pass are not in the findings line's order (passFindingCounts()'s severities, findingsLineText())" : "the Quality Reviews column draws no findings beside its passes, or not in the findings line's order: the count, then the severities, then the kinds (passFindingsLabel() through the review-cell hook, findingsLineText(), its Legend entry, .review-findings)") },
+  /* slot s82 end */
+  /* slot s83 begin */
+  /* the display build, wave A: the ABI dumps' change at the head of Consequences → API changes (plan.json impact.dump), its check, the new
+     top-level types against the API entries, the interfaces and abstract classes new in the dump; each API changes Card's two tier Badges
+     (impact.api[].tier, impact.api[].extendTier), the Card's only tier. Drawn through the template's hooks: a board drawn before the slots, or
+     before the impact-api-tags hook, passes until its next re-render (drawnBefore()). */
+  { id: "dump-change", name: "the ABI dumps' change at the head of Consequences → API changes (each dump's figures before and after, its members' Bar, the new classes by kind, the check's mark, the new top-level types named by an entry, the interfaces and abstract classes new in the dump with their implementations and the members that take them), and each API changes Card's two tier Badges (\"call · …\", \"implement · …\", \"not stated ?\")", since: PRP_SINCE.A, types: ["plan-board"],
+    notFor: { system: "no Consequences Tab: a state board shows the code at a commit, not a change to it", supersystem: "no Consequences Tab: a state board shows the code at a commit, not a change to it", "work-board": "one row per run and no Consequences Tab: each run's dump change is on its own board" },
+    test: h => { if (drawnBefore(h, "impact-api-tags")) return true; const s = scripts(h), c = css(h); return need(/addHook\("impact-section",/.test(s) && /addHook\("impact-api-tags",/.test(s) && /addHook\("impact-legend",/.test(s) && s.includes('class="badge tier-call"') && s.includes('class="badge tier-implement"') && s.includes('UNSTATED="not stated ?"') && /\.dump-bar\{/.test(c) && /\.seam-row\{/.test(c) && /\.seam-card\{/.test(c),
+      "Consequences → API changes draws no dump change and its API changes Cards one tier (the impact-section, impact-api-tags and impact-legend handlers, .dump-bar, .seam-row): re-render the board onto the template"); } },
+  /* slot s83 end */
+  /* slot s84 begin */
+  /* c4-reach, wave A: on a tracking board, what waits on the unit chosen on Landing Order, by its longest chain of waits, in the inspector and
+     on the graph together (plan/RULES.md §2, "Landing Order"). Code only: a board drawn before the hook it draws through (chain-card) passes until its next
+     re-render (drawnBefore(), plan §5); a landed board is kept as it landed. */
+  { id: "waits-landing-order", name: "on a tracking board, what waits on the unit chosen on Landing Order: in the inspector, each unit that waits on it on the half circle of its longest chain of waits from it, with their list and Legend; on the graph together, that count on each such unit Card's corner", since: PRP_SINCE.A, types: ["plan-board"],
+    notFor: { system: "a state board shows no issue's waits: it shows the code at a commit", supersystem: "a state board shows no issue's waits: it shows the code at a commit", "work-board": "its own Tab of the open issues ranked by what waits on each (waits-ranked-tab)" },
+    test: h => drawnBefore(h, "chain-card") || need(/function waitsKit\(\)\{/.test(scripts(h)) && /addHook\("built-inspector",r=>\{ syncSoon\(\);/.test(scripts(h)) && /addHook\("chain-card",r=>\{/.test(scripts(h)) && /class="wait-wrap" data-wait-centre=/.test(scripts(h)) && /\.wait-badge circle\{/.test(css(h)) && /\.wait-chip\.st-landed circle\{/.test(css(h)), "Landing Order does not draw what waits on the unit chosen (waitsKit(), the built-inspector and chain-card hooks, .wait-wrap, .wait-badge)") },
+  /* slot s84 end */
+  /* slot s85 begin */
+  /* the cumulative flow of the issues on a work board (the display build's wave A): on the repository work board on Runs, under its lede (no hook:
+     its host is its own); on the org work board one small figure per repository Panel (through the hook repo-panel), each its own count scale,
+     the dates shared. A board drawn before the slots passes until its next re-render (drawnBefore) */
+  { id: "flow-work", name: "the issues on the board filed and landed over time: two step lines in neutral inks told apart by weight, the band between them still open, a point per day a Button selecting that day's issues, every point listed in a Disclosure, what has no recorded date counted and not drawn (the repository work board on Runs; the org work board one per repository Panel, the dates shared)", since: PRP_SINCE.A, types: ["work-board", ORG],
+    notFor: { system: "a state board shows the code at a commit: no issue is filed or landed on it", supersystem: "a state board shows the code at a commit: no issue is filed or landed on it", "plan-board": "an issue board is one issue; a tracking board draws its units' flow, a feature of its own (flow-units)" },
+    test: (h, k) => drawnBefore(h, k === ORG ? "repo-panel" : null) || (s => { const c = css(h); return need(/function flowModel\(items,boardDate,start\)\{/.test(s) && /function flowFigure\(M,o\)\{/.test(s) && /function flowWire\(el,id\)\{/.test(s) && /data-flow-keys=/.test(s) && (k === ORG ? /addHook\("repo-panel",r=>/.test(s) && /data-flow-repo=/.test(s) : /addDisplay\(\{id:FLOW_ID,host:"slot-s31",/.test(s)) && /\.flow-svg \.flow-opened\{/.test(c) && /\.flow-svg \.flow-landed\{/.test(c) && /\.legend i\.flow-key\{/.test(c),
+      "the board draws no figure of its issues filed and landed (flowModel(), flowFigure(), its host and its CSS)"); })(scripts(h)) },
+  /* slot s85 end */
+  /* slot s86 begin */
+  /* slot s86 end */
+  /* slot s87 begin */
+  /* slot s87 end */
+  /* slot s88 begin */
+  /* slot s88 end */
+  /* slot s89 begin */
+  /* slot s89 end */
+  /* slot s90 begin */
+  /* slot s90 end */
+  /* slot s91 begin */
+  /* slot s91 end */
+  /* slot s92 begin */
+  /* slot s92 end */
+  /* slot s93 begin */
+  /* slot s93 end */
+  /* slot s94 begin */
+  /* slot s94 end */
+  /* slot s95 begin */
+  /* slot s95 end */
+  /* slot s96 begin */
+  /* slot s96 end */
+  /* slot s97 begin */
+  /* slot s97 end */
+  /* slot s98 begin */
+  /* slot s98 end */
+  /* slot s99 begin */
+  /* the as-built statements by their state on an issue board's As built → Final state (the display build's wave A): one ShareBar of the states,
+     the figure in words, a Button per part, each part the board's one selection. No hook: its host is its own (slot-s12), so a board drawn
+     before it passes by drawnBefore (no displays block) or by slotEmpty (its script slot standing empty on the board), until its next re-render */
+  { id: "statements-sharebar", name: "the as-built statements by their state on As built → Final state: one ShareBar of as planned, amended and deviated, the figure in words (\"23 of 64 not as planned\"), a Button per part, each part opening its statements in the inspector as the board's one selection; nothing while no statement is recorded", since: PRP_SINCE.A, types: ["plan-board"],
+    notFor: { system: "no As built Tab: a state board shows the code at a commit", supersystem: "no As built Tab: a state board shows the code at a commit", "work-board": "one row per run: each run's statements are on its own board" },
+    test: h => drawnBefore(h, null) || slotEmpty(h, "s23") || (s => { const c = css(h); return need(/addDisplay\(\{id:ID,host:"slot-s12",draw,/.test(s) && /const ID="statements-strip", PRE="stmt-state:"/.test(s) && /STMT_STATES\.includes\(o\.s\.state\)/.test(s) && /class="sharebar-part" data-sel-key=/.test(s) && /selectKey\(p\.getAttribute\("data-sel-key"\),ID\)/.test(s) && /<div class="legend sharebar-key">/.test(s) && /\.stmt-sharebar \.seg-bar\{/.test(c) && /\.stmt-sharebar \.sharebar-part\.sel\{/.test(c) && /\.stmt-sharebar \.legend i\.sharebar-chosen\{/.test(c),
+      "Final state draws no ShareBar of the as-built statements by their state (its display on slot-s12, its parts as Buttons choosing the board's selection, its Legend line, its CSS)"); })(scripts(h)) },
+  /* slot s99 end */
 ];
 /* The layout detectors, run in the browser pass (check-board.js's probe), named here so the report and the rules list them. */
 const LAYOUT = [

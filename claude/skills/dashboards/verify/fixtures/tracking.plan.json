@@ -287,7 +287,10 @@
         "n": 1,
         "slug": "build-logic",
         "issue": 61,
-        "landing": { "pr": 89, "merge": "8122af7aa" },
+        "landing": {
+          "pr": 89,
+          "merge": "8122af7aa"
+        },
         "blockedBy": [],
         "versions": "none: published POMs and metadata identical",
         "branch": "feat/issue-61-build-logic",
@@ -327,6 +330,35 @@
           },
           "rowNames": {
             "convention-plugin": "The convention plugin"
+          }
+        },
+        "dates": {
+          "created": "2026-10-17",
+          "landed": "2026-10-22"
+        },
+        "dump": {
+          "merge": "8122af7",
+          "dumps": 3,
+          "changed": false,
+          "lines": [
+            1210,
+            1210
+          ],
+          "classes": [
+            96,
+            96
+          ],
+          "members": [
+            540,
+            540
+          ],
+          "added": {
+            "classes": 0,
+            "members": 0
+          },
+          "removed": {
+            "classes": 0,
+            "members": 0
           }
         }
       },
@@ -640,6 +672,10 @@
           "rowNames": {
             "toolchain": "The Java toolchain"
           }
+        },
+        "dates": {
+          "created": "2026-10-17",
+          "landed": null
         }
       },
       "gap": {
@@ -743,7 +779,11 @@
         "versions": "webtools-http 1.0.0 (new, unreleased)",
         "branch": null,
         "folder": null,
-        "board": null
+        "board": null,
+        "dates": {
+          "created": "2026-10-18",
+          "landed": null
+        }
       },
       "gap": {
         "kind": "missing",
@@ -894,7 +934,11 @@
         "versions": "none",
         "branch": null,
         "folder": null,
-        "board": null
+        "board": null,
+        "dates": {
+          "created": "2026-10-18",
+          "landed": null
+        }
       },
       "gap": {
         "kind": "missing",
@@ -978,7 +1022,11 @@
         "versions": "none",
         "branch": null,
         "folder": null,
-        "board": null
+        "board": null,
+        "dates": {
+          "created": "2026-10-18",
+          "landed": null
+        }
       },
       "gap": {
         "kind": "risk",
@@ -1056,7 +1104,11 @@
         "versions": "none",
         "branch": null,
         "folder": null,
-        "board": null
+        "board": null,
+        "dates": {
+          "created": "2026-10-18",
+          "landed": null
+        }
       },
       "gap": {
         "kind": "missing",
@@ -1139,7 +1191,11 @@
         "versions": "none",
         "branch": null,
         "folder": null,
-        "board": null
+        "board": null,
+        "dates": {
+          "created": "2026-10-18",
+          "landed": null
+        }
       },
       "gap": {
         "kind": "missing",
@@ -1217,7 +1273,11 @@
         "versions": "none",
         "branch": null,
         "folder": null,
-        "board": null
+        "board": null,
+        "dates": {
+          "created": "2026-10-18",
+          "landed": null
+        }
       },
       "gap": {
         "kind": "missing",
@@ -1302,7 +1362,11 @@
         "versions": "none",
         "branch": null,
         "folder": null,
-        "board": null
+        "board": null,
+        "dates": {
+          "created": "2026-10-18",
+          "landed": null
+        }
       },
       "gap": {
         "kind": "missing",
@@ -1378,7 +1442,11 @@
         "versions": "webtools-feeds 1.0.0 (new, unreleased)",
         "branch": null,
         "folder": null,
-        "board": null
+        "board": null,
+        "dates": {
+          "created": "2026-10-18",
+          "landed": null
+        }
       },
       "gap": {
         "kind": "missing",
@@ -1477,7 +1545,11 @@
         "versions": "none",
         "branch": null,
         "folder": null,
-        "board": null
+        "board": null,
+        "dates": {
+          "created": "2026-10-18",
+          "landed": null
+        }
       },
       "gap": {
         "kind": "missing",
@@ -1591,7 +1663,8 @@
         "change": "added",
         "tier": "experimental",
         "summary": "Interfaces with supplied defaults, implemented only with the opt-in; each graduates to `@SupportedExtension` once BotTools' adapter has built against it.",
-        "link": "architecture.md#9-extension--stability"
+        "link": "architecture.md#9-extension--stability",
+        "extendTier": "experimental"
       },
       {
         "surface": "`HttpFailure` and its hierarchy",
@@ -1599,7 +1672,8 @@
         "change": "added",
         "tier": "experimental",
         "summary": "An open abstract hierarchy, subclass-gated; every leaf is Stable Core, and new leaves come in a feature release (keep an `else`).",
-        "link": "architecture.md#9-extension--stability"
+        "link": "architecture.md#9-extension--stability",
+        "extendTier": "closed"
       },
       {
         "surface": "`OkHttpTransport`, `CaffeineResponseCache`, `WindowedCallBudget`, `RomeFeedParser` and the value types",
