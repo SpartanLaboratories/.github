@@ -139,7 +139,8 @@
     "bgIsolation": "none"
   },
   "enabledPlugins": {
-    "savvy-progress@claude-kit": true
+    "savvy-progress@claude-kit": true,
+    "typesafe@typesafe-ai": true
   },
   "extraKnownMarketplaces": {
     "claude-kit": {
