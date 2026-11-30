@@ -19,9 +19,10 @@
 // store changed in the last 10 minutes. Only the stores of the session named,
 // or with --all-ready of the sessions ready, are walked. Then it removes, in
 // this order, each store that exists: its temp folders (scratchpad, task
-// outputs, pasted images, a spent commit message, msg.txt, and a verification
-// run's log, verify-full.log), ~/.claude/file-history/<id>/,
-// ~/.claude/session-env/<id>/, the session's folder and, last, its transcript.
+// outputs, pasted images, a spent commit message, msg.txt, a verification
+// run's log, verify-full.log, and an empty started/),
+// ~/.claude/file-history/<id>/, ~/.claude/session-env/<id>/, the session's
+// folder and, last, its transcript.
 // --all-ready runs the same checks for each session it takes, one at a time,
 // and goes on past a refusal.
 //
@@ -44,10 +45,13 @@ const SC = require('./scratch-copy');
 function say(o) { console.log(JSON.stringify(o)); }
 
 // What a session's temp folder may hold: its scratchpad, its task outputs and
-// its pasted images; and, loose beside them, a file of a known kind: a spent
-// commit message (msg.txt) or a verification run's log (verify-full.log).
+// its pasted images; loose beside them, a file of a known kind: a spent
+// commit message (msg.txt) or a verification run's log (verify-full.log); and
+// a folder named started, only while it holds nothing. A started that is a
+// file or a link, or a folder holding anything, is more.
 const TEMP_STORES = ['scratchpad', 'tasks', 'images'];
 const TEMP_LOOSE = ['msg.txt', 'verify-full.log'];
+const TEMP_EMPTY = ['started'];
 
 // The class checks: why the row may not be deleted, or null.
 function classRefusal(P, row, id) {
@@ -90,8 +94,9 @@ function planFor(P, c, id) {
     if (path.dirname(parent) !== P.temp) return { refused: `${s.path} is not <temp>/<folder>/<id>` };
     const bad = L.safeTarget(parent, id, '', s.path); if (bad) return { refused: `${s.path}: ${bad}` };
     const inside = fs.readdirSync(s.path).filter(n => !TEMP_STORES.includes(n)
-      && !(TEMP_LOOSE.includes(n) && fs.lstatSync(path.join(s.path, n)).isFile()));
-    if (inside.length) return { refused: `${s.path} holds more than scratchpad/, tasks/, images/ and a loose ${TEMP_LOOSE.join(' or ')}: ${inside.join(', ')}` };
+      && !(TEMP_LOOSE.includes(n) && fs.lstatSync(path.join(s.path, n)).isFile())
+      && !(TEMP_EMPTY.includes(n) && fs.lstatSync(path.join(s.path, n)).isDirectory() && !fs.readdirSync(path.join(s.path, n)).length));
+    if (inside.length) return { refused: `${s.path} holds more than scratchpad/, tasks/, images/, a loose ${TEMP_LOOSE.join(' or ')} and an empty ${TEMP_EMPTY.join('/ or ')}/: ${inside.join(', ')}` };
     plan.push(s);
   }
   for (const name of ['file-history', 'session-env', 'folder', 'transcript']) {
