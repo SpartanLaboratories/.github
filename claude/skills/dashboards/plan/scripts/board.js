@@ -371,6 +371,9 @@ const rows = [...rowNums].map(n => {
   /* the display build's row fields (verify/slots.json) */
   try {
   /* slot s100 begin */
+  /* the row's run record (verify/fixtures/prp-contracts/board.rows.run.json; runrecord.js runOf()), from the row's own board: null for a
+     tracking issue's row (its implementation is its units' runs, each a row of its own) and for a row with no board here */
+  row.run = b && b.plan.kind !== "tracking" ? require("./runrecord.js").runOf(b.plan) : null;
   /* slot s100 end */
   } catch (e) { process.stderr.write(`board.js: a row field of the board's displays failed for #${n}: ${e.message}\n`); }
   return row;

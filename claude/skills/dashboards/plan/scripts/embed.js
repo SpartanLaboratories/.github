@@ -108,10 +108,40 @@ function embedOne(dir, opts) {
   } catch (e) { slotErrors.push(e.message); }
   try {
   /* slot s104 begin */
+  /* The units' dates (a tracking board's rows[].unit.dates { created, landed }, drawn as its units' cumulative flow): each unit's row of the
+     repository work board in this tree (docs/plans/board.json), its created and, once it has landed, its landed.date, each as a calendar day,
+     copied at every embed of an open tracking board. A date the work board does not record keeps the one already mirrored (a work board written
+     without the tracker records no filing date, and a date once recorded does not change); nothing is written while the tree holds no work
+     board; a closed tracking board is kept as it closed. */
+  if (t.id === "plan" && data && data.kind === "tracking" && !require("./levels.js").boardClosed(data)) {
+    const root = treeRoot(path.resolve(src)), wbf = root ? path.join(root, "docs", "plans", "board.json") : null;
+    if (wbf && fs.existsSync(wbf)) {
+      const wb = JSON.parse(fs.readFileSync(wbf, "utf8")), byIssue = new Map(((wb && wb.rows) || []).filter(w => w && Number.isInteger(w.issue)).map(w => [w.issue, w]));
+      const dayOf = v => { const m = /^(\d{4}-\d{2}-\d{2})/.exec(String(v == null ? "" : v).trim()); return m && !isNaN(Date.parse(m[1] + "T00:00:00Z")) ? m[1] : null; };
+      (data.rows || []).filter(r => r && r.unit && Number.isInteger(r.unit.issue)).forEach(r => {
+        const w = byIssue.get(r.unit.issue); if (!w) return;
+        const had = r.unit.dates && typeof r.unit.dates === "object" && !Array.isArray(r.unit.dates) ? r.unit.dates : {};
+        const want = { created: dayOf(w.created) || dayOf(had.created), landed: (w.status === "landed" && w.landed ? dayOf(w.landed.date) : null) || dayOf(had.landed) };
+        if (!want.created && !want.landed) return;
+        if (Object.keys(had).sort().join() === "created,landed" && had.created === want.created && had.landed === want.landed) return;
+        r.unit.dates = want;
+        linked.push(`#${r.unit.issue}: dates mirrored from the repository work board (filed ${want.created || "not recorded"}, landed ${want.landed || "not recorded"})`);
+      });
+    }
+  }
   /* slot s104 end */
   } catch (e) { slotErrors.push(e.message); }
   try {
   /* slot s105 begin */
+  /* each unit's run record on an open tracking board (verify/fixtures/prp-contracts/unit.run.json; runrecord.js mirrorUnitRecords()):
+     unit.run, mirrored from the unit's own board in this tree at every embed, landed units included, as unit.tests is; for a unit that is
+     itself a tracking board, unit.runs, its units' runs two levels down, each read from that unit's own board (a closed one read as it
+     closed, never written); cleared where no board is in the tree. A closed tracking board keeps what it closed with: nothing is backfilled.
+     A view copy reads the units' boards as resolveBoard() does (its view links on). */
+  if (t.id === "plan") {
+    setViewLinks(src !== dir, src !== dir ? require("./lib.js").viewParts(dir).root : null);
+    try { linked.push(...require("./runrecord.js").mirrorUnitRecords(data, src)); } finally { setViewLinks(false); }
+  }
   /* slot s105 end */
   } catch (e) { slotErrors.push(e.message); }
   if (linked.length) { const eol = /\r\n/.test(json) ? "\r\n" : "\n"; json = (JSON.stringify(data, null, 2) + "\n").replace(/\n/g, eol); atomicWrite(t.json, json); }

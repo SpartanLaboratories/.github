@@ -29,7 +29,7 @@ const drawnBefore = (h, hookName) => !/\/\* displays:begin\b/.test(h) || (!!hook
 /* a display that draws through no hook (its own Tab or host) asks slotEmpty(h, "<its script slot>") as well: a board whose slot stands empty, or that
    carries no such slot, is drawn before it */
 const slotEmpty = (h, id) => { const m = new RegExp(`/\\* slot ${id} begin \\*/([\\s\\S]*?)/\\* slot ${id} end \\*/`).exec(String(h)); return !m || !/\S/.test(m[1]); };
-const PRP_SINCE = { A: 63, S: 64, B: "wave-B" };
+const PRP_SINCE = { A: 63, S: 64, B: 65 };
 const FEATURES = [
   { id: "theme-prepaint", name: "the theme switch's choice applied before the first paint (a script in the head)", since: 17, types: ALL,
     test: h => need(/localStorage\.getItem\("dashboards-theme"\)/.test(head(h)), "no script in <head> reads localStorage \"dashboards-theme\"") },
@@ -566,20 +566,75 @@ const FEATURES = [
         `no change since the previous stamp in its slot (addHook figure-tile and figure-legend: stampsTo(), line(), and their CSS on ${host})`); } },
   /* slot s90 end */
   /* slot s91 begin */
+  /* the display build, wave B: each Row against the implementation stages (the issue board template's slots s06 and s18), drawn through no
+     hook: a board whose slot s18 stands empty was drawn before it */
+  { id: "rows-by-stage", name: "each Row against the implementation stages (As built's fourth sub-Tab, or under the Timeline Tile): each Cell the stage list's mark, the column at work in its FullPulse, the Row's as-built Pill and its count of stages at its end, a Row to be built that no stage names saying \"no stage\", one selection with the inspector, the table one Tab stop, one line per Row under 640 px", since: PRP_SINCE.B, types: ["plan-board"],
+    notFor: { system: "no run: a state board shows the code at a commit", supersystem: "no run: a state board shows the code at a commit", "work-board": "one Row per run: each run's stages are on its own board" },
+    test: h => drawnBefore(h, null) || slotEmpty(h, "s18") || (s => { const c = css(h); return need(/const ID="rows-by-stage", HOST="slot-s18";/.test(s) && /addDisplay\(\{id:ID,host:HOST,has:\(\)=>!TRACKING,draw,inspect:inspectKey,/.test(s) && /const markOf=x=>\{ const k=stgState\(x\);/.test(s) && /selectKey\(\[cellKey\(row,st\),rowKey\(row\),stageKey\(st\)\],ID\)/.test(s) && /<span class="stage-none-label">no stage<\/span>/.test(s) && /\.rows-by-stage-frame td\.stage-cell\{/.test(c) && /@media \(max-width:640px\)\{\.rows-by-stage-frame\{display:none\}\.rows-by-stage-list\{display:block\}\}/.test(c),
+      "the Rows are not drawn against the implementation stages, or are drawn without their marks, their \"no stage\", the one selection or the phone list (slot s18's display rows-by-stage, slot s06's .rows-by-stage-frame)"); })(scripts(h)) },
   /* slot s91 end */
   /* slot s92 begin */
+  /* the change's lines by folder on an issue board (the display build's wave B): As built's fourth sub-Tab, from asBuilt.footprint, which the landing
+     records from git. No hook: its host is its own (slot-s19), so a board drawn before it passes by drawnBefore (no displays block) or by its slot
+     standing empty on the board, until its next re-render */
+  { id: "change-folders", name: "an issue board's change drawn by folder, from asBuilt.footprint (the landing's git numstat at the merge): a partition of folders sized by lines changed, four levels deep, in the systems' slots, muted or neutral, the kinds as Chips (generated boards left out at first), the breadcrumb, the largest files, the Rows whose files it reaches", since: PRP_SINCE.B, types: ["plan-board"],
+    notFor: { system: "a state board shows the code at a commit, not a change to it", supersystem: "a state board shows the code at a commit, not a change to it", "work-board": "a work board shows runs; each issue board carries its own change" },
+    test: h => drawnBefore(h, null) || slotEmpty(h, "s19") || (s => { const c = css(h); return need(/addDisplay\(\{id:FP_ID,host:FP_HOST,/.test(s) && /FP_HOST="slot-s19"/.test(s) && /function fpSvg\(M,w,sel\)\{/.test(s) && /asBuilt\.footprint|A\.footprint/.test(s) && /data-fp-kind=/.test(s) && /\.fold-svg \.fold-cell\.lit rect\.fill\{/.test(c) && /\.kind-chip\[aria-pressed="true"\]\{/.test(c),
+      "the issue board draws no change by folder (its display on slot-s19, fpSvg(), its kind Chips, asBuilt.footprint, its CSS)"); })(scripts(h)) },
   /* slot s92 end */
   /* slot s93 begin */
+  /* the display build, wave B: the Rows against the test sets, the first sub-Tab of Tests (plan/RULES.md §2, "The Tests Tab"). It draws through no
+     hook: a board drawn before it (no displays block, or its script slot empty) passes until its next re-render; a landed board is kept as it landed. */
+  { id: "tests-rows-sets", name: "the Tests Tab's first sub-Tab: the Rows (a tracking board's units) against the test sets of their linked classes, each Cell its classes and tests in the Pill of the worst latest result, a Row no class names reading \"none linked\" in words, the classes linked to no Row counted in a Disclosure", since: PRP_SINCE.B, types: ["plan-board"],
+    notFor: { system: "no Tests Tab: a state board shows the code at a commit, not one change's tests", supersystem: "no Tests Tab: a state board shows the code at a commit, not one change's tests", "work-board": "one row per run: each run's tests are on its own board" },
+    test: h => drawnBefore(h, null) || slotEmpty(h, "s20") || (s => need(s.includes('const RS_ID="rows-test-sets", RS_NONE="none linked"') && s.includes('addDisplay({id:RS_ID,host:"slot-s20",') && s.includes("function rsInspect(key){") && /\.rs-cell\{/.test(css(h)) && /\.rs-cell\.sel\{/.test(css(h)),
+      "the Tests Tab has no sub-Tab of the Rows against the test sets (RS_ID, RS_NONE \"none linked\", its addDisplay() in slot s20 and rsInspect(); .rs-cell)"))(scripts(h)) },
   /* slot s93 end */
   /* slot s94 begin */
+  /* the landed runs side by side (the display build's wave B): on the repository work board a Tab of its own (host slot-s36), on a tracking board
+     its Tab of its units' runs (host slot-s21), from the runs' records (board.json rows[].run; rows[].unit.run and rows[].unit.runs). No hook: a
+     board drawn before it passes by drawnBefore (no displays block) or by its script slot standing empty, until its next re-render */
+  { id: "run-rows", name: "the landed runs side by side, a Row each in the order they landed, grouped by the issue each is part of: its Rows, landing day, Timeline, As built ShareBar and Quality Reviews SlotBar, a Switch between shares and hours on one scale", since: PRP_SINCE.B, types: ["plan-board", "work-board"],
+    notFor: { system: "a state board shows the code at a commit: no run lands on it", supersystem: "a state board shows the code at a commit: no run lands on it" },
+    test: (h, k) => { const slot = k === "work-board" ? "s36" : "s21"; return drawnBefore(h, null) || slotEmpty(h, slot) || (s => { const c = css(h); return need(/function rrModel\(entries\)\{/.test(s) && /function rrTimeline\(run,scaleMs\)\{/.test(s) && /function rrSlots\(run,slots,o\)\{/.test(s) && new RegExp(`addDisplay\\(\\{id:RR_ID,host:"slot-${slot}",`).test(s) && (k === "work-board" ? /r\.run/.test(s) : /u\.runs/.test(s) && /u\.run\b/.test(s)) && /no step times recorded/.test(s) && /data-rr-scale/.test(s) && /table\.runrows\{/.test(c) && /@media \(max-width:879\.98px\)\{\s*table\.runrows,/.test(c),
+      `the board draws no landed runs side by side (rrModel(), rrTimeline(), rrSlots(), its host slot-${slot}, its CSS with the Card under 880 px)`); })(scripts(h)); } },
   /* slot s94 end */
   /* slot s95 begin */
+  /* the runs on one clock (the display build's wave B): the repository work board and the org work board on their Tab of the record (the org
+     work board's grouped by repository), a tracking board on its Tab of its units' runs. No hook: its host is its own (slot-s37, slot-s49,
+     slot-s22), so a board drawn before it passes by drawnBefore (no displays block) or by its slot standing empty on it, until its next
+     re-render */
+  { id: "run-clock", name: "the runs on one clock: a bar per run, each visit to a step a segment in its kind of work's colour, the hours no run was active cut from the clock for every bar alike (the cut drawn without its hours), the windows of the whole record, its last 14 days and the most runs at once where two ever overlapped, a run with no step times its landing day as a hollow mark (the repository and org work boards on their Tab of the record, the org work board's grouped by repository; a tracking board on its Tab of its units' runs)", since: PRP_SINCE.B, types: ["plan-board", "work-board", ORG],
+    notFor: { system: "a state board shows the code at a commit: no run is on it", supersystem: "a state board shows the code at a commit: no run is on it" },
+    test: (h, k) => drawnBefore(h, null) || slotEmpty(h, k === ORG ? "s49" : k === "work-board" ? "s37" : "s22") || (s => { const c = css(h); return need(/function lanesAxis\(spans,from,to,o\)\{/.test(s) && /function lanesPeak\(runs\)\{/.test(s) && /function lanesFigure\(M,o\)\{/.test(s) && new RegExp(`host:"slot-${k === ORG ? "s49" : k === "work-board" ? "s37" : "s22"}",`).test(s) && (k === "plan-board" ? /u\.runs/.test(s) && /u\.run&&/.test(s) : /run:r\.run,/.test(s)) && /\.lanes-seg\{/.test(c) && /\.lanes-break\{/.test(c) && /\.lanes-figure\{--wk-planning-a:/.test(c),
+      "the board draws no runs on one clock (lanesAxis(), lanesPeak(), lanesFigure(), its host, the runs' records it reads, its CSS)"); })(scripts(h)) },
   /* slot s95 end */
   /* slot s96 begin */
+  /* the runs landed per repository by ISO week, on the org work board's Tab of the runs' lanes (plan/template/org-board.html, slots s43 and s50): it draws
+     through no hook, so a board drawn before it, or one whose slot s50 stands empty, passes until its next generation */
+  { id: "landings-by-week", name: "the runs landed per repository by ISO week, on the Tab of the runs' lanes: the count in every Cell on the neutral ramp, a total column, a Cell choosing its runs (issueKey) through the board's one selection, a landing with no recorded date counted and said, never placed in a week", since: PRP_SINCE.B, types: [ORG],
+    notFor: { system: "a state board shows the code at a commit, not runs landing", supersystem: "a state board shows the code at a commit, not runs landing", "plan-board": "an issue board is one run; a tracking board's units land a run or two a week, which its chain and its flow say better", "work-board": "a repository lands a run or two a week: its cumulative flow on Runs says more" },
+    test: h => drawnBefore(h, null) || slotEmpty(h, "s50") || (() => { const s = scripts(h), c = css(h);
+      return need(s.includes('const ID="landings-week"') && /addDisplay\(\{id:ID,host:"slot-s50",/.test(s) && /stOf\(x\)==="landed"/.test(s) && /issueKey\(k,x\.issue\)/.test(s) && /selectKey\(\[ck,\.\.\.c\.zs\.map\(z=>z\.key\)\],ID\)/.test(s) && /with no recorded date, counted and placed in no week/.test(s) && /\.week-cell\{[^}]*background:color-mix\(in srgb,var\(--ink\) var\(--wp,50%\),var\(--surface\)\)/.test(c),
+        "the Tab of the runs' lanes draws no runs landed per repository by week (the display \"landings-week\" in slot s50: its Cells on the neutral ramp, .week-cell, a Cell choosing its runs, the landings with no date said)"); })() },
   /* slot s96 end */
   /* slot s97 begin */
+  /* c4-reach, wave B: the work boards' Tab of the open issues something waits on, ranked by how many wait on each, each opening what waits on it by
+     its longest chain of waits; on the org work board across repositories (plan/RULES.md §5, §10). Code only: it draws through no hook, so a board drawn
+     before the displays block (drawnBefore(h, null)), or on a template from before wave B, whose slot s35 (the repository work board) or s48 (the
+     org work board) stands empty (slotEmpty()), passes until its next regeneration (plan §5). */
+  { id: "waits-ranked-tab", name: "a Tab of the open issues something waits on, ranked by how many issues wait on each, directly or through others, each opening what waits on it on the half circles of its longest chain of waits (on the org work board across repositories)", since: PRP_SINCE.B, types: ["work-board", ORG],
+    notFor: { system: "a state board shows no issue's waits: it shows the code at a commit", supersystem: "a state board shows no issue's waits: it shows the code at a commit", "plan-board": "a tracking board shows what waits on a unit in Landing Order's inspector (waits-landing-order); an issue board's \"blocks · enables\" already lists what it holds up" },
+    test: (h, k) => drawnBefore(h, null) || slotEmpty(h, k === ORG ? "s48" : "s35") || need(/function waitsKit\(\)\{/.test(scripts(h)) && /addDisplay\(\{id:ID,host:"slot-s(35|48)",has:/.test(scripts(h)) && /class="wait-rank-button" data-centre=/.test(scripts(h)) && /\.wait-rank button\{/.test(css(h)) && /\.wait-chip\.st-landed circle\{/.test(css(h)), "the board has no Tab of the open issues ranked by what waits on each (waitsKit(), its display in the T-4 host, .wait-rank)") },
   /* slot s97 end */
   /* slot s98 begin */
+  /* the cumulative flow of a tracking board's units (the display build's wave B): on its Tab of its units' runs, from the units' dates embed.js
+     mirrors from the repository work board (rows[].unit.dates). No hook: its host is its own (slot-s17), so a board drawn before it passes by
+     drawnBefore (no displays block) or by its slot standing empty on the board (drawn on wave A's template), until its next re-render */
+  { id: "flow-units", name: "a tracking board's units filed and landed over time, on its Tab of its units' runs, from each unit's dates mirrored from the repository work board (rows[].unit.dates): the two step lines, the band, a point per day a Button, every point in a Disclosure", since: PRP_SINCE.B, types: ["plan-board"],
+    notFor: { system: "a state board shows the code at a commit: no unit is filed or landed on it", supersystem: "a state board shows the code at a commit: no unit is filed or landed on it", "work-board": "a work board draws its issues' flow, a feature of its own (flow-work)" },
+    test: h => drawnBefore(h, null) || new RegExp("/\\* slot s17 b" + "egin \\*/\\s*/\\* slot s17 e" + "nd \\*/").test(h) || (s => { const c = css(h); return need(/function flowModel\(items,boardDate,start\)\{/.test(s) && /function flowFigure\(M,o\)\{/.test(s) && /addDisplay\(\{id:FLOW_ID,host:"slot-s17",/.test(s) && /r\.unit\.dates/.test(s) && /data-flow-keys=/.test(s) && /\.flow-svg \.flow-landed\{/.test(c) && /\.legend i\.flow-key\{/.test(c),
+      "the tracking board draws no figure of its units filed and landed (flowModel(), its host slot-s17, rows[].unit.dates, its CSS)"); })(scripts(h)) },
   /* slot s98 end */
   /* slot s99 begin */
   /* the as-built statements by their state on an issue board's As built → Final state (the display build's wave A): one ShareBar of the states,

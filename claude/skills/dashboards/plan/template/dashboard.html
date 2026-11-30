@@ -1155,16 +1155,307 @@ span.wait-chip.st-closed{border-color:var(--muted)}
 @media (prefers-reduced-motion:no-preference){.chainsvg .unit-card{transition:opacity .15s}}
 /* slot s04 end */
 /* slot s05 begin */
+/* The cumulative flow of the issues on the board (the same rules in the three work-board templates): neutral inks only, the two lines told apart
+   by weight (filed thin, landed thick), the band between them a faint ink wash; the chosen day's point outlined in ink; no line broken into dashes
+   (nothing on it is planned), no status colour, no accent */
+.flow-figure{margin:6px 0 14px;min-width:0}
+.flow-figure .lede{margin:0 0 6px}
+.flow-frame{overflow-x:auto;max-width:100%;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+.flow-svg{display:block}
+.flow-svg text{font:11px var(--sans);fill:var(--ink-2)}
+.flow-svg .flow-grid{stroke:var(--hair);stroke-width:1}
+.flow-svg .flow-axis{stroke:var(--line);stroke-width:1}
+.flow-svg .flow-date{font:600 10.5px var(--sans);fill:var(--muted)}
+.flow-svg .flow-band{fill:color-mix(in srgb,var(--ink) 9%,transparent)}
+.flow-svg .flow-opened{fill:none;stroke:var(--ink-2);stroke-width:1.5}
+.flow-svg .flow-landed{fill:none;stroke:var(--ink);stroke-width:3}
+.flow-svg .flow-end{font:700 11px var(--sans);fill:var(--ink)}
+.flow-svg .flow-open{font:10.5px var(--sans);fill:var(--muted)}
+.flow-svg .flow-dot{fill:var(--surface);stroke:var(--ink);stroke-width:1.5}
+.flow-svg .flow-dot.filed{stroke:var(--ink-2)}
+.flow-svg .flow-hit{fill:transparent}
+.flow-svg .flow-point{cursor:pointer}
+.flow-svg .flow-point:focus{outline:none}
+.flow-svg .flow-point:focus-visible .flow-hit{stroke:var(--focus);stroke-width:2}
+.flow-svg .flow-point.sel .flow-hit{fill:color-mix(in srgb,var(--ink) 10%,transparent)}
+.flow-svg .flow-point.sel .flow-dot{stroke:var(--ink);stroke-width:3}
+.legend i.flow-key{width:20px;height:0;border:0;border-radius:0;background:none;box-shadow:none}
+.legend i.flow-key.opened{border-top:1.5px solid var(--ink-2)}
+.legend i.flow-key.landed{border-top:3px solid var(--ink)}
+.legend i.flow-key.band{width:18px;height:10px;background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.legend i.flow-key.point{width:9px;height:9px;border:1.5px solid var(--ink);border-radius:50%;background:var(--surface)}
+.flow-list{margin-top:8px;font-size:12.5px;color:var(--ink-2)}
+.flow-list>summary{cursor:pointer;font-weight:600}
+.flow-list table{width:100%;border-collapse:collapse;margin-top:4px}
+.flow-list td{padding:3px 6px;border-top:1px solid var(--hair);vertical-align:top;overflow-wrap:anywhere;min-width:0}
+.flow-list td.flow-n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.flow-list button{appearance:none;border:1px solid var(--line);border-radius:3px;background:var(--surface);color:var(--ink);font:600 11.5px var(--mono);padding:1px 6px;cursor:pointer;white-space:nowrap}
+.flow-list button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.flow-list button.sel{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.flow-issues{margin:0;padding-left:16px}
+.flow-small{margin:10px 0 0;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+.flow-small .flow-frame{border-color:var(--hair)}
+@media (prefers-reduced-motion:no-preference){.flow-svg .flow-hit{transition:fill .15s}}
 /* slot s05 end */
 /* slot s06 begin */
+/* Each Row against the implementation stages (the script's slot s18): Rows down by group, the stages across in their order, each Cell the
+   stage list's own mark in a square Box (its Pill's colours: ink a finished work stage, green or red a check's result, accent the stage at
+   work, dashed to come), the column of the stage at work in its FullPulse (the Ring alone while the run waits on you); at the Row's end its
+   as-built Pill and its count of stages. The chosen Cell is ringed in ink, its Row and its stage tinted. Under 640 px one line per Row,
+   its stages as numbered Chips. */
+.rows-by-stage .lede{margin-bottom:8px}
+.rows-by-stage-facts{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 8px;font:13px var(--display);color:var(--ink-2)}
+.rows-by-stage-facts b{color:var(--ink)}
+.rows-by-stage-none{font-size:13.5px;color:var(--muted);margin:0 0 10px;padding:6px 10px;border:1px solid var(--line);border-radius:0}
+.rows-by-stage-none.pend{border-style:dashed}
+.rows-by-stage-frame{overflow-x:auto;max-width:100%;border-top:2px solid var(--rule);border-bottom:1px solid var(--line)}
+.rows-by-stage-frame table{border-collapse:collapse;font-size:13.5px;min-width:100%}
+.rows-by-stage-frame th,.rows-by-stage-frame td{border-bottom:1px solid var(--hair);padding:0}
+.rows-by-stage-frame thead th{font:600 12.5px/1.15 var(--display);letter-spacing:.03em;vertical-align:bottom;padding:6px 2px 5px;text-align:center;border-bottom:1.5px solid var(--rule)}
+.rows-by-stage-frame thead th.row-head,.rows-by-stage-frame thead th.row-end-head{text-align:left;padding-left:8px}
+.rows-by-stage-frame col.sel{background:color-mix(in srgb,var(--ink) 7%,var(--surface))}
+.rows-by-stage-frame th.stage-head{cursor:pointer;min-width:38px}
+.rows-by-stage-frame th.stage-head .stage-no{display:block;font:700 14px/1.1 var(--display);color:var(--ink)}
+.rows-by-stage-frame th.stage-head .stage-kind{display:block;font:500 11px/1.2 var(--display);color:var(--ink-2)}
+.rows-by-stage-frame th.stage-head.sel{background:color-mix(in srgb,var(--ink) 7%,var(--surface));box-shadow:inset 0 -3px 0 var(--ink)}
+.rows-by-stage-frame th.row-label{position:sticky;left:0;z-index:1;background:var(--surface);text-align:left;font-weight:400;padding:5px 10px 5px 8px;min-width:12em;max-width:22em;cursor:pointer}
+.rows-by-stage-frame th.row-label .row-name{min-width:0;overflow-wrap:anywhere}
+.rows-by-stage-frame tr.rows-by-stage-group th{font:700 12px/1 var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);text-align:left;padding:12px 8px 4px;background:var(--surface)}
+.rows-by-stage-frame tr.rows-by-stage-group th small{font-weight:500;letter-spacing:.02em;text-transform:none;color:var(--muted);margin-left:6px}
+.rows-by-stage-frame td.stage-cell{text-align:center;vertical-align:middle;height:32px;min-width:38px;cursor:pointer}
+.rows-by-stage-frame td.row-end{padding:4px 10px;white-space:nowrap;text-align:left}
+.rows-by-stage-frame td.row-end .verdict-pill{font-size:11.5px}
+.rows-by-stage-frame tr.sel>th,.rows-by-stage-frame tr.sel>td{background-color:color-mix(in srgb,var(--ink) 7%,var(--surface))}
+.rows-by-stage-frame tr.sel>th.row-label{box-shadow:inset 3px 0 0 var(--ink)}
+.rows-by-stage-frame td.stage-cell.sel{outline:2.5px solid var(--ink);outline-offset:-3px}
+.rows-by-stage-frame [data-c]:focus{outline:none}
+.rows-by-stage-frame [data-c]:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.cell-box{--sc:var(--muted);display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:2px;border:1.5px solid color-mix(in srgb,var(--sc) 60%,transparent);background:color-mix(in srgb,var(--sc) 16%,var(--surface));color:var(--ink);font:700 13px/1 var(--sans);vertical-align:middle;flex:none}
+.cell-box.ink{--sc:var(--ink-2);background:var(--surface);border-color:var(--ink-2)}
+.cell-box.good{--sc:var(--good)}.cell-box.critical{--sc:var(--critical)}.cell-box.accent{--sc:var(--accent);color:var(--accent)}
+.cell-box.neutral{background:var(--surface);border-color:var(--muted);color:var(--muted)}
+.cell-box.dashed{border-style:dashed}
+.cell-box.blank{background:var(--surface);border-color:var(--hair)}
+.stage-none-label,.row-left-label{display:inline-block;font:600 12px/1.2 var(--display);letter-spacing:.03em;white-space:nowrap}
+.stage-none-label{color:var(--ink);border:1px solid var(--ink-2);padding:2px 5px;border-radius:2px}
+.row-left-label{color:var(--muted)}
+.rows-by-stage-list{display:none;list-style:none;margin:0;padding:0;border-top:2px solid var(--rule)}
+.rows-by-stage-list>li{padding:8px 4px;border-bottom:1px solid var(--hair);min-width:0}
+.rows-by-stage-list>li.rows-by-stage-group{font:700 12px/1 var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);padding-top:12px}
+.rows-by-stage-list>li.sel{background:color-mix(in srgb,var(--ink) 7%,var(--surface));box-shadow:inset 3px 0 0 var(--ink)}
+.rows-by-stage-list .row-label-button{appearance:none;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;min-width:0}
+.rows-by-stage-list .row-label-button .row-name{min-width:0;overflow-wrap:anywhere}
+.rows-by-stage-list .stage-chips{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 0 16px}
+.stage-chip{appearance:none;display:inline-flex;align-items:center;gap:4px;font:600 12.5px/1 var(--display);padding:2px 4px 2px 5px;border:1px solid var(--line);border-radius:2px;background:var(--surface);color:var(--ink);cursor:pointer}
+.stage-chip .cell-box{width:16px;height:16px;font-size:10px}
+.stage-chip.sel{outline:2px solid var(--ink);outline-offset:0}
+.rows-by-stage-button{appearance:none;display:inline;padding:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.rows-by-stage-button:hover{border-bottom-color:var(--ink)}
+.rows-by-stage-picks{list-style:none;margin:0;padding:0}
+.rows-by-stage-picks li{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;margin:3px 0}
+.rows-by-stage-picks .cell-box{width:18px;height:18px;font-size:11px}
+@media (max-width:640px){.rows-by-stage-frame{display:none}.rows-by-stage-list{display:block}}
 /* slot s06 end */
 /* slot s07 begin */
+/* The change's lines by folder on an issue board (As built's fourth sub-Tab, asBuilt.footprint): a partition of folders, each a Cell as wide as the
+   lines changed under it; a system's slot for code, tests and ABI dumps where the system has a colour on the board (a wash of it, its slot as the
+   Cell's top edge, the text in ink so it reads in both themes), muted for several systems or none, neutral for documents, build files and boards;
+   the selection outlined in ink; nothing dashed (nothing in it is planned), no status colour */
+.fold-figure{margin:6px 0 14px;min-width:0}
+.fold-figure .lede{margin:0 0 6px}
+.fold-facts{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 8px;font-size:12.5px;color:var(--ink-2)}
+.fold-facts b{color:var(--ink);font-weight:600}
+.fold-note{margin:0 0 8px;font-size:13px;color:var(--ink-2)}
+.fold-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.kind-chip{appearance:none;font:600 12.5px/1.2 var(--sans);padding:4px 8px;border:1px solid var(--ink-2);border-radius:2px;background:var(--surface);color:var(--ink-2);cursor:pointer;max-width:100%;overflow-wrap:anywhere}
+.kind-chip small{font-weight:500;font-size:11px;margin-left:5px;color:var(--muted)}
+.kind-chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.kind-chip[aria-pressed="true"] small{color:var(--surface);opacity:.8}
+.kind-chip:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.fold-crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;margin:0 0 6px;font:600 13px/1.3 var(--sans);overflow-wrap:anywhere;min-width:0}
+.fold-crumbs .crumb-button{appearance:none;border:0;background:none;color:var(--link);font:inherit;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.fold-crumbs .crumb-button[aria-current="true"]{text-decoration:none;color:var(--ink);cursor:default}
+.fold-crumbs .crumb-button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.fold-frame{overflow-x:auto;max-width:100%;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+.fold-svg{display:block}
+.fold-svg .fold-cell{cursor:pointer}
+.fold-svg .fold-cell rect.fill{stroke:var(--surface);stroke-width:1.5}
+.fold-svg .fold-cell.lit rect.fill{fill:color-mix(in srgb,var(--c) 26%,var(--surface))}
+.fold-svg .fold-cell.lit rect.edge{fill:var(--c)}
+.fold-svg .fold-cell.muted rect.fill{fill:color-mix(in srgb,var(--muted) 24%,var(--surface))}
+.fold-svg .fold-cell.muted rect.edge{fill:var(--muted)}
+.fold-svg .fold-cell.neutral rect.fill{fill:var(--surface-2);stroke:var(--line)}
+.fold-svg .fold-cell.neutral rect.edge{fill:none}
+.fold-svg .fold-cell text{font:600 12px var(--sans);fill:var(--ink);pointer-events:none}
+.fold-svg .fold-cell text.n2{font:500 10.5px var(--sans);fill:var(--ink-2)}
+.fold-svg .fold-cell:focus{outline:none}
+.fold-svg .fold-cell:focus-visible rect.fill{stroke:var(--focus);stroke-width:3}
+.fold-svg .fold-cell.reach rect.fill{stroke:var(--ink-2);stroke-width:2}
+.fold-svg .fold-cell.sel rect.fill{stroke:var(--ink);stroke-width:3}
+.fold-list{display:none;list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.fold-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;padding:6px 2px;border-bottom:1px solid var(--hair);font-size:13px;min-width:0}
+.fold-row button{appearance:none;background:none;border:0;color:var(--ink);font:inherit;text-align:left;padding:0;cursor:pointer;overflow-wrap:anywhere;min-width:0}
+.fold-row button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.fold-row .n{font:12px var(--mono);color:var(--ink-2);white-space:nowrap}
+.fold-row .fold-bar{grid-column:1/-1;height:7px;border-radius:1px;background:var(--surface-2);border:1px solid var(--line)}
+.fold-row.lit .fold-bar{background:var(--c);border-color:var(--c)}
+.fold-row.muted .fold-bar{background:var(--muted);border-color:var(--muted)}
+.fold-row.sel,.fold-row.reach{box-shadow:inset 3px 0 0 var(--ink);background:color-mix(in srgb,var(--ink) 6%,var(--surface))}
+.fold-files{margin-top:10px;font-size:12.5px;color:var(--ink-2)}
+.fold-files>summary{cursor:pointer;font-weight:600}
+.fold-files table{width:100%;border-collapse:collapse;margin-top:4px;table-layout:fixed}
+.fold-files td{padding:3px 6px;border-top:1px solid var(--hair);vertical-align:top;overflow-wrap:anywhere;min-width:0}
+.fold-files td.n{font-family:var(--mono);text-align:right;white-space:nowrap;width:8.5em}
+.fold-files td.k{width:9em}
+.fold-files .file-button{appearance:none;border:0;background:none;padding:0;color:var(--ink);font:12px var(--mono);text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.fold-files .file-button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.fold-files tr.sel td,.fold-files tr.reach td{background:color-mix(in srgb,var(--ink) 7%,var(--surface))}
+.fold-files tr.sel .file-button{font-weight:700}
+.fold-rows{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;font-size:12.5px;color:var(--ink-2)}
+.fold-rows .row-chip{appearance:none;font:500 12.5px/1.2 var(--sans);padding:3px 8px;border:1px solid var(--line);border-radius:2px;background:var(--surface);color:var(--ink);cursor:pointer;max-width:100%;overflow-wrap:anywhere}
+.fold-rows .row-chip:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.fold-rows .row-chip.sel{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.legend i.fold-key{width:16px;height:11px;border-radius:2px}
+.legend i.fold-key.lit{border:0;border-top:3px solid var(--c);background:color-mix(in srgb,var(--c) 26%,var(--surface))}
+.legend i.fold-key.muted{border:0;border-top:3px solid var(--muted);background:color-mix(in srgb,var(--muted) 24%,var(--surface))}
+.legend i.fold-key.neutral{border:1px solid var(--line);background:var(--surface-2)}
+.legend i.fold-key.outline{border:2.5px solid var(--ink);background:var(--surface)}
+@media (max-width:640px){.fold-frame{display:none}.fold-list{display:block}}
 /* slot s07 end */
 /* slot s08 begin */
+/* The Rows against the test sets (the first sub-Tab of Tests; plan/RULES.md §2, "The Tests Tab"): the Rows down (a tracking board's units), the
+   test sets holding a linked class across, each head its set's mark on the neutral ramp; a Cell a button holding its classes' count and their tests
+   in the Pill of the worst latest result among them, so a status colour stands only for a result; a Row no class names reads "none linked" in
+   words, solid and plain (no failure, nothing pending). The table scrolls inside its own frame at phone width; the selected Cell an ink outline. */
+.rs-wrap{margin:0 0 4px}
+.tbl.rs{min-width:420px}
+.tbl.rs tbody tr{cursor:default}
+.tbl.rs th.rs-set{text-align:center;white-space:nowrap}
+.tbl.rs th.rs-set .tlk{margin-right:5px;vertical-align:-2px}
+.tbl.rs td.rs-at{text-align:center;white-space:nowrap;padding:4px 6px}
+.tbl.rs th.rs-row{font:400 13.5px/1.35 var(--display);color:var(--ink);text-transform:none;letter-spacing:0;border-top:1px solid var(--hair);border-bottom:0;overflow-wrap:anywhere;min-width:9em}
+.tbl.rs th.rs-row a{text-decoration:none;border-bottom:1px solid var(--line);color:var(--ink)}
+.tbl.rs tr.rs-group-row>th{font:700 13px var(--display);color:var(--ink-2);letter-spacing:.04em;border-top:0;border-bottom:1px solid var(--line);padding-top:12px}
+.tbl.rs td.rs-end{white-space:nowrap}
+.rs-cell{appearance:none;background:none;border:0;margin:0;padding:2px;border-radius:3px;font:inherit;color:inherit;cursor:pointer}
+.rs-cell .verdict-pill small{font:400 11px var(--display);margin-left:4px;opacity:.85}
+.rs-cell:hover .verdict-pill{border-color:var(--ink-2)}
+.rs-cell:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.rs-cell.sel{outline:2.5px solid var(--on);outline-offset:1px}
+.rs-label{font:12.5px var(--display);color:var(--muted)}
+.rs-label.none{color:var(--ink-2)}
+.rs-facts{display:flex;flex-wrap:wrap;gap:4px 18px;margin:8px 0 0;font-size:13px;color:var(--ink-2)}
+.rs-unlinked{margin:8px 0 0;font-size:13px;color:var(--ink-2)}
+.rs-unlinked summary{cursor:pointer;font-weight:600}
+.rs-unlinked ul,.inspector ul.rs-classes{list-style:none;margin:6px 0 0;padding:0}
+.rs-unlinked li,.inspector ul.rs-classes li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:3px 0;border-top:1px solid var(--hair);overflow-wrap:anywhere;min-width:0}
+.rs-unlinked a,.inspector ul.rs-classes a{text-decoration:none;border-bottom:1px solid var(--line)}
+.rs-unlinked small{color:var(--muted)}
+.legend .rs-label{font-size:12.5px}
 /* slot s08 end */
 /* slot s09 begin */
+/* the landed runs side by side (the display build, A1), on a tracking board's Tab of its units' runs: its Rows, Cells, Bars and Legend, its
+   Timelines in the kinds of work's colours this board defines (--wk-*); under 880 px each Row a Card */
+.runrows-wrap{min-width:0;margin-bottom:18px}
+.runrows-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 10px}
+.runrows-frame{overflow-x:auto;max-width:100%}
+table.runrows{width:100%;border-collapse:collapse;font-size:13px}
+table.runrows th,table.runrows td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.runrows thead th{font:600 11px var(--display);color:var(--muted);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+table.runrows tr.runrows-group th{background:var(--surface-2);font-weight:600;padding-top:9px}
+table.runrows tr.runrows-group small{font-weight:400;color:var(--ink-2)}
+table.runrows td[data-h="Timeline"]{min-width:200px;width:34%}
+table.runrows tr.runrows-row{cursor:pointer}
+table.runrows tr.runrows-row.sel{background:color-mix(in srgb,var(--ink) 7%,transparent);box-shadow:inset 3px 0 0 var(--ink)}
+.runrows-pick{appearance:none;border:0;background:none;padding:0;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.runrows-pick:hover .runrows-title{text-decoration:underline}
+.runrows-pick:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.runrows-fig{font:600 12.5px var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.runrows-none{font-style:italic;color:var(--muted)}
+.runrows-sub{font-size:12px;color:var(--ink-2);margin:3px 0 0}
+.runrows-timeline{display:flex;align-items:center;gap:8px;min-width:0}
+.runrows-track{flex:1 1 auto;min-width:60px}
+.runrows-tl{display:flex;gap:1px;height:12px;min-width:2px}
+.runrows-tl i{display:block;height:100%;min-width:1px}
+.runrows-sharebar{display:flex;gap:2px;height:8px;min-width:60px;max-width:220px}
+.runrows-sharebar i{display:block;height:100%;background:var(--ink-2)}
+.runrows-sharebar i.good,.runrows-key.good{background:var(--good)}.runrows-sharebar i.warning,.runrows-key.warning{background:var(--warning)}.runrows-sharebar i.serious,.runrows-key.serious{background:var(--serious)}.runrows-sharebar i.critical,.runrows-key.critical{background:var(--critical)}
+.runrows-sharebar i.accent,.runrows-key.accent{background:var(--accent)}.runrows-sharebar i.ink,.runrows-key.ink{background:var(--ink-2)}.runrows-sharebar i.neutral,.runrows-key.neutral{background:var(--muted)}
+.runrows-sharebar i.pln,.runrows-key.pln{background:none;border:1.5px dashed var(--muted)}
+.runrows-sharebar i.hollow,.runrows-key.hollow{background:none;border:1.5px solid var(--good)}
+.runrows-counts{font:12px var(--mono);color:var(--ink-2);margin-top:3px;white-space:nowrap}
+.runrows-slots{max-width:220px;min-width:0}
+.runrows-slotbar{display:flex;gap:2px}
+.runrows-slot{flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;border:1.5px solid var(--muted);font:600 12px var(--mono);font-style:normal;color:var(--ink)}
+.runrows-slot b{font-weight:700}
+.runrows-slot.good{border-color:var(--good)}.runrows-slot.warning{border-color:var(--warning)}.runrows-slot.serious{border-color:var(--serious)}.runrows-slot.critical{border-color:var(--critical)}.runrows-slot.accent{border-color:var(--accent)}.runrows-slot.neutral{border-color:var(--muted)}
+.runrows-slot.dashed{border-style:dashed}
+.runrows-slot.unused{border:1px solid var(--line)}
+.runrows-legend .runrows-slot{flex:none;width:20px;margin-right:4px}
+.runrows-key{display:inline-block;flex:none;width:18px;height:8px;margin-right:4px;vertical-align:middle}
+.runrows-visits{list-style:none;padding:0;margin:4px 0}
+.runrows-visits li{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;padding:2px 0}
+.runrows-passes{margin:6px 0 0;padding-left:18px}
+@media (max-width:879.98px){
+  table.runrows,table.runrows tbody,table.runrows tr,table.runrows th,table.runrows td{display:block;width:auto}
+  table.runrows thead{display:none}
+  table.runrows tr.runrows-group th{border:0;padding:12px 0 2px;background:none}
+  table.runrows tr.runrows-row{border:1px solid var(--line);background:var(--surface);margin:8px 0;padding:6px 12px}
+  table.runrows tr.runrows-row th,table.runrows tr.runrows-row td{border:0;padding:4px 0;min-width:0}
+  table.runrows tr.runrows-row td::before{content:attr(data-h);display:block;font:600 11px var(--display);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  table.runrows td[data-h="Timeline"]{min-width:0;width:auto}
+  .runrows-sharebar,.runrows-slots{max-width:none}
+}
 /* slot s09 end */
 /* slot s10 begin */
+/* The runs on one clock (the same rules in the three templates that carry them): a bar per run, a segment per visit in its kind of work's colour
+   at its step's shade (the --wk tokens, set here on the figure with the issue board's values, light and dark, for the work boards that have
+   none); no line broken into dashes (nothing here is planned), no status colour, no accent; the cut in the clock drawn on the axis only, two slanted
+   strokes in the gap of the axis line, nothing in any bar; under 640 px each bar's label above it */
+.lanes-figure{--wk-planning-a:#5596de;--wk-planning-b:#1d5cab;--wk-build-a:#1f9294;--wk-build-b:#0c5c61;--wk-checking-a:#b67ad0;--wk-checking-b:#84409f;--wk-landing-a:#2e3d99;--wk-landing-b:#1d2870;--wk-other-a:color-mix(in srgb,var(--ink) 40%,var(--surface));--wk-other-b:var(--ink);margin:6px 0 18px;min-width:0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lanes-figure{--wk-planning-a:#3a7fd0;--wk-planning-b:#80b6f0;--wk-build-a:#1a8a8c;--wk-build-b:#4cc4c2;--wk-checking-a:#a35cbd;--wk-checking-b:#d095e6;--wk-landing-a:#b8c4fa;--wk-landing-b:#d4dcfd}}
+:root[data-theme="dark"] .lanes-figure{--wk-planning-a:#3a7fd0;--wk-planning-b:#80b6f0;--wk-build-a:#1a8a8c;--wk-build-b:#4cc4c2;--wk-checking-a:#a35cbd;--wk-checking-b:#d095e6;--wk-landing-a:#b8c4fa;--wk-landing-b:#d4dcfd}
+.lanes-figure .lede{margin:0 0 6px}
+.lanes-windows{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px}
+.lanes-windows-head{font:600 11px var(--sans);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.lanes-window{appearance:none;cursor:pointer;font:600 12px/1.2 var(--sans);padding:4px 9px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink-2);max-width:100%}
+.lanes-window[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.lanes-window:focus-visible,.lanes-label:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.lanes-frame{border:1px solid var(--line);border-radius:6px;background:var(--surface);padding:4px 8px 8px;min-width:0;overflow:hidden}
+.lanes-axis,.lanes-bar{display:grid;grid-template-columns:190px minmax(0,1fr);column-gap:10px;align-items:center;min-width:0}
+.lanes-scale{position:relative;height:30px;min-width:0}
+.lanes-piece{position:absolute;bottom:4px;height:0;border-bottom:1px solid var(--ink-2)}
+.lanes-break{position:absolute;bottom:0;width:6px;height:10px;transform:translateX(-50%) skewX(-24deg);border-left:1.5px solid var(--ink-2);border-right:1.5px solid var(--ink-2);box-sizing:border-box}
+.lanes-tick{position:absolute;top:2px;height:22px;padding-left:3px;border-left:1px solid var(--hair);font:10.5px/1.2 var(--sans);color:var(--muted);white-space:nowrap}
+.lanes-tick.day{font-weight:600;color:var(--ink-2);border-left-color:var(--line)}
+.lanes-tick.end{transform:translateX(-100%);padding-left:0;padding-right:3px;border-left:0;border-right:1px solid var(--hair)}
+.lanes-group{font:600 12.5px/1.3 var(--sans);color:var(--ink);margin:10px 0 0;padding:4px 0 3px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.lanes-bar{padding:3px 0;border-top:1px solid var(--hair)}
+.lanes-bar.sel{background:var(--surface-2);box-shadow:inset 3px 0 0 var(--ink)}
+.lanes-figure:has(.lanes-bar.sel) .lanes-bar:not(.sel){opacity:.45}
+.lanes-label{appearance:none;border:0;background:none;margin:0;padding:2px 4px;min-width:0;max-width:100%;overflow:hidden;text-align:left;font:12.5px/1.3 var(--sans);color:var(--ink);cursor:pointer}
+.lanes-label .lanes-name{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lanes-label .lanes-num{font:600 12px var(--mono);color:var(--ink-2);margin-right:4px}
+.lanes-label .lanes-title{font-weight:600}
+.lanes-label small{display:block;font:10.5px var(--mono);color:var(--muted)}
+.lanes-track{position:relative;height:18px;min-width:0}
+.lanes-rule{position:absolute;top:-3px;bottom:-3px;border-left:1px solid var(--hair)}
+.lanes-rule.day{border-left-color:var(--line)}
+.lanes-seg{position:absolute;top:0;bottom:0;min-width:2px;border-radius:2px;background:var(--lanes-c,var(--ink-2));overflow:hidden}
+.lanes-seg>span{display:block;padding:0 4px;font:700 9.5px/18px var(--sans);color:var(--surface);white-space:nowrap;overflow:hidden;pointer-events:none}
+.lanes-mark{position:absolute;top:4px;width:10px;height:10px;box-sizing:border-box;transform:translateX(-50%) rotate(45deg);border:1.5px solid var(--ink-2);background:var(--surface)}
+.lanes-note{position:absolute;top:1px;margin-left:10px;font:10.5px/16px var(--mono);color:var(--muted);white-space:nowrap}
+.lanes-note.end{margin-left:0;margin-right:10px}
+.lanes-figure .lanes-none{margin:6px 0 0}
+.legend i.lanes-key{width:18px;height:10px;border:0;border-radius:2px}
+.legend i.lanes-key-mark{width:9px;height:9px;box-sizing:border-box;border:1.5px solid var(--ink-2);border-radius:0;background:var(--surface);transform:rotate(45deg)}
+.legend i.lanes-key-break{width:6px;height:11px;box-sizing:border-box;border:0;border-left:1.5px solid var(--ink-2);border-right:1.5px solid var(--ink-2);border-radius:0;background:none;transform:skewX(-24deg)}
+.lanes-visits{width:100%;border-collapse:collapse;font-size:12px}
+.lanes-visits td{padding:3px 4px;border-top:1px solid var(--hair);vertical-align:top;overflow-wrap:anywhere;min-width:0}
+.lanes-visits td.lanes-n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.lanes-visits i.lanes-key{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+@media (max-width:639.98px){.lanes-axis,.lanes-bar{grid-template-columns:minmax(0,1fr)}.lanes-corner{display:none}.lanes-track{height:14px}.lanes-seg>span{line-height:14px}.lanes-mark{top:2px}.lanes-note{line-height:14px}.lanes-label{padding:2px 0}}
+@media (prefers-reduced-motion:no-preference){.lanes-bar{transition:opacity .15s}}
 /* slot s10 end */
 /* slot s11 begin */
 /* the as-built statements by their state on Final state (host slot-s12): a lede, one ShareBar whose parts are the states, the figure in words,
@@ -1548,7 +1839,7 @@ const findingsWords=(f,sev,zero)=>{ const sv=findingParts(sev,FINDING_SEVERITIES
 /* labels:begin. The labels of the Tabs the displays bring (verify/slots.json "tabs"): each a decided name, or null while it is undecided (the
    Tab is then never added). In a working copy of the skill an undecided label holds a placeholder, "⟦T-n⟧", which cannot pass for a name: the
    record of a verification refuses a template that holds one, and verify/slots.js labels --set writes the decided labels and nulls the rest. */
-const TAB_LABELS={"T-1":null,"T-2":null,"T-5":null};
+const TAB_LABELS={"T-1":"How it was built","T-2":"By Row","T-5":"Run record"};
 /* labels:end */
 /* display-places:begin. Where the Tabs and the hosts of the displays go (JSON, read by verify/slots.js). A Tab: its label's key, its id ("t-<id>"
    and "p-<id>"; a sub-Tab of Tests "t-tests-<id>"), its tablist and its place in it, its panel's place, its hosts in their order; "home" on a
@@ -3937,16 +4228,782 @@ document.addEventListener("focusin",ev=>{ const t=ev.target&&ev.target.closest?e
 })();
 /* slot s16 end */
 /* slot s17 begin */
+(function(){
+"use strict";
+/* The cumulative flow of the issues on a board (the same block in the repository work board, the org work board and the tracking board
+   templates; verify/cases-prp-a2-flow.js holds the three equal): two step lines in neutral inks told apart by weight, the issues filed
+   (thin) and those landed (thick), the band between them the issues still open, the end figures, a point per day something was filed or
+   landed (a Button that selects that day's issues into the inspector), every point listed in a Disclosure. Drawn from recorded dates only:
+   an issue with no filing date, a landing with no date and an issue closed without landing are counted under it, never drawn; nothing is
+   projected, the lines stop at the board's own date. Dates are calendar days (UTC), as the data records them. */
+const FLOW_DAY=864e5, FLOW_MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const flowEsc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+/* a recorded date's calendar day ("2026-10-22" from a date or a stamp), or null */
+const flowDay=v=>{ const m=/^(\d{4}-\d{2}-\d{2})/.exec(String(v==null?"":v).trim()); return m&&!isNaN(Date.parse(m[1]+"T00:00:00Z"))?m[1]:null; };
+const flowT=d=>Date.parse(d+"T00:00:00Z");
+const flowShort=d=>{ const t=new Date(flowT(d)); return t.getUTCDate()+" "+FLOW_MON[t.getUTCMonth()]; };
+const flowLong=d=>flowShort(d)+" "+new Date(flowT(d)).getUTCFullYear();
+const flowCount=(n,one,many)=>n+" "+(n===1?one:(many||one+"s"));
+/* The model: items [{ issue, title, created, landed, isLanded, closed }] and the board's own date; start, when given, shares a date axis
+   (the org work board). Returns { rows, days: [{ d, op, ld, o, l }], start, end, opened, landed, noFiled, noLanded, before, closed }. */
+function flowModel(items,boardDate,start){
+  const M={rows:[],days:[],start:null,end:null,opened:0,landed:0,noFiled:0,noLanded:0,before:0,closed:0};
+  (items||[]).forEach(x=>{ if(!x) return; if(x.closed){ M.closed++; return; } const c=flowDay(x.created); if(!c){ M.noFiled++; return; }
+    let l=x.isLanded?flowDay(x.landed):null; if(x.isLanded&&!l) M.noLanded++; if(l&&l<c){ M.before++; l=null; } M.rows.push(Object.assign({},x,{c,l})); });
+  if(!M.rows.length) return M;
+  const by=new Map(), at=d=>{ if(!by.has(d)) by.set(d,{d,op:[],ld:[]}); return by.get(d); };
+  M.rows.forEach(r=>{ at(r.c).op.push(r); if(r.l) at(r.l).ld.push(r); });
+  let o=0,l=0; M.days=[...by.values()].sort((a,b)=>a.d<b.d?-1:1).map(x=>{ o+=x.op.length; l+=x.ld.length; return Object.assign(x,{o,l}); });
+  const first=M.days[0].d, last=M.days[M.days.length-1].d, bd=flowDay(boardDate);
+  M.start=flowDay(start)&&flowDay(start)<first?flowDay(start):first; M.end=bd&&bd>last?bd:last; M.opened=o; M.landed=l;
+  return M; }
+/* the last day drawn: the board's own date or a shared one (o.end), never before the last day recorded */
+const flowEnd=(M,o)=>flowDay(o&&o.end)&&flowDay(o.end)>M.end?flowDay(o.end):M.end;
+/* the SVG: o { w, small, end (a shared last day), key(day), label } */
+function flowSvg(M,o){
+  const W=Math.max(240,Math.round(o.w||640)), H=o.small?118:196, L=32, R=o.small?70:86, T=10, B=o.small?20:26, pw=W-L-R, ph=H-T-B;
+  const end=flowEnd(M,o), days=Math.round((flowT(end)-flowT(M.start))/FLOW_DAY)+1, pxd=pw/days;
+  const X=d=>L+pw*((flowT(d)-flowT(M.start))/FLOW_DAY+0.5)/days, xe=L+pw, max=Math.max(1,M.opened), Y=v=>T+ph*(1-v/max), f=v=>Math.round(v*10)/10;
+  const pts=[{x:L,o:0,l:0},...M.days.map(x=>({x:X(x.d),o:x.o,l:x.l}))];
+  const step=k=>"M"+f(L)+" "+f(Y(0))+pts.slice(1).map(p=>" H"+f(p.x)+" V"+f(Y(p[k]))).join("")+" H"+f(xe);
+  let band=step("o")+" V"+f(Y(pts[pts.length-1].l)); for(let i=pts.length-1;i>=1;i--) band+=" H"+f(pts[i].x)+" V"+f(Y(pts[i-1].l)); band+=" H"+f(L)+" Z";
+  const gs=[1,2,5,10,20,50,100,200,500].find(g=>max/g<=4)||1000;
+  let s=`<svg class="flow-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="group" aria-label="${flowEsc(o.label)}">`;
+  for(let v=0;v<=max;v+=gs) s+=`<line class="flow-grid" x1="${L}" x2="${f(xe)}" y1="${f(Y(v))}" y2="${f(Y(v))}"/><text x="${L-5}" y="${f(Y(v)+4)}" text-anchor="end">${v}</text>`;
+  /* the date labels: every day where they fit, else Mondays, else the first of each month, never closer than 48 px */
+  const all=[]; for(let i=0;i<days;i++) all.push(new Date(flowT(M.start)+i*FLOW_DAY).toISOString().slice(0,10));
+  const wd=d=>new Date(flowT(d)).getUTCDay(), md=d=>Number(d.slice(8,10));
+  let ticks=pxd>=48?all:pxd*7>=48?all.filter(d=>wd(d)===1):all.filter(d=>md(d)===1); if(!ticks.length) ticks=[all[0]];
+  const kept=[]; ticks.forEach(d=>{ if(!kept.length||X(d)-X(kept[kept.length-1])>=48) kept.push(d); });
+  s+=`<line class="flow-axis" x1="${L}" x2="${f(xe)}" y1="${f(T+ph)}" y2="${f(T+ph)}"/>`;
+  kept.forEach(d=>{ s+=`<line class="flow-axis" x1="${f(X(d))}" x2="${f(X(d))}" y1="${f(T+ph)}" y2="${f(T+ph+4)}"/><text class="flow-date" x="${f(X(d))}" y="${H-6}" text-anchor="middle">${flowShort(d)}</text>`; });
+  s+=`<path class="flow-band" d="${band}"/><path class="flow-opened" d="${step("o")}"/><path class="flow-landed" d="${step("l")}"/>`;
+  const yo=Y(M.opened)+4, yl=Math.max(Y(M.landed)+4,yo+14);
+  s+=`<text class="flow-end" x="${f(xe+6)}" y="${f(yo)}">opened ${M.opened}</text><text class="flow-end" x="${f(xe+6)}" y="${f(yl)}">landed ${M.landed}</text>${o.small?"":`<text class="flow-open" x="${f(xe+6)}" y="${f(yl+14)}">open ${M.opened-M.landed}</text>`}`;
+  const cw=Math.max(8,Math.min(24,pxd));
+  M.days.forEach(x=>{ const lab=flowPointWords(x);
+    s+=`<g class="flow-point" role="button" tabindex="0" aria-pressed="false" data-sel-key="${flowEsc(o.key(x.d))}" data-flow-keys="${flowEsc(flowIssueKeys(x,o))}" aria-label="${flowEsc(lab)}"><rect class="flow-hit" x="${f(X(x.d)-cw/2)}" y="${T}" width="${f(cw)}" height="${f(ph)}"/>${x.op.length?`<circle class="flow-dot filed" cx="${f(X(x.d))}" cy="${f(Y(x.o))}" r="3.5"/>`:""}${x.ld.length?`<circle class="flow-dot" cx="${f(X(x.d))}" cy="${f(Y(x.l))}" r="4"/>`:""}<title>${flowEsc(lab)}</title></g>`; });
+  return s+"</svg>"; }
+/* a day's issues as the board's issue keys (o.issueKey(r), issueKey(repo, n)), each once, space-separated: what choosing the day selects */
+const flowIssueKeys=(x,o)=>[...new Set([...x.op,...x.ld].map(r=>String(o.issueKey(r))))].join(" ");
+/* the day's own key among what was chosen (a key, or the list), for the inspector and its replay */
+const flowArgKey=arg=>(Array.isArray(arg)?arg:[arg]).map(k=>String(k==null?"":k)).find(k=>/^flow:/.test(k))||"";
+const flowPointWords=x=>`${flowLong(x.d)}: ${[x.op.length?`${x.op.length} filed`:"",x.ld.length?`${x.ld.length} landed`:""].filter(Boolean).join(", ")}; open at the day's end: ${x.o-x.l}`;
+/* what the board leaves undrawn, in words: o.what ("issue" or "unit"), o.closedWords */
+function flowNotes(M,o){ const w=o.what||"issue";
+  return [M.noFiled?`${flowCount(M.noFiled,w)} with no recorded filing date, not drawn`:"",M.noLanded?`${flowCount(M.noLanded,"landing")} with no recorded date, not drawn`:"",M.before?`${flowCount(M.before,"landing")} dated before the ${w}'s filing, not drawn`:"",M.closed?`${flowCount(M.closed,w)} ${o.closedWords}, not drawn`:""].filter(Boolean); }
+/* the Legend: the two lines, the band, a point, what is left undrawn, and where the lines stop */
+function flowLegend(M,o){ const w=o.what||"issue";
+  return `<div class="legend flow-legend"><span><i class="flow-key opened" aria-hidden="true"></i>opened: the ${w}s on this board${w==="unit"?" (issues on this board)":""}, by the day each was filed</span><span><i class="flow-key landed" aria-hidden="true"></i>landed: by the day each landed</span><span><i class="flow-key band" aria-hidden="true"></i>the band between the lines: ${w}s on this board still open</span><span><i class="flow-key point" aria-hidden="true"></i>a point: a day something was filed or landed; select it for that day's ${w}s</span>${flowNotes(M,o).map(t=>`<span>${flowEsc(t)}</span>`).join("")}<span>no projection: the lines stop at the board's date, ${flowLong(flowEnd(M,o))}</span></div>`; }
+/* the Disclosure: every point as a list, each day a Button selecting it, its issues linked */
+function flowList(M,o){
+  return `<details class="flow-list"><summary>Every point as a list (${flowCount(M.days.length,"day")})</summary><table><tbody>${M.days.map(x=>`<tr><td><button type="button" aria-pressed="false" data-sel-key="${flowEsc(o.key(x.d))}" data-flow-keys="${flowEsc(flowIssueKeys(x,o))}">${flowLong(x.d)}</button></td><td>${[x.op.length?`filed ${x.op.map(r=>o.link(r)).join(" ")}`:"",x.ld.length?`landed ${x.ld.map(r=>o.link(r)).join(" ")}`:""].filter(Boolean).join(" · ")}</td><td class="flow-n">open ${x.o-x.l}</td></tr>`).join("")}</tbody></table></details>`; }
+/* the whole figure: the lede, the SVG in its frame, the Legend, the Disclosure; o.none, the line when nothing can be drawn */
+function flowFigure(M,o){
+  if(!M.rows.length){ const n=flowNotes(M,o); return `<p class="lede flow-none">${flowEsc(o.none)}${n.length?" "+flowEsc(n.join("; "))+".":""}</p>`; }
+  return `${o.lede?`<p class="lede">${flowEsc(o.lede)}</p>`:""}<div class="flow-frame">${flowSvg(M,o)}</div>${flowLegend(M,o)}${flowList(M,o)}`; }
+/* the inspector's entry for one day: o.pair(r), an issue's number and its title, each its link */
+function flowDayEntry(M,d,o){ const x=M.days.find(y=>y.d===d); if(!x) return "";
+  const li=rs=>`<ul class="flow-issues">${rs.map(r=>`<li>${o.pair(r)}</li>`).join("")}</ul>`;
+  return `<div class="kicker">${flowEsc(o.kicker)}</div><div class="name">${flowLong(x.d)}</div><p class="lead">${flowEsc([x.op.length?`${x.op.length} filed`:"",x.ld.length?`${x.ld.length} landed`:""].filter(Boolean).join(" · "))}; open on this board at the day's end: <b>${x.o-x.l}</b> of ${x.o} filed by then.</p><dl>${x.op.length?`<dt>Filed that day</dt><dd>${li(x.op)}</dd>`:""}${x.ld.length?`<dt>Landed that day</dt><dd>${li(x.ld)}</dd>`:""}</dl>`; }
+/* a point or a listed day chosen, by click, Enter or Space: the board's one selection, the day's own key first (its mark on this figure),
+   then its issues' keys (their marks in every other display), the list into the inspector */
+function flowWire(el,id){ if(!el||el.__flowWired) return; el.__flowWired=true;
+  const go=t=>{ const p=t&&t.closest&&t.closest("[data-sel-key]"); if(!p||!el.contains(p)||!/^flow:/.test(p.getAttribute("data-sel-key"))) return false;
+    selectKey([p.getAttribute("data-sel-key"),...String(p.getAttribute("data-flow-keys")||"").split(" ").filter(Boolean)],id); return true; };
+  el.addEventListener("click",e=>{ go(e.target); });
+  el.addEventListener("keydown",e=>{ if((e.key==="Enter"||e.key===" ")&&e.target&&e.target.tagName!=="BUTTON"&&go(e.target)) e.preventDefault(); }); }
+/* the cumulative flow's shared block ends here; what follows is this board's own */
+/* The tracking board's cumulative flow of its units, on its Tab of its units' runs (its host, slot-s17), from each unit's dates as embed.js mirrors
+   them from the repository work board (rows[].unit.dates { created, landed }); a unit landed with no date mirrored is counted, not drawn; a unit
+   dropped, deferred or left for later is out of the chain's count and out of the figure. An issue board has no units: nothing is drawn there. */
+const FLOW_ID="flow";
+const flowItems=()=>(TRACKING?ROWS||[]:[]).filter(r=>r&&r.unit&&Number.isInteger(r.unit.issue)).map(r=>{ const d=r.unit.dates&&typeof r.unit.dates==="object"?r.unit.dates:{}, st=stateOf(r);
+  return {issue:r.unit.issue,title:r.name||r.unit.slug||"",created:d.created,landed:d.landed,isLanded:!!flowDay(d.landed)||unitLanded(r),closed:["dropped","deferred"].includes(st)||leftForLater(r)}; });
+const flowDate=()=>{ const t=typeof dataStamp==="function"?dataStamp():null; return t?new Date(t).toISOString():((PLAN.asBuilt||{}).date||null); };
+const FLOW_OPTS={what:"unit",closedWords:"dropped, deferred or left for later",lede:"The units on this board, filed and landed, day by day: the band between the two lines is the units still open.",
+  none:"No unit on this board has a filing date mirrored from the repository work board: there is nothing to draw yet.",kicker:"units on this board · one day",key:d=>"flow:"+d,issueKey:r=>issueKey(PLAN.repo,r.issue),link:r=>ilink(r.issue),pair:r=>pair(r.issue,r.title)};
+addDisplay({id:FLOW_ID,host:"slot-s17",
+  has(){ return flowItems().some(x=>!x.closed&&!!flowDay(x.created)); },
+  draw(el){ const xs=flowItems(); if(!xs.length){ el.innerHTML=""; return; } const M=flowModel(xs,flowDate());
+    el.innerHTML=`<div class="flow-figure">${flowFigure(M,Object.assign({w:(el.clientWidth||662)-2,end:flowDate(),label:`Units on this board: opened ${M.opened}, landed ${M.landed}, open ${M.opened-M.landed}`},FLOW_OPTS))}</div>`; flowWire(el,FLOW_ID); },
+  inspect(arg){ const m=/^flow:(\d{4}-\d{2}-\d{2})$/.exec(flowArgKey(arg)); return m?flowDayEntry(flowModel(flowItems(),flowDate()),m[1],FLOW_OPTS):""; },
+  idle:"<p>Select a day's point among the units filed and landed: that day's units open here.</p>",
+  model:()=>flowModel(flowItems(),flowDate())});
+})();
 /* slot s17 end */
 /* slot s18 begin */
+/* Each Row against the implementation stages (DISPLAY_TABS T-1: As built's fourth sub-Tab, or under the Timeline Tile when its home is set
+   there). Rows down by group, the stages of wip.stages across in their order, each Cell the stage list's own mark (stgState(): a finished
+   work stage ✓ ink, a check ✓ green or ✕ red by its result, the stage at work ▶ accent with its column in a FullPulse, the Ring alone while
+   the run waits on you, a stage to come dashed; on a board whose run has ended a stage not finished dashed as such); a Cell is empty where
+   the stage does not touch the Row. At the Row's end its as-built Pill and how many stages touch it; a Row to be built that no stage names
+   says "no stage" in words, never dashed. Over it: stages × Rows, the Rows built across two stages or more, the Rows to be built that no
+   stage names. A Cell, a Row label or a stage head chooses its keys through the board's one selection ("row:<id>", "stage:<id>", a Cell
+   its own key with its Row's and its stage's), and its entry opens in the inspector: the stage's brief and report, the Row's as-built
+   state with its stages and test classes, the Cell's both. The table is one Tab stop (a roving tabindex): arrows, Home and End move, Enter
+   and Space choose. Under 640 px one line per Row, its stages as numbered Chips. Before the branch is cut, one line saying the stages
+   arrive with the plan's stage table; with no stage recorded after it, one line saying why. Not on a tracking board: its units' stages
+   are on their own boards. */
+(function(){ try{
+  const ID="rows-by-stage", HOST="slot-s18";
+  let NAV=null;
+  const sgOf=()=>stgList(WIP);
+  const sid=(x,i)=>x&&x.id!=null&&String(x.id).trim()?String(x.id).trim():String(i+1);
+  const rowKey=id=>`row:${id}`, stageKey=id=>`stage:${id}`, cellKey=(r,s)=>`cell:${encodeURIComponent(r)}/${encodeURIComponent(s)}`;
+  const runOn=()=>!LANDED&&!STOPPED;
+  const touches=(x,id)=>Array.isArray(x.rows)&&x.rows.includes(id);
+  const plain=s=>String(s==null?"":s).replace(/`/g,"");
+  /* a stage's mark: the stage list's own; on a board whose run has ended, a stage not finished is drawn dashed as such */
+  const markOf=x=>{ const k=stgState(x); return !runOn()&&(k==="current"||k==="todo")?"stopped":k; };
+  const MARK=k=>k==="stopped"?STG_PILL.todo:STG_PILL[k]||STG_PILL.todo;
+  const MARK_WORD={done:"a work stage finished (a check with no result recorded reads so too)",passed:"a check stage that passed",failed:"a check stage that failed",current:"the stage at work now",todo:"dashed: a stage to come",stopped:"dashed: a stage not finished when the run ended"};
+  const markWord=k=>k==="current"&&PAUSED?"the stage at work, paused while the run waits on you":MARK_WORD[k]||MARK_WORD.todo;
+  /* the state in a few words, for a screen reader */
+  const SAID={done:"done",passed:"passed",failed:"failed",current:"at work",todo:"to come",stopped:"not finished when the run ended"};
+  const said=k=>k==="current"&&PAUSED?"at work, paused while the run waits on you":SAID[k]||SAID.todo;
+  const cellBox=k=>{ const d=MARK(k); return `<span class="cell-box ${d.cls}${d.dash?" dashed":""}" aria-hidden="true">${esc(d.g)}</span>`; };
+  const colMark=x=>markOf(x)==="current"?(PAUSED?" held":" col-fullpulse"):"";
+  /* a Row the verdict builds: neither left for later nor dropped nor deferred */
+  const toBuild=r=>!r.unit&&!leftForLater(r)&&!["dropped","deferred"].includes(stateOf(r));
+  /* the branch is cut once a branch is named, the run has reached the implementation step, or it ran it before */
+  const branchCut=()=>!!PLAN.branch||STEP_ORDER.indexOf(ownStep)>=STEP_ORDER.indexOf("implementation")||!!(WIP.history&&Array.isArray(WIP.history.implementation)&&WIP.history.implementation.length);
+  function noneWhy(){ if(!branchCut()&&runOn()) return "The stages arrive with the plan's stage table when the branch is cut; each Row is then drawn against them here.";
+    if(!branchCut()&&STOPPED) return "The run ended before its branch was cut, so no stage was recorded to draw the Rows against.";
+    if(runOn()) return "No implementation stage is recorded yet: the run's stages reach the board with its stage reports, and each Row is then drawn against them here.";
+    return "No implementation stage is recorded on this board, so there is nothing to draw the Rows against: its run recorded none (a board from before stages were recorded, or a plan with no stages)."; }
+  const navSig=(pick,row,stage)=>`${pick}|${row==null?"":row}|${stage==null?"":stage}`;
+  /* the table, the phone list and the Legend, as markup */
+  function html(){ const S=sgOf(), lede=`<p class="lede">Each Row against the implementation stages that build it. Click a Cell, a Row or a stage head for its detail.</p>`;
+    /* no stage: one line, dashed while the run may still record them, a box once it has ended; its Legend says which (as the Tests Tab's) */
+    if(!S.length){ const pend=runOn();
+      return `<div class="rows-by-stage"><p class="lede">Each Row against the implementation stages that build it.</p><p class="rows-by-stage-none${pend?" pend":""}">${esc(noneWhy())}</p><div class="legend">${pend?`<span><i class="pln"></i>dashed: nothing recorded yet</span>`:`<span><i class="tbox"></i>box: nothing recorded</span>`}</div></div>`; }
+    const ids=S.map(sid), N=S.length, used=new Set(), states=new Set(), groups=grouped();
+    /* the Tab stop: the item last chosen or moved to while it is still drawn, else the first Row's first Cell */
+    const first=groups.reduce((a,G)=>a||G.rows[0],null), all=new Set([...ids.map(s=>navSig("stage",null,s)),...ROWS.flatMap(row=>[navSig("row",row.id,null),...ids.map(s=>navSig("cell",row.id,s))])]);
+    const want=NAV&&all.has(NAV)?NAV:first?navSig("cell",first.id,ids[0]):navSig("stage",null,ids[0]);
+    const tab=sig=>sig===want?"0":"-1";
+    let r=0, multi=0, none=0, left=false;
+    const head=`<tr><th scope="col" class="row-head">Row</th>${S.map((x,i)=>{ const k=markOf(x);
+      return `<th scope="col" class="stage-head${colMark(x)}" data-sel-key="${esc(stageKey(ids[i]))}" data-pick="stage" data-stage="${esc(ids[i])}" data-r="0" data-c="${i+1}" tabindex="${tab(navSig("stage",null,ids[i]))}" title="${esc(ids[i])}: ${esc(plain(x.name))}" aria-label="Stage ${esc(ids[i])}: ${esc(plain(x.name))}${x.kind?`, ${esc(x.kind)}`:""}: ${esc(said(k))}"><span class="stage-no">${esc(ids[i])}</span><span class="stage-kind">${x.kind==="check"?"check":x.kind==="work"?"work":""}</span></th>`; }).join("")}<th scope="col" class="row-end-head">As built</th></tr>`;
+    const end=(row,n)=>{ const st=stateOf(row); states.add(st);
+      if(n) return `${badge(st)} ${countLabel(n,"stage")}`;
+      if(toBuild(row)){ none++; return `<span class="stage-none-label">no stage</span> ${badge(st)}`; }
+      if(leftForLater(row)){ left=true; return `${badge(st)} <span class="row-left-label">left for later</span>`; }
+      return badge(st); };
+    const body=groups.map(G=>`${G.name?`<tr class="rows-by-stage-group"><th scope="colgroup" colspan="${N+2}">${esc(G.name)}<small>${plural(G.rows.length,"Row")}</small></th></tr>`:""}${G.rows.map(row=>{ r++;
+      const ms=S.map(x=>touches(x,row.id)?markOf(x):null), n=ms.filter(Boolean).length; if(n>1) multi++;
+      const cells=ms.map((m,i)=>{ if(m) used.add(m);
+        return `<td class="stage-cell${colMark(S[i])}" data-sel-key="${esc(cellKey(row.id,ids[i]))}" data-pick="cell" data-row="${esc(row.id)}" data-stage="${esc(ids[i])}" data-r="${r}" data-c="${i+1}" tabindex="${tab(navSig("cell",row.id,ids[i]))}" aria-label="${esc(plain(row.name))}, stage ${esc(ids[i])}: ${m?esc(said(m)):"not touched"}">${m?cellBox(m):""}</td>`; }).join("");
+      return `<tr data-sel-key="${esc(rowKey(row.id))}" data-row="${esc(row.id)}"><th scope="row" class="row-label" data-pick="row" data-row="${esc(row.id)}" data-r="${r}" data-c="0" tabindex="${tab(navSig("row",row.id,null))}"><span class="sw" data-sys="${esc(row.system||"")}"></span><span class="row-name">${codeOnly(row.name)}</span></th>${cells}<td class="row-end">${end(row,n)}</td></tr>`; }).join("")}`).join("");
+    const list=groups.map(G=>`${G.name?`<li class="rows-by-stage-group">${esc(G.name)}</li>`:""}${G.rows.map(row=>{ const st=stateOf(row);
+      const chips=S.map((x,i)=>{ if(!touches(x,row.id)) return ""; const m=markOf(x), held=m==="current"?(PAUSED?" held":" fullpulse"):"";
+        return `<button type="button" class="stage-chip${held}" data-sel-key="${esc(cellKey(row.id,ids[i]))}" data-pick="cell" data-row="${esc(row.id)}" data-stage="${esc(ids[i])}" aria-label="Stage ${esc(ids[i])}: ${esc(said(m))}"><b>${esc(ids[i])}</b>${cellBox(m)}</button>`; }).join("");
+      return `<li data-sel-key="${esc(rowKey(row.id))}"><button type="button" class="row-label-button" data-pick="row" data-row="${esc(row.id)}"><span class="sw" data-sys="${esc(row.system||"")}"></span><span class="row-name">${codeOnly(row.name)}</span>${badge(st)}</button><div class="stage-chips">${chips||(toBuild(row)?`<span class="stage-none-label">no stage</span>`:leftForLater(row)?`<span class="row-left-label">left for later</span>`:"")}</div></li>`; }).join("")}`).join("");
+    const cur=S.some(x=>markOf(x)==="current");
+    const legend=[sysKey(ROWS.map(x=>x.system)),
+      ...["done","passed","failed","current","todo","stopped"].filter(k=>used.has(k)||(k==="current"&&cur)).map(k=>`<span>${cellBox(k)} ${esc(markWord(k))}</span>`),
+      cur?(PAUSED?`<span><i class="hold colk"></i>a stage's column, the Ring alone: its stage at work, paused while the run waits on you</span>`:`<span><i class="gl colk"></i>a stage's column in a FullPulse: its stage at work now</span>`):"",
+      `<span><span class="cell-box blank" aria-hidden="true"></span> an empty Cell: the stage does not touch the Row</span>`,
+      ...Object.keys(STATES).filter(k=>states.has(k)).map(k=>`<span>${badge(k)} ${esc(STATES[k].desc)}</span>`),
+      `<span>${countLabel(2,"stage")} how many stages touch the Row</span>`,
+      none?`<span><span class="stage-none-label">no stage</span> a Row to be built that no stage names</span>`:"",
+      left?`<span><span class="row-left-label">left for later</span> a Row its verdict leaves as is</span>`:"",
+      `<span>ringed in ink: the Cell chosen; tinted: its Row and its stage</span>`,
+      `<span>arrows, Home and End move between the Cells; Enter or Space chooses one</span>`].filter(Boolean).join("");
+    const facts=`<p class="rows-by-stage-facts"><span><b>${N}</b> stage${N===1?"":"s"} × <b>${ROWS.length}</b> Row${ROWS.length===1?"":"s"}</span><span><b>${multi}</b> Row${multi===1?"":"s"} built across two stages or more</span><span>${none?`<b>${none}</b> Row${none===1?"":"s"} to be built that no stage names`:"every Row to be built is named by a stage"}</span></p>`;
+    return `<div class="rows-by-stage">${lede}${facts}<div class="rows-by-stage-frame"><table role="grid" aria-label="Each Row against the implementation stages"><colgroup><col>${ids.map(id=>`<col data-sel-key="${esc(stageKey(id))}">`).join("")}<col></colgroup><thead>${head}</thead><tbody>${body}</tbody></table></div><ul class="rows-by-stage-list">${list}</ul><div class="legend">${legend}</div></div>`; }
+  /* choosing: a Row, a stage, or a Cell with its Row and its stage */
+  function pick(t){ const k=t.getAttribute("data-pick"), row=t.getAttribute("data-row"), st=t.getAttribute("data-stage");
+    if(t.hasAttribute("data-c")) NAV=navSig(k,row,st);
+    if(k==="row") selectKey(rowKey(row),ID); else if(k==="stage") selectKey(stageKey(st),ID); else if(k==="cell") selectKey([cellKey(row,st),rowKey(row),stageKey(st)],ID); }
+  function moveTo(el,to){ el.querySelectorAll("[data-c]").forEach(x=>{ x.tabIndex=-1; }); to.tabIndex=0; NAV=navSig(to.getAttribute("data-pick"),to.getAttribute("data-row"),to.getAttribute("data-stage")); try{ to.focus(); }catch(e){} }
+  function keys(el,e){ const t=e.target&&e.target.closest?e.target.closest("[data-c]"):null; if(!t||!el.contains(t)) return;
+    if(e.key==="Enter"||e.key===" "){ e.preventDefault(); pick(t); return; }
+    const items=[...el.querySelectorAll("[data-c]")], rc=x=>[+x.getAttribute("data-r"),+x.getAttribute("data-c")], at=(r,c)=>items.find(x=>{ const p=rc(x); return p[0]===r&&p[1]===c; });
+    const [r,c]=rc(t), row=items.filter(x=>rc(x)[0]===r).map(x=>rc(x)[1]), last=Math.max(...items.map(x=>rc(x)[0]));
+    let to=null;
+    if(e.key==="ArrowRight") to=at(r,c+1); else if(e.key==="ArrowLeft") to=at(r,c-1);
+    else if(e.key==="ArrowDown"){ for(let q=r+1;q<=last&&!to;q++) to=at(q,c); } else if(e.key==="ArrowUp"){ for(let q=r-1;q>=0&&!to;q--) to=at(q,c); }
+    else if(e.key==="Home") to=e.ctrlKey?items[0]:at(r,Math.min(...row)); else if(e.key==="End") to=e.ctrlKey?items[items.length-1]:at(r,Math.max(...row));
+    else return;
+    e.preventDefault(); if(to) moveTo(el,to); }
+  function bind(el){ if(el.__rowsByStage) return; el.__rowsByStage=true;
+    el.addEventListener("click",e=>{ const t=e.target&&e.target.closest?e.target.closest("[data-pick]"):null; if(t&&el.contains(t)) pick(t); });
+    el.addEventListener("keydown",e=>keys(el,e)); }
+  function draw(el){ if(TRACKING){ el.innerHTML=""; return; }
+    const a=document.activeElement, had=!!(a&&typeof el.contains==="function"&&el.contains(a)&&a.hasAttribute&&a.hasAttribute("data-c"));
+    el.innerHTML=html(); if(typeof paint==="function") paint(el); bind(el);
+    if(had){ const x=el.querySelector('[data-c][tabindex="0"]'); if(x) try{ x.focus(); }catch(e){} } }
+  /* the inspector's entries */
+  const pickLink=(kind,attrs,label)=>`<button type="button" class="rows-by-stage-button" data-rows-by-stage-pick="${kind}" ${attrs}>${label}</button>`;
+  const stageLink=(x,i)=>pickLink("stage",`data-stage="${esc(sid(x,i))}"`,esc(sid(x,i)));
+  const rowLink=row=>pickLink("row",`data-row="${esc(row.id)}"`,codeOnly(row.name));
+  const classesOf=id=>{ const seen=new Set(); return ["added","amended","relevant"].flatMap(k=>testItems(k)).filter(x=>Array.isArray(x.e.rows)&&x.e.rows.includes(id)&&!seen.has(x.e.class)&&seen.add(x.e.class)); };
+  const timesOf=x=>[okStamp(x.started)?`started ${when(x.started)}`:"",x.state==="done"&&x.late===true?"finished: time not recorded":okStamp(x.finished)&&x.state==="done"?`finished ${when(x.finished)}`:""].filter(Boolean).join(" · ");
+  const stageFacts=(x,i)=>`${x.brief?`<dt>What it establishes</dt><dd>${rich(x.brief)}</dd>`:""}${x.state==="done"&&typeof x.report==="string"&&x.report.trim()?`<dt>At its end</dt><dd>${rich(x.report)}</dd>`:""}${timesOf(x)?`<dt>When</dt><dd>${timesOf(x)}</dd>`:""}${typeof x.ref==="string"&&x.ref.trim()?`<dt>In the plan</dt><dd>${refAt(x.ref,"plan.md · "+sid(x,i))}</dd>`:""}`;
+  function rowEntry(id){ const row=ROWS.find(x=>x.id===id); if(!row) return ""; const st=stateOf(row), b=row.asBuilt||{}, S=sgOf(), mine=S.map((x,i)=>({x,i})).filter(o=>touches(o.x,id)), cls=classesOf(id);
+    const sum=typeof b.summary==="string"&&b.summary.trim()?`<p class="lead">${rich(b.summary)}</p>`:stmtsOf(b).length?stmtsHtml(row,"built"):`<p class="lead">${st==="pending"?"Not built yet.":"No as-built summary recorded."}</p>`;
+    const by=TLV_ORDER.map(lv=>({lv,c:cls.filter(x=>tlOf(x.e)===lv)})).filter(g=>g.c.length);
+    return `<div class="kicker">ROW · AGAINST THE STAGES</div><div class="name">${codeOnly(row.name)}</div><div class="vis">${whereOf(row)} ${badge(st)} ${esc(STATES[st].desc)}</div>${sum}<dl>
+      <dt>Its stages · ${mine.length}</dt><dd>${mine.length?`<ul class="rows-by-stage-picks">${mine.map(o=>`<li>${cellBox(markOf(o.x))} ${stageLink(o.x,o.i)} ${codeOnly(o.x.name||"")}</li>`).join("")}</ul>`:esc(!S.length?noneWhy():toBuild(row)?"No stage names this Row: it is to be built, and the stage list does not say where.":leftForLater(row)?"Left for later: its verdict leaves it as is.":`Not built here: ${STATES[st].desc}.`)}</dd>
+      <dt>Test classes · ${cls.length}</dt><dd>${by.length?`<ul>${by.map(g=>`<li>${esc(TLV[g.lv])}: ${g.c.map(x=>`<a href="#tests" data-rows-by-stage-test="${esc(testKey(x))}"><code>${esc(simpleName(x.e.class))}</code></a> ${pill(TRES[resOf(x.e)])}`).join(", ")}</li>`).join("")}</ul>`:"No test class names this Row."}</dd>
+      <dt>On Design</dt><dd><a href="#design" data-rows-by-stage-go="${esc(row.id)}">Open the Row's four Cells</a></dd></dl>`; }
+  function stageEntry(id){ const S=sgOf(), i=S.findIndex((x,j)=>sid(x,j)===id); if(i<0) return ""; const x=S[i], k=markOf(x), rows=Array.isArray(x.rows)?x.rows:[];
+    const verb=x.state==="done"?"Touched":x.state==="todo"?"Will touch":"Touches";
+    return `<div class="kicker">STAGE ${esc(id)}${x.kind?` · ${esc(String(x.kind).toUpperCase())}`:""}</div><div class="name">${rich(x.name||id)}</div><div class="vis">${cellBox(k)} ${esc(markWord(k))}</div><dl>${stageFacts(x,i)}
+      <dt>${verb} ${plural(rows.length,"Row")}</dt><dd>${rows.length?`<ul class="rows-by-stage-picks">${rows.map(rid=>{ const row=ROWS.find(y=>y.id===rid); return `<li>${row?`${badge(stateOf(row))} ${rowLink(row)}`:esc(rid)}</li>`; }).join("")}</ul>`:"No Row named."}</dd></dl>`; }
+  function cellEntry(rid,stId){ const row=ROWS.find(x=>x.id===rid), S=sgOf(), i=S.findIndex((x,j)=>sid(x,j)===stId); if(!row||i<0) return ""; const x=S[i], t=touches(x,rid), k=markOf(x), st=stateOf(row);
+    const lead=!t?`Stage ${esc(stId)} does not touch this Row.`:k==="done"?`Stage ${esc(stId)} worked on this Row and is finished.`:k==="passed"?`Stage ${esc(stId)}, a check, covered this Row and passed.`:k==="failed"?`Stage ${esc(stId)}, a check, covered this Row and failed.`
+      :k==="current"?(PAUSED?`Stage ${esc(stId)} was working on this Row when the run stopped to wait on you.`:`Stage ${esc(stId)} is working on this Row now.`):k==="todo"?`Stage ${esc(stId)} will work on this Row.`:`Stage ${esc(stId)} was to work on this Row; it was not finished when the run ended.`;
+    return `<div class="kicker">CELL · STAGE ${esc(stId)} AND ITS ROW</div><div class="name">${codeOnly(row.name)}</div><div class="vis">${t?`${cellBox(k)} ${esc(markWord(k))}`:"not touched"}</div><p class="lead">${lead}</p><dl>
+      <dt>The stage</dt><dd>${stageLink(x,i)} ${rich(x.name||"")}</dd>${t?stageFacts(x,i):""}
+      <dt>The Row</dt><dd>${badge(st)} ${rowLink(row)}</dd></dl>`; }
+  function inspectKey(arg){ const ks=(Array.isArray(arg)?arg:[arg]).filter(k=>k!=null).map(String), c=ks.find(k=>k.startsWith("cell:"));
+    if(c){ const p=c.slice(5).split("/"); if(p.length!==2) return ""; try{ return cellEntry(decodeURIComponent(p[0]),decodeURIComponent(p[1])); }catch(e){ return ""; } }
+    const k=ks[0]||""; return k.startsWith("row:")?rowEntry(k.slice(4)):k.startsWith("stage:")?stageEntry(k.slice(6)):""; }
+  /* the inspector's links, bound once: a stage or a Row chosen, a test class opened in its own entry, the Row on Design */
+  document.addEventListener("click",e=>{ const a=e.target&&e.target.closest?e.target.closest("[data-rows-by-stage-pick],[data-rows-by-stage-test],[data-rows-by-stage-go]"):null; if(!a||!a.closest("#insp-body")) return;
+    if(e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey) return; e.preventDefault();
+    try{ const p=a.getAttribute("data-rows-by-stage-pick"), tk=a.getAttribute("data-rows-by-stage-test"), go=a.getAttribute("data-rows-by-stage-go");
+      if(p==="row") selectKey(rowKey(a.getAttribute("data-row")),ID); else if(p==="stage") selectKey(stageKey(a.getAttribute("data-stage")),ID);
+      else if(tk){ INSPECTED={k:"test",tk}; inspectTest(tk); } else if(go) goRow(go); }catch(x){ displayError(x); } });
+  addDisplay({id:ID,host:HOST,has:()=>!TRACKING,draw,inspect:inspectKey,
+    idle:"<p>Click a Cell, a Row or a stage head: a stage's brief and report, a Row's as-built state with its stages and its test classes, a Cell's both.</p>"});
+}catch(e){ displayError(e); } })();
 /* slot s18 end */
 /* slot s19 begin */
+(function(){
+"use strict";
+/* The change's lines by folder, on an issue board (its host slot-s19, in As built's fourth sub-Tab, or under the Timeline Tile where the Tab's home
+   is set there), drawn from asBuilt.footprint, which apply-event.js records at landed from git (plan/scripts/footprint.js): a partition of folders,
+   each a Cell as wide as the lines changed under it (added plus removed) of the kinds whose Chip is pressed, one line of Cells per level of folders,
+   four levels below the shown folder at most (the record keeps four levels below the repository's root), a folder holding one folder alone drawn as
+   one Cell with it. Colour: a system's slot for code, tests and ABI dumps where the system has a colour on this board, muted for several systems or
+   for one with none, neutral for documents, build files and generated boards. Generated boards are left out until their Chip is pressed. A folder
+   chosen goes into it (the breadcrumb goes back) and opens in the inspector; the largest files, listed, open there too. A Row's files are those of its
+   linked test classes (their path) and its gap evidence (path:line), found among the largest files, or placed in the folder the record keeps them in.
+   One selection with the board's other displays: a folder or a file chooses its key and the keys of the Rows it reaches, a Row its key and the keys of
+   the folders and files it reaches (rowKeys(), for another display choosing a Row). A tracking board draws none (its units' boards carry theirs). */
+const FP_ID="footprint", FP_HOST="slot-s19";
+const FP_KINDS=["code","tests","dump","build","documents","boards"];
+const FP_WORDS={code:"code",tests:"tests",dump:"ABI dumps",build:"build files",documents:"documents",boards:"generated boards"};
+const FP_CODE=["code","tests","dump"];
+/* per viewer, kept across a redraw: the kinds counted (generated boards left out) and the folder shown */
+const FP_ON={code:true,tests:true,dump:true,build:true,documents:true,boards:false};
+let FP_ZOOM="";
+const fpEsc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const fpNum=n=>String(Math.round(Number(n)||0)).replace(/\B(?=(\d{3})+(?!\d))/g,",");
+const fpCount=(n,one,many)=>fpNum(n)+" "+(Number(n)===1?one:(many||one+"s"));
+const fpObj=v=>!!v&&typeof v==="object"&&!Array.isArray(v);
+const fpInt=v=>Number.isInteger(v)&&v>=0;
+/* the record, where it holds its parts; an issue board only */
+function fpData(){ if(TRACKING) return null; const A=PLAN&&PLAN.asBuilt, F=fpObj(A)?A.footprint:null;
+  return fpObj(F)&&fpObj(F.totals)&&fpObj(F.totals.byKind)&&Array.isArray(F.tree)&&Array.isArray(F.largest)&&fpObj(F.rest)?F:null; }
+const fpLanded=()=>!TRACKING&&fpObj(PLAN&&PLAN.asBuilt)&&!!(PLAN.asBuilt.merge||(PLAN.asBuilt.sha&&PLAN.status==="built"));
+const fpVal=n=>FP_KINDS.reduce((s,k)=>s+(FP_ON[k]&&fpObj(n.kinds)&&fpInt(n.kinds[k])?n.kinds[k]:0),0);
+const fpCodeVal=n=>FP_CODE.reduce((s,k)=>s+(FP_ON[k]&&fpObj(n.kinds)&&fpInt(n.kinds[k])?n.kinds[k]:0),0);
+const fpLines=x=>(fpInt(x.add)?x.add:0)+(fpInt(x.del)?x.del:0);
+/* the repository as a folder: its folders, and the files at its root (the totals less its folders) as one more, "./" */
+function fpRoot(F){ const T=F.totals, sum=k=>F.tree.reduce((s,n)=>s+(fpInt(n[k])?n[k]:0),0), kinds={}, rk={};
+  FP_KINDS.forEach(k=>{ const t=T.byKind[k]; if(!fpObj(t)) return; kinds[k]=fpLines(t); const under=F.tree.reduce((s,n)=>s+(fpObj(n.kinds)&&fpInt(n.kinds[k])?n.kinds[k]:0),0); if(kinds[k]-under>0) rk[k]=kinds[k]-under; });
+  const kids=F.tree.slice(), rf=T.files-sum("files");
+  if(rf>0) kids.push({path:"./",files:rf,add:Math.max(0,T.add-sum("add")),del:Math.max(0,T.del-sum("del")),kinds:rk,system:null,atRoot:true});
+  return {path:"",files:T.files,add:T.add,del:T.del,kinds,system:null,children:kids}; }
+/* every folder by its path, each with its parent */
+function fpIndex(root){ const m=new Map(); const walk=(n,p)=>{ m.set(n.path,{n,parent:p}); (Array.isArray(n.children)?n.children:[]).forEach(c=>{ if(fpObj(c)&&typeof c.path==="string") walk(c,n); }); }; walk(root,null); return m; }
+const fpName=(n,parent)=>n.atRoot?"files at the root":parent&&parent.path&&n.path.startsWith(parent.path)?n.path.slice(parent.path.length):n.path;
+/* the folders shown under one, a folder holding one folder alone (and no file of its own among the kinds counted) drawn as one with it */
+function fpShown(n){ return (Array.isArray(n.children)?n.children:[]).filter(c=>fpObj(c)&&fpVal(c)>0).sort((a,b)=>fpVal(b)-fpVal(a)||(a.path<b.path?-1:1)).map(c=>{
+  let d=c, label=fpName(c,n);
+  for(;;){ const ks=(Array.isArray(d.children)?d.children:[]).filter(x=>fpObj(x)&&fpVal(x)>0); if(ks.length!==1||fpVal(ks[0])!==fpVal(d)) break; label+=fpName(ks[0],d); d=ks[0]; }
+  return {n:d,label,top:c}; }); }
+/* a Cell's colour: { cls: lit | muted | neutral, sys } */
+function fpTone(n){ if(fpCodeVal(n)<=0) return {cls:"neutral",sys:null}; const s=typeof n.system==="string"&&n.system?sysOf(n.system):null; return s&&sysLit(s)?{cls:"lit",sys:n.system}:{cls:"muted",sys:null}; }
+/* the reference a gap's evidence gives: each "path:line" before the dash, a path with a file name only */
+function fpRefs(t){ const head=String(t==null?"":t).split(/\s+[—–]\s+|\s+-\s+/)[0]; return head.split(/;\s*/).map(x=>String(x).trim().split(/\s+/)[0].replace(/:[^/]*$/,"").replace(/^\.\//,"")).filter(x=>/^[^#\s][^\s]*\.[A-Za-z0-9]+$/.test(x)&&!/^https?:/.test(x)); }
+/* the files among the largest that a reference names: one at the same path (the reference as written, then from the board's folder), else those of the
+   same name with the reference's folders in order along their path ("..." or "…" standing for any); a bare name only where one file alone carries it */
+function fpFileFor(F,cands){ const L=F.largest.filter(x=>fpObj(x)&&typeof x.path==="string");
+  for(const c of cands){ const ex=L.filter(x=>x.path===c); if(ex.length) return ex; }
+  const segs=cands[0].split("/"), base=segs.pop(), dirs=segs.filter(s=>s&&s!=="..."&&s!=="…"&&s!==".");
+  const hits=L.filter(x=>{ const ps=x.path.split("/"), b=ps.pop(); if(b!==base) return false; let i=0; for(const p of ps){ if(i<dirs.length&&p===dirs[i]) i++; } return i===dirs.length; });
+  return dirs.length||hits.length===1?hits:[]; }
+/* the deepest folder the record keeps that holds a full path */
+function fpFolderFor(I,p){ let best=null; I.forEach((v,k)=>{ if(k&&k!=="./"&&p.startsWith(k)&&(!best||k.length>best.length)) best=k; }); return best; }
+/* A Row's files in the change: [{ ref, how, file, folder, changed }] — its linked test classes (a class the change added, amended or updated is in it;
+   one only relevant, only where the largest files name it) and its gap evidence (where a largest file matches, or the record keeps its folder) */
+function fpRowReach(F,I,r){ const out=[], seen=new Set(), T=typeof testsOf==="function"?testsOf():null;
+  const add=(ref,how,changed)=>{ if(!ref||seen.has(how+" "+ref)) return; seen.add(how+" "+ref);
+    const cands=[ref]; if(typeof FOLDER==="string"&&FOLDER&&!ref.startsWith(FOLDER+"/")) cands.push(FOLDER.replace(/\/+$/,"")+"/"+ref);
+    const fs=fpFileFor(F,cands); if(fs.length){ fs.forEach(f=>out.push({ref,how,file:f.path,folder:fpFolderFor(I,f.path),changed:true})); return; }
+    if(!changed&&how!=="gap evidence") return;
+    for(const c of cands){ const fo=c.includes("/")?fpFolderFor(I,c):null; if(fo){ out.push({ref,how,file:null,folder:fo,changed:!!changed}); return; } } };
+  if(T) Object.keys(T).forEach(sec=>{ (Array.isArray(T[sec])?T[sec]:[]).forEach(e=>{ if(e&&typeof e.path==="string"&&Array.isArray(e.rows)&&e.rows.includes(r.id)) add(e.path,"linked test class",["added","amended","updated"].includes(sec)); }); });
+  ((r.gap&&Array.isArray(r.gap.evidence))?r.gap.evidence:[]).forEach(t=>fpRefs(typeof t==="string"?t:(t&&t.text)).forEach(x=>add(x,"gap evidence",false)));
+  return out; }
+const fpKey=p=>"fp:"+p;
+const fpReachKeys=xs=>[...new Set(xs.flatMap(x=>[x.file?fpKey(x.file):null,x.folder?fpKey(x.folder):null]).filter(Boolean))];
+/* the model of one draw: the record, its folders, the shown folder, each Row's reach */
+function fpModel(){ const F=fpData(); if(!F) return null; const root=fpRoot(F), I=fpIndex(root);
+  if(FP_ZOOM&&(!I.has(FP_ZOOM)||fpVal(I.get(FP_ZOOM).n)<=0)) FP_ZOOM="";
+  const reach=new Map(); (Array.isArray(ROWS)?ROWS:[]).forEach(r=>{ if(r&&r.id!=null){ const x=fpRowReach(F,I,r); if(x.length) reach.set(String(r.id),x); } });
+  return {F,root,I,zoom:I.get(FP_ZOOM).n,reach}; }
+/* the Rows a folder or a file reaches */
+function fpRowsAt(M,p){ const ids=[]; M.reach.forEach((xs,id)=>{ if(xs.some(x=>p==="./"?!!x.file&&!x.file.includes("/"):p.endsWith("/")?(x.file&&x.file.startsWith(p))||(x.folder&&(x.folder.startsWith(p)||p.startsWith(x.folder))):x.file===p)) ids.push(id); }); return ids; }
+const fpRowName=id=>{ const r=(ROWS||[]).find(x=>String(x.id)===id); return r?String(r.name||r.id):id; };
+/* the partition: the shown folder's folders, level by level */
+function fpSvg(M,w,sel){ const W=Math.max(280,Math.round(w)), RH=34, cells=[];
+  const lay=(n,x,cw,d)=>{ fpShown(n).forEach(s=>{ const v=fpVal(s.n), sw=cw*v/Math.max(1,fpVal(n)); cells.push({s,x,w:sw,d}); if(d<4) lay(s.n,x,sw,d+1); x+=sw; }); };
+  lay(M.zoom,0,W,1);
+  const maxD=Math.max(1,...cells.map(c=>c.d)), H=maxD*RH+2, f=v=>Math.round(v*10)/10;
+  let g="";
+  cells.forEach(c=>{ const n=c.s.n, t=fpTone(n), y=(c.d-1)*RH+1, v=fpVal(n), lab=c.s.label, room=Math.floor((c.w-10)/6.8);
+    const name=c.w>34?(lab.length>room?lab.slice(0,Math.max(1,room-1))+"…":lab):"", l2=c.w>84?fpCount(v,"line"):"";
+    const words=`${n.atRoot?"files at the repository's root":n.path}: ${fpCount(v,"line")} changed of the kinds counted, ${fpCount(n.files,"file")} of every kind${t.sys?`, ${sysName(t.sys)}`:t.cls==="muted"?(Number.isInteger(n.systems)&&n.systems>1?`, ${n.systems} systems`:", no system coloured on this board"):""}`;
+    g+=`<g class="fold-cell ${t.cls}${sel.has(fpKey(n.path))?" reach":""}" role="button" tabindex="0" aria-pressed="false" data-sel-key="${fpEsc(fpKey(n.path))}" data-fp-path="${fpEsc(n.path)}"${t.sys?` data-sys="${fpEsc(t.sys)}"`:""} aria-label="${fpEsc(words)}"><title>${fpEsc(words)}</title><rect class="fill" x="${f(c.x)}" y="${y}" width="${f(Math.max(c.w-1,.8))}" height="${RH-2}"/><rect class="edge" x="${f(c.x)}" y="${y}" width="${f(Math.max(c.w-1,.8))}" height="3"/>${name?`<text x="${f(c.x+5)}" y="${y+15}">${fpEsc(name)}</text>`:""}${l2?`<text class="n2" x="${f(c.x+5)}" y="${y+28}">${fpEsc(l2)}</text>`:""}</g>`; });
+  return {svg:`<svg class="fold-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="group" aria-label="${fpEsc(`Folders under ${M.zoom.path||"the repository"}, each as wide as the lines changed under it`)}">${g}</svg>`,cells}; }
+/* the list that stands in for the partition at phone width: the shown folder's folders, a bar each */
+function fpList(M,sel){ const ks=fpShown(M.zoom), max=Math.max(1,...ks.map(s=>fpVal(s.n)));
+  return `<ul class="fold-list">${ks.map(s=>{ const t=fpTone(s.n), v=fpVal(s.n);
+    return `<li class="fold-row ${t.cls}${sel.has(fpKey(s.n.path))?" reach":""}" data-sel-key="${fpEsc(fpKey(s.n.path))}"${t.sys?` data-sys="${fpEsc(t.sys)}"`:""}><button type="button" data-fp-path="${fpEsc(s.n.path)}">${fpEsc(s.label)}</button><span class="n">${fpCount(v,"line")}</span><i class="fold-bar" aria-hidden="true" style="width:${Math.max(1,100*v/max).toFixed(1)}%"></i></li>`; }).join("")}</ul>`; }
+function fpCrumbs(M){ const name=String(PLAN.repo||"").split("/").pop()||"repository", parts=[{p:"",l:name}];
+  if(M.zoom.path){ let n=M.I.get(M.zoom.path); const chain=[]; while(n&&n.n.path){ chain.unshift(n.n); n=n.parent?M.I.get(n.parent.path):null; } chain.forEach((c,i)=>parts.push({p:c.path,l:fpName(c,i?chain[i-1]:{path:""}).replace(/\/$/,"")})); }
+  return `<nav class="fold-crumbs" aria-label="The folder shown">${parts.map((x,i)=>`${i?'<span aria-hidden="true">/</span>':""}<button type="button" class="crumb-button" data-fp-zoom="${fpEsc(x.p)}"${i===parts.length-1?' aria-current="true"':""}>${fpEsc(x.l)}</button>`).join("")}</nav>`; }
+function fpFiles(M,sel){ const L=M.F.largest.filter(x=>fpObj(x)&&FP_ON[x.kind]);
+  const rest=M.F.rest, all=M.F.largest.length;
+  const restWords=fpInt(rest.files)&&rest.files>0?`, of the ${fpNum(all)} largest; the other ${fpCount(rest.files,"file")}, +${fpNum(rest.add)} −${fpNum(rest.del)} lines, summed in their folders`:`; every file of the change is named`;
+  return `<details class="fold-files"><summary>${rest.files>0?"The largest files":"The files"} (${fpCount(L.length,"file")} of the kinds counted${restWords})</summary><table><tbody>${L.map(x=>`<tr data-sel-key="${fpEsc(fpKey(x.path))}"${sel.has(fpKey(x.path))?' class="reach"':""}><td><button type="button" class="file-button" data-fp-file="${fpEsc(x.path)}">${fpEsc(x.path)}</button></td><td class="k">${fpEsc(FP_WORDS[x.kind]||x.kind)}</td><td class="n">${x.bin?"binary":`+${fpNum(x.add)} −${fpNum(x.del)}`}</td></tr>`).join("")}</tbody></table></details>`; }
+function fpLegend(M,cells){ const lit=[...new Set(cells.map(c=>fpTone(c.s.n)).filter(t=>t.sys).map(t=>t.sys))], hasMuted=cells.some(c=>fpTone(c.s.n).cls==="muted"), hasNeutral=cells.some(c=>fpTone(c.s.n).cls==="neutral");
+  const sysParts=lit.length&&typeof sysKey==="function"?sysKey(lit,"fold-key lit"):"";
+  return `<div class="legend fold-legend">${sysParts}${hasMuted?`<span><i class="fold-key muted" aria-hidden="true"></i>code, tests or ABI dumps of several systems, or of a system with no colour on this board</span>`:""}${hasNeutral?`<span><i class="fold-key neutral" aria-hidden="true"></i>documents, build files and generated boards only: no system colour</span>`:""}<span>a Cell's width: the lines changed under the folder, added plus removed, of the kinds whose Chip is pressed; each line of Cells is one level of folders, and a folder holding one folder alone is drawn as one Cell with it</span><span><i class="fold-key outline" aria-hidden="true"></i>outlined: what is selected, and the folders and files it reaches</span><span>read with git at the landing, the merge against its first parent (${fpEsc(M.F.computed&&M.F.computed.base||"no parent")} → ${fpEsc(M.F.computed&&M.F.computed.merge||"")}); folders kept four levels below the repository's root, the largest files by name</span></div>`; }
+/* the whole figure */
+function fpFigure(M,w){
+  const sel=new Set(fpSelReach(M)), T=M.F.totals, codeLike=FP_CODE.concat("build").reduce((s,k)=>s+(fpObj(T.byKind[k])?T.byKind[k].files:0),0);
+  const chips=FP_KINDS.filter(k=>fpObj(T.byKind[k])).map(k=>{ const t=T.byKind[k]; return `<button type="button" class="kind-chip" data-fp-kind="${k}" aria-pressed="${FP_ON[k]?"true":"false"}">${fpEsc(FP_WORDS[k])}<small>${fpCount(t.files,"file")} · ${fpCount(fpLines(t),"line")}</small></button>`; }).join("");
+  const shown=fpVal(M.root);
+  const facts=`<p class="fold-facts"><span><b>${fpCount(T.files,"file")}</b> changed</span><span><b>+${fpNum(T.add)} −${fpNum(T.del)}</b> lines</span><span>drawn: ${fpCount(shown,"line")} of the kinds counted</span></p>`;
+  const note=!codeLike?`<p class="fold-note">No code, tests, ABI dump or build file changed in this repository: this change landed documents and boards only.</p>`:"";
+  const rowsAt=[...M.reach.keys()];
+  const rows=rowsAt.length?`<div class="fold-rows"><span>Rows whose files are found here (${rowsAt.length} of ${(ROWS||[]).length}):</span>${rowsAt.map(id=>`<button type="button" class="row-chip" data-sel-key="${fpEsc("row:"+id)}" aria-pressed="false">${fpEsc(fpRowName(id))}</button>`).join("")}</div>`:"";
+  if(shown<=0) return `<p class="lede">Where this change landed in the repository: each folder as wide as the lines changed under it.</p>${facts}${note}<div class="fold-chips" role="group" aria-label="The kinds of file counted">${chips}</div><p class="fold-note">Nothing to draw among the kinds counted: press a kind's Chip to count it.</p>`;
+  const P=fpSvg(M,w,sel);
+  return `<p class="lede">Where this change landed in the repository: each folder as wide as the lines changed under it.</p>${facts}${note}<div class="fold-chips" role="group" aria-label="The kinds of file counted">${chips}</div>${fpCrumbs(M)}<div class="fold-frame">${P.svg}</div>${fpList(M,sel)}${fpFiles(M,sel)}${rows}${fpLegend(M,P.cells)}`; }
+/* what a Row chosen elsewhere reaches, outlined at the draw (the board's selection marks the keys it holds; a Row's own key reaches its folders here) */
+function fpSelReach(M){ const out=[]; selectedKeys().forEach(k=>{ const m=/^row:(.+)$/.exec(k); if(m&&M.reach.has(m[1])) out.push(...fpReachKeys(M.reach.get(m[1]))); }); return out; }
+/* choosing: a folder (going into it where it holds folders), a file, a Row; the zoom by the breadcrumb; a kind's Chip */
+function fpRedraw(el,focus){ const D=DISPLAYS.find(d=>d.id===FP_ID); if(!D||!el) return; safeDraw(D,el); markSelection(); if(typeof paint==="function") paint(el);
+  if(focus){ const t=el.querySelector(focus); if(t&&typeof t.focus==="function") t.focus(); } }
+function fpChoose(el,M,p){ const x=M.I.get(p); if(!x) return; const n=x.n, keys=[fpKey(p),...fpRowsAt(M,p).map(id=>"row:"+id)];
+  const into=!n.atRoot&&Array.isArray(n.children)&&n.children.some(c=>fpObj(c)&&fpVal(c)>0);
+  if(into){ FP_ZOOM=p; fpRedraw(el,".fold-crumbs .crumb-button[aria-current]"); }
+  selectKey(keys,FP_ID); }
+function fpWire(el){ if(!el||el.__fpWired) return; el.__fpWired=true;
+  const act=t=>{ const M=fpModel(); if(!M||!t||!t.closest) return false;
+    const k=t.closest("[data-fp-kind]"); if(k&&el.contains(k)){ const kind=k.getAttribute("data-fp-kind"); FP_ON[kind]=!FP_ON[kind]; fpRedraw(el,`[data-fp-kind="${kind}"]`); return true; }
+    const z=t.closest("[data-fp-zoom]"); if(z&&el.contains(z)){ FP_ZOOM=z.getAttribute("data-fp-zoom"); fpRedraw(el,".fold-crumbs .crumb-button[aria-current]"); return true; }
+    const c=t.closest("[data-fp-path]"); if(c&&el.contains(c)){ fpChoose(el,M,c.getAttribute("data-fp-path")); return true; }
+    const f=t.closest("[data-fp-file]"); if(f&&el.contains(f)){ const p=f.getAttribute("data-fp-file"), fo=fpFolderFor(M.I,p); selectKey([fpKey(p),...(fo?[fpKey(fo)]:[]),...fpRowsAt(M,p).map(id=>"row:"+id)],FP_ID); return true; }
+    const r=t.closest(".row-chip[data-sel-key]"); if(r&&el.contains(r)){ const id=r.getAttribute("data-sel-key").slice(4); selectKey(["row:"+id,...fpReachKeys(M.reach.get(id)||[])],FP_ID); return true; }
+    return false; };
+  el.addEventListener("click",e=>{ try{ act(e.target); }catch(x){ displayError(x); } });
+  el.addEventListener("keydown",e=>{ try{ if((e.key==="Enter"||e.key===" ")&&e.target&&e.target.tagName!=="BUTTON"&&act(e.target)) e.preventDefault(); }catch(x){ displayError(x); } }); }
+/* the inspector: a folder, a file or a Row, by the first key of what was chosen */
+function fpInspect(arg){ const M=fpModel(); if(!M) return ""; const k=(Array.isArray(arg)?arg:[arg]).map(String)[0]||"";
+  const r=/^row:(.+)$/.exec(k);
+  if(r){ const xs=M.reach.get(r[1])||[]; if(!xs.length) return "";
+    return `<div class="kicker">AS BUILT · A ROW'S FILES IN THE CHANGE</div><div class="name">${fpEsc(fpRowName(r[1]))}</div><p class="lead">${fpCount(xs.length,"place")} where this change reaches the Row's linked test classes and its gap evidence.</p><dl>${xs.map(x=>`<dt>${fpEsc(x.how)}: <code>${fpEsc(x.ref)}</code></dt><dd>${x.file?`a file among the largest: <code>${fpEsc(x.file)}</code>`:`under <code>${fpEsc(x.folder)}</code>, a folder this change touched${x.changed?"; the class is one the change added, amended or updated":""} (the record names only the largest files)`}</dd>`).join("")}</dl>`; }
+  const p=/^fp:(.+)$/.exec(k); if(!p) return "";
+  const file=M.F.largest.find(x=>fpObj(x)&&x.path===p[1]);
+  if(file){ const rs=fpRowsAt(M,file.path);
+    return `<div class="kicker">AS BUILT · A FILE THE CHANGE TOUCHED</div><div class="name"><code>${fpEsc(file.path)}</code></div><p class="lead">${file.bin?"a binary file: no lines counted":`+${fpNum(file.add)} −${fpNum(file.del)} lines`} · ${fpEsc(FP_WORDS[file.kind]||file.kind)}</p><dl><dt>System (the registry's longest matching path)</dt><dd>${file.system?`<span class="sw" data-sys="${fpEsc(file.system)}"></span>${fpEsc(sysName(file.system))}`:"none: outside every system's paths"}</dd><dt>Rows it reaches</dt><dd>${rs.map(id=>fpEsc(fpRowName(id))).join("<br>")||"none found"}</dd></dl>`; }
+  const x=M.I.get(p[1]); if(!x) return ""; const n=x.n, rs=fpRowsAt(M,n.path), kinds=FP_KINDS.filter(kk=>fpObj(n.kinds)&&fpInt(n.kinds[kk]));
+  const sys=typeof n.system==="string"&&n.system?`<span class="sw" data-sys="${fpEsc(n.system)}"></span>${fpEsc(sysName(n.system))}`:Number.isInteger(n.systems)&&n.systems>1?`${n.systems} systems`:Number.isInteger(n.systems)?"one system, and files outside every system's paths":"none: outside every system's paths";
+  return `<div class="kicker">AS BUILT · ${n.atRoot?"FILES AT THE ROOT":"A FOLDER THE CHANGE TOUCHED"}</div><div class="name"><code>${fpEsc(n.atRoot?"/":n.path)}</code></div><p class="lead">${fpCount(n.files,"file")} · +${fpNum(n.add)} −${fpNum(n.del)} lines</p><dl><dt>Lines by kind</dt><dd>${kinds.map(kk=>`${fpEsc(FP_WORDS[kk])}: ${fpNum(n.kinds[kk])}${FP_ON[kk]?"":" (not counted)"}`).join("<br>")||"none"}</dd><dt>Systems (the registry's longest matching path)</dt><dd>${sys}</dd><dt>Rows it reaches</dt><dd>${rs.map(id=>fpEsc(fpRowName(id))).join("<br>")||"none found"}</dd></dl>`; }
+addDisplay({id:FP_ID,host:FP_HOST,
+  has(){ return !!fpData()||fpLanded(); },
+  draw(el){ if(TRACKING){ el.innerHTML=""; return; } const M=fpModel();
+    if(!M){ el.innerHTML=fpLanded()?`<div class="fold-figure"><p class="lede">Not recorded: the lines this change touched, folder by folder, were not read at its landing.</p></div>`:`<div class="fold-figure"><p class="lede">The lines this change touches, folder by folder, are read from git when it lands.</p></div>`; return; }
+    el.innerHTML=`<div class="fold-figure">${fpFigure(M,(el.clientWidth||900)-2)}</div>`; if(typeof paint==="function") paint(el); fpWire(el); },
+  inspect:fpInspect,
+  idle:"<p>Select a folder or a file among the lines this change touched, or a Row: what it holds and the Rows it reaches open here.</p>",
+  /* the keys of the folders and files a Row reaches, for another display that chooses a Row */
+  rowKeys(id){ const M=fpModel(); return M&&M.reach.has(String(id))?fpReachKeys(M.reach.get(String(id))):[]; },
+  model:fpModel});
+})();
 /* slot s19 end */
 /* slot s20 begin */
+/* The Rows against the test sets (the first sub-Tab of Tests; plan/RULES.md §2, "The Tests Tab"), from plan.json tests (a tracking board its units'
+   unit.tests) and nothing else: each class of Added, Amended and Relevant with the board Rows its rows name. The Rows down in their groups (a tracking
+   board's units, each standing for the Rows of its own board), the test sets that hold a linked class across in their order, gating to uat; a Cell
+   the classes of that set linked to the Row, their count and their tests in the Pill of the worst latest result among them (failed, then not run
+   yet, then skipped, then passed). A Row no class names reads "none linked" in words, never as untested; a unit whose board records no tests says
+   so. Under it the classes linked to no Row, counted and listed in a Disclosure, and how many Code Rows (a tracking board's units) have a linked
+   class. A Cell is chosen through the board's one selection ("rs:<row id>:<set>") and opens its classes in the inspector, each class opening its
+   own entry; the choice survives a live redraw. A board that records classes but no link says so in one line; one with no class has no sub-Tab. */
+(function rowsAgainstTestSets(){
+  const RS_ID="rows-test-sets", RS_NONE="none linked", RS_NO_TESTS="no tests recorded", RS_RANK={failed:4,"not-run":3,skipped:2,passed:1};
+  const rsIds=e=>Array.isArray(e&&e.rows)?e.rows.filter(v=>typeof v==="string"&&v):[];
+  const rsPlain=r=>esc(String(r&&r.name!=null?r.name:r&&r.id||"").replace(/`/g,""));
+  const rsMods=e=>e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey;
+  /* the classes the board records, each once (a class stands in one list: the first kept), with its unit on a tracking board */
+  function rsClasses(){ const seen=new Set(), out=[]; ["added","amended","relevant"].forEach(k=>testItems(k).forEach(x=>{ const id=(x.u?x.u.id+"/":"")+(x.e.module||"")+"::"+x.e.class; if(!seen.has(id)){ seen.add(id); out.push(x); } })); return out; }
+  /* what the display draws: on an issue board a class is linked to the board's Rows its rows name; on a tracking board to its unit, where its rows
+     name any Row of the unit's board */
+  function rsModel(){ const X=rsClasses(), ids=new Set(ROWS.map(r=>r.id));
+    const L=X.map(x=>({x,to:TRACKING?(x.u&&rsIds(x.e).length?[x.u.id]:[]):rsIds(x.e).filter(id=>ids.has(id))}));
+    const linked=L.filter(o=>o.to.length), unl=L.filter(o=>!o.to.length), sets=TLV_ORDER.filter(lv=>linked.some(o=>tlOf(o.x.e)===lv));
+    const groups=grouped().map(G=>({name:G.name,rows:TRACKING?G.rows.filter(r=>r.unit):G.rows})).filter(G=>G.rows.length), rows=groups.flatMap(G=>G.rows);
+    const of=r=>linked.filter(o=>o.to.includes(r.id)).map(o=>o.x), cell=(r,lv)=>of(r).filter(x=>tlOf(x.e)===lv);
+    return {X,linked,unl,sets,groups,rows,of,cell}; }
+  const rsWorst=xs=>xs.map(x=>resOf(x.e)).sort((a,b)=>(RS_RANK[b]||0)-(RS_RANK[a]||0))[0]||"not-run";
+  const rsTests=xs=>{ const n=xs.filter(x=>Number.isInteger(x.e.tests)); return n.length?n.reduce((s,x)=>s+x.e.tests,0):null; };
+  const rsRecords=r=>!TRACKING||!!(r.unit&&r.unit.tests&&typeof r.unit.tests==="object");
+  /* a Row's label: on an issue board it opens the Row on the Design Tab; a unit's number opens GitHub, its title its own board's Tests Tab */
+  function rsRowLabel(r){ if(!TRACKING) return `<a href="#${esc(r.id)}.built" data-rs-row="${esc(r.id)}">${codeOnly(r.name)}</a>`;
+    const b=unitTestsBoard(r), n=r.unit&&r.unit.issue; return `${r.unit&&r.unit.n!=null?esc(r.unit.n)+". ":""}${n?ext(ghUrl(n),"#"+esc(n))+" ":""}${b?`<a href="${esc(b)}#tests" title="${n?"#"+esc(n)+": ":""}its board's Tests Tab">${codeOnly(r.name)}</a>`:codeOnly(r.name)}`; }
+  const rsClassLink=x=>`<a href="#tests" data-rs-tk="${esc(testKey(x))}" title="${esc(x.e.class)}"><code>${esc(simpleName(x.e.class))}</code></a>`;
+  function rsDraw(el){ const M=rsModel(), was=el.querySelector?el.querySelector("details.rs-unlinked"):null, open=!!(was&&was.open), usedRes=new Set(), usedSets=new Set(M.sets);
+    const lede=`<p class="lede">${TRACKING?"Each unit against the test sets of its classes linked to a Row; click a Cell for its classes.":"Each Row against the test sets of the classes linked to it; click a Cell for its classes."}</p>`;
+    if(!M.X.length){ el.innerHTML=lede+`<p class="empty">${LANDED||STOPPED?"None recorded for this change.":"No test class recorded yet."}</p>`; return; }
+    let none=false, noTests=false, table="";
+    if(!M.linked.length) table=`<p class="empty">${TRACKING?"No class recorded on the units' boards names one of their Rows, so no unit has a linked class.":"This board records no class linked to a Row, so every Row reads none linked."}</p>`;
+    else { const cols=M.sets.length+2;
+      const body=M.groups.map(G=>`${G.name?`<tr class="rs-group-row"><th colspan="${cols}" scope="colgroup">${esc(G.name)}</th></tr>`:""}${G.rows.map(r=>{ const all=M.of(r);
+        const tds=M.sets.map(lv=>{ const cs=M.cell(r,lv); if(!cs.length) return `<td class="rs-at"></td>`; const w=rsWorst(cs), t=rsTests(cs); usedRes.add(w);
+          return `<td class="rs-at"><button type="button" class="rs-cell" data-sel-key="${esc(`rs:${r.id}:${lv}`)}" aria-pressed="false" aria-label="${rsPlain(r)}: ${esc(TLV[lv])}, ${plural(cs.length,"class","classes")}${t!=null?`, ${plural(t,"test")}`:""}, the worst latest result ${esc(TRES[w].label)}">${pill(TRES[w],t!=null?`<small>${t}</small>`:"",String(cs.length))}</button></td>`; }).join("");
+        const rec=rsRecords(r); if(!all.length){ if(rec) none=true; else noTests=true; }
+        return `<tr data-row="${esc(r.id)}"><th class="rs-row" scope="row">${rsRowLabel(r)}</th>${tds}<td class="rs-end">${all.length?`<span class="rs-label">${plural(all.length,"class","classes")}</span>`:`<span class="rs-label none">${rec?RS_NONE:RS_NO_TESTS}</span>`}</td></tr>`; }).join("")}`).join("");
+      table=`<div class="scroll rs-wrap"><table class="tbl rs"><thead><tr><th scope="col">${TRACKING?"Unit":"Row"}</th>${M.sets.map(lv=>`<th class="rs-set" scope="col"><i class="tlk tl-${lv}" aria-hidden="true"></i>${esc(TLV[lv])}</th>`).join("")}<th scope="col">Linked</th></tr></thead><tbody>${body}</tbody></table></div>`; }
+    M.unl.forEach(o=>usedSets.add(tlOf(o.x.e)));
+    const unl=M.unl.length?`<details class="rs-unlinked"${open?" open":""}><summary>${plural(M.unl.length,"class","classes")} linked to no Row</summary><ul>${M.unl.map(o=>{ const x=o.x, lv=tlOf(x.e), away=TRACKING?[]:rsIds(x.e);
+      return `<li><i class="tlk tl-${lv}" aria-hidden="true" title="${esc(TLV[lv])}"></i>${rsClassLink(x)}${x.u?`<small>unit ${x.u.unit&&x.u.unit.issue?"#"+esc(x.u.unit.issue):codeOnly(x.u.name)}</small>`:""}${away.length?`<small>names ${away.map(id=>`<code>${esc(id)}</code>`).join(", ")}, not a Row of this board</small>`:""}</li>`; }).join("")}</ul></details>`:"";
+    const scope=TRACKING?M.rows:ROWS.filter(r=>r.group==="Code"), hit=scope.filter(r=>M.of(r).length);
+    const facts=[`${plural(M.X.length,"class","classes")} recorded · ${M.linked.length} linked to a Row`,scope.length?`${TRACKING?"Units":"Code Rows"} with a linked class: ${hit.length} of ${scope.length}`:""].filter(Boolean);
+    const legend=[M.linked.length?`<span>${pill(TRES.passed,"<small>t</small>","n")} a Cell: n classes of that test set linked to the ${TRACKING?"unit's Rows":"Row"}, t their tests; its Pill the worst latest result among them</span>`:"",
+      ...["failed","not-run","skipped","passed"].filter(k=>usedRes.has(k)).map(k=>`<span>${pill(TRES[k])} ${esc(TRES_DESC[k])}</span>`),
+      ...TLV_ORDER.filter(lv=>usedSets.has(lv)).map(lv=>`<span><i class="tlk tl-${lv}"></i>${esc(TLV[lv])}${lv==="1"?" (faintest)":lv==="5"?" (strongest)":""}</span>`),
+      none?`<span><span class="rs-label none">${RS_NONE}</span> no class names this ${TRACKING?"unit's Rows":"Row"}: not a failed test, and nothing pending</span>`:"",
+      noTests?`<span><span class="rs-label none">${RS_NO_TESTS}</span> the unit's board records no test class</span>`:""].filter(Boolean);
+    el.innerHTML=lede+table+unl+`<p class="rs-facts">${facts.map(f=>`<span>${f}</span>`).join("")}</p><div class="legend">${legend.join("")}</div>`; }
+  function rsInspect(key){ const m=/^rs:(.*):([^:]+)$/.exec(String(key==null?"":key)); if(!m) return ""; const M=rsModel(), r=M.rows.find(x=>x.id===m[1]); if(!r) return "";
+    const lv=m[2], cs=M.cell(r,lv); if(!cs.length) return ""; const w=rsWorst(cs), t=rsTests(cs);
+    return `<div class="kicker">TESTS · ${esc(TLV[lv]).toUpperCase()}</div><div class="name">${codeOnly(r.name)}</div><div class="vis"><span class="tlchip"><i class="tlk tl-${lv}" aria-hidden="true"></i>${esc(TLV[lv])}</span> ${pill(TRES[w])}</div><p class="lead">${plural(cs.length,"class","classes")} of this test set linked to ${TRACKING?"a Row of the unit's board":"this Row"}${t!=null?`, ${plural(t,"test")} in all`:""}; the Pill above is the worst latest result among them. Click a class for its entry.</p><dl><dt>Classes</dt><dd><ul class="rs-classes">${cs.map(x=>`<li>${rsClassLink(x)} ${pill(TRES[resOf(x.e)],"",resWord(x.e))}<span>${[Number.isInteger(x.e.tests)?plural(x.e.tests,"test"):"tests not counted",x.e.module?`<code>${esc(x.e.module)}</code>`:""].filter(Boolean).join(" · ")}</span></li>`).join("")}</ul></dd>${TRACKING?`<dt>Unit</dt><dd>${rsRowLabel(r)}</dd>`:`<dt>The Row</dt><dd>${rsRowLabel(r)}, on the Design Tab</dd>`}</dl>`; }
+  /* one listener for the display's controls, wherever they stand (its sub-Tab, the inspector): a Cell chooses its key; a class opens its entry; a
+     Row's label opens the Row on the Design Tab */
+  function rsClick(e){ const t=e&&e.target; if(!t||typeof t.closest!=="function") return;
+    const c=t.closest("button.rs-cell[data-sel-key]"); if(c){ selectKey(c.getAttribute("data-sel-key"),RS_ID); return; }
+    const a=t.closest("a[data-rs-tk]"); if(a){ if(rsMods(e)) return; e.preventDefault(); const tk=a.getAttribute("data-rs-tk"); INSPECTED={k:"test",tk}; inspectTest(tk); return; }
+    const g=t.closest("a[data-rs-row]"); if(g){ if(rsMods(e)) return; e.preventDefault(); goRow(g.getAttribute("data-rs-row")); } }
+  try{ if(typeof document.addEventListener==="function") document.addEventListener("click",rsClick); }catch(e){ displayError(e); }
+  addDisplay({id:RS_ID,host:"slot-s20",has:()=>rsClasses().length>0,draw:rsDraw,inspect:rsInspect,model:rsModel,click:rsClick,
+    idle:"<p>Click a Cell for its classes: each one's latest result, its tests and its module; a class opens its own entry.</p>"});
+})();
 /* slot s20 end */
 /* slot s21 begin */
+(function(){
+"use strict";
+/* The landed runs side by side (the display build, A1; drawn unnamed until its term is decided, its Tab's label the labels block's). One Row
+   per landed run, grouped by the issue it is part of (its immediate parent: a tracking issue, or a unit that is itself one, is a heading,
+   never a Row) and in the order the runs landed, never sorted by a figure. Its Cells: the run's Rows; its landing day; its Timeline, its timed
+   step visits in order as the board's data holds them (lib.js timelineSteps() bounds them), each in its kind of work's colour at its step's
+   shade, the figure their sum; its As built ShareBar with its counts; its Quality Reviews SlotBar, each pass's findings under its slot
+   (slotBarFindings(), the findings' own slot, given the template's reading of a pass). A Switch sets the Timelines' scale: shares (each full
+   width, the mix compared) or hours on one scale (the longest run sets the width). A run with no step times reads "no step times
+   recorded", never an empty bar. Under 880 px each Row is a Card. This shared block is the same text in the repository work board's slot
+   and the tracking board's (verify/cases-prp-a1-ledger.js); what follows it is each board's own: its entries and the reading of a pass. */
+const RR_ID="run-rows";
+const RR_FAMS=["planning","build","checking","landing"];
+const RR_AB=[{k:"as-planned",c:"good",g:"✓",l:"as planned"},{k:"amended",c:"warning",g:"+",l:"amended"},{k:"deviated",c:"serious",g:"≠",l:"deviated"},{k:"dropped",c:"critical",g:"✕",l:"dropped"},
+  {k:"landed",c:"good",g:"✓",l:"landed"},{k:"complete",c:"hollow",g:"☑",l:"complete"},{k:"partially-built",c:"ink",g:"◑",l:"partially built"},{k:"in-progress",c:"accent",g:"▶",l:"in progress"},
+  {k:"deferred",c:"pln",g:"→",l:"deferred"},{k:"pending",c:"pln",g:"…",l:"pending"}];
+let RR_SCALE="share";
+const rrRun=x=>!!x&&typeof x==="object"&&!Array.isArray(x);
+const rrInt=n=>Number.isInteger(n)&&n>=0;
+const rrTime=v=>{ const t=typeof v==="string"&&v?Date.parse(v):NaN; return isNaN(t)?null:t; };
+/* a span of time as the Timeline Tile says it (the issue board's tlSpan(), the same rule) */
+function rrSpan(ms){ if(ms==null||!isFinite(ms)) return "—"; const m=Math.round(ms/6e4); if(m<1) return "under 1 min"; if(m<60) return `${m} min`;
+  if(m<1440){ const h=Math.floor(m/60), r=m%60; return r?`${h} h ${r} min`:`${h} h`; } let d=Math.floor(m/1440), h=Math.round((m-d*1440)/60); if(h===24){ d++; h=0; } return `${d} day${d===1?"":"s"}${h?` ${h} h`:""}`; }
+const rrFam=f=>RR_FAMS.includes(f)?f:"other";
+/* a step's colour: its kind of work's two ends mixed at its shade (the issue board's tlMix(), the same rule) */
+function rrMix(f,s){ const p=Number.isFinite(s)?Math.max(0,Math.min(100,Math.round(s))):50; return `color-mix(in srgb,var(--wk-${rrFam(f)}-b) ${p}%,var(--wk-${rrFam(f)}-a))`; }
+function rrVisits(run){ return (rrRun(run)&&Array.isArray(run.visits)?run.visits:[]).filter(v=>rrRun(v)&&Number.isFinite(v.ms)&&v.ms>=0); }
+function rrActive(run){ const vs=rrVisits(run); if(!vs.length) return null; return Number.isFinite(run.activeMs)&&run.activeMs>=0?run.activeMs:vs.reduce((t,v)=>t+v.ms,0); }
+function rrByFamily(run){ const t=new Map(); rrVisits(run).forEach(v=>{ const f=rrFam(v.family); t.set(f,(t.get(f)||0)+v.ms); }); return [...RR_FAMS,"other"].filter(f=>t.has(f)).map(f=>[f,t.get(f)]); }
+function rrFamWords(run){ const tot=rrActive(run); return `${rrSpan(tot)} active: ${rrByFamily(run).map(([f,ms])=>`${f} ${tot>0?Math.round(100*ms/tot):0} %`).join(", ")}`; }
+/* the Timeline Cell: one segment per timed visit in order, sized by its time (a visit of no length keeps a sliver, as on the Timeline Tile);
+   on one scale the bar is as long as the run's active time against the longest run's in view */
+function rrTimeline(run,scaleMs){ const vs=rrVisits(run), tot=rrActive(run);
+  if(!vs.length) return `<span class="runrows-none">no step times recorded</span>`;
+  const w=scaleMs>0?Math.max(1.5,Math.min(100,100*tot/scaleMs)):100;
+  const segs=vs.map(v=>`<i style="flex:${tot>0?Math.max(v.ms,tot*0.0075):1} 1 0;background:${rrMix(v.family,v.shade)}" title="${dEsc(`${v.label||v.step||""} (${rrFam(v.family)}): ${rrSpan(v.ms)}`)}"></i>`).join("");
+  const un=rrInt(run.untimed)&&run.untimed?`<div class="runrows-sub">${dEsc(plural(run.untimed,"visit"))} with no time recorded, not summed</div>`:"";
+  return `<div class="runrows-timeline"><div class="runrows-track"><div class="runrows-tl" role="img" aria-label="${dEsc(rrFamWords(run))}" style="width:${w.toFixed(2)}%">${segs}</div></div><span class="runrows-fig">${dEsc(rrSpan(tot))}</span></div>${un}`; }
+/* the As built Cell: a ShareBar of the run's Rows by as-built state, its counts under it, each with its state's glyph */
+function rrShareParts(run){ const a=rrRun(run)&&rrRun(run.asBuilt)?run.asBuilt:{};
+  const other=Object.keys(a).filter(k=>!RR_AB.some(d=>d.k===k)&&rrInt(a[k])).map(k=>({d:{k,c:"neutral",g:"?",l:k},n:a[k]}));
+  return [...RR_AB.map(d=>({d,n:rrInt(a[d.k])?a[d.k]:0})),...other].filter(p=>p.n>0); }
+function rrShare(run){ const ps=rrShareParts(run); if(!ps.length) return `<span class="runrows-none">no Rows recorded</span>`;
+  return `<div class="runrows-sharebar" role="img" aria-label="${dEsc(`As built: ${ps.map(p=>`${p.n} ${p.d.l}`).join(", ")}`)}">${ps.map(p=>`<i class="${dEsc(p.d.c)}" style="flex:${p.n} 1 0" title="${dEsc(`${p.n} ${p.d.l}`)}"></i>`).join("")}</div><div class="runrows-counts" aria-hidden="true">${ps.map(p=>`${p.n} ${dEsc(p.d.g)}`).join(" · ")}</div>`; }
+/* the Quality Reviews Cell: a SlotBar, one slot per pass up to the most passes of any run in view, each in the template's reading of it
+   (o.result(p): {c, g, l}; o.none(p): a pass with no verdict on record), then each pass's findings under its slot */
+function rrPasses(run){ return (rrRun(run)&&Array.isArray(run.qa)?run.qa:[]).filter(rrRun); }
+function rrSlots(run,slots,o){ const ps=rrPasses(run); if(!ps.length) return `<span class="runrows-none">no ${dEsc(REVIEW)} recorded</span>`;
+  const n=Math.max(ps.length,rrInt(slots)?slots:0), said=[];
+  const cells=Array.from({length:n},(_,i)=>{ const p=ps[i]; if(!p){ said.push(`a ${REVIEW} not used`); return `<i class="runrows-slot unused" title="${dEsc(`a ${REVIEW} not used`)}"></i>`; }
+    const d=o.result(p), nm=passName(p.pass!=null?p.pass:i+1); said.push(`${nm}: ${d.l}`); return `<i class="runrows-slot ${dEsc(d.c)}" title="${dEsc(`${nm}: ${d.l}`)}"><b aria-hidden="true">${dEsc(d.g)}</b></i>`; }).join("");
+  let counts=""; try{ if(typeof slotBarFindings==="function") counts=slotBarFindings(ps,n,{none:p=>!!o.none(p),running:()=>false}); }catch(e){ counts=""; }
+  return `<div class="runrows-slots"><div class="runrows-slotbar" role="img" aria-label="${dEsc(`${PASS_NAME}s: ${said.join("; ")}`)}">${cells}</div>${counts}</div>`; }
+function rrFindings(p){ const f=rrRun(p.findings)?Object.entries(p.findings).filter(([,n])=>rrInt(n)):[]; if(!f.length) return p.verdict==="running"?"":"findings not recorded";
+  const ORDER=["documentation","test","code"], r=k=>{ const i=ORDER.indexOf(k); return i<0?ORDER.length:i; }, t=f.reduce((s,[,n])=>s+n,0), kinds=f.filter(([,n])=>n>0).sort((a,b)=>r(a[0])-r(b[0]));
+  return `${t} finding${t===1?"":"s"}${kinds.length?` (${kinds.map(([k,n])=>`${k} ${n}`).join(", ")})`:""}`; }
+/* the groups in the order of their first landing, each group's runs in the order they landed (a run with no landing time recorded after
+   them, in its board's order): never by a figure */
+function rrModel(entries){ const G=new Map(), list=(Array.isArray(entries)?entries:[]).filter(e=>e&&rrRun(e.run)&&e.group);
+  list.forEach((e,i)=>{ const k=String(e.group.key); if(!G.has(k)) G.set(k,{key:k,head:e.group.head||"",sub:e.group.sub||"",items:[],seen:i}); G.get(k).items.push(e); });
+  const cmp=(a,b)=>{ const x=rrTime(a.at), y=rrTime(b.at); if(x!=null&&y!=null&&x!==y) return x-y; if((x==null)!==(y==null)) return x==null?1:-1; return (Number(a.order)||0)-(Number(b.order)||0)||(Number(a.issue)||0)-(Number(b.issue)||0); };
+  const groups=[...G.values()]; groups.forEach(g=>{ g.items.sort(cmp); g.first=rrTime(g.items[0].at); });
+  groups.sort((a,b)=>a.first!=null&&b.first!=null&&a.first!==b.first?a.first-b.first:(a.first==null)!==(b.first==null)?(a.first==null?1:-1):a.seen-b.seen);
+  const all=groups.flatMap(g=>g.items);
+  return {groups,count:all.length,maxMs:Math.max(0,...all.map(e=>rrActive(e.run)||0)),maxQa:Math.max(0,...all.map(e=>rrPasses(e.run).length))}; }
+function rrSwitch(){ const on=RR_SCALE==="hours";
+  return `<button type="button" class="switch runrows-scale" role="switch" aria-checked="${on}" aria-label="Timelines in hours on one scale" title="${on?"Hours on one scale: the longest run sets the width. Click for shares.":"Shares: each Timeline full width, its mix compared. Click for hours on one scale."}" data-rr-scale><span class="switch-end off" aria-hidden="true">shares</span><span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span><span class="switch-end on" aria-hidden="true">hours on one scale</span></button>`; }
+function rrRowHtml(e,M){ const run=e.run, k=dEsc(e.key);
+  return `<tr class="runrows-row" data-sel-key="${k}"><th scope="row" data-h="Run"><button type="button" class="runrows-pick" data-sel-key="${k}" aria-pressed="false" aria-label="${dEsc(`#${e.issue}${e.text?` ${e.text}`:""}: open in the inspector`)}"><b>#${dEsc(e.issue)}</b>${e.label?` <span class="runrows-title">${e.label}</span>`:""}</button></th>`
+    +`<td data-h="Rows"><span class="runrows-fig">${rrInt(run.rows)?run.rows:"—"}</span></td><td data-h="Landed">${e.landed?day(e.landed):`<span class="runrows-none">not recorded</span>`}</td>`
+    +`<td data-h="Timeline">${rrTimeline(run,RR_SCALE==="hours"?M.maxMs:0)}</td><td data-h="As built">${rrShare(run)}</td><td data-h="${dEsc(PASS_NAME)}s">${rrSlots(run,M.maxQa,e)}</td></tr>`; }
+function rrTable(M){ let h=`<div class="runrows-frame"><table class="runrows"><thead><tr><th scope="col">Run</th><th scope="col">Rows</th><th scope="col">Landed</th><th scope="col">Timeline · active time</th><th scope="col">As built</th><th scope="col">${dEsc(PASS_NAME)}s · findings</th></tr></thead><tbody>`;
+  M.groups.forEach(g=>{ h+=`<tr class="runrows-group"><th colspan="6" scope="colgroup">${g.head}${g.sub?` <small>${g.sub}</small>`:""} <small>· ${dEsc(plural(g.items.length,"landed run"))}</small></th></tr>`+g.items.map(e=>rrRowHtml(e,M)).join(""); });
+  return h+`</tbody></table></div>`; }
+/* the Legend: what the Rows drew, and nothing they did not */
+function rrLegend(M){ const all=M.groups.flatMap(g=>g.items), fams=new Set(), ab=new Map(), res=new Map(); let none=false, untimed=false, unused=false;
+  all.forEach(e=>{ const vs=rrVisits(e.run); if(!vs.length) none=true; vs.forEach(v=>fams.add(rrFam(v.family))); if(vs.length&&rrInt(e.run.untimed)&&e.run.untimed) untimed=true;
+    rrShareParts(e.run).forEach(p=>ab.set(p.d.k,p.d)); const qa=rrPasses(e.run); if(qa.length&&qa.length<M.maxQa) unused=true; qa.forEach(p=>{ const d=e.result(p); res.set(`${d.c}|${d.g}|${d.l}`,d); }); });
+  const k=[...RR_FAMS,"other"].filter(f=>fams.has(f)).map(f=>`<span><i class="runrows-key" style="background:linear-gradient(90deg,${rrMix(f,0)},${rrMix(f,100)})"></i>${dEsc(f)}</span>`);
+  if(fams.size) k.push(`<span>a Timeline: the run's timed step visits in order, each in its kind of work's colour at its step's shade, as on its issue board's Timeline Tile; its figure their sum</span>`);
+  if(none) k.push(`<span>"no step times recorded": the run's board records no times for its steps, so no bar is drawn</span>`);
+  if(untimed) k.push(`<span>"with no time recorded, not summed": visits its board records without both times, left out of the bar and its figure</span>`);
+  [...ab.values()].forEach(d=>k.push(`<span><i class="runrows-key ${dEsc(d.c)}"></i>${dEsc(d.g)} ${dEsc(d.l)}: the run's Rows in that as-built state, counted under the ShareBar</span>`));
+  [...res.values()].forEach(d=>k.push(`<span><i class="runrows-slot ${dEsc(d.c)}"><b aria-hidden="true">${dEsc(d.g)}</b></i>${dEsc(d.l)}${d.desc?`: ${dEsc(d.desc)}`:""}</span>`));
+  if(unused) k.push(`<span><i class="runrows-slot unused"></i>a ${dEsc(REVIEW)} not used: the run had fewer passes than the most in view</span>`);
+  k.push(`<span>the Switch: shares, each Timeline full width and its mix compared, or hours on one scale, the longest run setting the width</span>`);
+  k.push(`<span>the Rows grouped by the issue each run is part of, in the order they landed; never sorted by a figure</span>`);
+  return `<div class="legend runrows-legend">${k.join("")}</div>`; }
+function rrMissing(list,words){ return list.length?`<p class="runrows-sub runrows-missing">${dEsc(plural(list.length,"landed run"))} ${dEsc(words)}: ${list.map(n=>ilink(n)).join(", ")}</p>`:""; }
+/* the inspector's entry for a run: its landing, its Rows, its Timeline with its time by kind of work, its visits, its As built, its passes */
+function rrEntry(e){ if(!e) return ""; const run=e.run, vs=rrVisits(run), ps=rrShareParts(run), qa=rrPasses(run);
+  const meta=[e.landed?`landed ${day(e.landed)}`:"its landing day not recorded",rrInt(run.rows)?dEsc(plural(run.rows,"Row")):"",e.groupLine||""].filter(Boolean).join(" · ");
+  const visits=vs.length?`<ol class="runrows-visits">${vs.map(v=>`<li><i class="runrows-key" style="background:${rrMix(v.family,v.shade)}"></i><b>${dEsc(v.label||v.step||"")}</b> <span>${when(v.from)} → ${when(v.to)}</span> <span class="runrows-fig">${dEsc(rrSpan(v.ms))}</span></li>`).join("")}</ol>`:`<span class="runrows-none">no step times recorded</span>`;
+  const passes=qa.map((p,i)=>{ const d=e.result(p), f=rrFindings(p); return `<li>${dEsc(`${passName(p.pass!=null?p.pass:i+1)}: ${d.l}${f?` · ${f}`:""}`)}</li>`; }).join("");
+  return `<div class="runrows-entry"><div class="kicker">a landed run, read from its issue board</div><div class="name">${e.title}</div><p class="runrows-sub">${meta}</p><dl>`
+    +`<dt>Timeline · active time</dt><dd>${rrTimeline(run,0)}${vs.length?`<div class="runrows-sub">${dEsc(rrByFamily(run).map(([f,ms])=>`${f} ${rrSpan(ms)}`).join(" · "))}</div>`:""}</dd>`
+    +`<dt>Step visits</dt><dd>${visits}</dd><dt>As built</dt><dd>${rrShare(run)}${ps.length?`<div class="runrows-sub">${dEsc(ps.map(p=>`${p.n} ${p.d.l}`).join(" · "))}</div>`:""}</dd>`
+    +`<dt>${dEsc(PASS_NAME)}s</dt><dd>${rrSlots(run,qa.length,e)}${passes?`<ul class="runrows-passes">${passes}</ul>`:""}</dd></dl></div>`; }
+function rrPick(arg,entries){ const ks=(Array.isArray(arg)?arg:[arg]).map(String); return entries.find(e=>ks.includes(String(e.key)))||null; }
+/* the drawing: the lede, the Switch, the Rows, what landed with no record, the Legend; one listener on the host, for the Switch and the Rows */
+function rrDraw(el,entries,missing,redraw){ const M=rrModel(entries);
+  el.innerHTML=`<div class="runrows-wrap"><p class="lede">${dEsc(`${plural(M.count,"landed run")}, a Row each: grouped by the issue each is part of, in the order they landed.`)}</p><div class="runrows-ctl">${rrSwitch()}</div>${rrTable(M)}${missing||""}${rrLegend(M)}</div>`;
+  el.__rrRedraw=redraw; rrWire(el); return M; }
+function rrWire(el){ if(el.__rrWired) return; el.__rrWired=true;
+  el.addEventListener("click",ev=>{ const t=ev.target&&ev.target.closest?ev.target:null; if(!t) return;
+    const sw=t.closest("[data-rr-scale]"); if(sw){ RR_SCALE=RR_SCALE==="hours"?"share":"hours"; try{ if(typeof el.__rrRedraw==="function") el.__rrRedraw(); }catch(x){ displayError(x); el.innerHTML=drawFailed(x); return; } if(typeof markSelection==="function") markSelection(); const n=el.querySelector("[data-rr-scale]"); if(n&&n.focus) n.focus(); return; }
+    if(t.closest("a")) return; const row=t.closest("tr.runrows-row"); if(row&&row.getAttribute("data-sel-key")) selectKey(row.getAttribute("data-sel-key"),RR_ID); }); }
+/* the landed runs side by side: the shared block ends here; what follows is this board's own */
+/* the tracking board: its units' runs, each unit Row's run as embed.js mirrors it (rows[].unit.run), a landed unit's; a unit that is itself a
+   tracking board a heading, its own units' runs under it (rows[].unit.runs, each a landed run once its record holds its merge); the reading
+   of a pass the Quality Reviews Tile's (QA_RES, qaResult()), every run here having landed, so a pass recorded running reads "no verdict
+   recorded", solid and neutral; a landed unit with no record mirrored is named under the Rows */
+function rrUnitEntries(){ const entries=[], missing=[]; if(!TRACKING) return {entries,missing}; const repo=PLAN.repo||"", rows=Array.isArray(ROWS)?ROWS:[];
+  const own={key:"self",head:`${ilink(PLAN.issue)} ${codeOnly(PLAN.title||"")}`,sub:"its units' runs"};
+  const none=p=>!rrRun(p)||p.verdict==="running"||!QA[p.verdict];
+  const result=p=>{ const k=none(p)?"none":qaResult(p), d=QA_RES[k]||QA_RES.none; return {c:d.cls,g:d.g,l:d.label,desc:k==="none"?`a ${REVIEW} recorded as running on a landed run: no verdict on record`:`a ${REVIEW}'s result, by its ${PASS_NAME} number`}; };
+  rows.forEach((r,i)=>{ const u=r&&r.unit; if(!rrRun(u)||u.issue==null) return;
+    if(Array.isArray(u.runs)){ const g={key:`unit-${u.issue}`,head:`${ilink(u.issue)} ${codeOnly(r.name||"")}`,sub:`a unit of ${ilink(PLAN.issue)} that is itself a tracking issue: its units' runs`};
+      u.runs.forEach((x,j)=>{ if(!rrRun(x)||x.issue==null||!rrRun(x.run)||rrTime(x.run.merged)==null) return;
+        entries.push({key:issueKey(repo,x.issue),issue:x.issue,label:"",text:"",title:ilink(x.issue),group:g,groupLine:`a unit of ${ilink(u.issue)}`,run:x.run,landed:x.run.merged,at:x.run.merged,order:i*1000+j,result,none}); }); return; }
+    if(!unitLanded(r)) return; if(!rrRun(u.run)){ missing.push(u.issue); return; }
+    entries.push({key:issueKey(repo,u.issue),issue:u.issue,label:codeOnly(r.name||""),text:String(r.name||""),title:`${ilink(u.issue)} ${codeOnly(r.name||"")}`,group:own,groupLine:"",run:u.run,landed:u.run.merged||null,at:u.run.merged||null,order:i*1000,result,none}); });
+  return {entries,missing}; }
+addDisplay({id:RR_ID,host:"slot-s21",
+  has:()=>rrUnitEntries().entries.length>0,
+  draw:el=>{ const go=()=>{ const U=rrUnitEntries(); rrDraw(el,U.entries,rrMissing(U.missing,"with no run record mirrored on this board"),go); }; go(); },
+  inspect:k=>rrEntry(rrPick(k,rrUnitEntries().entries)),
+  idle:`<p>Choose a unit's run: it is marked wherever it is drawn on this Tab, and opened here.</p>`});
+})();
 /* slot s21 end */
 /* slot s22 begin */
+(function(){
+"use strict";
+/* The runs on one clock (the same block in the repository work board, the org work board and the tracking board templates; verify/
+   cases-prp-c2-lanes.js holds the three equal): one bar per run, each visit to a step a segment in its kind of work's colour at its step's
+   shade, every bar on one clock, the step's name inside a segment wide enough for it, every segment's step and times in its tooltip. Drawn
+   from the runs' records (board.json rows' run, passed through on the org work board, a tracking board's unit.run and unit.runs): visits net
+   of waits and outages, so nothing in a bar marks a wait and no figure counts one; a blank stretch within a bar is time no visit of that run
+   was active. The hours no run was active are cut out of the clock for every bar alike (lanesAxis(), the one mapping of a time to a place),
+   the cut drawn on the axis without its hours. Windows: the whole record, its last 14 days, and the most runs at once where two or more ever
+   overlapped. A run with no step times shows its landing day as a hollow mark. Times in the viewer's own time zone. */
+const LANES_MIN=6e4, LANES_HOUR=36e5, LANES_DAY=864e5, LANES_JOIN=90*LANES_MIN, LANES_PAD=15*LANES_MIN, LANES_LABEL=190, LANES_GAP_PX=14;
+const LANES_MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], LANES_WD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const LANES_FAMILIES=[["planning","planning"],["build","building"],["checking","checking"],["landing","landing"],["other","other"]];
+const lanesEsc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+/* a recorded moment as ms: a stamp as it is, a calendar day at its noon in the viewer's zone; anything else null */
+const lanesMs=v=>{ const s=String(v==null?"":v).trim(); if(!/^\d{4}-\d{2}-\d{2}/.test(s)) return null; const t=Date.parse(/^\d{4}-\d{2}-\d{2}$/.test(s)?s+"T12:00:00":s); return isNaN(t)?null:t; };
+const lanesTwo=n=>String(n).padStart(2,"0");
+const lanesDayWords=t=>{ const d=new Date(t); return `${d.getDate()} ${LANES_MON[d.getMonth()]}`; };
+const lanesHM=t=>{ const d=new Date(t); return `${lanesTwo(d.getHours())}:${lanesTwo(d.getMinutes())}`; };
+const lanesWhen=t=>`${lanesDayWords(t)} ${lanesHM(t)}`;
+const lanesTime=t=>{ const u=new Date(t).toISOString().replace(/\.000Z$/,"Z"); return `<time datetime="${u}" title="${u} (UTC)">${lanesEsc(lanesWhen(t))}</time>`; };
+const lanesZone=()=>{ try{ const p=new Intl.DateTimeFormat(undefined,{timeZoneName:"short"}).formatToParts(new Date()).find(x=>x.type==="timeZoneName"); return p?p.value:""; }catch(e){ return ""; } };
+const lanesSpan=ms=>ms==null||!isFinite(ms)?"—":ms<LANES_HOUR?`${ms>0?Math.max(1,Math.round(ms/LANES_MIN)):0} min`:`${(ms/LANES_HOUR).toFixed(ms<10*LANES_HOUR?1:0)} h`;
+const lanesCount=(n,one,many)=>`${n} ${n===1?one:(many||one+"s")}`;
+const lanesPct=f=>`${Math.round(Math.max(0,Math.min(1,f))*1e5)/1e3}%`;
+/* a visit's colour: its kind of work's two ends mixed by its step's shade, as the issue board's Timeline Tile mixes them */
+const lanesFamily=f=>LANES_FAMILIES.some(x=>x[0]===f)?f:"other";
+const lanesShade=s=>typeof s==="number"&&isFinite(s)?Math.max(0,Math.min(100,Math.round(s))):50;
+const lanesMix=v=>{ const f=lanesFamily(v&&v.family); return `color-mix(in srgb,var(--wk-${f}-b) ${lanesShade(v&&v.shade)}%,var(--wk-${f}-a))`; };
+/* local midnights after a and up to b; the hours of a step (3 or 6) between them */
+function lanesMidnights(a,b){ const out=[], d=new Date(a); d.setHours(0,0,0,0); for(let i=0;i<400;i++){ d.setDate(d.getDate()+1); const t=d.getTime(); if(t>b) break; out.push(t); } return out; }
+function lanesHours(a,b,step){ const out=[], d=new Date(a); d.setMinutes(0,0,0); for(let i=0;i<200;i++){ d.setHours(d.getHours()+1); const t=d.getTime(); if(t>=b) break; if(d.getHours()%step===0&&d.getHours()!==0) out.push(t); } return out; }
+/* The model: items [{ key, issue, label, title, quoted, group, gi, run, landed, open }]; each run's visits read from its record (both bounds
+   recorded, from never after to), a run with none placed at its landing (its record's merge, else the Row's landing date) as a mark, a run
+   with neither counted and not drawn. The bars in their group's order (gi), then by when each began. */
+function lanesModel(items){
+  const M={runs:[],unplaced:0,t0:null,t1:null,peak:{n:0,at:null}};
+  (items||[]).forEach((x,i)=>{ if(!x) return; const run=x.run&&typeof x.run==="object"?x.run:null;
+    const visits=(run&&Array.isArray(run.visits)?run.visits:[]).map(v=>{ const a=lanesMs(v&&v.from), b=lanesMs(v&&v.to); return a==null||b==null||b<a?null:Object.assign({},v,{a,b}); }).filter(Boolean).sort((p,q)=>p.a-q.a||p.b-q.b);
+    const mark=visits.length?null:(run&&lanesMs(run.merged)!=null?lanesMs(run.merged):lanesMs(x.landed));
+    if(!visits.length&&mark==null){ M.unplaced++; return; }
+    const r=Object.assign({},x,{visits,mark,i,gi:Number.isInteger(x.gi)?x.gi:0,activeMs:visits.reduce((n,v)=>n+(v.b-v.a),0),untimed:run&&Number.isInteger(run.untimed)?run.untimed:0});
+    r.start=visits.length?visits[0].a:mark; r.end=visits.length?Math.max(...visits.map(v=>v.b)):mark; M.runs.push(r); });
+  M.runs.sort((p,q)=>p.gi-q.gi||p.start-q.start||p.i-q.i);
+  M.runs.forEach(r=>{ M.t0=M.t0==null?r.start:Math.min(M.t0,r.start); M.t1=M.t1==null?r.end:Math.max(M.t1,r.end); });
+  M.peak=lanesPeak(M.runs);
+  return M; }
+/* the most runs active at once, swept over the visits: a visit of no length is skipped (it would close as it opens), a run's own visits that
+   overlap count it once, and an end and a start at one moment do not overlap */
+function lanesPeak(runs){
+  const ev=[]; (runs||[]).forEach(r=>(r.visits||[]).forEach(v=>{ if(v.b>v.a){ ev.push([v.a,1,r.key]); ev.push([v.b,-1,r.key]); } }));
+  ev.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);
+  const on=new Map(); let n=0, at=null;
+  ev.forEach(([t,d,k])=>{ const c=(on.get(k)||0)+d; if(c>0) on.set(k,c); else on.delete(k); if(on.size>n){ n=on.size; at=t; } });
+  return {n,at}; }
+/* the windows: the whole record, its last 14 days (to its last recorded moment), and, only where two or more runs ever overlapped, the most
+   at once (that moment's day, from the noon before to the noon after) */
+function lanesWindows(M){
+  if(!M||M.t0==null) return [];
+  const W=[{id:"all",label:"Whole record",from:M.t0,to:M.t1},{id:"days14",label:"Last 14 days",from:Math.max(M.t0,M.t1-14*LANES_DAY),to:M.t1}];
+  if(M.peak&&M.peak.n>=2&&M.peak.at!=null){ const d=new Date(M.peak.at); d.setHours(0,0,0,0); W.push({id:"most",label:`Most at once (${M.peak.n}, ${lanesDayWords(M.peak.at)})`,from:d.getTime()-12*LANES_HOUR,to:d.getTime()+36*LANES_HOUR}); }
+  return W; }
+/* The clock: the one function that maps a time to a place along the bars, a fraction from 0 to 1. Without o.cut it is the plain clock from
+   `from` to `to`. With o.cut the stretches where no run was active are cut out: the spans [a, b] shown (the visits, the marks) that lie within
+   LANES_JOIN of each other run together, each kept with LANES_PAD either side, and the pieces left are laid end to end, o.gap (a fraction of the
+   width) between each two, the gaps together never more than a quarter of it. Returns { x(t), pieces: [{ a, b, x0, x1 }], breaks: [{ x }] }:
+   a break knows its place and nothing of the hours it stands for. */
+function lanesAxis(spans,from,to,o){
+  o=o||{}; if(!(to>from)){ from-=LANES_HOUR; to+=LANES_HOUR; }
+  let segs=[[from,to]];
+  if(o.cut){ const iv=(spans||[]).filter(s=>s&&s[1]>=s[0]).map(s=>[Math.max(from,s[0]),Math.min(to,s[1])]).filter(s=>s[1]>=s[0]).sort((p,q)=>p[0]-q[0]||p[1]-q[1]), u=[];
+    iv.forEach(s=>{ const l=u[u.length-1]; if(l&&s[0]<=l[1]+LANES_JOIN) l[1]=Math.max(l[1],s[1]); else u.push([s[0],s[1]]); });
+    if(u.length) segs=u.map(s=>[s[0]-LANES_PAD,s[1]+LANES_PAD]); }
+  const n=segs.length, gap=n>1?Math.min(Math.max(0,o.gap||0),0.25/(n-1)):0, tot=segs.reduce((t,s)=>t+(s[1]-s[0]),0), k=(1-gap*(n-1))/tot;
+  let acc=0; const pieces=segs.map(s=>{ const p={a:s[0],b:s[1],x0:acc,x1:acc+(s[1]-s[0])*k}; acc=p.x1+gap; return p; });
+  const x=t=>{ for(const p of pieces){ if(t<=p.b) return t<p.a?p.x0:p.x0+(t-p.a)*k; } return pieces[n-1].x1; };
+  return {x,pieces,breaks:pieces.slice(1).map((p,i)=>({x:(pieces[i].x1+p.x0)/2})),cut:!!o.cut}; }
+/* the axis labels at px wide: where each piece starts (its weekday, day and time where the day changed since the piece before, else its time),
+   each midnight inside a piece, and on a clock of three days or less every 6 hours (3 where it is wider than 900 px); kept in that order of
+   rank while a label's box (6 px a character) overlaps none kept; then a label whose day no label before it shows says its day, or goes */
+const lanesBox=(t,px)=>{ const w=t.text.length*6+8, a=t.x*px; return t.x>0.85?[a-w,a]:[a,a+w]; };
+const lanesFits=(t,kept,px)=>{ const [a,b]=lanesBox(t,px); return !kept.some(k=>{ const [c,d]=lanesBox(k,px); return a<d+6&&c<b+6; }); };
+function lanesTicks(A,px){
+  const out=[], span=A.pieces.reduce((t,p)=>t+(p.b-p.a),0), step=span<=3*LANES_DAY?(px>900?3:6):0;
+  A.pieces.forEach((p,i)=>{ const prev=i?new Date(A.pieces[i-1].b).toDateString():null, d=new Date(p.a), same=prev===d.toDateString();
+    out.push({t:p.a,x:p.x0,text:same?lanesHM(p.a):`${LANES_WD[d.getDay()]} ${lanesDayWords(p.a)} ${lanesHM(p.a)}`,day:!same,start:true,rank:same?2:0});
+    lanesMidnights(p.a,p.b).forEach(t=>out.push({t,x:A.x(t),text:`${LANES_WD[new Date(t).getDay()]} ${lanesDayWords(t)}`,day:true,start:false,rank:1}));
+    if(step) lanesHours(p.a,p.b,step).forEach(t=>out.push({t,x:A.x(t),text:lanesHM(t),day:false,start:false,rank:3})); });
+  const kept=[]; out.sort((p,q)=>p.rank-q.rank||p.x-q.x).forEach(t=>{ if(lanesFits(t,kept,px)) kept.push(t); });
+  kept.sort((p,q)=>p.x-q.x);
+  const done=[]; let shown=null;
+  kept.forEach((t,i)=>{ const d=new Date(t.t).toDateString(); if(t.day||d===shown){ if(t.day) shown=d; done.push(t); return; }
+    const u=Object.assign({},t,{text:`${lanesDayWords(t.t)} ${lanesHM(t.t)}`}); if(lanesFits(u,done.concat(kept.slice(i+1)),px)){ shown=d; done.push(u); } });
+  return done; }
+/* whether a run shows in a window: a visit inside it, or its mark */
+const lanesIn=(r,w)=>r.visits.length?r.visits.some(v=>v.b>=w.from&&v.a<=w.to):r.mark>=w.from&&r.mark<=w.to;
+/* its time by kind of work, in words */
+function lanesFamWords(r){ const t={}; r.visits.forEach(v=>{ const f=lanesFamily(v.family); t[f]=(t[f]||0)+(v.b-v.a); });
+  return LANES_FAMILIES.filter(([f])=>t[f]!=null).map(([f,l])=>`${l} ${lanesSpan(t[f])}${r.activeMs?` (${Math.round(100*t[f]/r.activeMs)} %)`:""}`).join(", "); }
+const lanesName=r=>`${r.label}${r.title?" "+r.title:""}`;
+const lanesSub=r=>r.visits.length?`${lanesSpan(r.activeMs)} active${r.open?" so far":""}`:"no step times recorded";
+/* one run's bar: its label (a Button choosing it) and its track, the clock's day rules behind the segments */
+function lanesBar(r,A,w,px,rules,o){
+  const key=String(o.key(r)); let segs="";
+  r.visits.forEach(v=>{ if(v.b<w.from||v.a>w.to) return; const x0=A.x(Math.max(v.a,w.from)), x1=A.x(Math.min(v.b,w.to)), wd=Math.max(0,x1-x0), label=String(v.label||v.step||"");
+    segs+=`<i class="lanes-seg" style="left:${lanesPct(x0)};width:${lanesPct(wd)};--lanes-c:${lanesMix(v)}" title="${lanesEsc(`${r.label} · ${label}: ${lanesWhen(v.a)} → ${lanesWhen(v.b)} · ${lanesSpan(v.b-v.a)}`)}">${wd*px>=label.length*6+10?`<span>${lanesEsc(label)}</span>`:""}</i>`; });
+  if(r.mark!=null){ const x=A.x(r.mark), end=x>0.6, words=`landed ${lanesDayWords(r.mark)} · no step times recorded`;
+    segs+=`<i class="lanes-mark" style="left:${lanesPct(x)}" title="${lanesEsc(`${r.label} · ${words}`)}"></i><span class="lanes-note${end?" end":""}" style="${end?`right:${lanesPct(1-x)}`:`left:${lanesPct(x)}`}">${lanesEsc(words)}</span>`; }
+  const aria=`${lanesName(r)}: ${r.visits.length?`${lanesSpan(r.activeMs)} active${r.open?" so far":""} over ${lanesCount(r.visits.length,"visit")}; ${lanesFamWords(r)}`:`landed ${lanesDayWords(r.mark)}, no step times recorded`}`;
+  const name=`<span class="lanes-name"><span class="lanes-num">${lanesEsc(r.label)}</span>${r.title?` <span class="lanes-title"${r.quoted?` data-issue-title="${lanesEsc(r.issue)}"`:""}>${lanesEsc(r.title)}</span>`:""}</span>`;
+  return `<div class="lanes-bar" data-sel-key="${lanesEsc(key)}"><button type="button" class="lanes-label" data-sel-key="${lanesEsc(key)}" aria-pressed="false" title="${lanesEsc(lanesName(r))}">${name}<small>${lanesEsc(lanesSub(r))}</small></button><div class="lanes-track" role="img" aria-label="${lanesEsc(aria)}">${rules}${segs}</div></div>`; }
+/* what the Legend counts and does not draw */
+function lanesNotes(M,hidden){ return [hidden?`${lanesCount(hidden,"run")} outside this window`:"",M.unplaced?`${lanesCount(M.unplaced,"run")} with no step times and no landing date, not drawn`:""].filter(Boolean); }
+function lanesLegend(M,A,shown,hidden){
+  const fams=LANES_FAMILIES.filter(([f])=>shown.some(r=>r.visits.some(v=>lanesFamily(v.family)===f))), zone=lanesZone();
+  return `<div class="legend lanes-legend">${fams.map(([f,l])=>`<span><i class="lanes-key" style="background:linear-gradient(90deg,${lanesMix({family:f,shade:0})},${lanesMix({family:f,shade:100})})" aria-hidden="true"></i>${l}</span>`).join("")}<span>a segment: one visit to a step, at its step's shade within its kind of work; the step's name inside where it fits, its times in its tooltip</span><span>a blank stretch within a bar: no visit of that run active; nothing is drawn there</span>${A.breaks.length?`<span><i class="lanes-key-break" aria-hidden="true"></i>the clock cut where no run was active, for every bar alike</span>`:""}${shown.some(r=>r.mark!=null)?`<span><i class="lanes-key-mark" aria-hidden="true"></i>a run with no step times: its landing day only</span>`:""}${lanesNotes(M,hidden).map(t=>`<span>${lanesEsc(t)}</span>`).join("")}<span>times in your time zone${zone?` (${lanesEsc(zone)})`:""}</span></div>`; }
+/* The figure: o { win (the window's id), px (the bars' width), lede, none, key(r) } — the lede, the window Chips where there is more than one,
+   the axis, the bars (a heading wherever the group changes), the Legend */
+function lanesFigure(M,o){
+  if(!M.runs.length){ const n=lanesNotes(M,0); return `<p class="lede lanes-none">${lanesEsc(o.none)}${n.length?" "+lanesEsc(n.join("; "))+".":""}</p>`; }
+  const W=lanesWindows(M), w=W.find(x=>x.id===o.win)||W[0], shown=M.runs.filter(r=>lanesIn(r,w)), px=Math.max(120,o.px||600), spans=[];
+  shown.forEach(r=>{ r.visits.forEach(v=>{ if(v.b>=w.from&&v.a<=w.to) spans.push([v.a,v.b]); }); if(r.mark!=null) spans.push([r.mark-LANES_HOUR,r.mark+LANES_HOUR]); });
+  const A=lanesAxis(spans,w.from,w.to,{cut:true,gap:LANES_GAP_PX/px}), ticks=lanesTicks(A,px);
+  const rules=ticks.filter(t=>!t.start).map(t=>`<i class="lanes-rule${t.day?" day":""}" style="left:${lanesPct(t.x)}"></i>`).join("");
+  const chips=W.length>1?`<div class="lanes-windows" role="group" aria-label="Window"><span class="lanes-windows-head" aria-hidden="true">Window</span>${W.map(x=>`<button type="button" class="chip lanes-window" data-lanes-win="${x.id}" aria-pressed="${x.id===w.id}">${lanesEsc(x.label)}</button>`).join("")}</div>`:"";
+  const axis=`<div class="lanes-axis" aria-hidden="true"><span class="lanes-corner"></span><div class="lanes-scale">${A.pieces.map(p=>`<i class="lanes-piece" style="left:${lanesPct(p.x0)};width:${lanesPct(p.x1-p.x0)}"></i>`).join("")}${A.breaks.map(b=>`<i class="lanes-break" style="left:${lanesPct(b.x)}" title="the clock cut where no run was active, for every bar alike"></i>`).join("")}${ticks.map(t=>`<span class="lanes-tick${t.day?" day":""}${t.x>0.85?" end":""}" style="left:${lanesPct(t.x)}">${lanesEsc(t.text)}</span>`).join("")}</div></div>`;
+  let g=null, bars="";
+  shown.forEach(r=>{ const gk=r.group?`${r.gi}`:null; if(gk!==g){ g=gk; if(gk!=null) bars+=`<h3 class="lanes-group">${r.groupHtml||lanesEsc(r.group)}</h3>`; } bars+=lanesBar(r,A,w,px,rules,o); });
+  return `${o.lede?`<p class="lede">${lanesEsc(o.lede)}</p>`:""}${chips}<div class="lanes-frame">${axis}${shown.length?bars:`<p class="lanes-none">No run was at work in this window.</p>`}</div>${lanesLegend(M,A,shown,M.runs.length-shown.length)}`; }
+/* the inspector's entry for one run: o.kicker, o.pair(r) (its number and title, each its link) */
+function lanesEntry(r,o){
+  if(!r) return "";
+  const rows=r.visits.map(v=>`<tr><td><i class="lanes-key" style="background:${lanesMix(v)}" aria-hidden="true"></i>${lanesEsc(v.label||v.step)}</td><td>${lanesTime(v.a)} → ${lanesTime(v.b)}</td><td class="lanes-n">${lanesSpan(v.b-v.a)}</td></tr>`).join("");
+  return `<div class="kicker">${lanesEsc(typeof o.kicker==="function"?o.kicker(r):o.kicker)}</div><div class="name">${o.pair(r)}</div>${r.visits.length?`<p class="lead"><b>${lanesSpan(r.activeMs)}</b> active${r.open?" so far":""} over ${lanesCount(r.visits.length,"timed visit")}${r.untimed?` (${lanesCount(r.untimed,"visit")} without times, not counted)`:""}.</p><dl><dt>By kind of work</dt><dd>${lanesEsc(lanesFamWords(r))}</dd><dt>Its visits</dt><dd><table class="lanes-visits"><tbody>${rows}</tbody></table></dd></dl>`:`<p class="lead">No step times recorded on its board; it landed ${lanesEsc(lanesDayWords(r.mark))}.</p>`}`; }
+/* chosen by click, Enter or Space (each a Button): a bar's label, the board's one selection by the run's issue key; a window's Chip, the figure
+   drawn again on it, its Chip keeping the focus */
+function lanesWire(el,id,onWin){ if(!el||el.__lanesWired) return; el.__lanesWired=true;
+  el.addEventListener("click",e=>{ const t=e&&e.target; if(!t||typeof t.closest!=="function") return;
+    const w=t.closest("[data-lanes-win]"); if(w&&el.contains(w)){ onWin(w.getAttribute("data-lanes-win")); return; }
+    const b=t.closest("button.lanes-label"); if(b&&el.contains(b)) selectKey(b.getAttribute("data-sel-key"),id); }); }
+/* whether the board is under 640 px (each bar's label above it) */
+function lanesNarrow(el){ try{ if(typeof window!=="undefined"&&window.matchMedia) return window.matchMedia("(max-width:639.98px)").matches; }catch(e){} return ((el&&el.clientWidth)||720)<640; }
+/* the display drawn into its host: S { win } kept across a redraw (o.open, the window it opens on where the model offers it; else the whole
+   record); drawn again on a window's Chip, and on a resize while it is shown */
+function lanesDraw(el,D,M,S,o){
+  const W=lanesWindows(M); if(!S.win||!W.some(x=>x.id===S.win)) S.win=o.open&&W.some(x=>x.id===o.open)?o.open:"all";
+  const cw=Math.max(240,((el&&el.clientWidth)||720)-2), px=lanesNarrow(el)?cw-18:cw-LANES_LABEL-28;
+  el.innerHTML=`<div class="lanes-figure">${lanesFigure(M,Object.assign({},o,{win:S.win,px}))}</div>`;
+  const again=()=>{ if(typeof safeDraw==="function") safeDraw(D,el); if(typeof markSelection==="function") markSelection(); };
+  lanesWire(el,D.id,v=>{ S.win=v; again(); const b=el.querySelector&&el.querySelector(`[data-lanes-win="${v}"]`); if(b&&typeof b.focus==="function") b.focus(); });
+  if(!S.sized&&typeof window!=="undefined"&&typeof window.addEventListener==="function"){ S.sized=true; let tm=null;
+    window.addEventListener("resize",()=>{ clearTimeout(tm); tm=setTimeout(()=>{ try{ const h=typeof displayHost==="function"?displayHost(D):null; if(h&&!D.stale&&(typeof hostShown!=="function"||hostShown(h))) again(); }catch(e){} },150); }); } }
+/* the runs on one clock: the shared block ends here; what follows is this board's own */
+/* The tracking board's runs on one clock: on its Tab of its units' runs (its host, slot-s22), from each unit's run mirrored at every embed
+   (rows[].unit.run); a unit that is itself a tracking board has no run of its own: its units' runs (rows[].unit.runs) stand under a heading
+   naming it, a heading and never a bar. A run with no step times is placed at its merge. An issue board draws nothing */
+const LANES_ID="lanes", LANES_STATE={win:null};
+const lanesItems=()=>{ if(!TRACKING) return []; const out=[]; let gi=0;
+  (ROWS||[]).forEach(r=>{ const u=r&&r.unit; if(!u||!Number.isInteger(u.issue)) return;
+    if(u.run&&typeof u.run==="object") out.push({key:issueKey(PLAN.repo,u.issue),issue:u.issue,label:`#${u.issue}`,title:r.name||"",quoted:false,run:u.run,landed:null,open:!u.run.merged,gi:0});
+    else if(Array.isArray(u.runs)&&u.runs.length){ const g=++gi;
+      u.runs.forEach(x=>{ if(x&&Number.isInteger(x.issue)&&x.run&&typeof x.run==="object") out.push({key:issueKey(PLAN.repo,x.issue),issue:x.issue,label:`#${x.issue}`,title:"",quoted:false,run:x.run,landed:null,open:!x.run.merged,group:`${u.n!=null?u.n+". ":""}#${u.issue} ${r.name||""}`,groupHtml:rowTitle(r),gi:g}); }); } });
+  return out; };
+const LANES_OPTS={lede:"Its units' runs on one clock, a bar each, a segment per visit; where no run was active the clock is cut for every bar alike.",
+  none:"No unit's run has a step time or a merge recorded yet: there is nothing to put on the clock.",kicker:"unit's run · on one clock",key:r=>r.key,pair:r=>r.title?pair(r.issue,r.title):ilink(r.issue)};
+const LANES_D={id:LANES_ID,host:"slot-s22",
+  has(){ return lanesItems().some(x=>Array.isArray(x.run.visits)&&x.run.visits.length>0); },
+  draw(el){ if(!TRACKING){ el.innerHTML=""; return; } lanesDraw(el,LANES_D,lanesModel(lanesItems()),LANES_STATE,LANES_OPTS); },
+  inspect(arg){ if(Array.isArray(arg)) return ""; const r=lanesModel(lanesItems()).runs.find(x=>x.key===String(arg)); return r?lanesEntry(r,LANES_OPTS):""; },
+  idle:"<p>Select a unit's run by its name beside its bar on the clock: its visits open here.</p>"};
+addDisplay(LANES_D);
+})();
 /* slot s22 end */
 /* slot s23 begin */
 /* The as-built statements by their state on an issue board's As built → Final state, under its lede (host slot-s12): every statement the

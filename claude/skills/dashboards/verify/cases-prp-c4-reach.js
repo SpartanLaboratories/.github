@@ -10,9 +10,11 @@
 //    and seven steps crowded; every one inside the drawing.
 // 4. The drawing: a half circle and its number per step, a Button per issue (a Tab stop, its words), the centre; the chain of the one chosen as a
 //    line through each step back to the centre; its Legend exactly what was drawn; text escaped.
-// 5. The feature probes: on the issue board template (waits-landing-order) and, once joined, the work boards' (waits-ranked-tab); each failing the
-//    template with this job's slots emptied, passing a board drawn before (drawnBefore(): no displays block, or not the hook it draws through),
-//    dated by its wave (PRP_SINCE) and naming the types it does not fit.
+// 5. The feature probes: on the issue board template (waits-landing-order) and, once joined, the work boards' (waits-ranked-tab); each passing a
+//    board drawn before (drawnBefore(): no displays block, or not the hook it draws through; the work boards' also a board drawn on wave A's
+//    template, its slots empty) and failing, naming what is missing, where its part is gone (waits-landing-order with this job's slots emptied;
+//    waits-ranked-tab with its slot filled but its display's call or its styles taken out), dated by its wave (PRP_SINCE) and naming the types
+//    it does not fit.
 // Each group returns [title, cases], a case [name, ok, detail].
 "use strict";
 const fs = require("fs"), path = require("path"), vm = require("vm");
@@ -110,7 +112,11 @@ module.exports = function casesPrpC4Reach(X) {
     c.push(["…a board drawn before the displays block, or before the chain-card hook, passes until its next re-render", !!fa && fa.test("<html><body></body></html>", "plan-board") === true && fa.test(noBlock(empty(H.plan, ["s04", "s16"])), "plan-board") === true && fa.test(empty(H.plan, ["s04", "s16"]).replace(/hook\("chain-card"/g, "x("), "plan-board") === true]);
     c.push(["…dated by its wave (PRP_SINCE.A until the join sets the number), for a plan-board, each other type with its reason", !!fa && /^(\d+|wave-A)$/.test(String(fa.since)) && js(fa.types) === js(["plan-board"]) && F.TYPES.every(t => fa.types.includes(t) || (fa.notFor || {})[t]), String(fa && fa.since)]);
     if (fb) {
-      c.push(["waits-ranked-tab: on both work board templates it passes; with this job's slots emptied each fails", ["work", "org"].every(k => fb.test(H[k], k === "org" ? "org-work-board" : "work-board") === true) && typeof fb.test(empty(H.work, ["s27", "s35"]), "work-board") === "string" && typeof fb.test(empty(H.org, ["s41", "s48"]), "org-work-board") === "string"]);
+      c.push(["waits-ranked-tab: on both work board templates it passes", ["work", "org"].every(k => fb.test(H[k], k === "org" ? "org-work-board" : "work-board") === true)]);
+      c.push(["…a work board drawn on wave A's template (the displays block, this job's slots empty) passes until its next regeneration", fb.test(empty(H.work, ["s27", "s35"]), "work-board") === true && fb.test(empty(H.org, ["s41", "s48"]), "org-work-board") === true]);
+      const noCall = (h, s) => h.split(`addDisplay({id:ID,host:"slot-${s}",has:`).join(`gone({id:ID,host:"slot-${s}",has:`);
+      const miss = [noCall(H.work, "s35"), empty(H.work, ["s27"])].map(h => fb.test(h, "work-board")).concat([noCall(H.org, "s48"), empty(H.org, ["s41"])].map(h => fb.test(h, "org-work-board")));
+      c.push(["…its slot filled without the Tab (its display's addDisplay call, or its styles, taken out): it fails on both work boards, naming what is missing", miss.every(r => typeof r === "string" && /no Tab of the open issues/.test(r)), js(miss)]);
       c.push(["…a work board drawn before the displays block passes until its next regeneration", fb.test(noBlock(empty(H.work, ["s27", "s35"])), "work-board") === true && fb.test(noBlock(empty(H.org, ["s41", "s48"])), "org-work-board") === true]);
       c.push(["…dated by its wave (PRP_SINCE.B until the join sets the number), for the work boards, each other type with its reason", /^(\d+|wave-B)$/.test(String(fb.since)) && fb.types.includes("work-board") && fb.types.includes("org-work-board") && F.TYPES.every(t => fb.types.includes(t) || (fb.notFor || {})[t]), String(fb.since)]);
     } else c.push(["waits-ranked-tab: not in this tree (wave A): the work board templates hold no part of it", !CORE_RE.test(H.work) && !CORE_RE.test(H.org)]);

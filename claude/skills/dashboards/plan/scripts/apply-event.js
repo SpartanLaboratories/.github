@@ -1143,6 +1143,11 @@ function applyEvent(orig, ev, facts, req, now) {
       } catch (e) { WARNINGS.push(`landed: a record of the board's displays failed (${e.message}); the landing applied without it`); }
       try {
       /* slot s107 begin */
+      /* the change's footprint at the merge, into asBuilt.footprint (plan/scripts/footprint.js): git diff --numstat --no-renames <merge>^1 <merge>,
+         read in the main checkout, else the worktree, its paths elided before they are written; on an issue board only; on any error nothing is
+         recorded (one recorded before stays), a warning says why, the event goes on */
+      { const fp = require("./footprint.js").record(plan, next, { merge: next.merge || sha || null, roots: [MAIN, ROOT] });
+        applied.push(...fp.applied); fp.warnings.forEach(x => WARNINGS.push(x)); }
       /* slot s107 end */
       } catch (e) { WARNINGS.push(`landed: a record of the board's displays failed (${e.message}); the landing applied without it`); }
       plan.asBuilt = next; applied.push("asBuilt");

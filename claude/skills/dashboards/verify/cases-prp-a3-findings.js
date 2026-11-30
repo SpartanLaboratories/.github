@@ -138,7 +138,7 @@ module.exports = function casesPrpA3Findings(X) {
   });
 
   guard("this job's fixtures: each a standard fixture with its Quality Reviews alone changed", c => {
-    const dir = sk("verify/prp/a3-findings"), J = f => JSON.parse(rd(f)), strip = x => { const y = JSON.parse(JSON.stringify(x)); delete y.$comment; if (y.wip) { delete y.wip.qa; delete y.wip.qaMax; } (y.rows || []).forEach(r => { delete r.qa; }); if (y.impact) { delete y.impact.dump; (y.impact.api || []).forEach(a => { delete a.extendTier; }); } return y; };
+    const dir = sk("verify/prp/a3-findings"), J = f => JSON.parse(rd(f)), strip = x => { const y = JSON.parse(JSON.stringify(x)); delete y.$comment; if (y.wip) { delete y.wip.qa; delete y.wip.qaMax; } (y.rows || []).forEach(r => { delete r.qa; delete r.run; }); if (y.impact) { delete y.impact.dump; (y.impact.api || []).forEach(a => { delete a.extendTier; }); } if (y.asBuilt) delete y.asBuilt.footprint; return y; };
     const pairs = [["landed-running.plan.json", "verify/fixtures/sub-issue.plan.json"], ["work-board-findings.json", "verify/fixtures/work-board.json"]];
     pairs.forEach(([mine, std]) => { const f = path.join(dir, mine), ok = fs.existsSync(f);
       c.push([`${mine}: ${std} with only its Quality Reviews changed`, ok && js(strip(J(f))) === js(strip(J(sk(std)))), ok ? "" : "missing"]); });

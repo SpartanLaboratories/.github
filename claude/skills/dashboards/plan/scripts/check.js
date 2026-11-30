@@ -748,15 +748,45 @@ function checkPlan(plan, dir, root) {
   } catch (e) { warn(`a check of the board's displays could not run: ${e.message}`); }
   try {
   /* slot s72 begin */
+  /* the change's footprint at the landing, asBuilt.footprint (plan/scripts/footprint.js): its form fails (only the landing writes it), and so
+     does one on a tracking board; one read at another merge than the board's is a warning */
+  { const fq = require("./footprint.js").problems(plan); fq.fail.forEach(x => fail(x)); fq.warn.forEach(x => warn(x)); fq.ok.forEach(x => ok(x)); }
   /* slot s72 end */
   } catch (e) { warn(`a check of the board's displays could not run: ${e.message}`); }
   try {
   /* slot s73 begin */
+  /* a unit's run record (verify/fixtures/prp-contracts/unit.run.json; runrecord.js unitRecordProblems()): rows[].unit.run, or for a unit that
+     is itself a tracking board rows[].unit.runs (its units' runs, [{issue, run}]), on a tracking board only, in the form embed.js mirrors. A
+     malformed one fails, as embed.js alone writes it; on an open tracking board a mirror missing, differing from its board, or one embed.js
+     would clear warns (embed.js fixes each). A board embedded before the record, or a closed one, carries none: no fault. */
+  { const p = require("./runrecord.js").unitRecordProblems(plan, dir); p.fail.forEach(fail); p.warn.forEach(warn); }
   /* slot s73 end */
   } catch (e) { warn(`a check of the board's displays could not run: ${e.message}`); }
 
   try {
   /* slot s113 begin */
+  /* The units' dates (rows[].unit.dates { created, landed }, written by embed.js from the repository work board): a malformed one fails (only
+     that mirror writes the field); a landing dated before its filing, a unit's dates on a board that is no tracking board, and dates that differ
+     from the repository work board in this tree (an open tracking board, the work board read where it parses) warn, with the fix */
+  {
+    const DAY = /^\d{4}-\d{2}-\d{2}$/, isDay = v => typeof v === "string" && DAY.test(v) && !isNaN(Date.parse(v + "T00:00:00Z"));
+    const withDates = rows.filter(r => r && r.unit && typeof r.unit === "object" && "dates" in r.unit);
+    withDates.forEach(r => { const d = r.unit.dates, at = `rows(${r.id}).unit.dates${Number.isInteger(r.unit.issue) ? ` (#${r.unit.issue})` : ""}`;
+      if (!d || typeof d !== "object" || Array.isArray(d) || Object.keys(d).some(k => !["created", "landed"].includes(k)) || !["created", "landed"].every(k => d[k] == null || isDay(d[k])) || (d.created == null && d.landed == null))
+        { fail(`${at} must be the units' dates mirror, { created, landed }, each a calendar day (YYYY-MM-DD) or null, one at least a day (embed.js writes it; got ${JSON.stringify(d)})`); return; }
+      if (d.created && d.landed && d.landed < d.created) warn(`${at}: landed ${d.landed} before it was filed ${d.created}: the repository work board records them so; its figure of units filed and landed leaves that landing out`); });
+    if (withDates.length && !tracking) warn(`${withDates.length} unit Row${withDates.length === 1 ? "" : "s"} carry unit.dates on a board that is no tracking board: only a tracking board draws its units' dates`);
+    const tree = root || treeRoot(dir), wbf = tree ? path.join(tree, "docs", "plans", "board.json") : null;
+    if (tracking && !boardClosed(plan) && wbf && fs.existsSync(wbf)) {
+      let wb = null; try { wb = JSON.parse(fs.readFileSync(wbf, "utf8")); } catch (e) { warn(`the units' dates not compared: docs/plans/board.json does not parse (${e.message})`); }
+      if (wb) { const day = v => { const m = /^(\d{4}-\d{2}-\d{2})/.exec(String(v == null ? "" : v).trim()); return m && isDay(m[1]) ? m[1] : null; }, byIssue = new Map((Array.isArray(wb.rows) ? wb.rows : []).filter(w => w && Number.isInteger(w.issue)).map(w => [w.issue, w]));
+        const stale = rows.filter(r => r && r.unit && Number.isInteger(r.unit.issue) && byIssue.has(r.unit.issue)).map(r => { const w = byIssue.get(r.unit.issue), had = r.unit.dates && typeof r.unit.dates === "object" ? r.unit.dates : {};
+          const want = { created: day(w.created) || day(had.created), landed: (w.status === "landed" && w.landed ? day(w.landed.date) : null) || day(had.landed) };
+          return (want.created || want.landed) && (want.created !== (had.created || null) || want.landed !== (had.landed || null)) ? `#${r.unit.issue} (the work board: filed ${want.created || "not recorded"}, landed ${want.landed || "not recorded"})` : null; }).filter(Boolean);
+        if (stale.length) warn(`the units' dates differ from the repository work board for ${stale.join(", ")}: run embed.js on this folder, which mirrors them`);
+        else ok(`the units' dates: as the repository work board records them`); }
+    }
+  }
   /* slot s113 end */
   } catch (e) { warn(`a check of the board's displays could not run: ${e.message}`); }
   const left = placeholders(plan, "", []);
@@ -1411,6 +1441,16 @@ function checkBoard(dir) {
   /* the display build's checks of board.json (verify/slots.json) */
   try {
   /* slot s74 begin */
+  /* each row's run record (verify/fixtures/prp-contracts/board.rows.run.json; runrecord.js runProblems()): null, or a record in its form
+     (board.js writes one on every row, null for a row with no board here or a tracking issue's). A malformed one fails; a row with a board
+     that carries none where other rows do warns (written by hand, or by an older board.js: regenerate it). A board.json written before the
+     record carries none: no fault. */
+  { const RR = require("./runrecord.js"), obj = x => !!x && typeof x === "object" && !Array.isArray(x), rs = Array.isArray(b.rows) ? b.rows : [], some = rs.some(r => r && r.run !== undefined);
+    rs.forEach((r, i) => { if (!obj(r)) return; const at = `rows[${i}] (#${r.issue}).run`;
+      if (r.run !== undefined && r.run !== null) RR.runProblems(r.run, at).forEach(fail);
+      else if (r.run === undefined && some && r.board) warn(`${at} is missing while other rows carry theirs: regenerate the board with board.js`); });
+    const recs = rs.filter(r => obj(r) && obj(r.run));
+    if (recs.length) ok(`board.json: ${recs.length} run record${recs.length === 1 ? "" : "s"}, ${recs.filter(r => Array.isArray(r.run.visits) && r.run.visits.length).length} with timed visits, ${recs.filter(r => Array.isArray(r.run.visits) && !r.run.visits.length).length} with no step times recorded`); }
   /* slot s74 end */
   } catch (e) { warn(`a check of the board's displays could not run: ${e.message}`); }
   const left = placeholders(b, "", []); if (left.length) fail(`placeholders left: ${left.slice(0, 8).join(", ")}`);
@@ -1471,6 +1511,13 @@ function checkOrgBoard(dir) {
   /* the display build's checks of the org work board's board.json (verify/slots.json) */
   try {
   /* slot s75 begin */
+  /* each repository's rows' run record (verify/fixtures/prp-contracts/org.rows.run.json; runrecord.js runProblems()), passed through by
+     org-board.js: null, or a record in its form, nothing else in it (so no path rides along). A malformed one fails; a repository whose data
+     predates the record carries none: no fault. */
+  { const RR = require("./runrecord.js"), obj = x => !!x && typeof x === "object" && !Array.isArray(x); let n = 0;
+    repos.forEach(r => { if (!obj(r) || !obj(r.board)) return; (Array.isArray(r.board.rows) ? r.board.rows : []).forEach((x, j) => { if (!obj(x) || x.run === undefined || x.run === null) return; n++;
+      RR.runProblems(x.run, `repositories (${r.owner}/${r.name}): rows[${j}] (#${x.issue}).run`).forEach(fail); }); });
+    if (n) ok(`board.json: ${n} run record${n === 1 ? "" : "s"} passed through`); }
   /* slot s75 end */
   } catch (e) { warn(`a check of the board's displays could not run: ${e.message}`); }
   const { repositories, organizations, ...top } = b; levelFail(top, "board.json"); privateFail(b, "board.json");

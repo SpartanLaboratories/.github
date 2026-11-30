@@ -109,6 +109,11 @@ function buildRepo(owner, name, privates, branchTrees) {
   /* the display build's pass-through (verify/slots.json) */
   try {
   /* slot s102 begin */
+  /* each row's run record (verify/fixtures/prp-contracts/org.rows.run.json), passed through as the repository's work-board data holds it,
+     held to the record's own fields, so nothing else rides along (no path: the record keeps none); one that is not an object is dropped
+     (null; runrecord.js pickRun()). check.js holds the result to the record's form, on both forms of the board. A row whose data predates the
+     record carries none. */
+  { const RR = require("./runrecord.js"); (raw.rows || []).forEach(x => { if (x && typeof x === "object" && x.run !== undefined) x.run = RR.pickRun(x.run); }); }
   /* slot s102 end */
   } catch (e) { throw new Error(`${name}: the pass-through of the board's displays failed: ${e.message}`); }
   r.source = { file: src.file, view: src.view, generated: raw.generated || null, asOf: raw.asOf || null };

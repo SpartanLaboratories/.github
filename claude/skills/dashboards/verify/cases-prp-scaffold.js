@@ -188,7 +188,7 @@ module.exports = function casesPrpScaffold(X) {
   guard("the probes of a display with no hook, their since, and the work boards' own inspector (S0d)", c => {
     const fsrc = rd("system/scripts/features.js"), line = re => (re.exec(fsrc) || [""])[0].replace(/^const /, "var ");
     const se = vm.runInNewContext(line(/^const slotEmpty = .*$/m) + "; slotEmpty");
-    c.push(["slotEmpty(): a board whose script slot stands empty, or that carries no such slot, is drawn before the display; a filled one is not", se(H.work, "s36") && se("<html></html>", "s36") && !se(H.work.replace("/* slot s36 begin */\n", "/* slot s36 begin */\naddDisplay({id:\"x\"});\n"), "s36")]);
+    c.push(["slotEmpty(): a board whose script slot stands empty, or that carries no such slot, is drawn before the display; a filled one is not", (e => se(e, "s36") && se("<html></html>", "s36") && !se(e.replace("/* slot s36 begin */\n", "/* slot s36 begin */\naddDisplay({id:\"x\"});\n"), "s36"))("<script>\n/* slot s36 begin */\n/* slot s36 end */\n</script>")]);
     c.push(["slots.json says how a hookless display's probe begins, and how a join sets its wave's since", /slotEmpty\(h, /.test((doc.notes || {}).probes || "") && /slots\.js since <skill> --set <wave>=<n>/.test((doc.notes || {}).since || "")]);
     /* the check itself is the join's (slots.js since --check): a display job's copy holds its wave's placeholder with its probe slots filled, a join tree its number */
     const sr = require(sk("verify/slots.js")).since(SKILL, null, false);

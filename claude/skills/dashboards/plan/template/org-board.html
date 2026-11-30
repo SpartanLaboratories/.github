@@ -424,10 +424,150 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
 @media (prefers-reduced-motion:no-preference){.flow-svg .flow-hit{transition:fill .15s}}
 /* slot s40 end */
 /* slot s41 begin */
+/* c4-reach, wave B: the Tab of the open issues something waits on, ranked (.wait-rank, a Button each, the centre's aria-current), beside what
+   waits on the one chosen; under 880 px the list above the drawing */
+/* waits-css:begin. What waits on an issue, by distance (c4-reach; the same text in the three templates): the half circles round the centre in the
+   party Orbit's geometry (.wait-orbit, numbered beneath by .wait-orbit-label), the centre (.wait-centre) and each issue's numbered circle
+   (.wait-chip) in its state: landed green, complete a green ring, at work the accent ring, up next accent dashed, not started muted dashed,
+   closed without landing and no board neutral; the chain of waits of the one chosen (.wait-path) in ink. */
+.wait-svg{display:block;width:100%;max-width:680px;height:auto}
+.wait-orbit{fill:none;stroke:var(--line);stroke-width:1.5}
+.wait-orbit-label{font:600 10.5px var(--sans);fill:var(--muted)}
+.wait-centre circle{fill:var(--ink)}
+.wait-centre text{font:700 12px var(--mono);fill:var(--surface)}
+.wait-chip circle{fill:var(--surface);stroke:var(--ink-2);stroke-width:1.5}
+.wait-chip text{font:700 10px var(--mono);fill:var(--ink);pointer-events:none}
+.wait-chip.small text{font-size:8px}
+.wait-chip.st-landed circle{stroke:var(--good);stroke-width:2;fill:color-mix(in srgb,var(--good) 18%,var(--surface))}
+.wait-chip.st-complete circle{stroke:var(--good);stroke-width:2}
+.wait-chip.st-work circle{stroke:var(--accent);stroke-width:2.5}
+.wait-chip.st-next circle{stroke:var(--accent);stroke-width:2;stroke-dasharray:3 2.5}
+.wait-chip.st-pending circle{stroke:var(--muted);stroke-dasharray:3 2.5}
+.wait-chip.st-closed circle,.wait-chip.st-none circle{fill:var(--surface-2)}
+.wait-chip.st-closed circle{stroke:var(--muted)}
+.wait-svg .wait-chip{cursor:pointer}
+.wait-svg .wait-chip:focus{outline:none}
+.wait-svg .wait-chip.on circle{stroke:var(--ink);stroke-width:2}
+.wait-svg .wait-chip.picked circle,.wait-svg .wait-chip.sel circle{stroke:var(--ink);stroke-width:3}
+.wait-svg .wait-chip:focus-visible circle{stroke:var(--focus);stroke-width:3}
+.wait-path{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round;pointer-events:none}
+.wait-path-dot{fill:var(--ink)}
+.wait-key{display:inline-block;flex:none;overflow:visible}
+.wait-legend-code{font:700 10px var(--mono);color:var(--ink)}
+.wait-lede{font-size:12.5px;color:var(--ink-2);margin:0 0 6px}
+.wait-orbits{min-width:0}
+.wait-list{list-style:none;margin:8px 0 0;padding:0;font-size:12.5px;columns:2 240px;column-gap:18px}
+.wait-list>li{break-inside:avoid;display:flex;gap:8px;align-items:baseline;padding:4px 2px;border-top:1px solid var(--hair);cursor:pointer;min-width:0}
+.wait-list>li.picked,.wait-list>li.sel{background:var(--surface-2);box-shadow:inset 3px 0 0 var(--ink)}
+.wait-what{min-width:0;overflow-wrap:anywhere}
+.wait-what small{color:var(--muted);font:10.5px var(--mono)}
+.wait-state{font-size:11px;color:var(--ink-2)}
+span.wait-chip{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:30px;height:20px;padding:0 4px;border-radius:10px;border:1.5px solid var(--ink-2);font:700 10px var(--mono);color:var(--ink);background:var(--surface);flex:none}
+span.wait-chip.st-landed{border-color:var(--good);border-width:2px;background:color-mix(in srgb,var(--good) 18%,var(--surface))}
+span.wait-chip.st-complete{border-color:var(--good);border-width:2px}
+span.wait-chip.st-work{border-color:var(--accent);border-width:2.5px}
+span.wait-chip.st-next{border-color:var(--accent);border-width:2px;border-style:dashed}
+span.wait-chip.st-pending{border-color:var(--muted);border-style:dashed}
+span.wait-chip.st-closed,span.wait-chip.st-none{background:var(--surface-2)}
+span.wait-chip.st-closed{border-color:var(--muted)}
+/* waits-css:end */
+.wait-reach{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:879.98px){.wait-reach{grid-template-columns:minmax(0,1fr)}}
+.wait-rank{list-style:none;margin:0;padding:0;font-size:12.5px;min-width:0}
+.wait-rank>li{border-top:1px solid var(--hair)}
+.wait-rank button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 8px;width:100%;padding:6px;cursor:pointer;align-items:baseline}
+.wait-rank button:hover{background:var(--surface-2)}
+.wait-rank button[aria-current="true"]{background:var(--surface-2);box-shadow:inset 3px 0 0 var(--ink)}
+.wait-rank button.sel{outline:2px solid var(--ink);outline-offset:-2px}
+.wait-rank button:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.wait-rank .n{font-family:var(--mono);color:var(--ink-2)}
+.wait-rank .t{min-width:0;overflow-wrap:anywhere;color:var(--ink)}
+.wait-rank .t small{color:var(--ink-2);font-size:11px}
+.wait-rank .c{font:700 12px var(--mono);color:var(--ink);white-space:nowrap}
+.wait-rank .s{grid-column:2/4;font-size:11px;color:var(--muted)}
+.wait-main{min-width:0}
+.wait-main h3{font-size:13px;margin:0 0 6px;overflow-wrap:anywhere}
+.wait-main h3 small{font-weight:400;color:var(--muted);font-size:11px}
 /* slot s41 end */
 /* slot s42 begin */
+/* The runs on one clock (the same rules in the three templates that carry them): a bar per run, a segment per visit in its kind of work's colour
+   at its step's shade (the --wk tokens, set here on the figure with the issue board's values, light and dark, for the work boards that have
+   none); no line broken into dashes (nothing here is planned), no status colour, no accent; the cut in the clock drawn on the axis only, two slanted
+   strokes in the gap of the axis line, nothing in any bar; under 640 px each bar's label above it */
+.lanes-figure{--wk-planning-a:#5596de;--wk-planning-b:#1d5cab;--wk-build-a:#1f9294;--wk-build-b:#0c5c61;--wk-checking-a:#b67ad0;--wk-checking-b:#84409f;--wk-landing-a:#2e3d99;--wk-landing-b:#1d2870;--wk-other-a:color-mix(in srgb,var(--ink) 40%,var(--surface));--wk-other-b:var(--ink);margin:6px 0 18px;min-width:0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lanes-figure{--wk-planning-a:#3a7fd0;--wk-planning-b:#80b6f0;--wk-build-a:#1a8a8c;--wk-build-b:#4cc4c2;--wk-checking-a:#a35cbd;--wk-checking-b:#d095e6;--wk-landing-a:#b8c4fa;--wk-landing-b:#d4dcfd}}
+:root[data-theme="dark"] .lanes-figure{--wk-planning-a:#3a7fd0;--wk-planning-b:#80b6f0;--wk-build-a:#1a8a8c;--wk-build-b:#4cc4c2;--wk-checking-a:#a35cbd;--wk-checking-b:#d095e6;--wk-landing-a:#b8c4fa;--wk-landing-b:#d4dcfd}
+.lanes-figure .lede{margin:0 0 6px}
+.lanes-windows{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px}
+.lanes-windows-head{font:600 11px var(--sans);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.lanes-window{appearance:none;cursor:pointer;font:600 12px/1.2 var(--sans);padding:4px 9px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink-2);max-width:100%}
+.lanes-window[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+.lanes-window:focus-visible,.lanes-label:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.lanes-frame{border:1px solid var(--line);border-radius:6px;background:var(--surface);padding:4px 8px 8px;min-width:0;overflow:hidden}
+.lanes-axis,.lanes-bar{display:grid;grid-template-columns:190px minmax(0,1fr);column-gap:10px;align-items:center;min-width:0}
+.lanes-scale{position:relative;height:30px;min-width:0}
+.lanes-piece{position:absolute;bottom:4px;height:0;border-bottom:1px solid var(--ink-2)}
+.lanes-break{position:absolute;bottom:0;width:6px;height:10px;transform:translateX(-50%) skewX(-24deg);border-left:1.5px solid var(--ink-2);border-right:1.5px solid var(--ink-2);box-sizing:border-box}
+.lanes-tick{position:absolute;top:2px;height:22px;padding-left:3px;border-left:1px solid var(--hair);font:10.5px/1.2 var(--sans);color:var(--muted);white-space:nowrap}
+.lanes-tick.day{font-weight:600;color:var(--ink-2);border-left-color:var(--line)}
+.lanes-tick.end{transform:translateX(-100%);padding-left:0;padding-right:3px;border-left:0;border-right:1px solid var(--hair)}
+.lanes-group{font:600 12.5px/1.3 var(--sans);color:var(--ink);margin:10px 0 0;padding:4px 0 3px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.lanes-bar{padding:3px 0;border-top:1px solid var(--hair)}
+.lanes-bar.sel{background:var(--surface-2);box-shadow:inset 3px 0 0 var(--ink)}
+.lanes-figure:has(.lanes-bar.sel) .lanes-bar:not(.sel){opacity:.45}
+.lanes-label{appearance:none;border:0;background:none;margin:0;padding:2px 4px;min-width:0;max-width:100%;overflow:hidden;text-align:left;font:12.5px/1.3 var(--sans);color:var(--ink);cursor:pointer}
+.lanes-label .lanes-name{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lanes-label .lanes-num{font:600 12px var(--mono);color:var(--ink-2);margin-right:4px}
+.lanes-label .lanes-title{font-weight:600}
+.lanes-label small{display:block;font:10.5px var(--mono);color:var(--muted)}
+.lanes-track{position:relative;height:18px;min-width:0}
+.lanes-rule{position:absolute;top:-3px;bottom:-3px;border-left:1px solid var(--hair)}
+.lanes-rule.day{border-left-color:var(--line)}
+.lanes-seg{position:absolute;top:0;bottom:0;min-width:2px;border-radius:2px;background:var(--lanes-c,var(--ink-2));overflow:hidden}
+.lanes-seg>span{display:block;padding:0 4px;font:700 9.5px/18px var(--sans);color:var(--surface);white-space:nowrap;overflow:hidden;pointer-events:none}
+.lanes-mark{position:absolute;top:4px;width:10px;height:10px;box-sizing:border-box;transform:translateX(-50%) rotate(45deg);border:1.5px solid var(--ink-2);background:var(--surface)}
+.lanes-note{position:absolute;top:1px;margin-left:10px;font:10.5px/16px var(--mono);color:var(--muted);white-space:nowrap}
+.lanes-note.end{margin-left:0;margin-right:10px}
+.lanes-figure .lanes-none{margin:6px 0 0}
+.legend i.lanes-key{width:18px;height:10px;border:0;border-radius:2px}
+.legend i.lanes-key-mark{width:9px;height:9px;box-sizing:border-box;border:1.5px solid var(--ink-2);border-radius:0;background:var(--surface);transform:rotate(45deg)}
+.legend i.lanes-key-break{width:6px;height:11px;box-sizing:border-box;border:0;border-left:1.5px solid var(--ink-2);border-right:1.5px solid var(--ink-2);border-radius:0;background:none;transform:skewX(-24deg)}
+.lanes-visits{width:100%;border-collapse:collapse;font-size:12px}
+.lanes-visits td{padding:3px 4px;border-top:1px solid var(--hair);vertical-align:top;overflow-wrap:anywhere;min-width:0}
+.lanes-visits td.lanes-n{font-family:var(--mono);text-align:right;white-space:nowrap}
+.lanes-visits i.lanes-key{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+@media (max-width:639.98px){.lanes-axis,.lanes-bar{grid-template-columns:minmax(0,1fr)}.lanes-corner{display:none}.lanes-track{height:14px}.lanes-seg>span{line-height:14px}.lanes-mark{top:2px}.lanes-note{line-height:14px}.lanes-label{padding:2px 0}}
+@media (prefers-reduced-motion:no-preference){.lanes-bar{transition:opacity .15s}}
 /* slot s42 end */
 /* slot s43 begin */
+/* the runs landed per repository by ISO week (slot s50; plan/RULES.md, the org work board): repositories down, the weeks across, the count in
+   every Cell on the neutral ramp (its share in --wp, set per Cell), a total column. A Cell is a Button, marked .sel while its runs are chosen.
+   No hue: the ramp is the ink mixed into the surface, so it reads in both themes; the table scrolls inside its own box, never the board. */
+.weeks{margin-top:18px;padding-top:12px;border-top:1px solid var(--line);min-width:0}
+.weeks-scroll{overflow-x:auto;max-width:100%;padding-bottom:2px}
+.weeks-by-repo{border-collapse:collapse;font-size:12.5px}
+.weeks-by-repo th{font:600 10.5px/1.25 var(--sans);color:var(--muted);padding:3px 6px;white-space:nowrap;text-align:center;vertical-align:bottom}
+.weeks-by-repo thead th small{display:block;font-weight:400}
+.weeks-by-repo th.week-repo{text-align:left;font:600 12px/1.3 var(--mono);color:var(--ink);padding-right:12px;vertical-align:middle}
+.weeks-by-repo thead th.week-repo{font:600 10.5px/1.25 var(--sans);color:var(--muted);vertical-align:bottom}
+.weeks-by-repo th.week-repo a{text-decoration:none;border-bottom:1px solid var(--line)}
+.weeks-by-repo td{padding:0;border:1px solid var(--surface);text-align:center}
+.week-cell{appearance:none;display:block;width:100%;min-width:34px;height:28px;margin:0;padding:0 4px;border:0;border-radius:2px;background:color-mix(in srgb,var(--ink) var(--wp,50%),var(--surface));color:var(--ink);font:700 12px/28px var(--mono);font-variant-numeric:tabular-nums;cursor:pointer}
+.week-cell.deep{color:var(--surface)}
+.week-cell.sel{outline:2.5px solid var(--ink);outline-offset:-3px;box-shadow:inset 0 0 0 4px var(--surface)}
+.week-cell:focus-visible{outline:2.5px solid var(--focus);outline-offset:-3px}
+.weeks-by-repo td.week-none{position:relative;min-width:34px;height:28px;background:var(--surface-2);color:var(--muted);font:400 12px/28px var(--mono)}
+.weeks-by-repo td.week-total{padding:0 8px;font:700 12px/1.3 var(--mono);color:var(--ink);white-space:nowrap;vertical-align:middle}
+.week-total small{display:block;font-weight:400;font-size:10.5px;color:var(--ink-2)}
+.week-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.week-note{font-size:12.5px;color:var(--ink-2);margin:8px 0 0;max-width:90ch;overflow-wrap:anywhere}
+.week-note a{text-decoration:none;border-bottom:1px solid var(--line)}
+.legend i.week-ramp{width:12px;border:0;border-radius:2px;background:color-mix(in srgb,var(--ink) var(--wp,50%),var(--surface))}
+.legend i.week-ramp+i.week-ramp{margin-left:-4px}
+.week-key-none{display:inline-block;min-width:16px;text-align:center;border-radius:2px;background:var(--surface-2);color:var(--muted);font-family:var(--mono)}
+.week-entry h3{font-size:14px;margin:0 0 4px;font-family:var(--mono);overflow-wrap:anywhere}
+.week-entry .sub{font-size:12.5px;color:var(--ink-2);margin:4px 0;overflow-wrap:anywhere}
+.week-entry .issues{margin-top:6px}
 /* slot s43 end */
 </style>
 </head>
@@ -573,7 +713,7 @@ const inPlaceWords=p=>p&&p.inPlace?`${p.inPlace==="fixing"?"fixing":"fixed"} in 
 /* labels:begin. The labels of the Tabs the displays bring (verify/slots.json "tabs"): each a decided name, or null while it is undecided (the
    Tab is then never added). In a working copy of the skill an undecided label holds a placeholder, "⟦T-n⟧", which cannot pass for a name: the
    record of a verification refuses a template that holds one, and verify/slots.js labels --set writes the decided labels and nulls the rest. */
-const TAB_LABELS={"T-3":null,"T-4":null};
+const TAB_LABELS={"T-3":"Run record","T-4":"Blocking"};
 /* labels:end */
 /* display-places:begin. Where the Tabs and the hosts of the displays go (JSON, read by verify/slots.js). A Tab: its label's key, its id ("t-<id>"
    and "p-<id>"; a sub-Tab of Tests "t-tests-<id>"), its tablist and its place in it, its panel's place, its hosts in their order; "home" on a
@@ -1125,10 +1265,390 @@ addDisplay({id:FLOW_ID,host:()=>flowHosts()[0]||null,
 })();
 /* slot s47 end */
 /* slot s48 begin */
+/* c4-reach, wave B (plan/RULES.md §10): the org work board's Tab of the open issues something waits on, across its repositories, ranked by how
+   many issues wait on each, directly or through others, in any repository on the board; the one chosen (the first at first) drawn with what
+   waits on it, each on the half circle of its longest chain of waits from it, with their list and its Legend. Drawn from each repository's
+   waitsOn alone (a private repository's already left out of board.json), when drawn; nothing is stored. Every issue is labelled by its
+   repository; one that is no Row of a repository on the board stands by its number only. The board's one selection, as on the repository
+   work board (selectKey(), its key issueKey(); a list selected elsewhere marked, the centre kept); kept across a redraw, the keyboard focus with it. */
+(function(){
+/* waits:begin. What waits on an issue, by distance: the same text in the issue board template (a tracking board's Landing Order) and the two
+   work board templates (verify/cases-prp-c4-reach.js holds the three equal). Who waits on a centre, directly or through others, each placed by
+   its longest chain of waits from it (if the centre slips, how far it ripples), on half circles round it, one per step of distance, in the
+   party Orbit's geometry; more than fit on a half circle stand on two radii, alternately; a chosen one draws its chain of waits back to the
+   centre. Nothing is stored: the distances are computed from the recorded waits when drawn. */
+function waitsKit(){
+  const E=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  const R0=80, RMIN=300, GAP=40, STAG=14, CHIP=15, CHIP2=13, M=32;
+  const f=v=>String(Math.round(v*10)/10);
+  /* nodes: [{key, order, deps: the keys it waits on}] → {N: key → node, up: key → the keys that wait on it, in order, cmp} */
+  function graph(nodes){ const N=new Map(), up=new Map();
+    (nodes||[]).forEach(n=>{ if(n&&n.key!=null&&!N.has(String(n.key))) N.set(String(n.key),n); });
+    const cmp=(a,b)=>{ const x=N.get(a), y=N.get(b), ox=x&&Number.isFinite(x.order)?x.order:1e12, oy=y&&Number.isFinite(y.order)?y.order:1e12; return ox-oy||(a<b?-1:a>b?1:0); };
+    N.forEach((n,k)=>(Array.isArray(n.deps)?n.deps:[]).forEach(d=>{ d=String(d); if(d===k||!N.has(d)) return; if(!up.has(d)) up.set(d,[]); if(!up.get(d).includes(k)) up.get(d).push(k); }));
+    up.forEach(l=>l.sort(cmp));
+    return {N,up,cmp}; }
+  /* the longest chain of waits from the centre to each node that waits on it, directly or through others (via: the node before it on
+     that chain); relaxed round by round, so a loop in the recorded waits stops after as many rounds as there are nodes (loop: true) */
+  function reach(G,c){ c=String(c); const dist=new Map(), via=new Map(); let loop=false;
+    if(G.N.has(c)){ const seen=[c], has=new Set(seen);
+      for(let i=0;i<seen.length;i++) (G.up.get(seen[i])||[]).forEach(w=>{ if(!has.has(w)){ has.add(w); seen.push(w); } });
+      dist.set(c,0); let changed=true, round=0;
+      while(changed){ if(round++>seen.length){ loop=true; break; } changed=false;
+        seen.forEach(x=>{ if(!dist.has(x)) return; const v=dist.get(x)+1; (G.up.get(x)||[]).forEach(w=>{ if(w===c) return; if(!dist.has(w)||dist.get(w)<v){ dist.set(w,v); via.set(w,x); changed=true; } }); }); } }
+    let K=0; dist.forEach(v=>{ if(v>K) K=v; });
+    const per=[]; dist.forEach(v=>{ if(v>0) per[v-1]=(per[v-1]||0)+1; });
+    return {c,dist,via,K,loop,n:dist.size?dist.size-1:0,per}; }
+  /* a node's chain of waits back to the centre, itself first; empty when it has none */
+  function chain(R,key){ const out=[]; let x=key==null?null:String(key), g=0;
+    while(x!=null&&R.dist.has(x)&&g++<=R.dist.size){ out.push(x); if(x===R.c) return out; x=R.via.has(x)?R.via.get(x):null; }
+    return []; }
+  /* where everything stands: one half circle per step of distance, R0 innermost, spread out to RMIN where they leave room. A half circle that
+     holds more than fit on it stands them on two radii STAG either side of it, alternately, and moves out as far as two radii need; the
+     drawing grows with it, so no two overlap however many there are. A step's nodes stand in the order of the node they wait through, left to
+     right, then in their own order. */
+  const one=n=>(CHIP+2)/Math.sin(Math.PI/(2*(n+1))), both=n=>STAG+(CHIP2+0.5)/Math.sin(Math.PI/(n+1));
+  function layout(G,R){ const K=R.K, on=[], rad=[], two=[], pos=new Map();
+    for(let k=1;k<=K;k++) on[k]=[];
+    R.dist.forEach((k,x)=>{ if(k>0) on[k].push(x); });
+    for(let k=1;k<=K;k++){ let r=k>1?rad[k-1]+GAP+(two[k-1]?STAG:0):R0; const n=on[k].length;
+      if(K===1) r=Math.max(r,190);
+      if(n>1&&one(n)>r){ if(k>1) r+=STAG; r=Math.max(r,both(n)); two[k]=true; } else two[k]=false;
+      rad[k]=r; }
+    if(K>1&&rad[K]<RMIN){ const s=(RMIN-rad[1])/(rad[K]-rad[1]); for(let k=2;k<=K;k++) rad[k]=rad[1]+(rad[k]-rad[1])*s; }
+    for(let k=1;k<=K;k++) two[k]=on[k].length>1&&one(on[k].length)>rad[k];
+    const rMax=Math.max(RMIN,K?rad[K]+(two[K]?STAG:0):0), W=Math.round(2*(rMax+M)), cx=W/2, cy=Math.round(rMax+M), H=cy+34;
+    pos.set(R.c,{x:cx,y:cy-6,rc:26,k:0,a:Math.PI/2});
+    for(let k=1;k<=K;k++){ const angle=x=>{ const p=pos.get(R.via.get(x)); return p?p.a:Math.PI/2; };
+      const xs=on[k].slice().sort((a,b)=>k>1?(angle(b)-angle(a))||G.cmp(a,b):G.cmp(a,b)), n=xs.length, rc=two[k]?CHIP2:CHIP;
+      xs.forEach((x,j)=>{ const a=Math.PI*(1-(j+1)/(n+1)), rr=rad[k]+(two[k]?(j%2?-STAG:STAG):0); pos.set(x,{x:cx+rr*Math.cos(a),y:cy-rr*Math.sin(a),rc,k,a}); }); }
+    return {W,H,cx,cy,rad,two,pos,K}; }
+  /* the drawing. o: label(key) its short label; cls(key) its state class; aria(key, step) its words for a screen reader; sel(key) its
+     selection key, or none; pick, the key whose chain of waits is drawn; centre, the centre's label; title, the drawing's name */
+  function svg(G,R,L,o){
+    const orbits=L.rad.slice(1).map(r=>`<path class="wait-orbit" d="M${f(L.cx-r)} ${L.cy} A${f(r)} ${f(r)} 0 0 1 ${f(L.cx+r)} ${L.cy}"/>`).join("");
+    const labs=L.rad.slice(1).map((r,i)=>`<text class="wait-orbit-label" x="${f(L.cx-(r+(i?L.rad[i]:30))/2)}" y="${L.cy+18}" text-anchor="middle">${i+1}</text>`).join("");
+    const ch=o.pick!=null&&String(o.pick)!==R.c?chain(R,o.pick):[], pts=ch.map(x=>L.pos.get(x)).filter(Boolean);
+    const path=pts.length>1?`<polyline class="wait-path" points="${pts.map(p=>f(p.x)+","+f(p.y)).join(" ")}"/>${pts.slice(1,-1).map(p=>`<circle class="wait-path-dot" cx="${f(p.x)}" cy="${f(p.y)}" r="2.5"/>`).join("")}`:"";
+    let chips="";
+    L.pos.forEach((p,x)=>{ if(x===R.c) return; const sk=o.sel?o.sel(x):null, lb=String(o.label(x));
+      chips+=`<g class="wait-chip ${E(o.cls(x))}${p.rc<CHIP2||lb.length>4?" small":""}${ch.length&&x===ch[0]?" picked":ch.includes(x)?" on":""}" data-wait="${E(x)}"${sk!=null?` data-sel-key="${E(sk)}"`:""} role="button" tabindex="0" aria-label="${E(o.aria(x,p.k))}"><circle cx="${f(p.x)}" cy="${f(p.y)}" r="${f(p.rc)}"/><text x="${f(p.x)}" y="${f(p.y+3.5)}" text-anchor="middle">${E(lb)}</text></g>`; });
+    return `<svg class="wait-svg" viewBox="0 0 ${L.W} ${L.H}" role="group" aria-label="${E(o.title)}"><title>${E(o.title)}</title>${orbits}${labs}<g class="wait-paths">${path}</g><g class="wait-centre"><circle cx="${f(L.cx)}" cy="${f(L.cy-6)}" r="26"/><text x="${f(L.cx)}" y="${f(L.cy-2)}" text-anchor="middle">${E(o.centre)}</text></g>${chips}</svg>`; }
+  /* the list beside it: nearest first; each its label, o.name(key) (HTML), its state in words (o.state) and how it waits on the centre */
+  function list(G,R,o){ const ch=o.pick!=null?chain(R,o.pick):[], xs=[...R.dist.keys()].filter(x=>x!==R.c).sort((a,b)=>R.dist.get(a)-R.dist.get(b)||G.cmp(a,b));
+    return `<ol class="wait-list">${xs.map(x=>{ const k=R.dist.get(x), v=R.via.get(x), sk=o.sel?o.sel(x):null;
+      return `<li class="wait-entry${ch.length&&x===ch[0]?" picked":""}" data-wait="${E(x)}"${sk!=null?` data-sel-key="${E(sk)}"`:""}><span class="wait-chip ${E(o.cls(x))}" aria-hidden="true">${E(o.label(x))}</span><span class="wait-what">${o.name(x)} <span class="wait-state">${E(o.state(x))}</span><br><small>${k===1?`waits on ${E(o.centre)} directly`:`${k} waits from ${E(o.centre)}${v!=null&&v!==R.c?` · via ${E(o.label(v))}`:""}`}</small></span></li>`; }).join("")}</ol>`; }
+  /* its Legend: exactly what was drawn. words: state class → its words */
+  function legend(G,R,L,o,words){ const xs=[...R.dist.keys()].filter(x=>x!==R.c), used=[...new Set(xs.map(o.cls))];
+    const chip=c=>`<svg class="wait-key" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><g class="wait-chip ${E(c)}"><circle cx="9" cy="9" r="7"/></g></svg>`;
+    let h=`<span><svg class="wait-key" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><g class="wait-centre"><circle cx="9" cy="9" r="7"/></g></svg>at the centre, ${E(o.centre)}: the issue whose waits are drawn</span>`;
+    h+=`<span><svg class="wait-key" width="24" height="14" viewBox="0 0 24 14" aria-hidden="true"><path class="wait-orbit" d="M2 13 A10 10 0 0 1 22 13"/></svg>a half circle round it: what waits on it that many waits away (the number beneath), by its longest chain of waits; nearer first</span>`;
+    Object.keys(words).filter(c=>used.includes(c)).forEach(c=>{ h+=`<span>${chip(c)}${E(words[c])}</span>`; });
+    if(o.letters||xs.some(x=>/^[A-Z0-9]{2}#/.test(String(o.label(x))))) h+=`<span><b class="wait-legend-code">XX#n</b>${E(o.letters||"an issue of another repository: its first two letters and its number, the repository named in full in the list")}</span>`;
+    if(L.two.some(Boolean)) h+=`<span>two radii, alternately, round one half circle: more on it than fit on one</span>`;
+    if(o.pick!=null&&chain(R,o.pick).length>1) h+=`<span><svg class="wait-key" width="24" height="10" viewBox="0 0 24 10" aria-hidden="true"><path class="wait-path" d="M2 5 H22"/></svg>the line from the one chosen back to the centre: its chain of waits</span>`;
+    if(R.loop) h+=`<span>the waits recorded form a loop: an issue in it stands as far out as the loop allowed, not by a longest chain</span>`;
+    return h; }
+  return {graph,reach,chain,layout,svg,list,legend,E}; }
+/* waits:end */
+const W=waitsKit(), ID="c4-reach";
+let CENTRE=null;
+const WSTATE={"st-landed":"landed, or merged and awaiting close","st-complete":"complete · not merged","st-work":"at work: planning, building, in progress, or waiting on you","st-next":"up next · not started","st-pending":"not started","st-closed":"closed without landing: cancelled, not planned or a duplicate","st-none":"no board: by its number only"};
+const ROW_CLS={landed:"st-landed",merged:"st-landed",complete:"st-complete",building:"st-work",planning:"st-work","in-progress":"st-work",halted:"st-work",escalated:"st-work",next:"st-next","not-started":"st-pending",abandoned:"st-closed","not-planned":"st-closed",duplicate:"st-closed","no-board":"st-none"};
+const keyOf=(n,repo)=>issueKey(repo,n);
+/* every issue the board names: each repository's Rows, and every issue a Row waits on, in this repository or another */
+function model(){ const N=new Map(), withData=ALL_REPOS.filter(r=>r&&r.board);
+  withData.forEach((rp,i)=>{ const rk=repoKey(rp); (Array.isArray(rp.board.rows)?rp.board.rows:[]).forEach(r=>{ if(!r||!Number.isInteger(r.issue)) return; const k=keyOf(r.issue,rk); if(!N.has(k)) N.set(k,{key:k,issue:r.issue,repo:rk,row:r,dep:null,order:i*1e6+r.issue,deps:[]}); }); });
+  withData.forEach(rp=>{ const rk=repoKey(rp); (Array.isArray(rp.board.rows)?rp.board.rows:[]).forEach(r=>{ const me=r&&N.get(keyOf(r.issue,rk)); if(!me||me.row!==r) return;
+    (Array.isArray(r.waitsOn)?r.waitsOn:[]).forEach(x=>{ if(!x||!Number.isInteger(x.issue)) return; const k=keyOf(x.issue,x.repo?String(x.repo):rk);
+      if(!N.has(k)) N.set(k,{key:k,issue:x.issue,repo:x.repo?String(x.repo):rk,row:null,dep:x,order:1e12+x.issue,deps:[]}); if(!me.deps.includes(k)) me.deps.push(k); }); }); });
+  return N; }
+/* open: its code not merged (a Row not landed, merged or closed; another issue still open and not clear) */
+const isOpen=n=>n.row?n.row.state!=="CLOSED"&&!["landed","merged","abandoned","not-planned","duplicate"].includes(stOf(n.row)):!!n.dep&&n.dep.state==="OPEN"&&!["clear","dropped","pre-built"].includes(n.dep.build);
+const short=repo=>String(repo).split("/").pop().slice(0,2).toUpperCase();
+function kit(N){ const label=k=>{ const n=N.get(k); return !n?String(k):`${short(n.repo)}#${n.issue}`; };
+  const cls=k=>{ const n=N.get(k); return n&&n.row?ROW_CLS[stOf(n.row)]||"st-pending":"st-none"; };
+  const state=k=>{ const n=N.get(k); if(!n) return ""; if(n.row) return STATUS[stOf(n.row)].l; return `no board here · ${n.dep&&n.dep.state==="CLOSED"?closedWord(n.dep)||"closed":"open"}`; };
+  const name=k=>{ const n=N.get(k); if(!n) return esc(k); return n.row?pair(n.issue,n.row.title,n.repo):ilink(n.issue,n.repo); };
+  const word=k=>{ const n=N.get(k); return !n?String(k):`${String(n.repo).split("/").pop()} #${n.issue}`; };
+  return {label,cls,state,name,word}; }
+function ranked(N,G){ return [...N.values()].filter(isOpen).map(n=>({n,R:W.reach(G,n.key)})).filter(x=>x.R.n>0).sort((a,b)=>b.R.n-a.R.n||b.R.K-a.R.K||G.cmp(a.n.key,b.n.key)); }
+const sel=()=>typeof SELECTION!=="undefined"&&SELECTION?SELECTION:null;
+function focusOf(el){ const a=document.activeElement; if(!a||!el.contains(a)||!a.getAttribute) return null; const c=a.getAttribute("data-centre"), w=a.getAttribute("data-wait"); return c!=null?["data-centre",c]:w!=null&&String(a.tagName).toLowerCase()==="g"?["data-wait",w]:null; }
+function restore(el,f){ if(!f) return; const n=[...el.querySelectorAll(`[${f[0]}]`)].find(e=>e.getAttribute(f[0])===f[1]&&(f[0]!=="data-wait"||String(e.tagName).toLowerCase()==="g")); if(n) try{ n.focus({preventScroll:true}); }catch(e){} }
+/* drawn outside every repository Panel: every issue labelled by its repository (enter(null)), the Panel's own state given back after */
+function draw(el){ const was=CUR; enter(null); try{ drawIn(el); } finally{ enter(was); } }
+function drawIn(el){ const N=model(), G=W.graph([...N.values()]), rank=ranked(N,G), F=focusOf(el), T=kit(N);
+  if(!rank.length){ el.innerHTML=`<p class="lede">Nothing open on this board has anything waiting on it, in any repository.</p><p class="wait-lede">Every issue something here waits on has landed, merged or closed.</p>`; return; }
+  /* one issue selected: elsewhere and in the list, the centre; in the drawing, its chain. A list of issues selected (a day of the flow, say):
+     each marked wherever it stands here, the centre kept, no chain drawn, a line saying how many stand here */
+  const S=sel(), one=S&&!S.many?S.key:null; if(one!=null&&S.from!==ID&&rank.some(x=>x.n.key===one)) CENTRE=one;
+  if(!CENTRE||!rank.some(x=>x.n.key===CENTRE)) CENTRE=rank[0].n.key;
+  const R=rank.find(x=>x.n.key===CENTRE).R, L=W.layout(G,R), pick=one!=null&&one!==CENTRE&&R.dist.has(one)?one:null, c=T.label(CENTRE);
+  const listed=S&&S.many?S.keys.filter(k=>R.dist.has(k)||rank.some(x=>x.n.key===k)).length:0, many=S&&S.many?`<p class="wait-lede">${plural(S.keys.length,"issue")} chosen elsewhere; ${listed} of them marked here, the centre kept.</p>`:"";
+  const o={label:T.label,cls:T.cls,state:T.state,name:T.name,centre:c,pick,sel:k=>k,letters:"every issue: its repository's first two letters and its number, the repository named in full in the list",title:`What waits on ${T.word(CENTRE)}, by its longest chain of waits`,aria:(x,k)=>`${T.word(x)}: ${T.state(x)}, ${plural(k,"wait")} from ${T.word(CENTRE)}`};
+  const item=x=>{ const k=x.n.key, t=x.n.row?`<span data-issue-title="${esc(x.n.issue)}">${codeOnly(x.n.row.title)}</span>`:esc(T.word(k));
+    return `<li><button type="button" class="wait-rank-button" data-centre="${esc(k)}" data-sel-key="${esc(k)}" aria-current="${k===CENTRE}"><span class="n">${esc(T.label(k))}</span><span class="t">${t} <small>${esc(String(x.n.repo).split("/").pop())} · ${esc(T.state(k))}</small></span><span class="c">${x.R.n}</span><span class="s">${plural(x.R.n,"issue")} waiting · the longest chain ${plural(x.R.K,"wait")}</span></button></li>`; };
+  el.innerHTML=`<p class="lede">The open issues something waits on, across the repositories, ranked by how many wait on each.</p><div class="wait-reach"><ol class="wait-rank" aria-label="Open issues by how many wait on each">${rank.map(item).join("")}</ol><div class="wait-main"><h3>What waits on ${T.name(CENTRE)} <small>${plural(R.n,"issue")} · the longest chain ${plural(R.K,"wait")}</small></h3>${many}<div class="wait-orbits">${W.svg(G,R,L,o)}</div>${W.list(G,R,o)}<div class="legend">${W.legend(G,R,L,o,WSTATE)}</div></div></div>`;
+  bind(el); restore(el,F); }
+function redraw(){ const d=DISPLAYS.find(x=>x.id===ID); if(d){ d.stale=true; drawDisplays(); } }
+function choose(k){ const S=sel(); if(S&&!S.many&&S.key===k&&S.from===ID){ selectKey(null); inspectClear(); } else selectKey(k,ID); redraw(); }
+function bind(el){ if(el.__waits) return; el.__waits=true;
+  el.addEventListener("click",ev=>{ try{ const t=ev.target; if(!t||!t.closest) return; const b=t.closest("[data-centre]"); if(b){ CENTRE=b.getAttribute("data-centre"); selectKey(CENTRE,ID); redraw(); return; }
+    if(t.closest("a")) return; const w=t.closest("[data-wait]"); if(w) choose(w.getAttribute("data-wait")); }catch(e){ displayError(e); } });
+  el.addEventListener("keydown",ev=>{ try{ if(ev.key!=="Enter"&&ev.key!==" ") return; const t=ev.target&&ev.target.closest?ev.target.closest("g[data-wait]"):null; if(!t) return; ev.preventDefault(); choose(t.getAttribute("data-wait")); }catch(e){ displayError(e); } }); }
+function inspectOf(key){ if(Array.isArray(key)) key=key[0]; const was=CUR; enter(null); try{ const N=model(), n=N.get(String(key)); if(!n) return ""; const G=W.graph([...N.values()]), R=W.reach(G,n.key), T=kit(N), deps=n.deps.filter(d=>N.has(d));
+  return `<div class="kicker">${esc(T.word(n.key))} · WHAT WAITS ON IT</div><div class="name">${T.name(n.key)}</div><p>${esc(T.state(n.key))}</p><dl><dt>Waiting on it</dt><dd>${R.n?`${plural(R.n,"issue")}, directly or through others; the longest chain ${plural(R.K,"wait")}`:"nothing on this board"}</dd>${deps.length?`<dt>It waits on</dt><dd>${deps.map(d=>`${T.name(d)} <small>${esc(T.state(d))}</small>`).join("<br>")}</dd>`:""}</dl>`; } finally{ enter(was); } }
+addDisplay({id:ID,host:"slot-s48",has:()=>[...model().values()].some(n=>n.deps.length>0),draw,inspect:inspectOf,
+  idle:"<p>Choose an issue in the list for what waits on it, in every repository, or a numbered circle in the drawing for that issue and its chain of waits.</p>"});
+})();
 /* slot s48 end */
 /* slot s49 begin */
+(function(){
+"use strict";
+/* The runs on one clock (the same block in the repository work board, the org work board and the tracking board templates; verify/
+   cases-prp-c2-lanes.js holds the three equal): one bar per run, each visit to a step a segment in its kind of work's colour at its step's
+   shade, every bar on one clock, the step's name inside a segment wide enough for it, every segment's step and times in its tooltip. Drawn
+   from the runs' records (board.json rows' run, passed through on the org work board, a tracking board's unit.run and unit.runs): visits net
+   of waits and outages, so nothing in a bar marks a wait and no figure counts one; a blank stretch within a bar is time no visit of that run
+   was active. The hours no run was active are cut out of the clock for every bar alike (lanesAxis(), the one mapping of a time to a place),
+   the cut drawn on the axis without its hours. Windows: the whole record, its last 14 days, and the most runs at once where two or more ever
+   overlapped. A run with no step times shows its landing day as a hollow mark. Times in the viewer's own time zone. */
+const LANES_MIN=6e4, LANES_HOUR=36e5, LANES_DAY=864e5, LANES_JOIN=90*LANES_MIN, LANES_PAD=15*LANES_MIN, LANES_LABEL=190, LANES_GAP_PX=14;
+const LANES_MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], LANES_WD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const LANES_FAMILIES=[["planning","planning"],["build","building"],["checking","checking"],["landing","landing"],["other","other"]];
+const lanesEsc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+/* a recorded moment as ms: a stamp as it is, a calendar day at its noon in the viewer's zone; anything else null */
+const lanesMs=v=>{ const s=String(v==null?"":v).trim(); if(!/^\d{4}-\d{2}-\d{2}/.test(s)) return null; const t=Date.parse(/^\d{4}-\d{2}-\d{2}$/.test(s)?s+"T12:00:00":s); return isNaN(t)?null:t; };
+const lanesTwo=n=>String(n).padStart(2,"0");
+const lanesDayWords=t=>{ const d=new Date(t); return `${d.getDate()} ${LANES_MON[d.getMonth()]}`; };
+const lanesHM=t=>{ const d=new Date(t); return `${lanesTwo(d.getHours())}:${lanesTwo(d.getMinutes())}`; };
+const lanesWhen=t=>`${lanesDayWords(t)} ${lanesHM(t)}`;
+const lanesTime=t=>{ const u=new Date(t).toISOString().replace(/\.000Z$/,"Z"); return `<time datetime="${u}" title="${u} (UTC)">${lanesEsc(lanesWhen(t))}</time>`; };
+const lanesZone=()=>{ try{ const p=new Intl.DateTimeFormat(undefined,{timeZoneName:"short"}).formatToParts(new Date()).find(x=>x.type==="timeZoneName"); return p?p.value:""; }catch(e){ return ""; } };
+const lanesSpan=ms=>ms==null||!isFinite(ms)?"—":ms<LANES_HOUR?`${ms>0?Math.max(1,Math.round(ms/LANES_MIN)):0} min`:`${(ms/LANES_HOUR).toFixed(ms<10*LANES_HOUR?1:0)} h`;
+const lanesCount=(n,one,many)=>`${n} ${n===1?one:(many||one+"s")}`;
+const lanesPct=f=>`${Math.round(Math.max(0,Math.min(1,f))*1e5)/1e3}%`;
+/* a visit's colour: its kind of work's two ends mixed by its step's shade, as the issue board's Timeline Tile mixes them */
+const lanesFamily=f=>LANES_FAMILIES.some(x=>x[0]===f)?f:"other";
+const lanesShade=s=>typeof s==="number"&&isFinite(s)?Math.max(0,Math.min(100,Math.round(s))):50;
+const lanesMix=v=>{ const f=lanesFamily(v&&v.family); return `color-mix(in srgb,var(--wk-${f}-b) ${lanesShade(v&&v.shade)}%,var(--wk-${f}-a))`; };
+/* local midnights after a and up to b; the hours of a step (3 or 6) between them */
+function lanesMidnights(a,b){ const out=[], d=new Date(a); d.setHours(0,0,0,0); for(let i=0;i<400;i++){ d.setDate(d.getDate()+1); const t=d.getTime(); if(t>b) break; out.push(t); } return out; }
+function lanesHours(a,b,step){ const out=[], d=new Date(a); d.setMinutes(0,0,0); for(let i=0;i<200;i++){ d.setHours(d.getHours()+1); const t=d.getTime(); if(t>=b) break; if(d.getHours()%step===0&&d.getHours()!==0) out.push(t); } return out; }
+/* The model: items [{ key, issue, label, title, quoted, group, gi, run, landed, open }]; each run's visits read from its record (both bounds
+   recorded, from never after to), a run with none placed at its landing (its record's merge, else the Row's landing date) as a mark, a run
+   with neither counted and not drawn. The bars in their group's order (gi), then by when each began. */
+function lanesModel(items){
+  const M={runs:[],unplaced:0,t0:null,t1:null,peak:{n:0,at:null}};
+  (items||[]).forEach((x,i)=>{ if(!x) return; const run=x.run&&typeof x.run==="object"?x.run:null;
+    const visits=(run&&Array.isArray(run.visits)?run.visits:[]).map(v=>{ const a=lanesMs(v&&v.from), b=lanesMs(v&&v.to); return a==null||b==null||b<a?null:Object.assign({},v,{a,b}); }).filter(Boolean).sort((p,q)=>p.a-q.a||p.b-q.b);
+    const mark=visits.length?null:(run&&lanesMs(run.merged)!=null?lanesMs(run.merged):lanesMs(x.landed));
+    if(!visits.length&&mark==null){ M.unplaced++; return; }
+    const r=Object.assign({},x,{visits,mark,i,gi:Number.isInteger(x.gi)?x.gi:0,activeMs:visits.reduce((n,v)=>n+(v.b-v.a),0),untimed:run&&Number.isInteger(run.untimed)?run.untimed:0});
+    r.start=visits.length?visits[0].a:mark; r.end=visits.length?Math.max(...visits.map(v=>v.b)):mark; M.runs.push(r); });
+  M.runs.sort((p,q)=>p.gi-q.gi||p.start-q.start||p.i-q.i);
+  M.runs.forEach(r=>{ M.t0=M.t0==null?r.start:Math.min(M.t0,r.start); M.t1=M.t1==null?r.end:Math.max(M.t1,r.end); });
+  M.peak=lanesPeak(M.runs);
+  return M; }
+/* the most runs active at once, swept over the visits: a visit of no length is skipped (it would close as it opens), a run's own visits that
+   overlap count it once, and an end and a start at one moment do not overlap */
+function lanesPeak(runs){
+  const ev=[]; (runs||[]).forEach(r=>(r.visits||[]).forEach(v=>{ if(v.b>v.a){ ev.push([v.a,1,r.key]); ev.push([v.b,-1,r.key]); } }));
+  ev.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);
+  const on=new Map(); let n=0, at=null;
+  ev.forEach(([t,d,k])=>{ const c=(on.get(k)||0)+d; if(c>0) on.set(k,c); else on.delete(k); if(on.size>n){ n=on.size; at=t; } });
+  return {n,at}; }
+/* the windows: the whole record, its last 14 days (to its last recorded moment), and, only where two or more runs ever overlapped, the most
+   at once (that moment's day, from the noon before to the noon after) */
+function lanesWindows(M){
+  if(!M||M.t0==null) return [];
+  const W=[{id:"all",label:"Whole record",from:M.t0,to:M.t1},{id:"days14",label:"Last 14 days",from:Math.max(M.t0,M.t1-14*LANES_DAY),to:M.t1}];
+  if(M.peak&&M.peak.n>=2&&M.peak.at!=null){ const d=new Date(M.peak.at); d.setHours(0,0,0,0); W.push({id:"most",label:`Most at once (${M.peak.n}, ${lanesDayWords(M.peak.at)})`,from:d.getTime()-12*LANES_HOUR,to:d.getTime()+36*LANES_HOUR}); }
+  return W; }
+/* The clock: the one function that maps a time to a place along the bars, a fraction from 0 to 1. Without o.cut it is the plain clock from
+   `from` to `to`. With o.cut the stretches where no run was active are cut out: the spans [a, b] shown (the visits, the marks) that lie within
+   LANES_JOIN of each other run together, each kept with LANES_PAD either side, and the pieces left are laid end to end, o.gap (a fraction of the
+   width) between each two, the gaps together never more than a quarter of it. Returns { x(t), pieces: [{ a, b, x0, x1 }], breaks: [{ x }] }:
+   a break knows its place and nothing of the hours it stands for. */
+function lanesAxis(spans,from,to,o){
+  o=o||{}; if(!(to>from)){ from-=LANES_HOUR; to+=LANES_HOUR; }
+  let segs=[[from,to]];
+  if(o.cut){ const iv=(spans||[]).filter(s=>s&&s[1]>=s[0]).map(s=>[Math.max(from,s[0]),Math.min(to,s[1])]).filter(s=>s[1]>=s[0]).sort((p,q)=>p[0]-q[0]||p[1]-q[1]), u=[];
+    iv.forEach(s=>{ const l=u[u.length-1]; if(l&&s[0]<=l[1]+LANES_JOIN) l[1]=Math.max(l[1],s[1]); else u.push([s[0],s[1]]); });
+    if(u.length) segs=u.map(s=>[s[0]-LANES_PAD,s[1]+LANES_PAD]); }
+  const n=segs.length, gap=n>1?Math.min(Math.max(0,o.gap||0),0.25/(n-1)):0, tot=segs.reduce((t,s)=>t+(s[1]-s[0]),0), k=(1-gap*(n-1))/tot;
+  let acc=0; const pieces=segs.map(s=>{ const p={a:s[0],b:s[1],x0:acc,x1:acc+(s[1]-s[0])*k}; acc=p.x1+gap; return p; });
+  const x=t=>{ for(const p of pieces){ if(t<=p.b) return t<p.a?p.x0:p.x0+(t-p.a)*k; } return pieces[n-1].x1; };
+  return {x,pieces,breaks:pieces.slice(1).map((p,i)=>({x:(pieces[i].x1+p.x0)/2})),cut:!!o.cut}; }
+/* the axis labels at px wide: where each piece starts (its weekday, day and time where the day changed since the piece before, else its time),
+   each midnight inside a piece, and on a clock of three days or less every 6 hours (3 where it is wider than 900 px); kept in that order of
+   rank while a label's box (6 px a character) overlaps none kept; then a label whose day no label before it shows says its day, or goes */
+const lanesBox=(t,px)=>{ const w=t.text.length*6+8, a=t.x*px; return t.x>0.85?[a-w,a]:[a,a+w]; };
+const lanesFits=(t,kept,px)=>{ const [a,b]=lanesBox(t,px); return !kept.some(k=>{ const [c,d]=lanesBox(k,px); return a<d+6&&c<b+6; }); };
+function lanesTicks(A,px){
+  const out=[], span=A.pieces.reduce((t,p)=>t+(p.b-p.a),0), step=span<=3*LANES_DAY?(px>900?3:6):0;
+  A.pieces.forEach((p,i)=>{ const prev=i?new Date(A.pieces[i-1].b).toDateString():null, d=new Date(p.a), same=prev===d.toDateString();
+    out.push({t:p.a,x:p.x0,text:same?lanesHM(p.a):`${LANES_WD[d.getDay()]} ${lanesDayWords(p.a)} ${lanesHM(p.a)}`,day:!same,start:true,rank:same?2:0});
+    lanesMidnights(p.a,p.b).forEach(t=>out.push({t,x:A.x(t),text:`${LANES_WD[new Date(t).getDay()]} ${lanesDayWords(t)}`,day:true,start:false,rank:1}));
+    if(step) lanesHours(p.a,p.b,step).forEach(t=>out.push({t,x:A.x(t),text:lanesHM(t),day:false,start:false,rank:3})); });
+  const kept=[]; out.sort((p,q)=>p.rank-q.rank||p.x-q.x).forEach(t=>{ if(lanesFits(t,kept,px)) kept.push(t); });
+  kept.sort((p,q)=>p.x-q.x);
+  const done=[]; let shown=null;
+  kept.forEach((t,i)=>{ const d=new Date(t.t).toDateString(); if(t.day||d===shown){ if(t.day) shown=d; done.push(t); return; }
+    const u=Object.assign({},t,{text:`${lanesDayWords(t.t)} ${lanesHM(t.t)}`}); if(lanesFits(u,done.concat(kept.slice(i+1)),px)){ shown=d; done.push(u); } });
+  return done; }
+/* whether a run shows in a window: a visit inside it, or its mark */
+const lanesIn=(r,w)=>r.visits.length?r.visits.some(v=>v.b>=w.from&&v.a<=w.to):r.mark>=w.from&&r.mark<=w.to;
+/* its time by kind of work, in words */
+function lanesFamWords(r){ const t={}; r.visits.forEach(v=>{ const f=lanesFamily(v.family); t[f]=(t[f]||0)+(v.b-v.a); });
+  return LANES_FAMILIES.filter(([f])=>t[f]!=null).map(([f,l])=>`${l} ${lanesSpan(t[f])}${r.activeMs?` (${Math.round(100*t[f]/r.activeMs)} %)`:""}`).join(", "); }
+const lanesName=r=>`${r.label}${r.title?" "+r.title:""}`;
+const lanesSub=r=>r.visits.length?`${lanesSpan(r.activeMs)} active${r.open?" so far":""}`:"no step times recorded";
+/* one run's bar: its label (a Button choosing it) and its track, the clock's day rules behind the segments */
+function lanesBar(r,A,w,px,rules,o){
+  const key=String(o.key(r)); let segs="";
+  r.visits.forEach(v=>{ if(v.b<w.from||v.a>w.to) return; const x0=A.x(Math.max(v.a,w.from)), x1=A.x(Math.min(v.b,w.to)), wd=Math.max(0,x1-x0), label=String(v.label||v.step||"");
+    segs+=`<i class="lanes-seg" style="left:${lanesPct(x0)};width:${lanesPct(wd)};--lanes-c:${lanesMix(v)}" title="${lanesEsc(`${r.label} · ${label}: ${lanesWhen(v.a)} → ${lanesWhen(v.b)} · ${lanesSpan(v.b-v.a)}`)}">${wd*px>=label.length*6+10?`<span>${lanesEsc(label)}</span>`:""}</i>`; });
+  if(r.mark!=null){ const x=A.x(r.mark), end=x>0.6, words=`landed ${lanesDayWords(r.mark)} · no step times recorded`;
+    segs+=`<i class="lanes-mark" style="left:${lanesPct(x)}" title="${lanesEsc(`${r.label} · ${words}`)}"></i><span class="lanes-note${end?" end":""}" style="${end?`right:${lanesPct(1-x)}`:`left:${lanesPct(x)}`}">${lanesEsc(words)}</span>`; }
+  const aria=`${lanesName(r)}: ${r.visits.length?`${lanesSpan(r.activeMs)} active${r.open?" so far":""} over ${lanesCount(r.visits.length,"visit")}; ${lanesFamWords(r)}`:`landed ${lanesDayWords(r.mark)}, no step times recorded`}`;
+  const name=`<span class="lanes-name"><span class="lanes-num">${lanesEsc(r.label)}</span>${r.title?` <span class="lanes-title"${r.quoted?` data-issue-title="${lanesEsc(r.issue)}"`:""}>${lanesEsc(r.title)}</span>`:""}</span>`;
+  return `<div class="lanes-bar" data-sel-key="${lanesEsc(key)}"><button type="button" class="lanes-label" data-sel-key="${lanesEsc(key)}" aria-pressed="false" title="${lanesEsc(lanesName(r))}">${name}<small>${lanesEsc(lanesSub(r))}</small></button><div class="lanes-track" role="img" aria-label="${lanesEsc(aria)}">${rules}${segs}</div></div>`; }
+/* what the Legend counts and does not draw */
+function lanesNotes(M,hidden){ return [hidden?`${lanesCount(hidden,"run")} outside this window`:"",M.unplaced?`${lanesCount(M.unplaced,"run")} with no step times and no landing date, not drawn`:""].filter(Boolean); }
+function lanesLegend(M,A,shown,hidden){
+  const fams=LANES_FAMILIES.filter(([f])=>shown.some(r=>r.visits.some(v=>lanesFamily(v.family)===f))), zone=lanesZone();
+  return `<div class="legend lanes-legend">${fams.map(([f,l])=>`<span><i class="lanes-key" style="background:linear-gradient(90deg,${lanesMix({family:f,shade:0})},${lanesMix({family:f,shade:100})})" aria-hidden="true"></i>${l}</span>`).join("")}<span>a segment: one visit to a step, at its step's shade within its kind of work; the step's name inside where it fits, its times in its tooltip</span><span>a blank stretch within a bar: no visit of that run active; nothing is drawn there</span>${A.breaks.length?`<span><i class="lanes-key-break" aria-hidden="true"></i>the clock cut where no run was active, for every bar alike</span>`:""}${shown.some(r=>r.mark!=null)?`<span><i class="lanes-key-mark" aria-hidden="true"></i>a run with no step times: its landing day only</span>`:""}${lanesNotes(M,hidden).map(t=>`<span>${lanesEsc(t)}</span>`).join("")}<span>times in your time zone${zone?` (${lanesEsc(zone)})`:""}</span></div>`; }
+/* The figure: o { win (the window's id), px (the bars' width), lede, none, key(r) } — the lede, the window Chips where there is more than one,
+   the axis, the bars (a heading wherever the group changes), the Legend */
+function lanesFigure(M,o){
+  if(!M.runs.length){ const n=lanesNotes(M,0); return `<p class="lede lanes-none">${lanesEsc(o.none)}${n.length?" "+lanesEsc(n.join("; "))+".":""}</p>`; }
+  const W=lanesWindows(M), w=W.find(x=>x.id===o.win)||W[0], shown=M.runs.filter(r=>lanesIn(r,w)), px=Math.max(120,o.px||600), spans=[];
+  shown.forEach(r=>{ r.visits.forEach(v=>{ if(v.b>=w.from&&v.a<=w.to) spans.push([v.a,v.b]); }); if(r.mark!=null) spans.push([r.mark-LANES_HOUR,r.mark+LANES_HOUR]); });
+  const A=lanesAxis(spans,w.from,w.to,{cut:true,gap:LANES_GAP_PX/px}), ticks=lanesTicks(A,px);
+  const rules=ticks.filter(t=>!t.start).map(t=>`<i class="lanes-rule${t.day?" day":""}" style="left:${lanesPct(t.x)}"></i>`).join("");
+  const chips=W.length>1?`<div class="lanes-windows" role="group" aria-label="Window"><span class="lanes-windows-head" aria-hidden="true">Window</span>${W.map(x=>`<button type="button" class="chip lanes-window" data-lanes-win="${x.id}" aria-pressed="${x.id===w.id}">${lanesEsc(x.label)}</button>`).join("")}</div>`:"";
+  const axis=`<div class="lanes-axis" aria-hidden="true"><span class="lanes-corner"></span><div class="lanes-scale">${A.pieces.map(p=>`<i class="lanes-piece" style="left:${lanesPct(p.x0)};width:${lanesPct(p.x1-p.x0)}"></i>`).join("")}${A.breaks.map(b=>`<i class="lanes-break" style="left:${lanesPct(b.x)}" title="the clock cut where no run was active, for every bar alike"></i>`).join("")}${ticks.map(t=>`<span class="lanes-tick${t.day?" day":""}${t.x>0.85?" end":""}" style="left:${lanesPct(t.x)}">${lanesEsc(t.text)}</span>`).join("")}</div></div>`;
+  let g=null, bars="";
+  shown.forEach(r=>{ const gk=r.group?`${r.gi}`:null; if(gk!==g){ g=gk; if(gk!=null) bars+=`<h3 class="lanes-group">${r.groupHtml||lanesEsc(r.group)}</h3>`; } bars+=lanesBar(r,A,w,px,rules,o); });
+  return `${o.lede?`<p class="lede">${lanesEsc(o.lede)}</p>`:""}${chips}<div class="lanes-frame">${axis}${shown.length?bars:`<p class="lanes-none">No run was at work in this window.</p>`}</div>${lanesLegend(M,A,shown,M.runs.length-shown.length)}`; }
+/* the inspector's entry for one run: o.kicker, o.pair(r) (its number and title, each its link) */
+function lanesEntry(r,o){
+  if(!r) return "";
+  const rows=r.visits.map(v=>`<tr><td><i class="lanes-key" style="background:${lanesMix(v)}" aria-hidden="true"></i>${lanesEsc(v.label||v.step)}</td><td>${lanesTime(v.a)} → ${lanesTime(v.b)}</td><td class="lanes-n">${lanesSpan(v.b-v.a)}</td></tr>`).join("");
+  return `<div class="kicker">${lanesEsc(typeof o.kicker==="function"?o.kicker(r):o.kicker)}</div><div class="name">${o.pair(r)}</div>${r.visits.length?`<p class="lead"><b>${lanesSpan(r.activeMs)}</b> active${r.open?" so far":""} over ${lanesCount(r.visits.length,"timed visit")}${r.untimed?` (${lanesCount(r.untimed,"visit")} without times, not counted)`:""}.</p><dl><dt>By kind of work</dt><dd>${lanesEsc(lanesFamWords(r))}</dd><dt>Its visits</dt><dd><table class="lanes-visits"><tbody>${rows}</tbody></table></dd></dl>`:`<p class="lead">No step times recorded on its board; it landed ${lanesEsc(lanesDayWords(r.mark))}.</p>`}`; }
+/* chosen by click, Enter or Space (each a Button): a bar's label, the board's one selection by the run's issue key; a window's Chip, the figure
+   drawn again on it, its Chip keeping the focus */
+function lanesWire(el,id,onWin){ if(!el||el.__lanesWired) return; el.__lanesWired=true;
+  el.addEventListener("click",e=>{ const t=e&&e.target; if(!t||typeof t.closest!=="function") return;
+    const w=t.closest("[data-lanes-win]"); if(w&&el.contains(w)){ onWin(w.getAttribute("data-lanes-win")); return; }
+    const b=t.closest("button.lanes-label"); if(b&&el.contains(b)) selectKey(b.getAttribute("data-sel-key"),id); }); }
+/* whether the board is under 640 px (each bar's label above it) */
+function lanesNarrow(el){ try{ if(typeof window!=="undefined"&&window.matchMedia) return window.matchMedia("(max-width:639.98px)").matches; }catch(e){} return ((el&&el.clientWidth)||720)<640; }
+/* the display drawn into its host: S { win } kept across a redraw (o.open, the window it opens on where the model offers it; else the whole
+   record); drawn again on a window's Chip, and on a resize while it is shown */
+function lanesDraw(el,D,M,S,o){
+  const W=lanesWindows(M); if(!S.win||!W.some(x=>x.id===S.win)) S.win=o.open&&W.some(x=>x.id===o.open)?o.open:"all";
+  const cw=Math.max(240,((el&&el.clientWidth)||720)-2), px=lanesNarrow(el)?cw-18:cw-LANES_LABEL-28;
+  el.innerHTML=`<div class="lanes-figure">${lanesFigure(M,Object.assign({},o,{win:S.win,px}))}</div>`;
+  const again=()=>{ if(typeof safeDraw==="function") safeDraw(D,el); if(typeof markSelection==="function") markSelection(); };
+  lanesWire(el,D.id,v=>{ S.win=v; again(); const b=el.querySelector&&el.querySelector(`[data-lanes-win="${v}"]`); if(b&&typeof b.focus==="function") b.focus(); });
+  if(!S.sized&&typeof window!=="undefined"&&typeof window.addEventListener==="function"){ S.sized=true; let tm=null;
+    window.addEventListener("resize",()=>{ clearTimeout(tm); tm=setTimeout(()=>{ try{ const h=typeof displayHost==="function"?displayHost(D):null; if(h&&!D.stale&&(typeof hostShown!=="function"||hostShown(h))) again(); }catch(e){} },150); }); } }
+/* the runs on one clock: the shared block ends here; what follows is this board's own */
+/* The org work board's runs on one clock: on its Tab of the record (its host, slot-s49), every repository's runs on the one clock, grouped by
+   repository (a heading per repository, in the board's order; a sub-organization's by its owner and name), from each Row's run passed through
+   from its repository's work-board data; it opens on the most runs at once where two or more ever overlapped. The board has no live redraw of
+   its own: render() draws it again, on the window chosen */
+const LANES_ID="lanes", LANES_OPEN=["building","planning","halted","escalated","in-progress"], LANES_STATE={win:null};
+const lanesRepoName=R=>R.owner===B.organization?R.name:`${R.owner}/${R.name}`;
+const lanesItems=()=>{ const out=[];
+  (ALL_REPOS||[]).forEach((R,gi)=>{ const k=repoKey(R); ((R.board&&R.board.rows)||[]).filter(r=>r&&r.issue!=null&&!r.chain).forEach(r=>{ const st=stOf(r), done=["landed","merged"].includes(st);
+    out.push({key:issueKey(k,r.issue),issue:r.issue,repo:k,label:`#${r.issue}`,title:r.title||"",quoted:true,run:r.run,landed:done&&r.landed?r.landed.date:null,done,open:LANES_OPEN.includes(st),group:lanesRepoName(R),gi}); }); });
+  return out.filter(x=>(x.run&&typeof x.run==="object")||(x.done&&!!x.landed)); };
+const LANES_OPTS={lede:"Every run of every repository on one clock, grouped by repository; where no run was active the clock is cut for every bar alike.",
+  none:"No repository's run has a step time or a landing date recorded: there is nothing to put on the clock yet.",kicker:r=>`run · ${String(r.repo).split("/")[1]} · on one clock`,key:r=>r.key,pair:r=>pair(r.issue,r.title,r.repo),open:"most"};
+const LANES_D={id:LANES_ID,host:"slot-s49",
+  has(){ return lanesItems().some(x=>x.run&&Array.isArray(x.run.visits)&&x.run.visits.length>0); },
+  draw(el){ if(!(ALL_REPOS||[]).some(R=>R.board&&(R.board.rows||[]).length)){ el.innerHTML=""; return; } lanesDraw(el,LANES_D,lanesModel(lanesItems()),LANES_STATE,LANES_OPTS); },
+  inspect(arg){ if(Array.isArray(arg)) return ""; const r=lanesModel(lanesItems()).runs.find(x=>x.key===String(arg)); return r?lanesEntry(r,LANES_OPTS):""; },
+  idle:"<p>Select a run's name beside its bar on the clock: its visits open here.</p>"};
+addDisplay(LANES_D);
+})();
 /* slot s49 end */
 /* slot s50 begin */
+/* The runs landed per repository, ISO week by ISO week (plan/RULES.md, the org work board), on the Tab of the runs' lanes, after them. Repositories
+   with work-board data down, in the board's order; the weeks from the first landing's to the last's across, every week between them a column; the
+   count in every Cell on the neutral ramp; a total column. A landing is a Row whose state is landed; its week is the ISO week, Monday to Sunday,
+   of the date it records (landed.date; a time by its UTC date). A landing with no recorded date is counted and said, never placed in a week. A Cell
+   is a Button: it chooses its runs through the board's one selection, its own key first ("landing-week:<owner>/<name>:<YYYY>-W<ww>"), then each
+   run's issueKey(repo, n), so they are marked wherever this board draws them and listed in the inspector; chosen again, it clears. A redraw (the
+   board's render()) keeps the choice, and takes in a run the week has gained. Drawn unnamed: its term is the user's. */
+(function(){
+  const ID="landings-week", DAY_MS=864e5, KEY_PREFIX="landing-week:";
+  /* a recorded date as YYYY-MM-DD: a date as written, a time by its UTC date; anything else is no date */
+  const weekDay=v=>{ const s=String(v==null?"":v).trim(); let d=null;
+    if(/^\d{4}-\d{2}-\d{2}$/.test(s)) d=s; else if(STAMP_RE.test(s)){ const u=utcIso(s); d=u?u.slice(0,10):null; }
+    if(!d) return null; const t=Date.parse(d+"T00:00:00Z"); return isNaN(t)||new Date(t).toISOString().slice(0,10)!==d?null:d; };
+  /* the ISO week of a date: its year (the year its Thursday falls in), its number, its Monday and its Sunday */
+  const isoWeek=d=>{ const t=Date.parse(d+"T00:00:00Z"), mon=t-((new Date(t).getUTCDay()+6)%7)*DAY_MS, y=new Date(mon+3*DAY_MS).getUTCFullYear(), j4=Date.UTC(y,0,4), w1=j4-((new Date(j4).getUTCDay()+6)%7)*DAY_MS, w=1+Math.round((mon-w1)/(7*DAY_MS));
+    return {id:`${y}-W${String(w).padStart(2,"0")}`,y,w,mon:new Date(mon).toISOString().slice(0,10),sun:new Date(mon+6*DAY_MS).toISOString().slice(0,10)}; };
+  const weekOfId=id=>{ const m=/^(\d{4})-W(\d{2})$/.exec(String(id)); if(!m) return null; const y=Number(m[1]), j4=Date.UTC(y,0,4), w1=j4-((new Date(j4).getUTCDay()+6)%7)*DAY_MS; return isoWeek(new Date(w1+(Number(m[2])-1)*7*DAY_MS).toISOString().slice(0,10)); };
+  const dayText=(d,year)=>new Date(d+"T00:00:00Z").toLocaleDateString(undefined,Object.assign({day:"numeric",month:"short",timeZone:"UTC"},year?{year:"numeric"}:{}));
+  const weekSpan=W=>`${dayText(W.mon,W.mon.slice(0,4)!==W.sun.slice(0,4))} to ${dayText(W.sun,true)}`;
+  const repoLabel=r=>r.owner===B.organization?r.name:`${r.owner}/${r.name}`;
+  const cellKey=(k,W)=>`${KEY_PREFIX}${k}:${W.id}`;
+  const share=(n,max)=>Math.round(18+62*n/Math.max(1,max));
+  /* every repository with work-board data, its landings dated (each with its week) and undated, its Cells by week; the weeks across; the largest Cell */
+  function weekData(){ const out={repos:[],cols:[],max:0,none:ALL_REPOS.filter(r=>!r.board),dated:0,undated:0};
+    ALL_REPOS.filter(r=>r.board).forEach(r=>{ const k=repoKey(r), e={r,k,dated:[],undated:[],cells:new Map()};
+      (r.board.rows||[]).filter(x=>x&&stOf(x)==="landed").forEach(x=>{ const d=weekDay(x.landed&&x.landed.date), key=issueKey(k,x.issue); if(d) e.dated.push({x,d,W:isoWeek(d),key}); else e.undated.push({x,key}); });
+      e.dated.forEach(z=>{ if(!e.cells.has(z.W.id)) e.cells.set(z.W.id,[]); e.cells.get(z.W.id).push(z); });
+      e.cells.forEach(v=>{ v.sort((a,b)=>a.d.localeCompare(b.d)||a.x.issue-b.x.issue); out.max=Math.max(out.max,v.length); });
+      out.repos.push(e); out.dated+=e.dated.length; out.undated+=e.undated.length; });
+    const mons=out.repos.flatMap(e=>e.dated.map(z=>z.W.mon)).sort();
+    if(mons.length) for(let t=Date.parse(mons[0]+"T00:00:00Z"),end=Date.parse(mons[mons.length-1]+"T00:00:00Z");t<=end;t+=7*DAY_MS) out.cols.push(isoWeek(new Date(t).toISOString().slice(0,10)));
+    return out; }
+  /* a Cell's key read back: its repository, its week and its runs as the data holds them now */
+  function cellOf(ck,D0){ if(typeof ck!=="string"||!ck.startsWith(KEY_PREFIX)) return null; const rest=ck.slice(KEY_PREFIX.length), i=rest.lastIndexOf(":"), k=rest.slice(0,i), W=weekOfId(rest.slice(i+1));
+    const e=W&&(D0||weekData()).repos.find(x=>x.k===k); return e?{e,W,zs:e.cells.get(W.id)||[]}:null; }
+  const chosenCell=()=>{ const S=selectedKeys(); return S.length&&String(S[0]).startsWith(KEY_PREFIX)?S[0]:null; };
+  function choose(ck){ const c=cellOf(ck); if(!c||!c.zs.length) return; if(chosenCell()===ck){ selectKey(null); inspectClear(); return; } selectKey([ck,...c.zs.map(z=>z.key)],ID); }
+  /* after a redraw: a chosen Cell whose runs changed is chosen again with its runs as they are now */
+  function keep(D0){ const ck=chosenCell(); if(!ck||!SELECTION||SELECTION.from!==ID) return; const c=cellOf(ck,D0); if(!c||!c.zs.length) return; const now=[ck,...c.zs.map(z=>z.key)]; if(now.join("\n")!==SELECTION.keys.join("\n")) selectKey(now,ID); }
+  function draw(el){ const D0=weekData(); let h="";
+    if(!D0.repos.length) h+=`<p class="lede">No repository on this board has work-board data, so no landing can be counted.</p>`;
+    else if(!D0.dated&&!D0.undated) h+=`<p class="lede">No run has landed in any repository on this board yet.</p>`;
+    else { h+=`<p class="lede">Runs landed in each repository by ISO week, Monday to Sunday; a Cell marks its runs wherever this board draws them.</p>`;
+      if(D0.cols.length){ const head=(W,i)=>`<th scope="col" title="${esc(`${W.id}: ${weekSpan(W)}`)}">W${W.w}<small>${esc(dayText(W.mon,i===0||D0.cols[i-1].y!==W.y))}</small></th>`;
+        h+=`<div class="weeks-scroll"><table class="weeks-by-repo" aria-label="Runs landed per repository and ISO week"><thead><tr><th scope="col" class="week-repo">repository</th>${D0.cols.map(head).join("")}<th scope="col" class="week-total">total</th></tr></thead><tbody>`;
+        D0.repos.forEach(e=>{ const lab=repoLabel(e.r);
+          h+=`<tr><th scope="row" class="week-repo" title="${esc(e.k)}">${ext(e.r.url,esc(lab))}</th>${D0.cols.map(W=>{ const zs=e.cells.get(W.id)||[], n=zs.length;
+            if(!n) return `<td class="week-none"><span aria-hidden="true">·</span><span class="week-vh">${esc(`${lab}, ${W.id}: no run landed`)}</span></td>`;
+            const p=share(n,D0.max), words=`${lab}, week ${W.w} of ${W.y} (${weekSpan(W)}): ${plural(n,"run")} landed`;
+            return `<td><button type="button" class="week-cell${p>50?" deep":""}" data-sel-key="${esc(cellKey(e.k,W))}" aria-pressed="false" aria-label="${esc(words)}" title="${esc(`${words}: ${zs.map(z=>`#${z.x.issue}`).join(", ")}`)}" style="--wp:${p}%">${n}</button></td>`; }).join("")}<td class="week-total">${e.dated.length}${e.undated.length?`<small>+${e.undated.length} no date</small>`:""}</td></tr>`; });
+        h+=`</tbody></table></div>`; }
+      const und=D0.repos.flatMap(e=>e.undated.map(z=>({e,z})));
+      if(und.length) h+=`<p class="week-note">${plural(und.length,"landing")} with no recorded date, counted and placed in no week: ${und.map(({e,z})=>ilink(z.x.issue,e.k)).join(", ")}</p>`; }
+    if(D0.none.length&&D0.repos.length) h+=`<p class="week-note">Not counted, as they have no work-board data: ${D0.none.map(r=>ext(r.url,esc(repoLabel(r)))).join(", ")}</p>`;
+    const lg=[];
+    if(D0.cols.length){ lg.push(`<span><i class="week-ramp" style="--wp:20%"></i><i class="week-ramp" style="--wp:50%"></i><i class="week-ramp" style="--wp:80%"></i>runs landed in the week, the count in every Cell, darker for more (the darkest, ${plural(D0.max,"run")}, the most in one Cell)</span>`);
+      if(D0.repos.some(e=>D0.cols.some(W=>!e.cells.has(W.id)))) lg.push(`<span><span class="week-key-none" aria-hidden="true">·</span>no run landed that week</span>`);
+      lg.push(`<span>a week is an ISO week, Monday to Sunday, of the date each landing records (a time by its UTC date): its number heads its column, its Monday under it</span>`);
+      lg.push(`<span>a Cell is a Button: it marks its runs wherever this board draws them and lists them in the inspector; chosen again, it clears</span>`);
+      lg.push(`<span>total: the runs placed in the row's Cells${D0.undated?"; “+n no date”: runs landed with no recorded date, in no week":""}</span>`); }
+    h=`<div class="weeks">${h}${lg.length?`<div class="legend">${lg.join("")}</div>`:""}</div>`;
+    el.innerHTML=h;
+    if(!el.dataset.weeksWired){ el.dataset.weeksWired="1"; el.addEventListener("click",ev=>{ const b=ev&&ev.target&&ev.target.closest?ev.target.closest("button.week-cell"):null; if(b) choose(b.getAttribute("data-sel-key")); }); }
+    keep(D0); }
+  function inspectWeek(arg){ const ck=(Array.isArray(arg)?arg:[arg]).find(k=>typeof k==="string"&&k.startsWith(KEY_PREFIX)), c=ck&&cellOf(ck); if(!c) return "";
+    const lab=repoLabel(c.e.r), n=c.zs.length, facts=z=>[`landed ${esc(dayText(z.d,true))}`,z.x.landed&&z.x.landed.pr?ext(prUrl(z.x.landed.pr,c.e.k),`PR #${esc(z.x.landed.pr)}`):"",z.x.landed&&z.x.landed.version?esc(z.x.landed.version):""].filter(Boolean).join(" · ");
+    return `<div class="week-entry"><h3>${esc(lab)} · week ${c.W.w} of ${c.W.y}</h3><p class="sub">${esc(weekSpan(c.W))} · ${n?`${plural(n,"run")} landed`:"no run recorded as landed in this week now"}</p>${n?`<ul class="issues">${c.zs.map(z=>`<li><span class="nm">${z.x.title?pair(z.x.issue,z.x.title,c.e.k):ilink(z.x.issue,c.e.k)} <small>${facts(z)}</small></span></li>`).join("")}</ul><p class="sub">Marked wherever this board draws them.</p>`:""}</div>`; }
+  addDisplay({id:ID,host:"slot-s50",draw,inspect:inspectWeek,
+    has:()=>ALL_REPOS.some(r=>r.board&&(r.board.rows||[]).some(x=>x&&stOf(x)==="landed")),
+    idle:`<p>Choose a Cell of the runs landed by week: its runs are listed here and marked wherever this board draws them.</p>`});
+})();
 /* slot s50 end */
 addDisplayPlaces();
 const tabs=[...document.querySelectorAll(".tab")];

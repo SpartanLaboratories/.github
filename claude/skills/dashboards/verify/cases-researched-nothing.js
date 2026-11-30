@@ -148,7 +148,11 @@ module.exports = function casesResearchedNothing(X) {
     const pb = rd(sk("plan/template/dashboard.html")), wb = rd(sk("plan/template/board.html"));
     c.push(["the WIP Panel keeps .wip beside .wip-panel (the browser check and older readers query .wip); its styles name .wip-panel", /<section class="wip wip-panel" id="wip"/.test(pb) && /w\.className="wip wip-panel";/.test(pb) && /\.wip-panel\{/.test(pb) && !/\.wip[{ .][^\n]*\{/.test((pb.match(/<style\b[^>]*>[\s\S]*?<\/style>/) || [""])[0].replace(/\.wip-panel/g, "")), "classes"]);
     c.push(["the chain's unit Cards are .unit-card", /<g class="unit-card \$\{S\.cls\}/.test(pb) && /\.chainsvg \.unit-card\{cursor:pointer\}/.test(pb) && !/\.chainsvg \.unit(?![-\w])/.test(pb), "classes"]);
-    c.push(["a dependency's wrapper is .dep-item, its Pill .dep-pill", /<span class="dep-item">/.test(wb) && /\.dep-item\{/.test(wb) && !/\.dep(?![-\w])/.test(wb), "classes"]);
+    const classPlaces = t => { const all = (re, i) => [...t.matchAll(re)].map(m => m[i]), strs = s => [...s.matchAll(/(["'`])((?:(?!\1)[^\\]|\\.)*)\1/g)].map(m => m[2]);
+      return { selectors: [...all(/<style\b[^>]*>([\s\S]*?)<\/style>/g, 1), ...all(/\b(?:querySelector|querySelectorAll|closest|matches)\(\s*(["'`])([\s\S]*?)\1/g, 2)],
+        tokens: [...all(/\bclass=(["'])([\s\S]*?)\1/g, 2), ...all(/\bclassName\s*\+?=\s*([^;\n]+)/g, 1).flatMap(strs), ...all(/\bclassList\.(?:add|remove|toggle|contains|replace)\(([^)]*)\)/g, 1).flatMap(strs)] }; };
+    const wbc = classPlaces(wb);
+    c.push(["a dependency's wrapper is .dep-item, its Pill .dep-pill, where a class is named", /<span class="dep-item">/.test(wb) && /\.dep-item\{/.test(wb) && !wbc.selectors.some(s => /\.dep(?![-\w])/.test(s)) && !wbc.tokens.some(s => /(?:^|[\s"'`])dep(?=[\s"'`]|$)/.test(s)), "classes"]);
   });
 
   guard("B5. a small fix's steps line has no research step", c => {

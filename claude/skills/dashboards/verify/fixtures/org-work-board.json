@@ -102,7 +102,110 @@
               "version": "1.2.0",
               "date": "2026-10-20"
             },
-            "reconciliation": null
+            "reconciliation": null,
+            "run": {
+              "visits": [
+                {
+                  "step": "research",
+                  "label": "Research",
+                  "family": "planning",
+                  "shade": 50,
+                  "from": "2026-10-22T08:00:00Z",
+                  "to": "2026-10-22T09:10:00Z",
+                  "ms": 4200000
+                },
+                {
+                  "step": "plan",
+                  "label": "Plan · visit 1",
+                  "family": "planning",
+                  "shade": 100,
+                  "from": "2026-10-22T09:10:00Z",
+                  "to": "2026-10-22T09:40:00Z",
+                  "ms": 1800000
+                },
+                {
+                  "step": "plan",
+                  "label": "Plan · visit 2",
+                  "family": "planning",
+                  "shade": 100,
+                  "from": "2026-10-22T11:00:00Z",
+                  "to": "2026-10-22T11:30:00Z",
+                  "ms": 1800000
+                },
+                {
+                  "step": "branch",
+                  "label": "Branch",
+                  "family": "build",
+                  "shade": 0,
+                  "from": "2026-10-22T11:30:00Z",
+                  "to": "2026-10-22T11:30:00Z",
+                  "ms": 0
+                },
+                {
+                  "step": "implementation",
+                  "label": "Implementation",
+                  "family": "build",
+                  "shade": 100,
+                  "from": "2026-10-22T11:30:00Z",
+                  "to": "2026-10-22T14:00:00Z",
+                  "ms": 9000000
+                },
+                {
+                  "step": "qa",
+                  "label": "Quality Review 1",
+                  "family": "checking",
+                  "shade": 50,
+                  "from": "2026-10-22T14:00:00Z",
+                  "to": "2026-10-22T14:30:00Z",
+                  "ms": 1800000
+                },
+                {
+                  "step": "document",
+                  "label": "Document",
+                  "family": "landing",
+                  "shade": 0,
+                  "from": "2026-10-22T14:30:00Z",
+                  "to": "2026-10-22T18:30:00Z",
+                  "ms": 14400000
+                },
+                {
+                  "step": "landing",
+                  "label": "Landing",
+                  "family": "landing",
+                  "shade": 50,
+                  "from": "2026-10-22T18:30:00Z",
+                  "to": "2026-10-22T18:35:00Z",
+                  "ms": 300000
+                },
+                {
+                  "step": "merge",
+                  "label": "Merge",
+                  "family": "landing",
+                  "shade": 100,
+                  "from": "2026-10-22T18:35:00Z",
+                  "to": "2026-10-22T18:36:00Z",
+                  "ms": 60000
+                }
+              ],
+              "activeMs": 33360000,
+              "untimed": 1,
+              "rows": 11,
+              "asBuilt": {
+                "amended": 6,
+                "as-planned": 5
+              },
+              "qa": [
+                {
+                  "pass": 1,
+                  "verdict": "approved",
+                  "at": "2026-10-22T14:30:00Z",
+                  "findings": null,
+                  "route": null
+                }
+              ],
+              "sized": "2026-10-22T08:00:00Z",
+              "merged": "2026-10-22T18:36:00Z"
+            }
           },
           {
             "issue": 8,
@@ -125,7 +228,76 @@
             "active": true,
             "group": "all",
             "order": 2,
-            "reconciliation": null
+            "reconciliation": null,
+            "run": {
+              "visits": [
+                {
+                  "step": "sizing",
+                  "label": "Sizing",
+                  "family": "planning",
+                  "shade": 0,
+                  "from": "2026-10-23T07:55:00Z",
+                  "to": "2026-10-23T08:00:00Z",
+                  "ms": 300000
+                },
+                {
+                  "step": "research",
+                  "label": "Research",
+                  "family": "planning",
+                  "shade": 50,
+                  "from": "2026-10-23T08:00:00Z",
+                  "to": "2026-10-23T08:30:00Z",
+                  "ms": 1800000
+                },
+                {
+                  "step": "plan",
+                  "label": "Plan",
+                  "family": "planning",
+                  "shade": 100,
+                  "from": "2026-10-23T08:30:00Z",
+                  "to": "2026-10-23T09:00:00Z",
+                  "ms": 1800000
+                },
+                {
+                  "step": "branch",
+                  "label": "Branch",
+                  "family": "build",
+                  "shade": 0,
+                  "from": "2026-10-23T09:00:00Z",
+                  "to": "2026-10-23T09:01:00Z",
+                  "ms": 60000
+                },
+                {
+                  "step": "implementation",
+                  "label": "Implementation",
+                  "family": "build",
+                  "shade": 100,
+                  "from": "2026-10-23T09:01:00Z",
+                  "to": "2026-10-23T10:00:00Z",
+                  "ms": 3540000
+                },
+                {
+                  "step": "qa",
+                  "label": "Quality Review 1",
+                  "family": "checking",
+                  "shade": 50,
+                  "from": "2026-10-23T10:00:00Z",
+                  "to": "2026-10-23T10:10:00Z",
+                  "ms": 600000
+                }
+              ],
+              "activeMs": 8100000,
+              "untimed": 0,
+              "rows": 11,
+              "asBuilt": {
+                "as-planned": 5,
+                "amended": 1,
+                "pending": 5
+              },
+              "qa": [],
+              "sized": "2026-10-23T08:00:00Z",
+              "merged": null
+            }
           },
           {
             "issue": 9,
@@ -155,7 +327,41 @@
             "active": false,
             "group": "all",
             "order": 3,
-            "reconciliation": null
+            "reconciliation": null,
+            "run": {
+              "visits": [],
+              "activeMs": null,
+              "untimed": 8,
+              "rows": 11,
+              "asBuilt": {
+                "amended": 6,
+                "as-planned": 5
+              },
+              "qa": [
+                {
+                  "pass": 1,
+                  "verdict": "changes-requested",
+                  "at": null,
+                  "findings": {
+                    "documentation": 10,
+                    "test": 8
+                  },
+                  "route": null
+                },
+                {
+                  "pass": 2,
+                  "verdict": "changes-requested",
+                  "at": null,
+                  "findings": {
+                    "documentation": 4,
+                    "test": 1
+                  },
+                  "route": null
+                }
+              ],
+              "sized": null,
+              "merged": null
+            }
           }
         ],
         "roadmap": [],

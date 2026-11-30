@@ -181,7 +181,8 @@ module.exports = function cases32(X) {
     c.push(["the plan template carries timeline-steps, and timeline-phases and timeline-sum still hold", !F.probe(T, "plan-board").some(m => ["timeline-steps", "timeline-phases", "timeline-sum"].includes(m.id)), js(F.probe(T, "plan-board").map(m => m.id))]);
     c.push(["timeline-steps applies to issue boards only; the repository work board and the state boards say why not", js(F.applicable("plan-board").filter(f => f.id === "timeline-steps").map(f => f.id)) === js(["timeline-steps"]) && ["work-board", "system", "supersystem"].every(k => !F.applicable(k).some(f => f.id === "timeline-steps")) && !!(F.FEATURES.find(f => f.id === "timeline-steps") || {}).notFor["work-board"], "applicable"]);
     c.push(["a plan template whose Timeline is the four phases (no timelineSteps()) lacks timeline-steps", F.probe(T.split("function timelineSteps(").join("function timelineStepz(").split("function timelineTile(").join("function timelineTilez("), "plan-board").some(m => m.id === "timeline-steps"), "probe"]);
-    c.push(["the work-board template is untouched by it: no Timeline tile, its Landed tile counts runs", !/timelineSteps|tlSpan/.test(rd(WB)), "work board"]);
+    const codeOf = t => t.replace(/\/\*[\s\S]*?\*\//g, "").replace(/<!--[\s\S]*?-->/g, "");
+    c.push(["the work-board template is untouched by it in its code: no Timeline tile, its Landed tile counts runs", !/timelineSteps|tlSpan/.test(codeOf(rd(WB))), "work board"]);
   });
   return groups;
 };

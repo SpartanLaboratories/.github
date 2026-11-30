@@ -451,6 +451,16 @@ team-raised `run-restarted` event (§4): a gap between events from the same sess
 `wip.outages` holds it (§3). Falling inside a wait on the user, it cuts that wait in two around it, so no time is recorded as both.
 `plan/scripts/lib.js` `outagesOf()`, `outageSteps()`, `timelineSteps()` and `timelineRows()` and the template's are the one rule.
 
+**Time on one clock** (the display build's wave B). Where runs are drawn side by side on one clock (§5, "The runs on one clock"; §10;
+§2, "The Tabs", the tracking board's Tab of its units' runs), the two rules above hold as they do on the Timeline Tile: a bar's segments
+are its visits, so a wait on the user or an outage is no segment, no mark and no figure, and is not mentioned; within a bar it is a blank
+stretch, as is any time that run had no visit active. One function of the template maps a time to its place (`lanesAxis()`).
+
+**The cut** (q-580, the plan's fourth option). The hours in which no run on the clock was active are cut out of it for every bar alike
+(spans less than 90 minutes apart run together, each piece kept with 15 minutes either side), so a month of runs reads; the cut is drawn on
+the axis only, two slanted strokes in a gap of the axis line, without its hours, since they would count time that is in part waiting.
+Drawn without the cut, `lanesAxis()` is the plain clock.
+
 ### The Timeline Tab
 {"name":"The Timeline Tab","code":"G-S-DB-P-C-6","id":10093}
 
@@ -569,6 +579,28 @@ board whose `impact` is still `null`) nothing is recorded, a dump recorded befor
 reads "not recorded". A tracking board records none: each unit's own board does, and the tracking board mirrors its figure (§3, "The
 units' dump figures"). A board that landed before the landing recorded it is never backfilled (R-1179 (Diverging, checking, fixing) [1179-T14],
 "Closed work boards").
+
+**The change's footprint at the landing, `asBuilt.footprint`** (the display build's wave B). On an issue board, the landing records where
+the change landed: `apply-event.js` at `landed` reads `git diff --numstat --no-renames <merge>^1 <merge>` (in the main checkout, else the
+worktree; git reading commands only) and aggregates it (`plan/scripts/footprint.js`). Each file's kind is read from its path: generated
+boards (a board's HTML, data, sidecar, registry or DSL under `docs/dashboards/` or `docs/plans/`), documents (Markdown, `docs/`,
+`website/`, a licence), tests (a test source set; a test-fixtures set is code), build files (`build-logic/`, Gradle files, `gradle/`, the
+wrapper, `.github/`, the repository's dotfiles, `package.json`, `pom.xml`), ABI dumps (`api/<module>.api`, a `.klib.api` among them) and
+code for the rest; its system by the longest matching path of the registry as the merge holds it (`docs/dashboards/systems.json`; the
+repository's own entry, path `.`, matches nothing; with no registry no file has a system). `asBuilt.footprint` holds `computed` (`base`,
+the first parent, `null` when the merge is the repository's first commit; `merge`; `from`, the command), `totals` (`files`, `add`, `del`,
+and `byKind`, the same per kind), `tree` (the folders to four levels below the repository's root, a deeper file counted in its
+fourth-level folder and a file at the root in the totals only; each folder its `path` ending in `/`, `files`, `add`, `del`, `kinds`
+(lines added plus removed per kind), `system` where every file under it has that one alone, else `null` with `systems`, their number,
+where any has one, and `children` above the fourth level), `largest` (the largest files by lines, fifty at most, every file where the
+change has no more: `path`, `add`, `del`, `bin`, `kind`, `system`; a binary file counts no lines) and `rest` (the other files summed). It
+is data the landing alone writes, never a fill's. **Every path is elided before anything is built from it** (§1, "Private
+repositories"), so each folder's path is cut from an elided path, and the block is searched once more before it is written: one that
+still names a private repository is not written. **It never fails a landing**: where it cannot be read (no merge commit recorded, no
+checkout holding the merge, git unavailable, a shallow checkout, a registry at the merge that does not parse, the private repositories
+unread, a path still naming one) nothing is recorded, one recorded before is kept, the summary's warnings say why, and the board reads
+"not recorded". A tracking board records none. A board that landed before the landing recorded it is never backfilled (R-1179
+(Diverging, checking, fixing) [1179-T16], "Closed work boards").
 
 **The reconciliation state is derived, never stored.** From the data already on the board, by one
 rule: **`planned`** — `basis` `plan`, no `impact.changes` entry recorded and, on a tracking board, no
@@ -720,11 +752,12 @@ at phone width.
 
 Right of the As built Tab, on an issue board, a sub-issue's board and a tracking board (not on the repository work board, which is one Row per run,
 nor on a state board, which shows the code at a commit), a core Tab, **Tests**, says which tests the change touches and how they ran, from
-`plan.json` `tests`. It has four sub-Tabs, a tablist of their own (the same keys as the Tabs, R-1187 (6. Boards are self-contained) [1187-T3]; `#tests.<sub-Tab>`
-deep-links one):
+`plan.json` `tests`. It has five sub-Tabs, the first selected when the Tab opens, a tablist of their own (the same keys as the Tabs, R-1187 (6. Boards are self-contained) [1187-T3]; `#tests.<sub-Tab>`
+deep-links one); the first is added only where the board records a class:
 
 | Sub-Tab | Holds | From |
 |---|---|---|
+| **the Rows against the test sets** (first, selected; its label "By Row") | the board's Rows down in their groups (a tracking board's units), the test sets that hold a class linked to a Row across, and in each Cell the classes of that set linked to the Row | the classes of Added, Amended and Relevant and the Rows their `rows` name; a tracking board its units' `unit.tests` |
 | **Added** | the test classes new on the branch | the git diff of the branch against its base; it grows with each implementation stage |
 | **Amended** | the existing test classes the branch changed | the same diff, growing the same way |
 | **Relevant** | unchanged existing tests that exercise the new code anyway | the tests qa's test-inspector ran on the change, less Added and Amended; it arrives with each qa pass |
@@ -739,6 +772,23 @@ green, `✕ failed` red, `↷ skipped` neutral, `… not run yet` neutral and da
 Row on the Design Tab. A class opens in the inspector. Every sub-Tab carries its own Legend: the sets and the results it drew, and the
 dashed "nothing recorded yet" while the run is live and a sub-Tab is empty (a board that has landed or was cancelled says "None recorded",
 solid). The lede says only what to click.
+
+**The first sub-Tab: the Rows against the test sets** (the display build's wave B). It answers, for each Row, which test sets verify it
+and how they last ran, from the links the board records and nothing else. The Rows stand down in their groups (Code, Tests, Documents,
+Release, Left for later; a tracking board's units in landing order, each standing for the Rows of its own board), and across stand the
+test sets that hold a linked class, in their order from gating to uat ("no test set" last), each head its set's mark on the neutral ramp.
+A Cell is a native button holding the number of classes of that set linked to the Row and, beside it, their tests, in the Pill of the
+**worst latest result** among them (failed, then not run yet, dashed, then skipped, then passed), so a status colour stands only for a
+result; an empty Cell is blank. The Row's last Cell counts its linked classes. A Row no class names reads **"none linked"** in words,
+solid and plain: a missing link is not a failed test, and nothing is pending; on a tracking board a unit whose board records no tests
+reads "no tests recorded". Under it: the classes linked to no Row, counted, and listed in a Disclosure (each with its set's mark, its unit
+on a tracking board, and any id it names that is not a Row of the board), each opening its own entry; the classes recorded and those
+linked; and how many Code Rows (on a tracking board, units) have a linked class, "n of N". A board that records classes but no link says
+so in one line and draws no table. A Cell opens its classes in the inspector, each with its latest result, its tests and its module and
+opening its own entry, and the Row's label opens the Row on the Design Tab (on a tracking board, the unit's number GitHub and its title
+its own board's Tests Tab). The Cell is chosen through the board's one selection, kept across a live redraw and read again from the new
+data; the inspector falls back to its default when the Cell is gone. Its Legend: the Cell's form, the results and the sets it drew, and
+"none linked" where a Row reads it.
 
 **The data.** `tests` is `{base, updated, added[], amended[], relevant[], other}`: `base` the ref the diff is taken against, `updated` the
 last time it changed; each class `{class, module, testSet, path, tests, rows, stage, result}` — `class` its (fully qualified) name,
@@ -775,8 +825,9 @@ unit's board.
 
 The board's Tabs are **Design** (the four columns; named Timeline before admin-team/dashboards-skill/34, and a link to `#timeline` or
 `#p-timeline` still opens it), **Timeline** (the Timeline Tile and the KPI Tiles, §2, "The Timeline Tab"; its ids `t-steps` and `p-steps`, its link `#steps`, as
-`#timeline` keeps opening Design), **Decisions**, **As built** (its three sub-Tabs, below: **Final state**, column 4's
-Cards, then how the impact differed from the plan, §2; **Who feels it**; **Consequences**), **Tests** (above) and **Source**; a tracking board adds **Landing Order**. On the Design Tab the four phase columns read as
+`#timeline` keeps opening Design), **Decisions**, **As built** (its sub-Tabs, below: **Final state**, column 4's
+Cards, then how the impact differed from the plan, §2; **Who feels it**; **Consequences**; on an issue board the Rows against the
+stages and the change's footprint), **Tests** (above) and **Source**; a tracking board adds **Landing Order** and, before Source, the Tab of its units' runs (below, "The Tab of its units' runs"). On the Design Tab the four phase columns read as
 columns: each stands between hairline column rules under a heavy, sticky head (its number, its name, its
 question, its milestone). The rules are layout, not an encoding: they take no colour of their own,
 so system and status colours keep their meanings, and the Legend does not list them; the narrow
@@ -799,7 +850,8 @@ look's faces, rules and tokens only.
 ### The As built Tab's sub-Tabs
 {"name":"The As built Tab's sub-Tabs","code":"G-S-DB-P-C-10","id":10097}
 
-The As built Tab has three **sub-Tabs** (the user's direction of 2026-11-20, console/board-as-built-subtabs), a tablist of their own with
+The As built Tab has four **sub-Tabs** (the user's direction of 2026-11-20, console/board-as-built-subtabs, three; the fourth with the
+display build's wave B), a tablist of their own with
 the Tabs' keys (R-1187 (6. Boards are self-contained) [1187-T5]), each with its own Legend, in this order:
 
 1. **Final state** — what the As built Tab showed before: column 4's Cards with their filter, then how the impact differed from the plan,
@@ -832,6 +884,56 @@ the Tabs' keys (R-1187 (6. Boards are self-contained) [1187-T5]), each with its 
    `p-who`, its link `#who`.
 3. **Consequences** — the Consequences Tab of §2, "Consequences", unchanged, a sub-Tab now: its ids `t-impact` and `p-impact`, its links
    `#impact` and `#impact.<entry>` and its data key `impact` are kept, so every link that opened it opens it still, under As built.
+4. **The Rows against the stages, and the change's footprint** (the display build's wave B; its label "How it was built") — on an issue board, from
+   the first event, two displays, one under the other. **Its home** (q-582 (c)): As built, as its fourth sub-Tab, its ids `t-t1` and
+   `p-t1`, its link `#t1`, as the template's places block (`DISPLAY_TABS`) names it.
+
+   **First, each Row against the implementation stages** (`wip.stages`, the stage list's data; nothing new recorded): the Rows down in
+   their groups, the stages across in their order, headed by their id and kind. Each Cell is the stage list's own mark for a stage that
+   touches the Row (§3, "The stage list": a finished `work` stage ✓ in ink, a `check` ✓ green passed or ✕ red failed, one with no result
+   recorded as a work stage, the stage at work ▶ accent, a stage to come dashed), empty where the stage does not touch it; the column of
+   the stage at work carries the FullPulse, the Ring alone while the run waits on you. On a board whose run has ended (landed or
+   cancelled) a stage not finished is dashed, "not finished when the run ended", and nothing pulses. At the Row's end its as-built Pill
+   and how many stages touch it; a Row to be built (its verdict neither leaves it as is nor drops nor defers it) that no stage names says
+   **"no stage"** in words, never dashed (a missing record is not a planned part); a Row left for later says so. Over it, three facts: the
+   stages × the Rows, the Rows built across two stages or more, the Rows to be built that no stage names. A Cell, a Row's label or a
+   stage's head opens its entry in the inspector, through the board's one selection (a Row is the same key in every display of the board,
+   `row:<id>`, `rowKey()`; a stage `stage:<id>`; a Cell its own key with its Row's and its stage's, so the Row and the stage are marked
+   with it), kept across a live redraw: a stage's brief, its report at its end, its times, the Rows it touches with their Pills and its
+   section of the plan; a Row's as-built state and summary, the stages that touch it with their marks and the test classes linked to it by
+   test set; a Cell, what the stage did to the Row and both. The table is one Tab stop (arrows, Home and End move, Ctrl with Home or End to
+   the first or the last, Enter and Space choose). Under 640 px each Row is one line, its stages as numbered Chips. Before the branch is
+   cut it says, in one dashed line, that the stages arrive with the plan's stage table; with no stage recorded after it, one line says why
+   (still to come while the run is live; on a closed board, a run that recorded none). The stages' order is the only axis: the board draws
+   no stage time here (a stage's span holds the waits, and half the boards record none), and it replays nothing.
+
+   **Under it, the change's lines by folder**, from `asBuilt.footprint` (§2, "Consequences", "The change's footprint at the landing,
+   `asBuilt.footprint`"): a partition of the repository's folders, each a Cell as wide as the lines changed under it (added plus removed)
+   of the kinds counted, one line of Cells per level of folders, at most four levels below the folder shown (the record keeps four levels
+   below the repository's root), a folder that holds one folder alone (and no file of its own among the kinds counted) drawn as one Cell
+   with it ("`src/commonMain/kotlin/`"), the files at the repository's root as one Cell of their own. A Cell takes a system's slot where
+   its code, tests or ABI dumps all belong to one system that has a colour on the board (a wash of the slot with the slot as its top edge,
+   its text in ink), muted where they belong to several systems or to one with no colour on the board, and neutral where it holds only
+   documents, build files and generated boards (R-1182 (1. Colour coding) [1182-T33]); nothing in it is dashed, since nothing in it is planned.
+   Above it, the kinds as Chips (code, tests, ABI dumps, build files, documents, generated boards), each with its files and lines: a
+   pressed Chip's kind is counted; generated boards are left out until their Chip is pressed (they are most of every change's lines); the
+   choice is the viewer's, kept across a live redraw, never stored. A Cell chosen goes into its folder, with a breadcrumb from the
+   repository back up; it opens in the inspector (its lines by kind, its system or how many, the Rows it reaches). Under it, the files the
+   record names in a Disclosure (the largest fifty, the others summed in its summary; "every file of the change is named" where none is
+   left; each opening in the inspector), then the Rows whose files the change reaches: a Row's linked test classes (their `path`; one the
+   change added, amended or updated counts as in the change) and its gap evidence (each `path:line`, a path read as written and from the
+   board's folder), found among the largest files by their path, or by their name with the reference's folders in order along it (a bare
+   name only where one file alone carries it), else placed in the deepest folder the record keeps for a full path. The selection is the
+   board's one: a Cell or a file chooses its key and the keys of the Rows it reaches, a Row its key (`row:<id>`) and the keys of the
+   folders and files it reaches, which the display gives another display choosing a Row (`rowKeys(id)`); a Row chosen elsewhere has its
+   folders outlined at the next draw. At phone width the partition gives way to a list of the shown folder's folders, a bar each. The
+   figure says what it counts: the files and lines in all, the lines drawn, and, where no code, test, ABI dump or build file changed, that
+   the change landed documents and boards only. A landed board with no record reads "Not recorded: the lines this change touched, folder by
+   folder, were not read at its landing."; a board in flight says the lines are read from git when the change lands. The record has no
+   stage's commit, so nothing links a stage to its files until a stage records its commit.
+
+   Not on a tracking board: its units' stages and changes are on their own boards (a sum of overlapping merges would mislead), and with
+   nothing to draw the sub-Tab is not added there.
 
 A click on **As built** shows the sub-Tab shown last (Final state at first); a link names its own. **Before anything is built** — before
 the plan is accepted, `impact` is `null` — Final state shows column 4 as it stands (every Cell pending, dashed) and no impact section, and
@@ -894,6 +996,29 @@ focus on it are kept across a live redraw. A filed unit's circle and list line c
 display selects, alone or in a list, is marked there; picking in the drawing selects nothing, and the unit chosen stays the centre. An
 As built Cell chosen on another Tab shows no such drawing; an issue board that is no tracking board has none (its "blocks · enables"
 lists what it holds up).
+
+**The Tab of its units' runs** (tracking boards; the display build's wave B; its label "Run record"), before Source, added once a display on it
+has something to draw. Three displays, in this order:
+
+1. **The landed runs side by side** (§5, "The landed runs side by side"), once a landed unit carries its run's record mirrored
+   (`rows[].unit.run`, §3, "The units' run records"): one Row per landed unit's run, in the order they landed, under the tracking issue's
+   own heading; a unit that is itself a tracking board is a heading, never a Row, its own units' landed runs under it (`rows[].unit.runs`,
+   each landed once its record holds its merge); a landed unit with no record mirrored is named under the Rows. A pass there is read as
+   the Quality Reviews Tile reads it (`qaResult()`), every run on the Tab having landed: a pass recorded running reads as §2, "The KPI
+   Tiles", "No verdict recorded" says, whatever the tracking board's own state. A Row opens in the board's own inspector, replayed after a
+   live redraw.
+2. **Its units' runs on one clock**, drawn as the repository work board draws its runs (§5, "The runs on one clock") from each unit's
+   `unit.run`: a unit's bar is labelled by its issue's number and its Row's name; a unit that is itself a tracking board has no run of its
+   own and is a heading (its number, issue and name, each linked as the board links a unit), never a bar, over its own units' runs from
+   `unit.runs`, each labelled by its number; a run with no step times is placed at its merge. A tracking board with no run mirrored gives
+   the Tab nothing from this display.
+3. **Its units filed and landed over time**, last, drawn as the repository work board draws its issues (§5, "The issues filed and landed
+   over time") from each unit's `unit.dates` (§3, "The units' dates"); a unit dropped, deferred or left for later is out of the figure, as
+   it is out of the chain's count, and counted under it; a unit landed on its board with no landing date mirrored stays in the open band,
+   its landing counted and not drawn; the board's date is its data's own last update. A tracking board with no date mirrored draws one
+   plain line saying so.
+
+An issue board that is no tracking board has no such Tab: it has no units, and a comparison with other runs would freeze at its landing.
 
 ## 3. Work in progress
 {"name":"3. Work in progress","code":"G-S-DB-P-W","id":1197}
@@ -1350,7 +1475,7 @@ entry the board does not hold (a revised stage table comes with an `implementati
 with `facts.remediation`, sent after its check, closes the fixes' sub-step at its own time, after the wait, as any fix's report does (§4, its
 row); the time the user spent on the fixes is the wait on the user the halt opened, not counted.
 
-**The stage list** (the user's decision of 2026-11-09). At the implementation step, a halt or an escalation there included, the WIP Panel lists each stage: its **number**, its **name**, its **status** Pill and its **brief** (no brief, none drawn). The stage at work is in a FullPulse, the Ring alone while the run waits on you. On a tracking board the unit's Card lists the same stages **compact**: number, name and status. At the plan step the plan stages are listed the same way, with their own Pills and briefs (above, "The plan stages"). Each stage takes a **click** (the row, or the name's Button from the keyboard): it opens that stage in the step Panel beside it, back from a finished step if one was shown, the focus on its item. The status Pill: to come dashed, at work `in-progress`, a finished one by its `kind`: **`work` neutral, "✓ done"; `check` the result colour its closing event reported, green "✓ passed" or red "✕ failed"**, a check with no result recorded reading neutral, as a work stage does. **A step's number** is derived from its position, never stored or sent: the stage's position in `wip.stages`, counted from 1, then the step's position among the steps beside it at each depth, counted from 1, joined by `-` (`2-3`, the third step of the second stage; `2-3-19`, the nineteenth step under it). It is drawn where a stage's id is drawn, the step's name beside it; the step's id stays in the data, the events and the progress notes, never drawn. **Which steps are done** comes from the run's `step-complete` events (above, "The record of a step"), and **which step is at work** from the progress notes (below), no event. In the current stage the step a live note's `step` names is current (several, when several notes name their own), and so is every step it lies under; with no live note naming one, the first step not done, in the stage's order and at its innermost depth, is current, with every step it lies under. A recorded step is done; every other step of the current stage is to come. A done stage's steps are all done, recorded or not. In the live step Panel a current stage lists its steps under "Inside the stage", a done one under "Its steps", every one done, and a stage to come under "Its steps" too, unmarked and closed (the user's decision of 2026-11-12), a step a `step-complete` already recorded drawn done; nested (below, "Disclosures"); in a finished Implementation view only a done stage lists them. The stage list of the WIP Panel draws no steps, whatever the stage's state. A step's done state and time are on the board's data; what is at work never is: the notes are live-only. The repository and org work boards have no stage list: one Row per run.
+**The stage list** (the user's decision of 2026-11-09). At the implementation step, a halt or an escalation there included, the WIP Panel lists each stage: its **number**, its **name**, its **status** Pill and its **brief** (no brief, none drawn). The stage at work is in a FullPulse, the Ring alone while the run waits on you. On a tracking board the unit's Card lists the same stages **compact**: number, name and status. At the plan step the plan stages are listed the same way, with their own Pills and briefs (above, "The plan stages"). Each stage takes a **click** (the row, or the name's Button from the keyboard): it opens that stage in the step Panel beside it, back from a finished step if one was shown, the focus on its item. The status Pill: to come dashed, at work `in-progress`, a finished one by its `kind`: **`work` neutral, "✓ done"; `check` the result colour its closing event reported, green "✓ passed" or red "✕ failed"**, a check with no result recorded reading neutral, as a work stage does. **A step's number** is derived from its position, never stored or sent: the stage's position in `wip.stages`, counted from 1, then the step's position among the steps beside it at each depth, counted from 1, joined by `-` (`2-3`, the third step of the second stage; `2-3-19`, the nineteenth step under it). It is drawn where a stage's id is drawn, the step's name beside it; the step's id stays in the data, the events and the progress notes, never drawn. **Which steps are done** comes from the run's `step-complete` events (above, "The record of a step"), and **which step is at work** from the progress notes (below), no event. In the current stage the step a live note's `step` names is current (several, when several notes name their own), and so is every step it lies under; with no live note naming one, the first step not done, in the stage's order and at its innermost depth, is current, with every step it lies under. A recorded step is done; every other step of the current stage is to come. A done stage's steps are all done, recorded or not. In the live step Panel a current stage lists its steps under "Inside the stage", a done one under "Its steps", every one done, and a stage to come under "Its steps" too, unmarked and closed (the user's decision of 2026-11-12), a step a `step-complete` already recorded drawn done; nested (below, "Disclosures"); in a finished Implementation view only a done stage lists them. The stage list of the WIP Panel draws no steps, whatever the stage's state. A step's done state and time are on the board's data; what is at work never is: the notes are live-only. The repository and org work boards have no stage list: one Row per run. The same marks stand against each Row on As built's fourth sub-Tab (§2, "The As built Tab's sub-Tabs"), one per stage that touches it, so a reader sees which stage built a Row without opening each stage.
 
 **Disclosures** (the user's decision of 2026-11-09). The stages of the step Panel, a step of a stage that has steps of its own, a remediation's sub-steps, the Document step's tasks and a finished Implementation view are Disclosures (R-1116 (2. Specific elements) [1116-T4], Disclosure): a heading (the number, the name, the status) and, where the board holds anything to show, a body opened in place. A step's heading carries its mark (done, current or to come, as above; none in a stage to come) and a count Label of the steps directly under it: "19 steps" while none of them is done or at work, else "11 of 19 done", with "· at 2-3-12", the number of the innermost current step, while the step at work is under it; its body is its steps, drawn the same way to any depth, and a step with none is a plain row with no body. The active ones open (the current stage, a step the step at work is under, the current sub-steps and tasks), the others closed, a done stage's steps among them; in a finished view none is active. The reader's choice survives the live redraw, by the Disclosure's key. A `<details>` element, so it opens from the keyboard and to a screen reader. The Legend says a row opens.
 
@@ -1547,6 +1672,24 @@ unit in progress. Two things say where the work is, and they never mix:
   writes a figure its unit's board records and clears none, so the board keeps the figures it closed with; a closed board drawn before
   the figures keeps its rendering and draws none (R-1179 (Diverging, checking, fixing) [1179-T15], "Closed work boards"). It is generated, never
   merged.
+- **The units' run records** (the display build's wave B). Each unit Row of an open tracking board whose own board is in the tree
+  carries `unit.run`, that board's run's record in the form a Row of the repository work board carries it (§5, "A run's record"), landed
+  units included. Nobody writes it by hand: `embed.js` copies it at every embed of the tracking board from the unit's board (its view copy
+  where that is fresher), by the same rule as `board.js` (`plan/scripts/runrecord.js`), and clears it where the unit's board is not in the
+  tree; it is generated, never merged: where two branches changed it, take either side and re-embed. A unit whose own board is a tracking
+  board has no run of its own: it carries `unit.runs`, `[{issue, run}]`, its own units' runs two levels down, in its Rows' order, each read
+  from that unit's board in the tree (a unit with no board there is not listed; the mirror goes no deeper), and none when none of them has
+  a board. Those boards are read as they stand, a closed one as it closed, and nothing is written to them or to the closed tracking board
+  between: only the open tracking board holds the mirror. A tracking board that has landed or was cancelled keeps what it closed with and
+  is never given one (R-1179 (Diverging, checking, fixing) [1179-T17], "Closed work boards"). `check.js` checks each for its form and warns where it is
+  stale (§8).
+- **The units' dates** (the display build's wave B). Each unit with a Row on the repository work board in the tracking board's tree
+  (`docs/plans/board.json`) carries `unit.dates` `{created, landed}` on its Row: that Row's `created`, and its `landed.date` once it has
+  landed, each a calendar day (`YYYY-MM-DD`), a date not recorded `null`. `embed.js` writes it at every embed of an open tracking board; a
+  date the work board does not record keeps the one already mirrored (a work board generated without the tracker records no filing date,
+  and a recorded date does not change), it writes nothing while the tree holds no work board, and a landed or cancelled tracking board is
+  kept as it closed. Nobody writes it by hand. A work board that does not parse fails this mirror alone, named in the embed's result; the
+  embed goes on. `check.js` checks it for its form and warns where it is stale (§8).
 
 The board shows the mirror wherever it shows the unit in progress: on the WIP Panel, in the unit's
 own Card with an accent edge, its step, its own steps line, its stages at a glance and its qa passes (its detail is the Now Chip of its step Panel beside it) (a
@@ -1668,7 +1811,7 @@ embed writes the board's `plan.js` beside it (§1).
 | `landing` | the issue's `land` request is accepted (team-raised, like `landed`; `facts.pr` optional) | never sent by a pipeline: the admin team raises it itself through `apply-event.js --view` as the land begins, after the Document step, into the view copies (the land has committed the board, and a written tracked file would dirty the worktree: "The live view of a landing", below). `wip.step = landing` (its `since` the visit's start), `wip.current` empty, a halt cleared, an older steps line brought up (`lib.js` `documentSteps()`, as at any event of a board in flight); `wip.event` `landing` with its note ("land accepted, PR #n"), the detail and its trail entry "Landing: the land accepted in PR #n" (no internal name, R-1185 (4. Facts) [1185-T11]); every open point resolved by now (the event's `facts.open` may resolve them; `check.js` fails one still open, `OPEN POINT AT THE LAND`, and nothing is written); refused on a board that has landed or was cancelled. For a sub-issue, its tracking board's mirror of the unit's run follows at the re-embed (its unit reads the landing); the unit's Row and `wip.next` do not move until `landed`. `merge` follows, then `landed` after the merge |
 | `state-boards` | the team accepts the run's `state-boards` request, and again, with `facts.done: true`, just before its `done` reply and the run's document-landing commit (team-raised) | on a board in the Document step's flow (its steps line has `document`, or it is at it): the Document step's `state-boards` task, shown "State boards", `current` (`done` with `facts.done: true`, which makes `document-landing` current; raised anew, `document-landing` back to come; `facts.tasks` may name it), `wip.step = document` (admin-team/dashboards-skill/35). On a board that reached its landing on the older line (dashboards-skill/34): `wip.step = state-boards`, the landing frozen with its end (`wip.history.landing`); the note, the detail "State boards: the pre-merge refresh on the branch, stamped at its head, and its board commit." and the trail entry. Refused as `landing` is |
 | `merge` | the pull request is being merged (team-raised, with `--view` as `landing` is; `facts.pr` optional) | `wip.step = merge`, the state boards' visit frozen with its end; the note, the detail "Merge: merging it in PR #n." and the trail entry; refused as `landing` is. `landed` follows; a board whose parts are still open stays at the merge |
-| `landed` | the team has merged | never sent by a pipeline: the admin team raises it itself after the merge — for the live view only in the post-merge refresh, into view copies of the boards (`apply-event.js --view`; nothing tracked written; "The live view of a landing", below), from which the **next run's `sized` seeds** the landed state into its own branch (or a grade-1 run's `seed` does; "Seeding at sized", below), committed with it. On a tracking board with no unit started it is the plan's merge: `wip.landing` records it, the status stays `planned` and `wip.step` is `merge`, until `sub-issues-filed`. On any other issue's board: `status = built`; `asBuilt` (sha, date, PR, merge, version, and the merge's time `at` and the branch's step `commits`, which `apply-event.js` takes from `facts.mergedAt`, git or the pull request, §2, "The Timeline Tile's Legend", §4, "The fast path owns the Timeline"); on an issue board, `impact.dump`, the ABI dumps' change from the merge's first parent to the merge, read with git on the fast path (§2, Consequences, "The ABI dumps' change, `impact.dump`"); where it cannot be read nothing is recorded and a warning says why, and the landing applies without it; the `built` milestone; every `pending` part resolved; the trail completed; `impact` reconciled from `final-implementation.md` and the reconciled `consequences.md`, `basis` `as-built`, each difference from the planned impact in `impact.changes`, naming the `entry` it changed where there is one (§2, Consequences; the As built Tab shows them); `wip.step = landed` and `wip.current` empty. For a sub-issue, on its tracking board, the standing rule (§3): the unit `landed`, out of `wip.current` (which clears its mirror at the next embed), `wip.next` recomputed as the next unit in landing order; its `impact.units` entry reconciled, `basis` `as-built`, each difference from the unit's planned impact in its `changes[]`; its effect on the initiative's impact recorded in the tracking board's `impact.changes`, always: each difference its landing makes, with `unit` set to the unit's Row id, or one no-change entry `{unit, when, none: true}` when it changed nothing; that `basis` stays `plan` until the last unit lands and becomes `as-built` with it (§2, Consequences); the last unit's landing lands the tracking board once that is so (§3, "The units' own runs"). A unit with no board of its own (a grade-1 unit) has no `landed` of its own: after its merge the team raises `unit-landed` (below). Its `enrich: yes` names only what is left: a part still open, the consequences not yet as built (`lib.js` `reconciliation()`), a landed unit's summary, impact entry or effect on the initiative's impact (`lib.js` `unitLeft()`); with nothing left, `enrich: no`. Then the repository work board is regenerated |
+| `landed` | the team has merged | never sent by a pipeline: the admin team raises it itself after the merge — for the live view only in the post-merge refresh, into view copies of the boards (`apply-event.js --view`; nothing tracked written; "The live view of a landing", below), from which the **next run's `sized` seeds** the landed state into its own branch (or a grade-1 run's `seed` does; "Seeding at sized", below), committed with it. On a tracking board with no unit started it is the plan's merge: `wip.landing` records it, the status stays `planned` and `wip.step` is `merge`, until `sub-issues-filed`. On any other issue's board: `status = built`; `asBuilt` (sha, date, PR, merge, version, and the merge's time `at` and the branch's step `commits`, which `apply-event.js` takes from `facts.mergedAt`, git or the pull request, §2, "The Timeline Tile's Legend", §4, "The fast path owns the Timeline"); on an issue board, `impact.dump`, the ABI dumps' change from the merge's first parent to the merge, read with git on the fast path (§2, Consequences, "The ABI dumps' change, `impact.dump`"); where it cannot be read nothing is recorded and a warning says why, and the landing applies without it; on an issue board, `asBuilt.footprint`, the change's files and lines from the merge's first parent to the merge by kind, folder and system, read with git on the fast path (§2, Consequences, "The change's footprint at the landing, `asBuilt.footprint`"); where it cannot be read nothing is recorded and a warning says why, and the landing applies without it; the `built` milestone; every `pending` part resolved; the trail completed; `impact` reconciled from `final-implementation.md` and the reconciled `consequences.md`, `basis` `as-built`, each difference from the planned impact in `impact.changes`, naming the `entry` it changed where there is one (§2, Consequences; the As built Tab shows them); `wip.step = landed` and `wip.current` empty. For a sub-issue, on its tracking board, the standing rule (§3): the unit `landed`, out of `wip.current` (which clears its mirror at the next embed), `wip.next` recomputed as the next unit in landing order; its `impact.units` entry reconciled, `basis` `as-built`, each difference from the unit's planned impact in its `changes[]`; its effect on the initiative's impact recorded in the tracking board's `impact.changes`, always: each difference its landing makes, with `unit` set to the unit's Row id, or one no-change entry `{unit, when, none: true}` when it changed nothing; that `basis` stays `plan` until the last unit lands and becomes `as-built` with it (§2, Consequences); the last unit's landing lands the tracking board once that is so (§3, "The units' own runs"). A unit with no board of its own (a grade-1 unit) has no `landed` of its own: after its merge the team raises `unit-landed` (below). Its `enrich: yes` names only what is left: a part still open, the consequences not yet as built (`lib.js` `reconciliation()`), a landed unit's summary, impact entry or effect on the initiative's impact (`lib.js` `unitLeft()`); with nothing left, `enrich: no`. Then the repository work board is regenerated |
 | `cancelled` | the run is abandoned | `status = abandoned`, reason in `notes`; `wip.step = cancelled` and `wip.current` empty |
 | `run-restarted` | a run's request came from a different session than its last request did, or carried `restarted` (team-raised; `facts.since`, the run's own last request in the ledger, the team's entries not counting, and `facts.ended`, that request, each at the time the board recorded for its request (the arrival time where the run's stamp was replaced, the run's stamp where it was kept), and each replaced by the run's own clock reading where the `admin-team` agent brief takes it (Board lanes, "A run not running"), UTC ISO times, and `facts.reason`, in plain words such as "session restart", all required; admin-team/board/timeline-outages) | never sent by a pipeline: the admin team raises it itself through `apply-event.js`; `enrich: no`. Once a `land` has been sent no restart is recorded, and a stop that sent `halted` is already a wait and needs nothing. Its bounds come from the facts alone, never from a gap between events. `wip.outages` + the stretch (§2, "A run not running is not active time"). The step, the FullPulse and the detail do not change, and it writes no `wip.event`, no note and no trail entry: the break leaves no visible trace, only `wip.outages`. It is applied by what it falls in: **the visit still running** ends at `since` (frozen into `wip.history.<step>`, `outage` its reason) and `wip.since` becomes `ended`; **a visit already closed** is cut in two, the first part ending at `since` (`endedBy` `run-restarted`, `outage` its reason) and keeping what names its pass, a qa visit's included (§2, the Timeline Tile's Legend), the second starting at `ended` and keeping the visit's snapshot and its end; **a wait on the user** is cut in two around it, its last part still open if it was, and no visit is frozen; **a gap between visits** cuts nothing, the stretch alone recorded. Idempotent: the same bounds again, whatever events came since, are a `duplicate` and write nothing. Refused, nothing written, when a recorded time lies strictly inside the stretch (a visit's or a wait's bound, another stretch: the record says the run was active), when it overlaps a stretch already recorded, when `ended` is not after `since` or is after the event's time, when a fact is missing, and on a landed or cancelled board, kept as it ended. A last event of the board's inside the stretch is warned on (`RUN ACTIVE IN THE STRETCH`) |
 | `reseed` | the post-merge refresh ends (team-raised; it names no board) | never sent by a pipeline: brings the finished landing to the boards a `sized` seeded during the refresh, and does nothing when nothing raced ("Seeding at sized", below) |
@@ -1849,7 +1992,7 @@ Timeline input no event writes: it exists only on a board backfilled at the user
 | `wip.qa` entries (pass, verdict, `running` included, counts by kind and severity, route, the `startUnrecorded` mark of a verdict with no `running` before it), `wip.qaMax`, `wip.remediation` (pass, route, steps: a grade in a step's name is reworded away as in any text from the facts, below, and elided "…" only where the rewording leaves one, never the step dropped; an `implementation-stage` during remediation — `facts.remediation`, or any report while the board stands at `remediation` — writes its sub-steps and, when it carries them, the stages too, and its trail entry and note follow the remediation, `facts.stage` first, never "qa next"); each pass named "Quality Review N" wherever the script writes it (`passnames.js` `passName()`), and "qa pass N" in any text it takes from the facts reworded to it (`renamePassText()`; R-1185 (4. Facts) [1185-T14], "A qa pass is named "Quality Review N""); the pass's findings line in its detail and trail entry, the count, then the severities, then the kinds (`passnames.js` `findingsWords()`, "18 findings (2 minor, 16 other; 3 documentation, 15 code)"); the Rows the findings touch only from `facts.rows` | the findings' detail: the Rows they touch, the pass's note |
 | the statements' excerpts not copied yet (as `embed.js` copies them); the Verdict statements `facts.verdicts` gives (above) | the As built statements, and the Verdict statements of a Row the facts did not give (§2, "Statements") |
 | on a sub-issue, the standing rule on its tracking board: the unit's start (`sized`), `complete` (an approving qa pass), `landed`, `wip.next`, the chain's `wip.detail` (and for a unit with no board, `complete` at `seed` and `landed` at `unit-landed`, its merge and pull request on its Row); at the last unit, the tracking board's landing once its impact is reconciled (§3); a unit's summary where it has none, or only the plain fact its qa pass wrote: the plain fact of its state ("#n's run passed qa; it is not merged yet.", and at `landed` "#n landed through PR #p as <merge>." from the sub-issue's `asBuilt`) | the unit's summary from the documents, its `impact.units` entry and its effect on the initiative's impact |
-| at `landed`, `asBuilt` from the facts, its merge time and step commits (§4, "The fast path owns the Timeline"), on an issue board `impact.dump`, the ABI dumps' change from the merge's first parent to the merge, read with git (`dumpchange.js`; §2, "Consequences", "The ABI dumps' change, `impact.dump`"), never failing the landing: where it cannot be read nothing is recorded and the summary's warnings say why, the `built` milestone ("Merged", its pull request as the ref, "merged as <sha>", dated by the merge; written once, a `built` milestone already there kept; at a tracking board’s own landing at its last unit too), and `status = built` with the step `landed` only once every part is resolved; at `cancelled`, `status = abandoned` and the reason in `notes` | the landing's record, on the view copies and on the boards seeded at the next run's `sized` (every part resolved, the trail, the consequences reconciled), only what is left of it (`lib.js` `unitLeft()`, `reconciliation()`); the cancelled board's closing state |
+| at `landed`, `asBuilt` from the facts, its merge time and step commits (§4, "The fast path owns the Timeline"), on an issue board `impact.dump`, the ABI dumps' change from the merge's first parent to the merge, read with git (`dumpchange.js`; §2, "Consequences", "The ABI dumps' change, `impact.dump`"), never failing the landing: where it cannot be read nothing is recorded and the summary's warnings say why, on an issue board `asBuilt.footprint`, the change's files and lines by kind, folder and system, read with git the same way (`footprint.js`; §2, "Consequences", "The change's footprint at the landing, `asBuilt.footprint`"), never failing the landing either, the `built` milestone ("Merged", its pull request as the ref, "merged as <sha>", dated by the merge; written once, a `built` milestone already there kept; at a tracking board’s own landing at its last unit too), and `status = built` with the step `landed` only once every part is resolved; at `cancelled`, `status = abandoned` and the reason in `notes` | the landing's record, on the view copies and on the boards seeded at the next run's `sized` (every part resolved, the trail, the consequences reconciled), only what is left of it (`lib.js` `unitLeft()`, `reconciliation()`); the cancelled board's closing state |
 | at `document`, the step and its tasks from `facts.tasks` (merged by id, several current, `state-boards` and `document-landing` never moved backward, `document-landing` not closed while another task is not `done`), the FullPulse, the detail and the trail entry; at `landing`, `state-boards` and `merge` (team-raised), the step (`state-boards` in the Document step's flow: its task and `document-landing`'s; `landing` and `merge` close `document-landing` if missed), the event with its pull request, the detail and the trail entry, an older steps line brought up: everything | nothing |
 | at `sized` in a run's tree branched after a landing, and at the team-raised `seed` on a grade-1 branch (with its unit marked `complete` on its tracking board), the boards seeded from the main checkout's live view ("Seeding at sized", below) and the committed repository work board regenerated from them; an open point's report and a qa pass's test report copied for the live view; a test set written by its old number written by its set's name | the seeded boards' parts the fast path leaves (as at `landed`) |
 | at `run-restarted` (team-raised), `wip.outages` and the visit or wait it cuts, and nothing else (no `wip.event`, no note, no trail entry): everything | nothing |
@@ -2177,7 +2320,18 @@ Row with a board of its own carries its impact's reconciliation state (§2, Cons
 issue's, the whole field `null` while the board records no impact or the Row has no board — which
 `board.js` derives through `lib.js` `reconciliation()`, never by hand; the state Cell shows it as a
 Chip under the state ("impact partly reconciled · 1 of 11"), in the same colours as the board's
-Chip, with its Legend entry. Its Context lists the roadmap
+Chip, with its Legend entry. **A run's record** (the display build's wave B): every Row carries its run's record as `run` in
+`board.json`, which `board.js` copies from the Row's own board, never by hand (`plan/scripts/runrecord.js`): `visits`, the run's finished
+step visits net of the waits on the user and the outages, as the Timeline Tile bounds them (§2, "The KPI Tiles"; `lib.js`
+`timelineSteps()`), each `{step, label, family, shade, from, to, ms}`, listed only when both its bounds are recorded; `activeMs`, their
+sum; `untimed`, how many finished visits have a bound that is not recorded, only approximate (a board backfilled at the user's request)
+or out of order, never summed; `rows`, its Rows; `asBuilt`, its Rows by as-built state (a Row with none counted as `pending`); `qa`, its
+Quality Reviews, each `{pass, verdict, at, findings, route}`, the findings a count per kind (`null` where none is recorded) and a pass
+recorded running kept as running; `sized` and `merged`, the sizing's and the merge's times, `null` where not recorded. The visit running
+now is no part of it: it is neither listed nor untimed. A run with no step times has no visit listed and `activeMs` `null`, never 0; its
+time is never the clock from its sizing to its merge. A tracking issue's Row carries `null` (its implementation is its units' runs, each a
+Row of its own), and so does a Row with no board in the tree. A board's sizing field is never read. A `board.json` written before the
+record carries none on any Row; the next regeneration writes it on every Row. Its Context lists the roadmap
 (tracking issues) and the unscheduled issues, like the repository state board, and links it. Its links follow §1: in each Row, each
 group heading, each roadmap item and each unscheduled issue the number opens the GitHub issue and the title opens the issue's
 board, a tracking issue's as much as a sub-issue's (plain text while it has none); a lone `#n` — the "part of" line of a unit, the
@@ -2313,6 +2467,47 @@ board's own date (`generated`, else `asOf`), or at the last day recorded where t
 with no filing date draw one plain line saying so. Its Legend names the two lines, the band, a point and what was left out; it is drawn
 from `board.json` alone, written by no enrichment.
 
+**The Tab of the landed record** (the display build's wave B; its label "Run record"), after Runs, added once a display on it has something to
+draw, holds two displays: the landed runs side by side, then the runs on one clock.
+
+**The landed runs side by side**, once a landed Row carries its run's record (`rows[].run`, above): one Row per landed run that carries
+its record, grouped under a heading by the issue it is part of (its `parent`, else the roadmap item that lists it; a tracking issue is a
+heading, never a Row; a run part of none under "Not part of a tracking issue"), the groups in the order of their first landing and each
+group's runs in the order they landed (a run with no landing time recorded after them, in its board's order), **never sorted by a
+figure**. Its Cells: the run's Rows (`run.rows`), so its size stands beside every figure; its landing day; its Timeline, the run's timed
+step visits in order as the record holds them (`run.visits`), each in its kind of work's colour at its step's shade as on the Timeline
+Tile (§2), its figure their sum (`run.activeMs`), visits with no time recorded counted under it and never summed; its As built ShareBar,
+its Rows by as-built state with each count and glyph under it (pending and deferred dashed); its Quality Reviews SlotBar, one slot per pass
+up to the most passes of any run in view, each in the runs table's reading (`qaKey()`), each pass's findings under its slot, as under the
+issue board's Quality Reviews Tile. A run with no step times reads "no step times recorded", never an empty bar. A pass recorded running
+on a landed run reads as §2, "The KPI Tiles", "No verdict recorded" says, never dashed and never as an approval. A Switch sets the
+Timelines' scale: shares first (each Timeline full width, its mix compared), then hours on one scale (the longest run in view setting the
+width); the choice holds across a live redraw. A landed Row with a board and no record (a `board.json` written before the record) is named
+under the Rows; a landed issue with no board is left out, and so is a tracking issue. A Row is chosen by its Button or a click on it,
+through the board's one selection with its issue key (`issueKey(repo, n)`), and opened in the inspector: its landing, its Rows, the issue
+it is part of, its Timeline with its time by kind of work, every timed visit with its times, its As built and its passes with their
+findings. Its Legend names only what the Rows drew, and says the order. Under 880 px each Row is a Card, each Cell labelled. Nothing it
+draws names a wait or an outage: a figure is a sum of timed visits.
+
+**The runs on one clock**, after it: one bar per run, each visit to a step a segment in its kind of work's colour at its step's shade
+(R-1182 (1. Colour coding) [1182-T34], "Steps"), the step's name inside a segment wide enough for it, and every segment's step, start, end and span in
+its tooltip. Beside each bar stand the run's number and its issue's title, a Button choosing the run (the board's one selection, by its
+issue key, so the run is marked in every other display and its visits open in the inspector with their times, its active time and its
+time by kind of work), and under them its active time, the sum of its visits, "so far" while the run is at work. It is drawn from each
+Row's `run` alone: a tracking issue's Row is no bar (its units are Rows of their own); a Row landed with no step times is a hollow mark at
+its landing day (its record's merge, else its `landed.date`) reading "no step times recorded"; a record with neither a visit nor a landing
+is counted in the Legend and not drawn. Every bar shares one clock (§2, "The KPI Tiles", "Time on one clock"), and nothing in it marks a
+wait. The hours no run was active are cut out of the clock for every bar alike, the cut drawn on the axis without its hours (§2, "The KPI
+Tiles", "The cut"). Its windows, Chips above it: the whole record, its last 14 days (ending at its last recorded moment), and, only where
+two or more runs ever overlapped, the most runs at once (found by a sweep over the visits that skips a visit of no length and counts a
+run's own overlapping visits once; that moment's day, from the noon before to the noon after); a run outside the window chosen is
+counted in the Legend. The axis labels where each piece of the clock starts, each midnight and, on a clock of three days or less, every
+six hours, no two labels overlapping, a label whose day no label before it shows saying its day; times are in the viewer's time zone,
+named in the Legend. Under 640 px each bar's label stands above it. Its Legend names the kinds of work drawn, a segment, a blank stretch
+within a bar (no visit of that run active: nothing is drawn there), the cut, the hollow mark, what is counted and not drawn, and the time
+zone. A board whose Rows carry no record with a visit gives the Tab nothing from this display; drawn there beside the other, it reads one
+plain line.
+
 **The live view** (`docs/plans/.live/`, `board.js --live`) is regenerated at every board event, and
 `embed.js` writes its `board.js` sidecar beside it (§1): while the board is a local copy it re-loads that
 script every five seconds and redraws in place, keeping the scroll position and the Tab, and its
@@ -2333,6 +2528,23 @@ the display that was used, and after the Tab panels on another Tab, so the runs 
 Tab panels take its width. Rewriting the inspector keeps the keyboard focus on the same link or button inside it, or else on its body;
 moving the inspector keeps the focus where it was. The board still opens each run's own detail on that run's board; the inspector shows
 only what the displays choose.
+
+**The Tab of the open issues ranked by what waits on them** (the display build's wave B; its label "Blocking") ranks the board's open issues
+something waits on by how many issues wait on each, directly or through others (then by the longest chain of waits, then by the issue),
+drawn from `waitsOn` alone, every issue a Row waits on included: another repository's, or one that is no Row here, stands by its number
+only (labelled by its repository's first two letters on the drawing, named in full in the list), neutral. Open is its code not merged: a
+Row not landed, merged, cancelled, closed as not planned or a duplicate; another issue still open whose build state is not clear,
+dropped or pre-built. Each line of the ranking is a Button with the issue, its title and state, how many wait on it and its longest
+chain; the one chosen (the first at first, marked current) is drawn beside it as on a tracking board's Landing Order (§2, "What waits on
+a unit"): what waits on it on half circles by its longest chain of waits, a numbered circle each in its Row's state, their list and the
+Legend. The board's one selection runs through it: an issue chosen in the ranking becomes the centre and opens in the inspector; one
+chosen in the drawing or its list is selected and opened, its chain of waits drawn back to the centre, chosen again it is unselected and
+the inspector cleared; an issue another display selects that is in the ranking becomes the centre; a list of issues another display
+selects (a day of the flow choosing its issues, a list of one among them) is marked wherever each stands, in the ranking and the drawing,
+the centre kept, no chain drawn, and a line under the heading says how many were chosen and how many stand here; every key is the
+board's one issue key, `issueKey()` (`owner/name#n`). Where nothing open has anything waiting, the Tab says so ("Nothing open on this
+board has anything waiting on it."); where no issue on the board waits on another, the Tab is not added. Kept across a live redraw, the
+keyboard focus with it.
 
 The repository work board draws no step
 Panel, research Ring or charging Arrow: it is one Row per run, and each run's detail is on its own
@@ -2434,7 +2646,8 @@ not a tracking board (§3, "The units' landings"); a `unit.dump` that sits on a 
 (`merge` a commit, `dumps` a count, `changed` true or false, `lines`, `classes` and `members` each a pair of counts, `added` and `removed`
 each `{ classes, members }`, no other field; no count but zeros with no dump; `changed` true exactly when something was added or removed;
 the classes at the base, plus those added, less those removed, making those after; `DUMP MIRROR MALFORMED`, only `embed.js` writes it,
-§3, "The units' dump figures"); a bad date, sha, state, kind, verdict, step or column value; a placeholder left from the
+§3, "The units' dump figures"); a `unit.dates` that is not `{created, landed}`, each a calendar day (`YYYY-MM-DD`) or `null`, one at
+least a day (§3, "The units' dates"); a bad date, sha, state, kind, verdict, step or column value; a placeholder left from the
 template (a statement's excerpt and a code span are quoted text, never one); an embedded copy that differs from `plan.json`; a Panel without a Legend; a dead
 `href="#"`; a code block longer than five lines anywhere in the data; a grade named in any
 text of `plan.json` or `board.json` (R-1185 (4. Facts) [1185-T19]: "grade 3", "a grade-3 change", "graded", "Label grade: 3", "a grade-3 re-pass", "inside grade 3",
@@ -2448,7 +2661,12 @@ a `changes[]` entry (the impact's or a unit entry's) without `what` and `why` (a
 excepted), an `impact.dump` not in its form (§2, Consequences, "The ABI dumps' change, `impact.dump`": `computed` without its commits or
 `from: "git"`, `dumps` not a list, a dump without its path, module, `changed`, counts, classes or members in their forms, a seam without
 its name, kind, member count, implementations or members, a `changed` the lists contradict, a dump that did not change with seams, class
-counts at the base and the merge that the classes added and removed do not join; `DUMP RECORD MALFORMED`), or one on a tracking board,
+counts at the base and the merge that the classes added and removed do not join; `DUMP RECORD MALFORMED`), or one on a tracking board, an `asBuilt.footprint` not in its form (§2, Consequences, "The change's
+footprint at the landing, `asBuilt.footprint`": `computed` without its commits or its command, totals or counts by kind that are not
+counts or do not add up, a kind outside the six, a folder's path not ending in `/` or not of its level under its parent, a folder's lines
+by kind not adding up to its lines, a level below the fourth, folders counting more than the folder or the totals that hold them,
+`systems` beside a system, more than fifty files named, a named file without its fields, a binary file with lines, the largest files and
+the rest not adding up to the totals; `FOOTPRINT RECORD MALFORMED`), or one on a tracking board,
 an impact change
 whose `entry` is not `<section>.<index>` or names no entry (the As built Tab would link a Card
 that is not there), a unit entry's change that names an `entry`, an impact change's `unit` on an
@@ -2478,11 +2696,22 @@ record; on an open board, a set stored by its old number (`testLevel`, or a coun
 tracking board, a `unit.tests` that differs from the unit's board's tests, is missing for a unit whose board records some, or would be
 cleared (`embed.js` fixes each).
 
+A run's record (§3, "The units' run records"; §5, "A run's record"; §10, "The runs' records"; the display build's wave B) fails where it
+is not in its form: a key it does not keep, a visit that is not `{step, label, family, shade, from, to, ms}` with `ms` the span of its two
+recorded bounds, an `activeMs` that is not the visits' sum or, with no visit listed, not `null`, a count that is not one, Rows by as-built
+state that do not sum to `rows`, a Quality Review that is not `{pass, verdict, at, findings, route}`, a time that is not one; a
+`unit.runs` that is not a non-empty list of `{issue, run}`, each issue once and each run in that form; a unit carrying both; and a
+`unit.run` or `unit.runs` on a board that is not a tracking board. It fails on the repository work board's Rows (`null` allowed) and on
+the org work board's Rows alike. It warns, on an open tracking board, on a unit mirror that is missing (its board, or its units' boards,
+in the tree), differs from what its board gives, or would be cleared (`embed.js` fixes each); on the repository work board, on a Row with
+a board that carries no record while others do (regenerate it). A board written before the
+record carries none: no fault.
+
 With `--auto` it reports the board's standing against its template (`system/scripts/deviation.js`):
 the verified template plus its data (no browser pass), or a divergence (the full browser pass:
 light, dark, 520 px, a 390 px frame, a 1920 x 1080 desktop).
 
-Warns: an option's `signature` wrapped in backticks, or one its name repeats (§2, "An option's signature"); a path outside a `` `code` `` span in a Row's evidence, statements or summaries (`UNQUOTED PATH`, §7); on a tracking board, a `unit.landing` that differs from the unit's board's landing, is missing for a unit whose board has landed, or would be cleared (`embed.js` fixes each, §3, "The units' landings"); on a tracking board, a `unit.dump` that differs from the figure of the unit's board's `impact.dump`, is missing for a unit whose board records one, or would be cleared, save on a closed tracking board, which keeps what it closed with (`DUMP MIRROR STALE`; `embed.js` fixes each, §3, "The units' dump figures"); a qa pass returned with no `running` before it (`QA START NOT RECORDED`, `wip.qa[].startUnrecorded`, §4; a mark that is not `true` fails); a `wip.history` visit holding a fact a snapshot of its step does not keep
+Warns: an option's `signature` wrapped in backticks, or one its name repeats (§2, "An option's signature"); a path outside a `` `code` `` span in a Row's evidence, statements or summaries (`UNQUOTED PATH`, §7); on a tracking board, a `unit.landing` that differs from the unit's board's landing, is missing for a unit whose board has landed, or would be cleared (`embed.js` fixes each, §3, "The units' landings"); on a tracking board, a `unit.dump` that differs from the figure of the unit's board's `impact.dump`, is missing for a unit whose board records one, or would be cleared, save on a closed tracking board, which keeps what it closed with (`DUMP MIRROR STALE`; `embed.js` fixes each, §3, "The units' dump figures"); a unit's `unit.dates` landed before it was filed, `unit.dates` on a board that is no tracking board, and, on an open tracking board, units' dates that differ from the repository work board in its tree, where that work board parses (the fix: `embed.js` on the folder; §3, "The units' dates"); a qa pass returned with no `running` before it (`QA START NOT RECORDED`, `wip.qa[].startUnrecorded`, §4; a mark that is not `true` fails); a `wip.history` visit holding a fact a snapshot of its step does not keep
 (§3, "Finished steps"; its `ok` line names the steps kept and those the board reconstructs); two remediation visits in `wip.history`
 answering the same qa pass, a visit that ended at a wait (`endedBy` `halted`, or `held`) counted with the visit that resumes the same pass
 after it, and a break's visit (`outage`) not counted (§2: a visit a wait or a break splits is two visits of one pass); verdicts written before the statements, one paragraph each (one warning naming the Rows: split them, §9); a statement whose
@@ -2504,7 +2733,8 @@ version itself); from `impact.dump`, never a failure: a class or member the dump
 change (an API entry `removed`, a downstream effect `breaking`, or an entry raised to `breaking`; `DUMP REMOVAL UNRECORDED`); the new
 top-level types of the changed dumps that no API entry names in a code span of its `surface` (a span counts for its whole text, its
 arguments and type arguments cut, and each dotted part of it; a file facade, `<File>Kt`, is no type; `DUMP TYPES UNNAMED`); an
-`impact.dump` read at another merge than the board's (`DUMP RECORD STALE`); a unit entry's `changes[]` before that entry is reconciled (`impact.changes`
+`impact.dump` read at another merge than the board's (`DUMP RECORD STALE`); an `asBuilt.footprint` read at another merge than the
+board's (`FOOTPRINT RECORD STALE`); a unit entry's `changes[]` before that entry is reconciled (`impact.changes`
 under `basis` `plan` is not warned about: they accumulate as the work lands, §2); an impact change whose `system` is not in `systems`; a
 no-change entry without its `when`; on a tracking board, a **landed unit with no `impact.changes`
 entry naming it** — neither its changes nor a no-change entry — naming any change whose `when` names
@@ -2646,6 +2876,11 @@ Panel** per sub-organization, with that organization's repository Panels inside.
 repository Panel shows that repository's runs, its landed issues and its tracking chains as an **issue tree** (§5, "The issue tree"), each linking to that repository's boards, with a Button on its head (the tree's root level) that hides or shows the Panel's table and Legend, open by default; a
 repository with no data shows its Panel empty, and no Button. Its Quality Reviews column carries each pass's findings as the repository
 work board's does, and a pass with no verdict recorded alike (§5, "Quality Reviews"); the Panel's Legend names them where they are drawn.
+Beside its Repositories Tab, the Tab of the open issues ranked by what waits on them (§5; the display build's wave B) ranks every open
+issue something waits on across the repositories, as the repository work board's does: every issue labelled by its repository, a wait
+from one repository to another followed, so what waits on an issue may stand in several repositories; an issue of a repository not on
+the board, or of none shown, stands by its number only, and a private repository's never, as `org-board.js` leaves its waits out of the
+board's data. It draws outside every repository Panel and gives the Panels' own state back after it draws.
 
 **Each repository's issues filed and landed** (the display build's wave A). Each repository Panel with Rows carries, under its head and
 above its tree, a small figure of its issues filed and landed, drawn as the repository work board draws its own (§5, "The issues filed
@@ -2671,8 +2906,38 @@ nowhere on the board. What decides it is the repository's visibility on GitHub, 
 repository's text is elided with "…", and stays elided in what the live view draws from a checkout, and the generator writes nothing while its output would still name one. The
 reference-only list lives beside the generator, in this skill (`plan/template/org-board.repositories.json`).
 
+**The runs' records** (the display build's wave B). Each Row keeps its run's record (`run`, §5, "A run's record") as its repository's
+work-board data holds it, held to the record's own fields, so nothing else rides along: a path never does, since the record holds none. A
+repository whose data was written before the record carries none on its Rows, until that repository's work board is next regenerated.
+
 **Colours and Legends.** System colours are per repository Panel: each one draws its repository's own system colours (R-1182 (1. Colour coding) [1182-T22]),
 so one colour in two Panels may be two systems, and each repository Panel carries its own Legend (R-1183 (2. Legends) [1183-T9]).
+
+**Its Tab of the landed record** (the display build's wave B; the repository work board's Tab, §5, "The Tab of the landed record") holds
+two displays: every repository's runs on one clock, then the runs landed by week. The org work board has no landed runs side by side.
+
+**Every repository's runs on one clock**, drawn as the repository work board draws its own (§5, "The runs on one clock"), grouped by
+repository: a heading per repository with runs, in the board's order (a sub-organization's by its owner and name), never a bar; each bar
+keyed by its own repository's issue key; each run's inspector entry naming its repository. It opens on the most runs at once where two or
+more ever overlapped (so far only runs of different repositories have), else on the whole record. A repository whose data was written
+before the records carries none: its landed Rows read "no step times recorded" at their landing day until its work board is next
+regenerated. The board has no live redraw of its own: `render()` draws the figure again, on the window chosen.
+
+**The runs landed by week**, after it: the runs landed in each repository, ISO week by ISO week: the repositories with work-board data
+down, in the board's order (a sub-organization's by owner and name); across, every week from the first landing's to the last's, the last
+landing's week ending it, an empty week between them a column of its own, headed by its number with its Monday under it; in every Cell
+the count of runs landed that week, on the neutral ramp (the ink mixed into the surface, darker for more, the darkest the most in any one
+Cell, the count written in each); an empty week a muted dot; and a total column, the runs placed in the row's Cells. Weeks only: day
+counts of none to three read as noise, and the runs on one clock give the days. A landing is a Row whose state is landed; its week is the
+ISO week, Monday to Sunday, of the date the Row records (`landed.date`; a time by its UTC date). A landing with no recorded date, or one
+that does not read as a date, is counted and said under the table, each by its link, and its repository's total says it beside the count
+("+n no date"); it is never placed in a week. A repository with no work-board data is said, not counted. A Cell is a Button: it
+chooses its runs through the board's one selection (R-1184 (3. A board is a template plus data) [1184-T8], "The displays block"), so they are
+marked wherever the board draws them, and the inspector lists them, each with its landed date, its pull request and its version; chosen
+again, it clears. The board's redraw (`render()`, the live view's every change included) keeps the choice and takes in a run the week has
+gained. With no run landed in any repository the display has nothing to draw and brings no Tab of its own; drawn on a Tab another display
+brought, it says so in one line. It reads only what `board.json` already holds: no generator writes anything for it. Its Legend names the
+ramp, the empty week, what a week is, the Cell as a Button and the total column.
 
 **Its links.** A board not on its repository's default branch links to the run's branch copy once that branch is on GitHub with the board's file on it, and until
 then is unlinked, with a Chip saying so. Opened locally, the links point at the live files in the sibling checkouts, and fall back to the

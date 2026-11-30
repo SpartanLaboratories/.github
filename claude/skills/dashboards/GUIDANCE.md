@@ -166,7 +166,10 @@ and the Tile's Legend says so. The families stay clear of the status colours and
 every shade is in the system palette's hues, 175°–295°) and of the accent (the in-progress FullPulse), and every shade is at least 3:1 against its
 theme's Card surface. They share that hue band with the system slots, as nothing else is left once the statuses and the accent are reserved;
 the Tile's Legend of families says what they mean there, and a system's colour is never read off the Timeline Tile. A step outside the four
-(none today) keeps the neutral ink, as "other". A time not in the record is drawn "—", never guessed; a visit without both times is not drawn.
+(none today) keeps the neutral ink, as "other". The same families colour the runs drawn on one clock on the repository work board, the
+org work board and the tracking board (R-1199 (5. The repository work board) [1199-T11], "The runs on one clock"; the display build's wave B), each
+visit's segment at its step's shade as its run's record gives it (`family`, `shade`); the work boards, which have no other use for them,
+carry the same values on that figure alone, light and dark. A time not in the record is drawn "—", never guessed; a visit without both times is not drawn.
 The time the run waited on the user, from a blocking question to its answer, and a stretch when the run was not running are no visit's and
 no figure's, and are not mentioned: no line of the visits Legend, no mark, no segment of the Bar and nothing in the sub-line; their time
 simply drops out (R-10092 (The KPI Tiles) [10092-T1], "Waits on the user are not active time", "A run not running is not active time").
@@ -299,7 +302,7 @@ in its place, "This part could not be drawn from the board's data; the rest of t
 stands. The board keeps one selection across a live redraw: a key, or a list of keys (a day of the flow choosing its issues), that any
 display may mark and choose; every element of a chosen key is marked, and the display that chose them shows them in the inspector. An
 issue is chosen by one key on every board and in every display, its repository in full and its number, "<owner>/<name>#<n>"
-(`issueKey()`); other kinds of key take a prefix of their own ("day:2026-11-03"; an issue board's Row, "row:<id>"). A display adds to
+(`issueKey()`); other kinds of key take a prefix of their own ("day:2026-11-03"; an issue or tracking board's Row, "row:<id>", `rowKey()`, the same Row in every display there). A display adds to
 what an existing renderer draws only where the renderer asks (`hook()`), each addition guarded alike; on a state board the component
 map's entry in the inspector is one such place, so a display can say there what the part it shows is on its own Tab. The Tabs the
 displays bring are added by the renderer at load, only where a display in them has something to draw and the Tab's label is decided;
@@ -621,7 +624,7 @@ to #n", the structure map's recorded height, a
 issue board's finished steps clickable, each unit Row's label carrying its own FullPulse while it is filed, the Timeline Tile's figure the sum of
 its visits, an issue's title quoted and marked, every Quality Review and the one running, each by its number, every name from the template's names block (the
 steps, the Quality Reviews and what follows them; §4), the classes that carry their element's type (`.kpi-tile`, `.verdict-pill`, `.legend`,
-`.c4-legend`), the marks' classes (`.fullpulse`, `.upnext-ring`, `.fillpulse`), the dependency DualStatePills, the CodeLabel, an option's signature beneath its name, a step's files nested by their folders, the Verdict's section Chip and count Labels, a unit's PR and merge Chips, the StepBar, the Timeline Tile's Legend naming a split Quality Review's, Correction's or Resolution's parts by their pass and part ("Quality Review 1 · visit 2") and a finished step's Panel and its brief heading them alike, the Consequences Tab's version Badge reading "nothing published" where `release.nothingPublished` is set (on the Tab, a unit's Card and its inspector, with its Legend entry), and the display build's wave A (each passing a board drawn before it, above): each Quality Review's findings under its slot of the Quality Reviews SlotBar and beside its Pill in a Quality Reviews column, the repository work board's and the org work board's in each repository Panel (`review-findings`), the ABI dumps' change at the head of Consequences → API changes with each API changes Card's two tier Badges (`dump-change`, issue and tracking boards), what waits on the unit chosen on a tracking board's Landing Order, by its longest chain of waits, in the inspector and on the graph together (`waits-landing-order`), the issues on a work board filed and landed over time (the repository work board on Runs, the org work board one per repository Panel, the dates shared; `flow-work`), and Final state's ShareBar of the as-built statements by their state with its figure in words, a Button per part and its one-line Legend (`statements-sharebar`) — and
+`.c4-legend`), the marks' classes (`.fullpulse`, `.upnext-ring`, `.fillpulse`), the dependency DualStatePills, the CodeLabel, an option's signature beneath its name, a step's files nested by their folders, the Verdict's section Chip and count Labels, a unit's PR and merge Chips, the StepBar, the Timeline Tile's Legend naming a split Quality Review's, Correction's or Resolution's parts by their pass and part ("Quality Review 1 · visit 2") and a finished step's Panel and its brief heading them alike, the Consequences Tab's version Badge reading "nothing published" where `release.nothingPublished` is set (on the Tab, a unit's Card and its inspector, with its Legend entry), and the display build's wave A (each passing a board drawn before it, above): each Quality Review's findings under its slot of the Quality Reviews SlotBar and beside its Pill in a Quality Reviews column, the repository work board's and the org work board's in each repository Panel (`review-findings`), the ABI dumps' change at the head of Consequences → API changes with each API changes Card's two tier Badges (`dump-change`, issue and tracking boards), what waits on the unit chosen on a tracking board's Landing Order, by its longest chain of waits, in the inspector and on the graph together (`waits-landing-order`), the issues on a work board filed and landed over time (the repository work board on Runs, the org work board one per repository Panel, the dates shared; `flow-work`), and Final state's ShareBar of the as-built statements by their state with its figure in words, a Button per part and its one-line Legend (`statements-sharebar`), and the display build's wave B (each passing a board drawn before it, or whose script slot for it stands empty): each Row against the implementation stages on As built's fourth sub-Tab (`rows-by-stage`), the change's lines by folder from `asBuilt.footprint` on the same sub-Tab (`change-folders`), the Tests Tab's first sub-Tab, the Rows against the test sets of their linked classes (`tests-rows-sets`), the landed runs side by side on the repository work board and a tracking board (`run-rows`), the runs on one clock on the repository and org work boards and a tracking board (`run-clock`), the work boards' Tab of the open issues ranked by how many wait on each, on the org work board across repositories (`waits-ranked-tab`), and a tracking board's units filed and landed over time on its Tab of its units' runs (`flow-units`) — and
 the browser pass, on a board that gets one, the layout ones (the header's halves, the wide board, the Legends shown). A missing feature fails, as `FEATURE MISSING:
 <feature> (template since dashboards-skill/N)`, **through a declared divergence too**: a divergence adds or argues a removal; it never
 excuses a board that lags its template. A landed or cancelled issue board is the exception: it is kept as it landed and never
@@ -631,8 +634,9 @@ The org work board is a kind of its own (`org-work-board`, R-1204 (10. The org w
 theme Switch, drawn as a Switch, and its script before the first paint, the dark palette, the 1500 px layout, one-line ledes, reduced motion, a tabindex on
 every role=button, the tablist's keys, the Legend of Context, the CodeLabel, the classes that carry their element's type and no grade in its data; and its own,
 a repository Panel per repository with its Legend and an organization Panel per sub-organization, its links by where it is opened, its live view following
-the sibling checkouts, each Quality Review's findings in its Panels' Quality Reviews column (`review-findings`), and each repository Panel's issues filed
-and landed on the shared dates (`flow-work`).
+the sibling checkouts, each Quality Review's findings in its Panels' Quality Reviews column (`review-findings`), each repository Panel's issues filed
+and landed on the shared dates (`flow-work`), every repository's runs on one clock (`run-clock`), the runs landed per repository by ISO week
+(`landings-by-week`) and the open issues ranked by how many wait on each across the repositories (`waits-ranked-tab`).
 
 Then the presenter looks once at the screenshots of the boards that had a browser pass, for what
 a script cannot see: a Legend that doesn't match its Panel, clipped Labels, overlaps, a Card off
@@ -1206,11 +1210,11 @@ board.
 - **What waits on a unit, by its longest chain of waits** (R-10096 (The Tabs) [10096-T4], "What waits on a unit"): on tracking boards, for the unit
   chosen on Landing Order, in the inspector and on the graph together. Not on issue boards that are no tracking board (a sub-issue's
   reach is its tracking board's; a lone issue's "blocks · enables" already lists what it holds up), nor on the state boards (they show
-  the code at a commit, not an issue's waits). Not yet on the repository and org work boards, which take it in a later wave, on a Tab of
-  their own. Held by the `waits-landing-order` probe.
+  the code at a commit, not an issue's waits). The repository and org work boards take it with wave B, on a Tab of their own
+  (below). Held by the `waits-landing-order` probe.
 - **The issues filed and landed over time** (R-1199 (5. The repository work board) [1199-T10], "The issues filed and landed over time"; R-1204
   (10. The org work board) [1204-T22], "Each repository's issues filed and landed"): applied to the repository work board and the org work board.
-  Not yet to the tracking board, whose units' dates are not mirrored. Judged not to fit an issue board (one issue: one point filed, one
+  The tracking board takes it with wave B, over its units' mirrored dates (below). Judged not to fit an issue board (one issue: one point filed, one
   landed) nor the system, supersystem and repository state boards (they show the code at a commit, no run). Held by the `flow-work`
   probe.
 - **The as-built statements by their state** (R-10097 (The As built Tab's sub-Tabs) [10097-T3], Final state): on issue boards. Not on tracking
@@ -1261,6 +1265,50 @@ its block at a stamp; a board stamped before keeps what it draws until then (§1
   history"; R-1207 (3. Tabs) [1207-T7], "The change since the previous stamp and the line over the stamps"), apart: on every Tile the figures draw,
   from `state.json` `figureStamps`. Applied to system and supersystem boards; not to the repository state board's systems side by side
   (its form has no stamp history), nor to the work and issue boards, for the reasons above. Held by the `figure-change` probe.
+
+**The display build's wave B** (the user's direction console/prp-apply-to-templates, with the presenter's recommendations: q-580, q-582
+(c), q-583 (a), P1-a to P1-f, P2-A to P2-i; dated by the skill step its join sets, `PRP_SINCE.B`), each weighed for every type. A landed
+board keeps its rendering (§11, "Re-rendering"); a board in flight takes each at its next event, an open tracking board its mirrors at its
+next embed, the live repository work board at its next event, the committed one at its next regeneration (its data then carries the
+records) and the org work board at its next landing; none re-renders a state board.
+
+- **Each Row against the implementation stages** (R-10097 (The As built Tab's sub-Tabs) [10097-T4], item 4; R-1197 (3. Work in progress) [1197-T31], "The
+  stage list"): issue boards, from the first event. Not to tracking boards (a tracking board has no stages of its own; its units' stages
+  are on their boards), not to the repository or org work boards (one Row per run, no stages), not to the state boards (as-is: no run).
+  Held by the `rows-by-stage` probe.
+- **The change's footprint** (R-10094 (Consequences) [10094-T7], "The change's footprint at the landing, `asBuilt.footprint`"; R-10097 (The As built
+  Tab's sub-Tabs) [10097-T5], item 4; R-1198 (4. Events: what updates a board) [1198-T17], `landed`; R-1202 (8. What `check.js` enforces) [1202-T4]): **issue boards**,
+  recorded at each board's landing and drawn on As built's fourth sub-Tab. Not tracking boards: each unit's own board carries its change,
+  and a sum of overlapping merges would mislead. Not the repository work board or the org work board: they show runs, and each run's issue
+  board carries its change. Not the state boards: they show the code at a commit, not a change to it. Held by the `change-folders` probe.
+- **The Rows against the test sets** (R-10095 (The Tests Tab) [10095-T1], "The first sub-Tab: the Rows against the test sets"): issue boards and
+  tracking boards (over the units, from `unit.tests`). Not the repository work board or the org work board: one Row per run, no Rows of a
+  change to set against tests. Not the state boards: as is, no Rows. Held by the `tests-rows-sets` probe.
+- **A run's record in the data** (`run`; R-1199 (5. The repository work board) [1199-T12], "A run's record"; R-1197 (3. Work in progress) [1197-T32], "The
+  units' run records"; R-1204 (10. The org work board) [1204-T23], "The runs' records"; R-1202 (8. What `check.js` enforces) [1202-T5]): the repository work
+  board's Rows, the org work board's Rows (passed through) and a tracking board's unit Rows (`unit.run`, and `unit.runs` for a unit that
+  is itself a tracking board). Not an issue board (its own Timeline is the record it is copied from), not the state boards (no run).
+- **The landed runs side by side** (R-1199 (5. The repository work board) [1199-T13], "The landed runs side by side"; R-10097 (The As built Tab's
+  sub-Tabs) [10097-T6], "The Tab of its units' runs"): the repository work board (its Tab of the landed record) and a tracking board (its Tab of its
+  units' runs). Not an issue board (a comparison with other runs would freeze at its landing), not the org work board for now (two
+  repositories hold runs; its across-run view is the runs on one clock), not the state boards (no run). Held by the `run-rows` probe.
+- **The runs on one clock** (R-1199 (5. The repository work board) [1199-T14], "The runs on one clock"; R-1204 (10. The org work board) [1204-T24]; R-10092
+  (The KPI Tiles) [10092-T10], "Time on one clock", "The cut"; §1, "Steps"): the repository work board, the org work board (grouped by
+  repository) and the tracking board (its units' runs). Judged not to fit an issue board (one run: its Timeline Tile is the one-run form)
+  nor the system, supersystem and repository state boards (they show the code at a commit: no run). Held by the `run-clock` probe.
+- **The runs landed by week** (R-1204 (10. The org work board) [1204-T25], "The runs landed by week"): the **org work board**. Judged not to fit the
+  **repository work board** (a repository lands a run or two a week: its issues filed and landed on Runs say more), a **tracking board**
+  (its units land a run or two a week, which its chain and its flow say better), an **issue board** (one run), nor the **system,
+  supersystem and repository state boards** (they show the code at a commit, not runs landing). Nothing to backfill: it reads the
+  landing dates the board already holds. Held by the `landings-by-week` probe.
+- **What waits on an issue, ranked** (R-1199 (5. The repository work board) [1199-T15], "The Tab of the open issues ranked by what waits on them";
+  R-1204 (10. The org work board) [1204-T26]): the repository work board, and the org work board across repositories. Wave A put the same reading
+  on tracking boards, for the unit chosen on Landing Order; not on issue boards that are no tracking board, nor on the state boards.
+  Held by the `waits-ranked-tab` probe.
+- **A tracking board's units filed and landed over time** (R-10097 (The As built Tab's sub-Tabs) [10097-T7], "The Tab of its units' runs"; R-1197
+  (3. Work in progress) [1197-T33], "The units' dates"): the tracking board, over its units, from the units' dates mirrored at every embed, which
+  completes wave A's figure on the work boards. Not an issue board (one issue: one point filed, one landed), nor the state boards. Held
+  by the `flow-units` probe.
 
 ## 12. Elements — one name per function
 {"name":"12. Elements — one name per function","code":"G-S-DB-E","id":1193}
