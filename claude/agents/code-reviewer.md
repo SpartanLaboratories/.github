@@ -52,6 +52,9 @@ spec is missing, say so and review for correctness alone.
    Markdown change. Grade 2: no public signature, persisted or shared state, or
    wire-format change, and one component. Grade 3: one system. A crossing is a
    finding of the highest severity: `ESCALATE — grade`.
+6. **No `Optional` where a nullable type serves.** The diff's Kotlin code uses
+   `T?`, not Java's `Optional<T>`, outside a signature a Java caller or a
+   published API depends on.
 
 Out of scope, because other reviewers own them: KDoc and comment coverage,
 test package placement and test-set coverage, formatting and naming style.
