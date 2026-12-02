@@ -215,5 +215,7 @@ Read and follow R-145 (Background commands) in `~/.claude/shared/background-comm
 - **Paths to mirror-sync.**
 - **Refused**: any call the permission system refused, with its reason.
 - **Open choices**: anything the user has to decide, as options with a
-  recommendation and its confidence (R-10134 (Questions) [10134-T9],
-  **A recommendation's confidence**). Never resolve one silently.
+  recommendation, the context it turns on, the facts it rests on and the one
+  thing that would change it, for the team to evaluate
+  (R-10134 (Questions) [10134-T9], **A recommendation's confidence**). Never
+  resolve one silently.

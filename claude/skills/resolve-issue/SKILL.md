@@ -23,7 +23,7 @@ description: >-
   given with it answer chosen prompts in advance with their recommendations;
   `--no-implement` pauses it before each pass of the build for the user to
   build it, and it goes on from what it finds built.
-argument-hint: "[issue-number] [consecutive|concurrent] [--no-questions] [--no-signoff] [--accept-grade] [--accept-escalation] [--unattended] [--confirm-before-land] [--no-implement] [--chain <tracking-issue>]"
+argument-hint: "[issue-number] [consecutive|concurrent] [--no-questions] [--no-signoff] [--accept-grade] [--accept-escalation] [--unattended] [--confirm-before-land] [--no-implement] [--confidence-threshold <number|letter>] [--chain <tracking-issue>]"
 disable-model-invocation: true
 allowed-tools: Bash(gh issue list *), Bash(gh issue view *), Bash(gh pr list *), Bash(gh repo view *), Bash(git status *), Bash(git log *), Bash(git branch *), Bash(git diff *)
 ---
@@ -88,7 +88,9 @@ and asks for no exception (R-1256 (Prompt flags) [1256-T3]).
 - **Target:** `$ARGUMENTS` is an optional issue number, an optional mode
   word, `consecutive` or `concurrent`, any of the prompt flags
   (R-1256 (Prompt flags) [1256-T4]) and, in a chain member's invocation, `--chain <n>`
-  (R-1255 (Chain members) [1255-T1]), in any order. A word starting `--` that is none of these stops
+  (R-1255 (Chain members) [1255-T1]), in any order. The word after `--confidence-threshold` is its
+  value, never the issue number. A word starting `--` that is none of these, or a
+  `--confidence-threshold` value its row in the flags' table does not take, stops
   the run before anything else: ask the user what it meant. If the number names a **planned
   tracking issue**, or a mode word is given, see
   R-1254 (Tracking issues and run modes) [1254-T2] below. If `$ARGUMENTS` is any other issue number, that is the issue.
@@ -341,6 +343,7 @@ every prompt waits on the user as the steps say.
 | `--unattended` | All four above, and the step-1 go-ahead ("confirm before proceeding"). A find the admin team blocks for internal names is reworded, never resent asking for an exception. |
 | `--confirm-before-land` | None: it adds one halt (below). It combines with any of the others. |
 | `--no-implement` | None: it adds a halt before each pass of the build, for the user to build it (below). It combines with any of the others. |
+| `--confidence-threshold <value>` | None: it sets the run's threshold for a recommendation's evaluation (below), 0.70 without it. Its value is a number from 0.00 to 1.00, a reading below it being too low, or a letter, A, B, C, D or F, a lowercase one taken as its capital, that letter or better being enough (A is 0.90, B 0.80, C 0.70, D 0.60, F any reading). It combines with any of the others. |
 
 - **A recommendation, or a wait.** A flag answers only a prompt that carries a
   recommendation; a prompt with none waits on the user under any flag. The
@@ -355,9 +358,54 @@ every prompt waits on the user as the steps say.
   - a release or publish timing call;
   - a seam's stability tier its author is not confident of
     (R-10029 (Placing a seam) [10029-T1]);
-  - a recommendation its author holds with low confidence.
+  - a recommendation Jev's evaluation puts below the run's threshold, or one
+    it could not evaluate, which the run marks (**A recommendation's
+    evaluation**, below).
 
   The mark is in a report only, never in a document or a board-event fact.
+- **A recommendation's evaluation.** The run has a recommendation evaluated
+  with the general confidence tool,
+  `node ~/.claude/tools/jev/confidence/confidence.js` (its header says how):
+  the question, its options, the facts its author lists and the context its
+  author names, as text, never which option is recommended or the reasons
+  for it; with two facts or more, the tool's deciding-fact question goes in
+  its `extra`, for Jev to pick the fact that would most change the answer.
+  A recommendation that joins two or more options of its question is a
+  combined option, added to them as an option of its own, lettered after
+  the last (`d: a and c`); one that is another answer altogether is added
+  the same way. The question is put with it among its options, and it is
+  evaluated as any other option, the tool told which options it joins. A
+  recommendation on a question with no options is sent as a proposal of its
+  own, its text without its reasons, and has a Noul and a Score only. The
+  run evaluates at two moments, never ahead of them:
+  - **Before a flag takes a recommendation.** Each recommendation a flag
+    would take is evaluated before the flag takes it, however many come at
+    once. The run marks it **Must ask** when the recommended option's
+    reading is below the run's threshold (0.70, below which a reading's
+    letter is D or F, unless `--confidence-threshold` sets another): until
+    the user picks one of Jev's three readings, the lowest of those asked of
+    the Choice (asked in both orders), the Noul and the Score; or when the
+    Noul on whether any option fits is below it; or when the tool gives no
+    number (the key missing, TypeSafe unreachable or refusing, the month's
+    cap reached).
+  - **As it brings a question to the user.** Every question the run brings
+    to the user with a recommendation, whether no flag covers it or a mark
+    makes it wait, is put with its evaluation: each reading from 0.00 to
+    1.00 with its letter (A 0.90 and up, B 0.80 to 0.89, C 0.70 to 0.79, D
+    0.60 to 0.69, F below 0.60) and the model that gave it, and the one
+    thing that would change it, as its author gave it, tagged with the
+    author (`interviewer`, `planner`, or `run` for the run's own), and as
+    Jev picks it among the facts, tagged `Jev`; when both name the same
+    fact, it is one line with both tags. With one fact, Jev's line is that
+    fact; with none, there is no Jev line. A recommendation evaluated
+    before a flag would take it is put with that evaluation, not evaluated
+    again. Of the questions put together that have no evaluation yet, the
+    first five in the order put are evaluated and the rest are put with no
+    number; a question put with no number says why. A question with no
+    recommendation is put with no number.
+
+  Every call counts against the tool's one cap of $5 a calendar month
+  (UTC), whoever makes it.
 - **Stops no flag removes.** Under any flags, the run still stops at:
   - a prompt with no recommendation: `rookie-dev`'s **Not done / blocked**
     list (step 4), a third failed `qa` pass (step 5), `BLOCKED — system
@@ -378,12 +426,14 @@ every prompt waits on the user as the steps say.
   comment names the prompt, the flag or the default; the choice shows only as
   the design, the grade or the work it settles. The run keeps, for step 8, the
   **decisions taken by default**: each prompt, the options it offered, the
-  recommendation taken, the flag that took it, and where the choice now shows.
-- **Flags in force.** The step-1 report names the flags in force. A handoff the
-  run leaves with work unfinished names them, and a run that takes it up
-  keeps them; flags named in the invocation that takes it up replace them. In
-  a chain they apply to every sub-issue run (R-1254 (Tracking issues and run modes) [1254-T4],
-  **Flags**).
+  recommendation taken with its readings (each with its letter, and the
+  model that gave them), the flag that took it, and where the choice now
+  shows.
+- **Flags in force.** The step-1 report names the flags in force, with
+  `--confidence-threshold`'s value. A handoff the run leaves with work
+  unfinished names them, and a run that takes it up keeps them; flags named in
+  the invocation that takes it up replace them. In a chain they apply to every
+  sub-issue run (R-1254 (Tracking issues and run modes) [1254-T4], **Flags**).
 - **`--confirm-before-land`.** Once step 6's tasks are done, before its final
   `document` event and the document-landing commit, the run halts and puts the
   decisions taken by default to the user (or says none was taken), as for any
@@ -993,7 +1043,7 @@ send nothing and the list goes back to the user.
   unresolved planner open decisions, and `version-control-manager`'s **Stopped — needs you**
   items (a failed publish, downstream-consumer coordination).
 - The **decisions taken by default** under the run's prompt flags, each as
-  R-1256 (Prompt flags) [1256-T20] lists it, or that none was taken. They stay in this report:
+  R-1256 (Prompt flags) [1256-T20] lists it, its readings included, or that none was taken. They stay in this report:
   never on a board or in a document.
 - If the work exposed a defect in a repo that *consumes* the project (downstream),
   report it as coordination — do not file it. `version-control-manager` files upstream-only.

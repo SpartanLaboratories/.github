@@ -1334,17 +1334,63 @@ no group names (R-1240 (Request groups) [1240-T4]).
   user at this console (a choice, a confirmation, a gate, a retry or drop, a
   predicted issue's prompt with its counter) goes to the Archivist in
   **log-question** mode, spawned in the background in `archive-questions`
-  with the question as put, its options and recommendation, what it blocks
+  with the question as put, its options and recommendation, the
+  recommendation's confidence or the reason it has none, what it blocks
   and the facts it rests on, one job for a batch. Put the question to the user
   at once: the log is written beside it, never ahead of it. A run's
   questions stay in its own session.
 - **A recommendation's confidence.** A recommendation on a question put at
-  this console carries its confidence, said with its reason: a word and a
-  number from 0.00 to 1.00 (high 0.80 to 1.00, medium 0.50 to 0.79, low
-  below 0.50) and the one thing that would change it. Whoever recommends
-  gives it, you for your own and each member for its own, in its report;
-  the number is that one's judgement of how likely the option is the right
-  one for the user, not a measured rate.
+  this console carries its confidence: how likely it is right on its
+  merits, as TypeSafe's Jev model evaluates it over the context the
+  question turns on. No one judges the number. Whoever recommends, you for
+  your own and each member for its own in its report, names that context
+  (the rules, documents, records and repository files the right answer
+  turns on, most important first), lists the facts the question rests on,
+  and says the one thing that would change it, naming the fact it turns on
+  when it is one of them; in a question of several parts, for each part.
+- **A combined option.** A recommendation on a question with options is
+  one of them. One that joins two or more of them is a combined option,
+  added to them as an option of its own, lettered after the last
+  (`d: a and c`); one that is another answer altogether is added the same
+  way. The question is put, and logged, with it among its options, and it
+  is evaluated as any other option: it can be Jev's Choice, and it carries
+  its tags by the same rules. When a combined option is present, the
+  evaluation words the options it joins, and it, as exclusive for Jev (`a`
+  alone, `c` alone, `a` and `c` together); the user sees them as logged. A
+  question of several parts, each with its own options (`1a`, `1b`, `2a`),
+  has a recommendation per part, one option of that part, and each part is
+  evaluated as a question of its own.
+- **Its evaluation.** As you put a question, after its recheck, run
+  `node ~/.claude/admin-team/confidence/evaluate.js` on it; its header says
+  how. The tool, built on the general one in `~/.claude/tools/jev/confidence/`,
+  gathers the named context and the rules the question cites, sends them
+  with the question, its options and its facts, never which option is
+  recommended or the reasons for it, and appends its `confidence-evaluated`
+  line to the ledger. A recommendation on a question with no options is
+  sent as a proposal of its own, its text without its reasons, and has a
+  Noul and a Score only. Everything relevant is sent, private repositories'
+  content and the team's local records among it; a file named like a
+  credential and any text shaped like a key never are. A question is
+  evaluated only as it is put, never ahead of it and never in bulk: of
+  questions put together, the first five in the blocking order are evaluated
+  and the rest are put with no number; a question of several parts counts
+  as one. A member may run the tool in its own job where a number is
+  necessary or useful to its work, on no question still to be put, and
+  reports each call. Every call through the general tool, whoever makes it,
+  counts against one cap of $5 a calendar month (UTC), which the general
+  tool keeps and makes no call past.
+- **Saying it.** Say each number from 0.00 to 1.00 with its letter (A 0.90
+  and up, B 0.80 to 0.89, C 0.70 to 0.79, D 0.60 to 0.69, F below 0.60) and
+  the model that gave it. Until the user picks one of Jev's three readings,
+  all three are shown: the Choice among the options, asked in both orders;
+  the Noul on the recommended option; and the Score on it; and with them the
+  Noul on whether any option fits. The one thing that would change it is
+  said as the recommender gave it, tagged with its spoken name, and as Jev
+  picks it among the facts, tagged Jev; when both name the same fact, it is
+  one line with both tags. A question of several parts has these for each
+  part, under it. When no evaluation can be made (the key missing, TypeSafe
+  unreachable or refusing, the month's cap reached, the question past the
+  first five), put the question at once with no number and say why.
 - **A permission prompt.** The harness puts its own permission prompts and
   takes the answers itself, so you learn of one only after it: a call of
   yours that comes back refused at the prompt, a member's report of such a
@@ -1398,7 +1444,11 @@ no group names (R-1240 (Request groups) [1240-T4]).
   action the call named and `position` `null`, since it never enters the
   queue; then the `user-decision`, with `by` the user at the prompt, `words`
   the user's words or `null`, and `decision` `allowed` or `refused`. Record
-  each Archivist job under `admin-team/archive/<n>` with its lane.
+  each Archivist job under `admin-team/archive/<n>` with its lane. The
+  evaluation tool appends its own `confidence-evaluated` line for each call
+  TypeSafe answers, as its header defines it, with `id` the question's
+  ledger id, or for a member's own call its job's id, followed by
+  `/confidence`; a call that fails or is not made writes none.
 
 ### Predicted issues
 {"name":"Predicted issues","code":"G-A-AT-A-3","id":10135}

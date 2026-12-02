@@ -8,7 +8,9 @@
 //                                                        premises read again, ledger events that may answer
 //   node questions.js stats    [--log <path>]            counts by status
 //   node questions.js validate [--log <path>]            every line parses and has the record's keys,
-//                                                        and a recommendation's confidence is well formed
+//                                                        each combined option joins options of the question,
+//                                                        and a recommendation's confidence, or the reason
+//                                                        it has none, is well formed
 //
 // The record and the blocking order are defined in the Archivist's brief
 // (its section The questions). Paths default to
@@ -27,12 +29,175 @@ const KEYS = ['id', 'ts', 'by', 'lane', 'ledgerId', 'about', 'text', 'options', 
   'blockedBy', 'urgency', 'pin', 'premises', 'asked', 'putOff', 'status', 'answer', 'checked', 'note'];
 const LEVELS = ['high', 'medium', 'low'];
 
-// The level a confidence's value falls in: high 0.80 to 1.00, medium 0.50 to 0.79, low below 0.50.
+const READINGS = ['choice', 'noul', 'score', 'anyFits'];
+
+// The level a judged confidence's value falls in: high 0.80 to 1.00, medium 0.50 to 0.79, low below 0.50.
 function band(v) { return v >= 0.8 ? 'high' : v >= 0.5 ? 'medium' : 'low'; }
 
-// What is wrong with a recommendation's confidence, `{level, value, changes, by?}`; none when it is well formed.
-function confidenceProblems(c) {
+// The letter an evaluated reading's value falls in: A 0.90 and up, B 0.80 to 0.89, C 0.70 to 0.79,
+// D 0.60 to 0.69, F below 0.60.
+function letter(v) { return v >= 0.9 ? 'A' : v >= 0.8 ? 'B' : v >= 0.7 ? 'C' : v >= 0.6 ? 'D' : 'F'; }
+
+function isUnit(v) { return typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 1; }
+function isText(v) { return typeof v === 'string' && v.trim() !== ''; }
+
+// What is wrong with one entry of an evaluated confidence's `options`, `{option, choice, noul, score}`,
+// `option` its key and each reading `null` exactly when the recommendation's own is, else `{value, letter}`.
+function optionProblems(n, o, c) {
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return [`confidence options ${n} is not an object`];
+  if (!isText(o.option)) return [`confidence options ${n} names no option`];
+  const out = [];
+  const key = o.option;
+  for (const k of ['choice', 'noul', 'score']) {
+    const r = o[k];
+    if (r === null || r === undefined) {
+      if (c[k]) out.push(`confidence options ${key} has no ${k}, which the recommendation has`);
+      continue;
+    }
+    if (!c[k]) { out.push(`confidence options ${key} has a ${k}, which the recommendation has not`); continue; }
+    if (typeof r !== 'object' || Array.isArray(r)) { out.push(`confidence options ${key} ${k} is not an object or null`); continue; }
+    if (!isUnit(r.value)) out.push(`confidence options ${key} ${k} value ${JSON.stringify(r.value)} is not a number from 0 to 1`);
+    else if (r.letter !== letter(r.value)) out.push(`confidence options ${key} ${k} letter ${JSON.stringify(r.letter)} does not match value ${r.value} (${letter(r.value)})`);
+  }
+  return out;
+}
+
+// What is wrong with an evaluated confidence's `options` and `jevChoice`; `option` is the recommended key
+// and `keys` the question's option keys. `options` is `null` for a proposal of its own, on a question with
+// no options, with `jevChoice` `null`; else a list of each option's readings, each option once, the
+// recommended option among them and its readings the same as the confidence's own. `jevChoice` is the key
+// with the highest Choice, `null` when no Choice was asked.
+function jevChoiceProblems(c, option, keys) {
+  const out = [];
+  if (!('options' in c)) return ['confidence options is missing'];
+  if (!('jevChoice' in c)) out.push('confidence jevChoice is missing');
+  const list = c.options;
+  if (list === null) {
+    if (c.jevChoice !== null && c.jevChoice !== undefined) out.push('confidence jevChoice is set with no options');
+    if (keys.length) out.push('confidence options is null on a question with options');
+    return out;
+  }
+  if (!Array.isArray(list) || !list.length) return [...out, 'confidence options is not a list of options or null'];
+  const by = new Map();
+  list.forEach((o, n) => {
+    const problems = optionProblems(n + 1, o, c);
+    out.push(...problems);
+    if (!o || typeof o !== 'object' || !isText(o.option)) return;
+    if (by.has(o.option)) out.push(`confidence options ${o.option} is listed twice`);
+    else by.set(o.option, o);
+    if (keys.length && !keys.includes(o.option)) out.push(`confidence options ${o.option} is no option of the question`);
+  });
+  const mine = by.get(option);
+  if (option && !mine) out.push(`confidence options holds no readings of the recommended option ${option}`);
+  if (mine) {
+    for (const k of ['choice', 'noul', 'score']) {
+      if (c[k] && mine[k] && c[k].value !== mine[k].value) out.push(`confidence ${k} ${c[k].value} is not options ${option}'s ${mine[k].value}`);
+    }
+  }
+  if (!c.choice) {
+    if (c.jevChoice !== null && c.jevChoice !== undefined) out.push('confidence jevChoice is set with no Choice asked');
+  } else if (!by.has(c.jevChoice)) {
+    out.push(`confidence jevChoice ${JSON.stringify(c.jevChoice)} is no option of its options`);
+  } else {
+    const top = by.get(c.jevChoice).choice;
+    const beaten = [...by.values()].find(o => o.option !== c.jevChoice && o.choice && top && o.choice.value > top.value);
+    if (beaten) out.push(`confidence jevChoice ${c.jevChoice} has a lower Choice than ${beaten.option}`);
+  }
+  return out;
+}
+
+// What is wrong with an evaluated confidence, `{by, evaluation, choice, noul, score, anyFits, jevChoice,
+// options, changes}`; none when it is well formed. Each reading is `null` or `{value, letter}`, `choice`
+// also with `forward` and `reversed`; at least one of `choice`, `noul` and `score` is asked. `jevChoice`
+// and `options` are checked by jevChoiceProblems. `changes` is one or two `{text, by}`, `by` the names the line is tagged with.
+function evaluatedProblems(c, option, keys) {
+  const out = [];
+  if (!isText(c.by)) out.push('confidence by is not a non-empty text naming its model');
+  if (!isText(c.evaluation)) out.push('confidence evaluation is not a non-empty text');
+  for (const k of READINGS) {
+    if (!(k in c)) { out.push(`confidence ${k} is missing`); continue; }
+    const r = c[k];
+    if (r === null) continue;
+    if (!r || typeof r !== 'object' || Array.isArray(r)) { out.push(`confidence ${k} is not an object or null`); continue; }
+    if (!isUnit(r.value)) out.push(`confidence ${k} value ${JSON.stringify(r.value)} is not a number from 0 to 1`);
+    else if (r.letter !== letter(r.value)) out.push(`confidence ${k} letter ${JSON.stringify(r.letter)} does not match value ${r.value} (${letter(r.value)})`);
+    if (k === 'choice' && !(isUnit(r.forward) && isUnit(r.reversed))) out.push('confidence choice has no forward and reversed numbers from 0 to 1');
+  }
+  if (['choice', 'noul', 'score'].every(k => c[k] === null || c[k] === undefined)) out.push('confidence has none of choice, noul and score');
+  out.push(...jevChoiceProblems(c, option, keys));
+  const ch = c.changes;
+  if (!Array.isArray(ch) || ch.length < 1 || ch.length > 2) out.push('confidence changes is not one or two lines');
+  else ch.forEach((line, n) => {
+    if (!line || !isText(line.text)) out.push(`confidence changes ${n + 1} has no text`);
+    if (!line || !Array.isArray(line.by) || !line.by.length || !line.by.every(isText)) out.push(`confidence changes ${n + 1} is tagged with no name`);
+  });
+  return out;
+}
+
+// What is wrong with the confidence of a question of several parts, `{parts: [{part, option, ...}]}`: one
+// entry per part, `part` its name, `option` that part's recommended key, and that part's evaluated readings
+// or `noConfidence`, the reason it has none. `partKeys`, when given, maps each part of the question's
+// options to its keys.
+function partsProblems(c, partKeys) {
+  const list = c.parts;
+  if (!Array.isArray(list) || !list.length) return ['confidence parts is not a list of one or more'];
+  const beside = Object.keys(c).filter(k => k !== 'parts');
+  const out = beside.length ? [`confidence of several parts has ${beside.join(', ')} beside its parts`] : [];
+  const seen = new Set();
+  list.forEach((p, n) => {
+    if (!p || typeof p !== 'object' || Array.isArray(p) || !isText(p.part)) { out.push(`confidence parts ${n + 1} names no part`); return; }
+    const at = `confidence part ${p.part}`;
+    if (seen.has(p.part)) out.push(`${at} is listed twice`);
+    seen.add(p.part);
+    const keys = partKeys ? partKeys.get(p.part) : [];
+    if (!keys) { out.push(`${at} is no part of the question's options`); return; }
+    if (!isText(p.option)) out.push(`${at} names no recommended option`);
+    else if (keys.length && !keys.includes(p.option)) out.push(`${at} option ${p.option} is no option of its part`);
+    if ('noConfidence' in p) {
+      if (!isText(p.noConfidence)) out.push(`${at} noConfidence is not a non-empty text`);
+      if ('evaluation' in p) out.push(`${at} noConfidence beside its readings`);
+      return;
+    }
+    if (!('evaluation' in p)) { out.push(`${at} has neither readings nor noConfidence`); return; }
+    out.push(...evaluatedProblems(p, String(p.option ?? ''), keys).map(w => w.replace(/^confidence /, `${at} `)));
+  });
+  return out;
+}
+
+// What is wrong with a question's combined options: each `combines` is a list of two or more different
+// keys, each another option of the question that joins none and, in a question of several parts, of the
+// same part; no two options join the same keys.
+function combinesProblems(options) {
+  if (!Array.isArray(options)) return [];
+  const byKey = new Map(options.filter(o => o && typeof o === 'object').map(o => [String(o.key), o]));
+  const out = []; const sets = new Map();
+  for (const o of options) {
+    if (!o || typeof o !== 'object' || !('combines' in o)) continue;
+    const key = String(o.key); const joined = o.combines;
+    if (!Array.isArray(joined) || joined.length < 2 || !joined.every(isText)) { out.push(`option ${key} combines is not a list of two or more keys`); continue; }
+    if (new Set(joined).size !== joined.length) out.push(`option ${key} combines a key twice`);
+    for (const k of new Set(joined)) {
+      const j = byKey.get(k);
+      if (k === key) out.push(`option ${key} combines itself`);
+      else if (!j) out.push(`option ${key} combines ${k}, no option of the question`);
+      else if ('combines' in j) out.push(`option ${key} combines ${k}, itself a combined option`);
+      else if (('part' in o || 'part' in j) && String(o.part) !== String(j.part)) out.push(`option ${key} combines ${k}, an option of another part`);
+    }
+    const set = [...new Set(joined)].sort().join('\u0000');
+    if (sets.has(set)) out.push(`option ${key} combines the same options as ${sets.get(set)}`);
+    else sets.set(set, key);
+  }
+  return out;
+}
+
+// What is wrong with a recommendation's confidence; none when it is well formed. One with `parts` is a
+// question of several parts' (partsProblems). One with `evaluation` is Jev's, checked against the
+// recommended `option` and the question's option `keys` when given; one without is judged,
+// `{level, value, changes, by?}`.
+function confidenceProblems(c, option = null, keys = [], partKeys = undefined) {
   if (!c || typeof c !== 'object' || Array.isArray(c)) return ['confidence is not an object'];
+  if ('parts' in c) return partsProblems(c, partKeys);
+  if ('evaluation' in c) return evaluatedProblems(c, String(option ?? ''), keys);
   const out = [];
   const v = c.value;
   const inRange = typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 1;
@@ -40,6 +205,16 @@ function confidenceProblems(c) {
   if (!LEVELS.includes(c.level)) out.push(`confidence level ${JSON.stringify(c.level)}`);
   else if (inRange && band(v) !== c.level) out.push(`confidence level ${c.level} does not match value ${v} (${band(v)})`);
   if (typeof c.changes !== 'string' || !c.changes.trim()) out.push('confidence changes is not a non-empty text');
+  return out;
+}
+
+// What is wrong with a recommendation's `noConfidence`, the reason it was put with no number; none when it
+// is a text with no `confidence` beside it, or is not there.
+function noConfidenceProblems(rec) {
+  if (!('noConfidence' in rec)) return [];
+  const out = [];
+  if (!isText(rec.noConfidence)) out.push('noConfidence is not a non-empty text');
+  if ('confidence' in rec) out.push('noConfidence beside a confidence');
   return out;
 }
 
@@ -171,7 +346,19 @@ function main() {
       if (!['blocking', 'optional'].includes(q.urgency)) problems.push({ line: q._line, why: `urgency ${q.urgency}` });
       const rec = q.recommendation;
       if (rec && typeof rec === 'object' && 'confidence' in rec) {
-        for (const why of confidenceProblems(rec.confidence)) problems.push({ line: q._line, why });
+        const options = Array.isArray(q.options) ? q.options : [];
+        const keys = options.map(o => String(o && o.key));
+        const partKeys = new Map();
+        for (const o of options) {
+          if (!o || typeof o !== 'object' || !('part' in o)) continue;
+          const p = String(o.part);
+          partKeys.set(p, [...(partKeys.get(p) || []), String(o.key)]);
+        }
+        for (const why of confidenceProblems(rec.confidence, rec.option, keys, partKeys)) problems.push({ line: q._line, why });
+      }
+      for (const why of combinesProblems(q.options)) problems.push({ line: q._line, why });
+      if (rec && typeof rec === 'object') {
+        for (const why of noConfidenceProblems(rec)) problems.push({ line: q._line, why });
       }
     }
     problems.forEach(p => console.log(`line ${p.line}: ${p.why}`));
@@ -218,4 +405,4 @@ function main() {
 if (require.main === module) {
   try { process.exitCode = main(); } catch (e) { console.error(e.message); process.exitCode = 2; }
 }
-module.exports = { order, compare, check, readPremise, confidenceProblems };
+module.exports = { order, compare, check, readPremise, confidenceProblems, noConfidenceProblems, combinesProblems, letter };

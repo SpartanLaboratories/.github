@@ -103,9 +103,16 @@ Markdown, in this order. Nothing else — no design, no file-by-file, no plan.
      - *Options:* 2–4 candidate answers, each with **what work that answer
        leads to** — not just the label.
      - *Recommendation:* which you would pick and why. Always give one.
+     - *Context:* the files, rules and records the right answer turns on,
+       most important first, for the run to have the recommendation
+       evaluated.
+     - *Facts:* each fact the recommendation rests on, with a short name
+       and where you read it (`path:line`, a `git log` reference, the issue
+       comment).
+     - *Would change it:* the one thing that would change the
+       recommendation, naming the fact it turns on when it is one of them.
      - *Must ask:* only on a question of a kind the **Must ask** list names
-       (R-1256 (Prompt flags) [1256-T21]), your low
-       confidence in the recommendation among them: the kind, in a few words.
+       (R-1256 (Prompt flags) [1256-T21]): the kind, in a few words.
        Leave the line out otherwise.
 
 5. **Nothing left to guess?** If you genuinely found no gaps, say so

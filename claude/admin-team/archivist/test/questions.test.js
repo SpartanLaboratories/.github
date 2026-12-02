@@ -169,5 +169,138 @@ r = run(['validate', '--log', log7]);
 ok(r.code === 1 && /FINDINGS: 8/.test(r.out) && [1, 2, 3, 4, 5, 6, 7, 8].every(n => new RegExp(`line ${n}: confidence`).test(r.out))
   && !/line 9:/.test(r.out), 'validate: each malformed confidence is named on its line');
 
+// --- an evaluated confidence, and the reason a recommendation has none ---------------------
+const { noConfidenceProblems, letter } = require(script);
+ok(['A', 'A', 'B', 'B', 'C', 'C', 'D', 'D', 'F', 'F'].join() === [1, 0.9, 0.89, 0.8, 0.79, 0.7, 0.69, 0.6, 0.59, 0].map(letter).join(),
+  'letter: each letter and its edges');
+const reading = (value, l) => ({ value, letter: l });
+const evaluated = {
+  by: 'jev-1.14.0', evaluation: 'console/x/1/confidence',
+  choice: { value: 0.84, letter: 'B', forward: 0.86, reversed: 0.82 }, noul: reading(0.77, 'C'), score: reading(0.91, 'A'),
+  anyFits: reading(0.95, 'A'), jevChoice: 'a',
+  options: [
+    { option: 'a', choice: reading(0.84, 'B'), noul: reading(0.77, 'C'), score: reading(0.91, 'A') },
+    { option: 'b', choice: reading(0.16, 'F'), noul: reading(0.81, 'B'), score: reading(0.45, 'F') },
+  ],
+  changes: [{ text: 'c', by: ['Direction-manager'] }, { text: 'p', by: ['Jev'] }],
+};
+ok(confidenceProblems(evaluated).length === 0, 'confidence: an evaluated one, with all its readings and two tagged lines, is well formed');
+ok(confidenceProblems(evaluated, 'a', ['a', 'b']).length === 0,
+  'confidence: an evaluated one whose other option has the higher Noul, checked against its question, is well formed');
+ok(confidenceProblems({ ...evaluated, choice: null, anyFits: null, jevChoice: null, options: null, changes: [{ text: 'c', by: ['Coordinator', 'Jev'] }] }).length === 0,
+  'confidence: a proposal of its own, with no Choice, no companion, no options and one line tagged with both names, is well formed');
+const [optA, optB] = evaluated.options;
+const opts = (a, b) => ({ ...evaluated, options: [a, b] });
+ok(/jevChoice a has a lower Choice than b/.test(confidenceProblems(opts(optA, { ...optB, choice: reading(0.9, 'A') })).join('\n')),
+  'confidence: a jevChoice that is not the highest Choice');
+ok(/jevChoice "c" is no option/.test(confidenceProblems({ ...evaluated, jevChoice: 'c' }).join('\n')), 'confidence: a jevChoice that is no option');
+ok(/jevChoice is set with no options/.test(confidenceProblems({ ...evaluated, options: null }).join('\n')), 'confidence: a jevChoice with no options');
+ok(/jevChoice is set with no Choice asked/.test(confidenceProblems({ ...evaluated, choice: null, options: [{ ...optA, choice: null }] }).join('\n')),
+  'confidence: a jevChoice with no Choice asked');
+ok(/options is missing/.test(confidenceProblems((({ options, ...rest }) => rest)(evaluated)).join('\n'))
+  && /jevChoice is missing/.test(confidenceProblems((({ jevChoice, ...rest }) => rest)(evaluated)).join('\n')), 'confidence: options or jevChoice left out rather than null');
+ok(/options c is no option of the question/.test(confidenceProblems(opts(optA, { ...optB, option: 'c' }), 'a', ['a', 'b']).join('\n'))
+  && /options a is listed twice/.test(confidenceProblems(opts(optA, optA)).join('\n'))
+  && /options 2 names no option/.test(confidenceProblems(opts(optA, { ...optB, option: '' })).join('\n')),
+  'confidence: options naming a key the question has not, one twice, or none');
+ok(/noul 0.77 is not options a's 0.7/.test(confidenceProblems(opts({ ...optA, noul: reading(0.7, 'C') }, optB), 'a').join('\n')),
+  'confidence: the recommended option\'s readings differ from the confidence\'s own');
+ok(/options b has no score, which the recommendation has/.test(confidenceProblems(opts(optA, { ...optB, score: null })).join('\n'))
+  && /options b noul letter "A" does not match/.test(confidenceProblems(opts(optA, { ...optB, noul: reading(0.81, 'A') })).join('\n')),
+  'confidence: an option missing a reading asked, or with a wrong letter');
+ok(/letter "A" does not match value 0.84 \(B\)/.test(confidenceProblems({ ...evaluated, choice: { ...evaluated.choice, letter: 'A' } }).join('\n')),
+  'confidence: a letter that does not match its value');
+ok(/forward and reversed/.test(confidenceProblems({ ...evaluated, choice: reading(0.84, 'B') }).join('\n')), 'confidence: a Choice with no two orders');
+ok(/none of choice, noul and score/.test(confidenceProblems({ ...evaluated, choice: null, noul: null, score: null }).join('\n')), 'confidence: no reading asked');
+ok(/noul is missing/.test(confidenceProblems((({ noul, ...rest }) => rest)(evaluated)).join('\n')), 'confidence: a reading left out rather than null');
+ok(/by is not a non-empty text/.test(confidenceProblems({ ...evaluated, by: '' }).join('\n')), 'confidence: a blank model');
+ok(/evaluation is not a non-empty text/.test(confidenceProblems({ ...evaluated, evaluation: ' ' }).join('\n')), 'confidence: a blank evaluation');
+ok(/not one or two lines/.test(confidenceProblems({ ...evaluated, changes: [] }).join('\n'))
+  && /not one or two lines/.test(confidenceProblems({ ...evaluated, changes: 'c' }).join('\n')), 'confidence: no changes line, or a text');
+ok(/tagged with no name/.test(confidenceProblems({ ...evaluated, changes: [{ text: 'c', by: [] }] }).join('\n')), 'confidence: a line tagged with no name');
+ok(noConfidenceProblems({ option: 'a', noConfidence: 'the month\'s cap is reached' }).length === 0
+  && noConfidenceProblems({ option: 'a' }).length === 0, 'noConfidence: a reason, or no key, is well formed');
+ok(/not a non-empty text/.test(noConfidenceProblems({ option: 'a', noConfidence: '' })[0]), 'noConfidence: a blank reason');
+ok(/beside a confidence/.test(noConfidenceProblems({ option: 'a', noConfidence: 'r', confidence: evaluated }).join('\n')), 'noConfidence: beside a confidence');
+
+const log8 = write('evaluated.jsonl', [
+  q('q-1', { recommendation: rec(evaluated) }),
+  q('q-2', { recommendation: { option: 'a', why: 'w', by: 'coordinator', noConfidence: 'TYPESAFE_API_KEY is not set in this session' } }),
+  q('q-3', { recommendation: { option: 'a', why: 'w', by: 'coordinator', noConfidence: '' } }),
+  q('q-4', { recommendation: { ...rec(evaluated), noConfidence: 'r' } }),
+  q('q-5', { recommendation: rec({ ...evaluated, score: reading(0.91, 'B') }) }),
+  q('q-6', { recommendation: rec({ level: 'medium', value: 0.6, changes: 'c' }), status: 'answered' }),
+]);
+r = run(['validate', '--log', log8]);
+ok(r.code === 1 && /FINDINGS: 3/.test(r.out) && /line 3: noConfidence/.test(r.out) && /line 4: noConfidence beside/.test(r.out)
+  && /line 5: confidence score letter/.test(r.out) && !/line [126]:/.test(r.out),
+  'validate: an evaluated confidence, a reason and a judged one pass; each malformed one is named on its line');
+
+// --- a combined option, and a question of several parts ------------------------------------
+const { combinesProblems } = require(script);
+const opt = (key, text, over) => ({ key, text, ...over });
+const abcd = [opt('a', 'one'), opt('b', 'two'), opt('c', 'three'), opt('d', 'a and c', { combines: ['a', 'c'] })];
+ok(combinesProblems(abcd).length === 0 && combinesProblems([]).length === 0 && combinesProblems(undefined).length === 0,
+  'combines: a combined option joining two others, and a question with none, are well formed');
+const cp = list => combinesProblems(list).join('\n');
+ok(/combines is not a list of two or more keys/.test(cp([opt('a', 'x'), opt('d', 'a', { combines: ['a'] })]))
+  && /combines is not a list of two or more keys/.test(cp([opt('a', 'x'), opt('d', 'a', { combines: 'a,c' })])), 'combines: one key, or a text');
+ok(/combines a key twice/.test(cp([opt('a', 'x'), opt('c', 'y'), opt('d', 'a', { combines: ['a', 'a', 'c'] })])), 'combines: a key twice');
+ok(/d combines itself/.test(cp([opt('a', 'x'), opt('d', 'a', { combines: ['a', 'd'] })])), 'combines: itself');
+ok(/d combines e, no option of the question/.test(cp([opt('a', 'x'), opt('d', 'a', { combines: ['a', 'e'] })])), 'combines: a key the question has not');
+ok(/e combines d, itself a combined option/.test(cp([...abcd, opt('e', 'd and b', { combines: ['d', 'b'] })])), 'combines: a combined option joined again');
+ok(/e combines the same options as d/.test(cp([...abcd, opt('e', 'c and a', { combines: ['c', 'a'] })])), 'combines: two options joining the same keys');
+ok(/1c combines 2a, an option of another part/.test(cp([opt('1a', 'x', { part: '1' }), opt('1b', 'y', { part: '1' }), opt('2a', 'z', { part: '2' }),
+  opt('1c', '1a and 2a', { part: '1', combines: ['1a', '2a'] })])), 'combines: an option of another part');
+
+const four = [
+  { option: 'a', choice: reading(0.2, 'F'), noul: reading(0.5, 'F'), score: reading(0.5, 'F') },
+  { option: 'b', choice: reading(0.1, 'F'), noul: reading(0.2, 'F'), score: reading(0.25, 'F') },
+  { option: 'c', choice: reading(0.15, 'F'), noul: reading(0.6, 'D'), score: reading(0.5, 'F') },
+  { option: 'd', choice: reading(0.55, 'F'), noul: reading(0.84, 'B'), score: reading(0.75, 'C') },
+];
+const combined = { ...evaluated, choice: { value: 0.55, letter: 'F', forward: 0.6, reversed: 0.5 }, noul: reading(0.84, 'B'), score: reading(0.75, 'C'),
+  jevChoice: 'd', options: four };
+ok(confidenceProblems(combined, 'd', ['a', 'b', 'c', 'd']).length === 0, 'confidence: a recommended combined option that is Jev\'s Choice is well formed');
+ok(/options holds no readings of the recommended option e/.test(confidenceProblems(combined, 'e', ['a', 'b', 'c', 'd']).join('\n')),
+  'confidence: a recommended option with no readings in options');
+ok(/options is null on a question with options/.test(confidenceProblems({ ...evaluated, choice: null, anyFits: null, jevChoice: null, options: null }, 'a', ['a', 'b']).join('\n')),
+  'confidence: a proposal of its own on a question with options');
+
+const part = (name, option, over) => ({ part: name, option, ...evaluated, evaluation: `console/x/1/confidence/${name}`, ...over });
+const p1 = part('1', 'a');
+const p2 = { part: '2', option: 'b', noConfidence: 'TypeSafe is rate-limited' };
+const twoParts = new Map([['1', ['a', 'b']], ['2', ['b', 'c']]]);
+ok(confidenceProblems({ parts: [p1, p2] }, '1a, 2b', [], twoParts).length === 0
+  && confidenceProblems({ parts: [p1, p2] }).length === 0, 'confidence: a question of several parts, one part evaluated and one with a reason, is well formed');
+const pp = (c, pk = twoParts) => confidenceProblems(c, null, [], pk).join('\n');
+ok(/parts is not a list of one or more/.test(pp({ parts: [] })) && /beside its parts/.test(pp({ parts: [p1], by: 'jev-1.14.0' })),
+  'confidence: parts empty, or other keys beside them');
+ok(/part 1 is listed twice/.test(pp({ parts: [p1, p1] })) && /parts 2 names no part/.test(pp({ parts: [p1, { option: 'b' }] })),
+  'confidence: a part twice, or an entry naming none');
+ok(/part 3 is no part of the question's options/.test(pp({ parts: [{ ...p2, part: '3' }] })), 'confidence: a part the options do not have');
+ok(/part 2 option a is no option of its part/.test(pp({ parts: [{ ...p2, option: 'a' }] }))
+  && /part 2 names no recommended option/.test(pp({ parts: [{ ...p2, option: '' }] })), 'confidence: a part\'s recommendation outside it, or none');
+ok(/part 2 has neither readings nor noConfidence/.test(pp({ parts: [{ part: '2', option: 'b' }] }))
+  && /part 2 noConfidence is not a non-empty text/.test(pp({ parts: [{ ...p2, noConfidence: '' }] }))
+  && /part 1 noConfidence beside its readings/.test(pp({ parts: [{ ...p1, noConfidence: 'r' }] })), 'confidence: a part with neither, a blank reason, or both');
+ok(/confidence part 1 noul letter "A" does not match/.test(pp({ parts: [{ ...p1, noul: reading(0.77, 'A') }] })), 'confidence: a part\'s malformed reading is named under its part');
+
+const log9 = write('combined.jsonl', [
+  q('q-1', { options: abcd, recommendation: { option: 'd', why: 'w', by: 'coordinator', confidence: combined } }),
+  q('q-2', { options: [opt('a', 'x'), opt('d', 'a', { combines: ['a', 'e'] })] }),
+  q('q-3', { options: [opt('1a', 'x', { part: '1' }), opt('1b', 'y', { part: '1' }), opt('2b', 'z', { part: '2' }), opt('2c', 'w', { part: '2' })],
+    recommendation: { option: '1a, 2b', why: 'w', by: 'coordinator', confidence: { parts: [part('1', '1a', { jevChoice: '1a',
+      options: [{ ...evaluated.options[0], option: '1a' }, { ...evaluated.options[1], option: '1b' }] }), { ...p2, option: '2b' }] } } }),
+  q('q-4', { options: [opt('1a', 'x', { part: '1' }), opt('2a', 'y', { part: '2' })],
+    recommendation: { option: '1a, 3a', why: 'w', by: 'coordinator', confidence: { parts: [{ part: '3', option: '3a', noConfidence: 'r' }] } } }),
+  q('q-5', { options: abcd, recommendation: { option: 'a', why: 'w', by: 'coordinator',
+    confidence: { ...evaluated, choice: null, anyFits: null, jevChoice: null, options: null } } }),
+]);
+r = run(['validate', '--log', log9]);
+ok(r.code === 1 && /FINDINGS: 3/.test(r.out) && /line 2: option d combines e/.test(r.out) && /line 4: confidence part 3 is no part/.test(r.out)
+  && /line 5: confidence options is null on a question with options/.test(r.out) && !/line [13]:/.test(r.out),
+  'validate: a combined option and a question of several parts pass; each malformed one is named on its line');
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exitCode = fail ? 1 : 0;

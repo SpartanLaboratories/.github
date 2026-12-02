@@ -192,11 +192,19 @@ A line:
 {"id":"q-12","ts":"<logged, UTC>","by":"<coordinator or the member with the question>",
  "lane":"<the lane it belongs to, or null>","ledgerId":"<the id the ledger records it under, or null>",
  "about":{"kind":"request","ref":"<request id>"},
- "text":"<the question as put>","options":[{"key":"a","text":"…"}],
+ "text":"<the question as put>","options":[{"key":"a","text":"…"},{"key":"b","text":"…"}],
  "recommendation":{"option":"a","why":"…",
    "by":"<the member or agent that made it, as the job names it, or null>",
-   "confidence":{"level":"high","value":0.85,"changes":"<the one thing that would change it>",
-     "by":"<who gave it, only when not the recommendation's by>"}},
+   "confidence":{"by":"<the model that answered>","evaluation":"<its confidence-evaluated line's id>",
+     "choice":{"value":0.84,"letter":"B","forward":0.86,"reversed":0.82},
+     "noul":{"value":0.77,"letter":"C"},"score":{"value":0.91,"letter":"A"},
+     "anyFits":{"value":0.95,"letter":"A"},"jevChoice":"a",
+     "options":[{"option":"a","choice":{"value":0.84,"letter":"B"},"noul":{"value":0.77,"letter":"C"},
+                 "score":{"value":0.91,"letter":"A"}},
+                {"option":"b","choice":{"value":0.16,"letter":"F"},"noul":{"value":0.81,"letter":"B"},
+                 "score":{"value":0.45,"letter":"F"}}],
+     "changes":[{"text":"<the one thing that would change it>","by":["<the recommender's spoken name>"]},
+       {"text":"<the fact Jev picked>","by":["Jev"]}]}},
  "blocks":[{"kind":"request","ref":"<id>","requester":"<the session waiting on it, or null>"}],
  "blockedBy":["q-9"],"urgency":"blocking","pin":null,
  "premises":[{"fact":"…","source":"<file:line, ledger id or command>",
@@ -211,18 +219,48 @@ A line:
 - `about.kind` is `request`, `hook`, `file`, `issue`, `lane`, `tracker` (an
   entry of `predicted-issues.md`), `permission` (**A permission prompt**) or
   `other`; `ref` names it.
+- `options` holds the options as put, each its `key` and `text`. A combined
+  option, one that joins two or more of the others
+  (R-10134 (Questions) [10134-T13], **A combined option**), also has `combines`: the
+  keys it joins, each another option of the question that joins none, its
+  `text` as put (`a and c`). In a question of several parts, each option
+  has `part`, the part it answers (`1` for `1a`), and a combined option
+  joins options of its own part.
 - `recommendation.by` is the member or agent that made the recommendation,
   as the job names it, or `null` when the job names none; you do not work it
   out. A question with no recommendation has `recommendation` `null`. A line
   logged without `recommendation.by` is left as it is.
-- `recommendation.confidence` is the confidence the recommendation was given
-  (R-10134 (Questions) [10134-T11], **A recommendation's confidence**):
-  `level` `high`, `medium` or `low`; `value` a number from 0 to 1, to two
-  decimals, in that level's band; `changes` the one thing that would change
-  it; and `by` who gave it, only when that is not `recommendation.by` (the
-  Coordinator's own read of a member's recommendation, marked as its own). A
-  recommendation given with none has no `confidence` key.
-  `questions.js validate` checks the key where it is.
+- `recommendation.confidence` is the confidence the recommendation was put
+  with, as Jev evaluated it (R-10134 (Questions) [10134-T11],
+  **A recommendation's confidence**): `by` the model that answered, as the
+  evaluation names it (such as `jev-1.14.0`); `evaluation` the `id` of the
+  ledger's `confidence-evaluated` line for it; `choice`, `noul`, `score` and
+  `anyFits` each Jev's reading, or `null` when it was not asked: `value` a
+  number from 0 to 1, to two decimals, and `letter` its letter (A 0.90 and
+  up, B 0.80 to 0.89, C 0.70 to 0.79, D 0.60 to 0.69, F below 0.60), with
+  `forward` and `reversed` on `choice`, the recommended option's
+  probability in each order; `options` each option's own readings, in the
+  question's order, `option` its key and `choice`, `noul` and `score` each a
+  `value` and its `letter`, or `null` when not asked, the recommended
+  option's the same as the readings above; `jevChoice` the key of the
+  option Jev's Choice picks, the one with the highest Choice over both
+  orders, or `null` when no Choice was asked; and `changes` one or two
+  lines, each a `text` and `by` the names it is tagged with: the
+  recommender's spoken name, `Jev`, or both when the two name the same
+  fact. A combined option has its readings in `options` as any other, and
+  can be `jevChoice`. A recommendation on a question with no options was
+  evaluated as a proposal of its own: its readings are the ones above,
+  `options` and `jevChoice` are `null`. In a question of several parts,
+  `confidence` is `{"parts": [...]}`, one entry per part in the order put,
+  each `part`, `option` that part's recommended key, and that part's
+  readings as above, or `noConfidence` in place of them, the reason that
+  part has none. A recommendation put with no number has no `confidence`
+  key and has `noConfidence`, the reason the team gave. A
+  `confidence` with a `level` (`high`, `medium` or `low`) is a judged one,
+  on an answered question: `value` in that level's band (high 0.80 to 1.00,
+  medium 0.50 to 0.79, low below 0.50), `changes` a text, and `by` who gave
+  it when that is not `recommendation.by`; it is left as it is.
+  `questions.js validate` checks both keys where they are.
 - `blocks` lists what waits on the answer: a request, a lane or a step, with
   `requester` the session waiting on a request held `needs-user`, `null` for
   the team's own work. `urgency` is `blocking` when something waits, else
@@ -468,7 +506,9 @@ order of its queue, then 2, 3 and 4, then those with none; within a
 priority the oldest first, and the hooks of one cluster (the same piece of
 work, or one inside another) together, at the place of the first of them.
 Each with the hook, its priority, its tags, what has changed since it was
-logged, the options with a recommendation and its confidence
+logged, the options with a recommendation, the context it turns on, the
+facts it rests on and the one thing that would change it, for the team to
+evaluate as it puts it
 (R-10134 (Questions) [10134-T10], **A recommendation's confidence**). A hook
 with no tag is tagged first (**Executors**), and one with no priority is
 given one (R-10150 (log-hook) [10150-T5], step 2). A hook with an entry
@@ -496,17 +536,20 @@ place, and the queue, head first.
 Append each question the prompt carries, as
 R-10147 (The questions) [10147-T4] lays it out: `id` `q-<n>`, `ts` now (UTC),
 `by`, `lane`, `ledgerId`, the `text` and `options` exactly as the team put
-them, the recommendation with who made it as the prompt names it
-(`recommendation.by`), what it blocks and what it is about, `asked` with the
+them, with each combined option's `combines` and, in a question of several
+parts, each option's `part`, as the prompt names them, the recommendation
+with who made it as the prompt names it (`recommendation.by`), what it
+blocks and what it is about, `asked` with the
 time it was put, and its premises: each fact the question or its
 recommendation rests on, with where it was read, a check that reads it again,
 and what the check reads now. The recommendation's confidence
 (`recommendation.confidence`) is written when the question as put gives one,
-from the words given: you never work one out, and the key is left out when
-none was given. A question that only restates an open one is not
-logged twice: report the open one's id. A permission prompt is logged closed,
-as R-10147 (The questions) [10147-T5] says. Reply with the ids and the queue,
-head first.
+from the evaluation the prompt carries: you never work one out or run the
+evaluation, and the key is left out when none was given; the reason the
+team gave for none goes in `noConfidence`. A question that only restates an
+open one is not logged twice: report the open one's id. A permission prompt
+is logged closed, as R-10147 (The questions) [10147-T5] says. Reply with the
+ids and the queue, head first.
 
 ### close-question
 {"name":"close-question","code":"G-A-AT-ARC-M-6","id":10155}
@@ -801,5 +844,6 @@ Read and follow R-145 (Background commands) in `~/.claude/shared/background-comm
   (R-1280 (How you are invoked) [1280-T6]), with the facts its mode needs and
   the lane it goes to.
 - **Refused**: any call the permission system refused, with its reason.
-- **Open**: anything for the user, as options with a recommendation and its
-  confidence.
+- **Open**: anything for the user, as options with a recommendation, the
+  context it turns on, the facts it rests on and the one thing that would
+  change it.
