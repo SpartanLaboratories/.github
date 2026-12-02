@@ -5,7 +5,9 @@ rem directory (the repository's main checkout), running /resolve-issue on one
 rem sub-issue with the chain's flags. It prints the member's id on its
 rem "backgrounded" line; the chain session stops the member with
 rem claude stop <id> once it has ended.
-rem The chain session calls it (resolve-issue skill, "Chain members"):
+rem The chain session calls it where the desktop app's session tool is not
+rem available to start the member as a linked app session (resolve-issue
+rem skill, "Chain members"):
 rem   launch-member.cmd <session-name> <sub-issue> <tracking-issue> "<flags>"
 rem The flags are the chain's prompt flags as one argument, empty when none is
 rem in force. --remote-control comes before -n: it takes an optional name of

@@ -205,10 +205,10 @@ sub-issues yet is not planned: work it as an ordinary issue, at its grade.
   skill and resend.
 - **Halts.** When one run waits on the user, only what depends on it waits.
   `consecutive` waits at that sub-issue, whose member asks the user in its
-  own session, over Remote Control; `concurrent` keeps running every
-  sub-issue that does not depend on it and starts nothing it blocks until it
-  lands, and asks the user's questions one at a time, each saying which
-  sub-issue it is for.
+  own session, in the app or over Remote Control; `concurrent` keeps running
+  every sub-issue that does not depend on it and starts nothing it blocks
+  until it lands, and asks the user's questions one at a time, each saying
+  which sub-issue it is for.
 - **Per sub-issue,** steps 1–8 apply unchanged, including the grade re-check:
   a label the check disagrees with is still the user's call, unless
   `--accept-grade` answers it. Invoking a mode
@@ -227,9 +227,8 @@ sub-issues yet is not planned: work it as an ordinary issue, at its grade.
 
 Under `consecutive`, the session the user invoked holds the chain and runs no
 sub-issue itself, so its context keeps the order and the members' reports,
-never a run's work. Each sub-issue runs in a **member**: a background session
-of its own, started for it in the main checkout, that runs steps 1–8 on it
-alone.
+never a run's work. Each sub-issue runs in a **member**: a session of its
+own, started for it in the main checkout, that runs steps 1–8 on it alone.
 
 - **The chain folder** is `docs/plans/.live/chain/<n>/` in the main checkout,
   `<n>` the tracking issue. Before it writes there, the chain session checks
@@ -239,9 +238,18 @@ alone.
   there: the mode, the prompt flags in force, and one line per member as it
   starts one (the sub-issue, the member's session name and its id).
 - **Starting a member.** For the next open, unblocked sub-issue in landing
-  order, once `git status` is clean, run the member launcher from the main
-  checkout with the member's session name `<owner>-<repo>-<sub-issue>` (its
-  handoff key, R-1128 (Session handoffs) [1128-T4]), the sub-issue,
+  order, once `git status` is clean, start the member as a linked session of
+  the desktop app, nested under the chain session in its sidebar, with the
+  app's session tool `mcp__ccd_session__start_session`: `initiation`
+  `user_asked`, `context` `fresh`, `use_worktree` false (the main checkout),
+  the member's session name `<owner>-<repo>-<sub-issue>` (its handoff key,
+  R-1128 (Session handoffs) [1128-T4]) as its `title`, the
+  `prompt` `/resolve-issue <sub-issue> --chain <n> <flags>` with the chain's
+  flags, and a `background` naming the chain on `<n>` it is a member of. The
+  member's id is the `local_…` session id the tool returns.
+- **Where the app's session tool is not available** (a chain run from a
+  terminal or over Remote Control), run the member launcher instead from the
+  main checkout with the member's session name, the sub-issue,
   the tracking issue and the chain's flags as one argument, empty when none is
   in force. Git Bash: `cmd //c "$USERPROFILE/.claude/skills/resolve-issue/launch-member.cmd"
   <name> <sub-issue> <n> "<flags>"`. It starts the member with `claude --bg`,
@@ -250,7 +258,7 @@ alone.
   The member's id is that line's `<id>`; without the line, it is the
   `jobId` in the member's record in `~/.claude/sessions/` (the one whose
   `name` is the member's), or the `id` of its entry in `claude agents --json`.
-  If the launch is refused, stop the chain and show the user the command.
+  If that launch is refused, stop the chain and show the user the command.
 - **A member** is a run invoked with `--chain <n>`. Before anything else it
   checks that its issue is an open sub-issue of `<n>` and that the chain folder
   holds `chain.md`; if either fails, it stops and asks the user. Otherwise it
@@ -265,26 +273,37 @@ alone.
   (grade 4, its sub-issues filed) or `ended: stopped` (handed back to the user,
   or abandoned), with a reason in a few words. That line is the last thing it
   does, after its handoff when it stops with work unfinished
-  (R-1128 (Session handoffs) [1128-T5]): the chain session stops it once it
-  reads the line.
+  (R-1128 (Session handoffs) [1128-T5]): the chain session ends it once it
+  reads the line ("When a member ends").
 - **Waiting.** The chain session waits for that line with the `Monitor` tool
   (loaded as the `admin-team` skill loads it): `until grep -q '^ended:'
   "docs/plans/.live/chain/<n>/<sub-issue>.md" 2>/dev/null; do sleep 15; done;
   echo ended`, with a deadline of 30 minutes, the most `Monitor` allows; never
-  a Bash `sleep`, which the Bash tool stops at 10 minutes. When the deadline
-  passes with no `ended:` line, run `claude agents --json`: an entry with the
-  member's `name`, `kind` `background` and a `pid` means it is still running
-  or waiting on the user, so arm the same wait again. No such entry means its
-  process is gone: it stopped before ending, so tell the user and halt the
-  chain, which goes on at the user's word once the sub-issue is taken up (a
-  new run on it finds the run in progress: step 1, **Handoff**).
-- **When a member ends,** run `claude stop <id>` with its id ("Starting a
-  member"), since a member has no tool that ends its own session. Its
-  conversation is kept, and `claude attach <id>` reopens it; never remove it
-  with `claude rm`. If the stop is refused, tell the user and go on: the
-  chain summary names the member ("Report"). Then relay its report. After
-  `landed` or `planned`, read the order again (a grade-4 member's filed
-  sub-issues take its place, "Nested plans") and start the next member, or,
+  a Bash `sleep`, which the Bash tool stops at 10 minutes. For a member the
+  app started, the app's note that the member ended a turn wakes the chain
+  session too, and either one wakes it to read the member's file: a turn end
+  with no `ended:` line is a member waiting on the user, not done, and the
+  `Monitor` wait stays armed, since the app sends no note after a turn the
+  user drove in the member or a turn that failed. When the deadline passes
+  with no `ended:` line, check that the member is alive: for a member the app
+  started, its row, under its id, in `mcp__ccd_session_mgmt__list_sessions`
+  with `{"linked": true}`, with `live` true; for one the launcher started, an
+  entry in `claude agents --json` with the member's `name`, `kind`
+  `background` and a `pid`. Either means it is still running or waiting on
+  the user, so arm the same wait again. Neither means its process is gone: it
+  stopped before ending, so tell the user and halt the chain, which goes on
+  at the user's word once the sub-issue is taken up (a new run on it finds
+  the run in progress: step 1, **Handoff**).
+- **When a member ends,** end its session, since a member has no tool that
+  ends its own. For a member the app started, ask the user to archive it, and
+  on their yes archive it with `mcp__ccd_session_mgmt__archive_session` and
+  its id ("Starting a member"). For one the launcher started, run `claude
+  stop <id>` with its id: its conversation is kept, and `claude attach <id>`
+  reopens it; never remove it with `claude rm`. If the stop is refused, tell
+  the user and go on: the chain summary names the member ("Report"). Then
+  relay its report. After `landed` or `planned`, read the order again (a
+  grade-4 member's filed sub-issues take its place, "Nested plans") and
+  start the next member, or,
   with no open sub-issue left, end the chain with its summary: the last
   landing has closed the tracking issue ("The end of a chain"). After
   `stopped`, the chain ends with its summary, since each sub-issue lands
