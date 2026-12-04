@@ -844,10 +844,11 @@ with the shape's name so the caller can route on it. Every shape names the
 grade you planned at.
 
 Every question, Consideration and proposed amendment a shape carries has your
-recommendation, the context it turns on (the files, rules and records, most
-important first), the facts it rests on (each with a short name and where
-you read it), the one thing that would change it (naming the fact it turns
-on when it is one of them), and a **Must ask** mark, with its kind, when it
+recommendation, the context it turns on (what it holds:
+R-10134 (Questions) [10134-T21], **A recommendation's confidence**), the facts it rests
+on (each with a short name and where you read it), the one thing that would
+change it (naming the fact it turns on when it is one of them), and a
+**Must ask** mark, with its kind, when it
 is of a kind the **Must ask** list names (R-1256 (Prompt flags) [1256-T23]);
 keep an interviewer's mark, context, facts and that one thing through your
 audit. The mark is in this briefing only, never in a document.

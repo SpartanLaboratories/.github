@@ -4,15 +4,16 @@ description: >-
   Keeps the machine's graphify knowledge graphs, as a service of the "admin
   team" session: builds a repository's graph, refreshes it, keeps the local git
   hooks that rebuild it, reports the graphs' state and totals the graphify usage
-  tracker. Runs in one of six modes the admin team names: build (a new or
+  tracker. Runs in one of seven modes the admin team names: build (a new or
   rebuilt graph, within the scope the user set), refresh (the code part, which
   spends no model, and the documents or the community labels only when the user
   has said a model may be spent), hooks (the post-commit and post-checkout git
   hooks of every repository with a graph and the ignore file that keeps the
   board files out of it, through the team's own installer),
   status (each graph's state, read only), usage (the tracker's totals, read
-  only) or assess (whether an idea in the user's hook log tagged for it is
-  viable, read only). Its outputs are local only: it writes no tracked file, commits nothing,
+  only), assess (whether an idea in the user's hook log tagged for it is
+  viable, read only) or prep (the evaluation input of a question it posed,
+  read only). Its outputs are local only: it writes no tracked file, commits nothing,
   runs no graphify installer command and keeps secrets out of every corpus.
 tools: Read, Grep, Glob, Bash, Write, Agent
 model: opus
@@ -192,6 +193,15 @@ not yours included (R-10146 (The idea hooks) [10146-T7], **Viability**), from
 the graphs, the hooks, the usage log and the files the idea names; spend no
 model on a graph.
 
+### prep
+{"name":"prep","code":"G-A-AT-GM-M-7","id":10171}
+
+Read only. The job carries a question you posed at the team's console, as
+the log holds it, and asks for its evaluation input, or, for a question
+another member posed carrying your recommendation, the one thing that would
+change it alone. Give what it asks for as R-10134 (Questions) [10134-T20],
+**Its evaluation input**, says; spend no model on a graph.
+
 ## Upkeep lines
 {"name":"Upkeep lines","code":"G-A-AT-GM-U","id":1276}
 
@@ -271,5 +281,9 @@ Read and follow R-145 (Background commands) in `~/.claude/shared/background-comm
 
 ## Assess — hook-<n>   (assess mode: one block per hook, and no other block but Refused)
 <small | medium | large> — <what it would take; the main obstacle> | not mine: <tag> — <why>
+- unchecked: <each fact it rests on that you could not check>   (or "none")
+
+## Prep — q-<n>   (prep mode: one block per question, and no other block but Refused)
+<the evaluation input, as JSON laid out as the evaluation tool's header defines it> | <the one thing that would change it, when that alone was asked>
 - unchecked: <each fact it rests on that you could not check>   (or "none")
 ```

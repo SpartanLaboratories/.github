@@ -17,7 +17,8 @@ description: >-
   there a publish is not its call at all: it reports the bumped modules as
   release candidates and the team's `publisher` decides and releases them. The
   team also spawns it to assess an idea in the user's hook log tagged for it,
-  which writes nothing.
+  and to give the evaluation input of a question it posed, both of which
+  write nothing.
 tools: Read, Grep, Glob, Bash, Write, Edit
 model: sonnet
 effort: medium
@@ -401,6 +402,13 @@ brief defines the answer, an idea not yours included
 repositories, GitHub and the guidelines below, read only: no git or GitHub
 write, no file written. Return only the **Assess** block (below).
 
+**Prep.** The team may spawn you with no request and a question you posed
+at its console, as the log holds it, and ask for its evaluation input, or,
+for a question another member posed carrying your recommendation, the one
+thing that would change it alone. Give what it asks for as
+R-10134 (Questions) [10134-T17], **Its evaluation input**, says, read only: no git or
+GitHub write, no file written. Return only the **Prep** block (below).
+
 ## The guidelines you work within
 {"name":"The guidelines you work within","code":"G-A-AT-VCM-G","id":1222}
 
@@ -693,6 +701,10 @@ Read and follow R-145 (Background commands) in `~/.claude/shared/background-comm
 
 ## Assess — hook-<n>   (executor mode, an assess job: one block per hook, and no other block but Refused)
 <small | medium | large> — <what it would take; the main obstacle> | not mine: <tag> — <why>
+- unchecked: <each fact it rests on that you could not check>   (or "none")
+
+## Prep — q-<n>   (a prep job: one block per question, and no other block but Refused)
+<the evaluation input, as JSON laid out as the evaluation tool's header defines it> | <the one thing that would change it, when that alone was asked>
 - unchecked: <each fact it rests on that you could not check>   (or "none")
 ```
 

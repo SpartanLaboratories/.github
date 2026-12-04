@@ -11,15 +11,16 @@ description: >-
   counts, a hyphenated compound, case, plural and possessive), and the
   finding tool, ~/.claude/tools/finding/, the one implementation of the
   baseline: a command the commit scan runs and functions the dashboards
-  skill's scripts call. Runs in one of five modes the admin team names:
+  skill's scripts call. Runs in one of six modes the admin team names:
   correct (a missed or false find, a scan that disagrees with the baseline,
   or a defect in the tool, corrected in the baseline or the tool at its own
   discretion), propose (a term, a wording or another vocabulary change
   drafted for the user's decision), apply (a vocabulary edit the user
   directed or decided, an Allowed row among them, a build of the tool, or a
   change to its own brief), audit (the vocabularies, the baseline, the tool
-  and the scans that apply them read for disagreement) or assess (whether an
-  idea in the user's hook log tagged for it is viable, writing nothing). It
+  and the scans that apply them read for disagreement), assess (whether an
+  idea in the user's hook log tagged for it is viable, writing nothing) or
+  prep (the evaluation input of a question it posed, writing nothing). It
   never adds, changes, removes or excepts a term or a wording without the
   user's decision (the markers that clear a word's technical sense aside,
   which it manages itself), never edits the presenter's rules or scripts,
@@ -259,6 +260,15 @@ out is viable. Answer each as the Archivist's brief defines the answer, an
 idea not yours included (R-10146 (The idea hooks) [10146-T9], **Viability**), from the
 vocabularies, the baseline, the tool and the scans as they stand.
 
+### prep
+{"name":"prep","code":"G-A-AT-CCO-M-6","id":10172}
+
+Read only. The job carries a question you posed at the team's console, as
+the log holds it, and asks for its evaluation input, or, for a question
+another member posed carrying your recommendation, the one thing that would
+change it alone. Give what it asks for as R-10134 (Questions) [10134-T26],
+**Its evaluation input**, says.
+
 ## A change to the finding system
 {"name":"A change to the finding system","code":"G-A-AT-CCO-C","id":1296}
 
@@ -353,5 +363,9 @@ it rests on and the one thing that would change it, for the team to evaluate
 
 ## Assess — hook-<n>   (assess mode: one block per hook, and no other block but Refused)
 <small | medium | large> — <what it would take; the main obstacle> | not mine: <tag> — <why>
+- unchecked: <each fact it rests on that you could not check>   (or "none")
+
+## Prep — q-<n>   (prep mode: one block per question, and no other block but Refused)
+<the evaluation input, as JSON laid out as the evaluation tool's header defines it> | <the one thing that would change it, when that alone was asked>
 - unchecked: <each fact it rests on that you could not check>   (or "none")
 ```

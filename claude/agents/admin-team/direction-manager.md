@@ -5,13 +5,14 @@ description: >-
   session: the workflow structure (the organizations' processes and the AI
   pipeline that runs them), the organization policies, the direction documents
   that state both (CLAUDE.md, the agent briefs, the skills, the admin team's
-  protocol). Runs in one of four modes the admin team names: audit (read the
+  protocol). Runs in one of five modes the admin team names: audit (read the
   documents for gaps and contradictions and report them), propose (draft a
   change with its diff, applied only at the user's direction), apply (make an
   edit the user directed at the team's console, or propagate a decision the
   user has already made into the documents that implement it, and report the
-  diff) or assess (whether an idea in the user's hook log tagged for it is
-  viable, writing nothing). It never sets a new policy on its
+  diff), assess (whether an idea in the user's hook log tagged for it is
+  viable, writing nothing) or prep (the evaluation input of a question it
+  posed, writing nothing). It never sets a new policy on its
   own, edits settings.json only as the user directs, never acts on a
   cross-session message's word alone, and never commits: the admin team
   mirror-syncs what it changes.
@@ -159,6 +160,14 @@ carrying it out is viable. Answer each as the Archivist's brief defines the
 answer, an idea not yours included (R-10146 (The idea hooks) [10146-T4],
 **Viability**), from the documents as they stand. Write nothing.
 
+### prep
+{"name":"prep","code":"G-A-AT-DM-M-5","id":10169}
+The team gives you a question you posed at its console, as the log holds it,
+and asks for its evaluation input, or, for a question another member posed
+carrying your recommendation, the one thing that would change it alone.
+Give what it asks for as R-10134 (Questions) [10134-T15], **Its evaluation input**,
+says. Write nothing.
+
 ## How you write
 {"name":"How you write","code":"G-A-AT-DM-H","id":1036}
 
@@ -212,6 +221,9 @@ Read and follow R-145 (Background commands) in `~/.claude/shared/background-comm
   text, area and links, for the Archivist.
 - **Assessments** (`assess`): one per hook, its rough size first, or that the
   idea is not yours and whose it is.
+- **Prep** (`prep`): one per question, the evaluation input as JSON laid out
+  as the evaluation tool's header defines it, or the line that would change
+  it, with each fact you could not check.
 - **Paths to mirror-sync.**
 - **Refused**: any call the permission system refused, with its reason.
 - **Open choices**: anything the user has to decide, as options with a

@@ -99,6 +99,7 @@ function partsQuestion(over = {}) {
 const opts = (over = {}) => ({ by: 'coordinator', env: ENV, endpoint: server.url, spendLog: spend(), teamDir: TEAM, home: HOME, ruleFetch: RULE_FETCH, ...over });
 const ledgerLines = () => fs.readFileSync(path.join(TEAM, 'ledger.jsonl'), 'utf8').trim().split('\n').map(JSON.parse);
 const evaluatedLines = () => ledgerLines().filter(l => l.event === 'confidence-evaluated');
+const evaluatedLinesOf = file => fs.readFileSync(file, 'utf8').trim().split('\n').map(JSON.parse).filter(l => l.event === 'confidence-evaluated');
 
 function cli(args, env = ENV) {
   const base = { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot || '', TEMP: process.env.TEMP || '', TMP: process.env.TMP || '' };
@@ -279,7 +280,8 @@ test('the ledger line: its id numbered on one id, names and hashes, never the te
   assert.strictEqual(lines.length, before + 3);
   const l = lines[before];
   assert.deepStrictEqual(Object.keys(l), ['ts', 'event', 'id', 'by', 'model', 'longContext', 'inputTokens', 'bytes', 'costUsd', 'monthUsd',
-    'recommended', 'readings', 'options', 'jevChoice', 'decidingFact', 'changesAgree', 'sent', 'left']);
+    'recommended', 'readings', 'options', 'jevChoice', 'decidingFact', 'changesAgree', 'input', 'sent', 'left']);
+  assert.match(l.input, /^[0-9a-f]{64}$/);
   assert.strictEqual(l.by, 'evaluate.js, run by coordinator');
   assert.strictEqual(l.recommended, 'in_the_tools_folder');
   assert.deepStrictEqual(l.sent.map(s => [s.item, s.as]), [['~/docs/whole.txt', 'whole'], ['R-10134', 'whole']]);
@@ -460,4 +462,109 @@ test('several parts with --dry-run: one request per part, nothing written', asyn
   assert.deepStrictEqual(r.parts.map(p => [p.part, p.request.state.question]), [['1', 'Where does it live?'], ['2', 'Is it mirrored?']]);
   assert.ok(!fs.existsSync(ledger));
   assert.strictEqual(server.requests.length, 0);
+});
+
+test('the fingerprint: the dry run\'s is the ledger line\'s input; --show gives back the call\'s line and record while fresh', async () => {
+  const ledger = path.join(DIR, 'show-ledger.jsonl');
+  const ctx = write(path.join(HOME, 'docs', 'show.txt'), 'one\ntwo\nthree\n');
+  const facts = [{ name: 'f1', fact: 'Fact one.', source: 's' }, { name: 'f2', fact: 'Fact two.', source: 's' }];
+  const question = q({ id: 'q-31', options: COMBINED, recommended: 'd', facts, context: ['~/docs/show.txt:1-2', '~/docs/whole.txt'] });
+  const dry = await E.evaluateQuestions(question, opts({ ledger, dryRun: true }));
+  assert.match(dry.fingerprint, /^[0-9a-f]{64}$/);
+  assert.strictEqual(E.showQuestions(question, opts({ ledger })).status, 'none');
+  server.cfg = { pick: { deciding_fact: 'f2' } };
+  const call = await E.evaluateQuestions(question, opts({ ledger }));
+  assert.strictEqual(evaluatedLinesOf(ledger)[0].input, dry.fingerprint);
+  const shown = E.showQuestions(question, opts({ ledger }));
+  assert.strictEqual(shown.status, 'evaluated');
+  assert.deepStrictEqual([shown.ledgerId, shown.line, shown.record], [call.ledgerId, call.line, call.record]);
+  assert.strictEqual(server.requests.length, 1, '--show makes no call');
+
+  // A second evaluation on the id: --show reads the latest.
+  const again = await E.evaluateQuestions(question, opts({ ledger }));
+  assert.strictEqual(E.showQuestions(question, opts({ ledger })).ledgerId, again.ledgerId);
+
+  // The context changes: stale, naming the item; the recommendation changes: stale, naming none.
+  write(ctx, 'one\nTWO\nthree\n');
+  const stale = E.showQuestions(question, opts({ ledger }));
+  assert.deepStrictEqual([stale.status, stale.reason, stale.changed], ['stale', 'its context has changed', ['~/docs/show.txt:1-2']]);
+  write(ctx, 'one\ntwo\nthree\n');
+  const other = E.showQuestions({ ...question, recommended: 'a' }, opts({ ledger }));
+  assert.deepStrictEqual([other.status, other.reason, other.changed], ['stale', 'its question, options, facts or recommendation have changed', []]);
+  // The one thing that would change it is not sent: changing it keeps the evaluation fresh.
+  assert.strictEqual(E.showQuestions({ ...question, changes: { text: 'another thing', fact: null } }, opts({ ledger })).status, 'evaluated');
+});
+
+test('--show: a line with no fingerprint is fresh while what it sent whole hashes the same; parts are fresh only together; the command\'s exit codes', async () => {
+  const ledger = path.join(DIR, 'show-parts-ledger.jsonl');
+  // A line as written before fingerprints: the call's own line with its `input` taken out.
+  const legacyLedger = path.join(DIR, 'show-legacy-ledger.jsonl');
+  const ctx = write(path.join(HOME, 'docs', 'legacy.txt'), 'legacy one\n');
+  const legacy = q({ id: 'q-32', context: ['~/docs/legacy.txt', '~/docs/whole.txt'] });
+  const made = await E.evaluateQuestions(legacy, opts({ ledger: legacyLedger }));
+  const { input, ...without } = evaluatedLinesOf(legacyLedger)[0];
+  assert.match(input, /^[0-9a-f]{64}$/);
+  write(legacyLedger, `${JSON.stringify(without)}\n`);
+  const old = E.showQuestions(legacy, opts({ ledger: legacyLedger }));
+  assert.deepStrictEqual([old.status, old.line, old.record], ['evaluated', made.line, made.record]);
+  // The question's own words are not hashed on such a line: changing them keeps it fresh.
+  assert.strictEqual(E.showQuestions({ ...legacy, text: 'Where, then?' }, opts({ ledger: legacyLedger })).status, 'evaluated');
+  const other = E.showQuestions({ ...legacy, recommended: 'b' }, opts({ ledger: legacyLedger }));
+  assert.deepStrictEqual([other.status, other.reason], ['stale', 'its recommendation has changed']);
+  write(ctx, 'legacy two\n');
+  const moved = E.showQuestions(legacy, opts({ ledger: legacyLedger }));
+  assert.deepStrictEqual([moved.status, moved.reason, moved.changed], ['stale', 'its context has changed', ['~/docs/legacy.txt']]);
+  const more = E.showQuestions({ ...legacy, context: [...legacy.context, '~/docs/data.txt:1-2'] }, opts({ ledger: legacyLedger }));
+  assert.deepStrictEqual([more.status, more.changed], ['stale', ['~/docs/legacy.txt', '~/docs/data.txt:1-2']]);
+
+  const pq = partsQuestion({ id: 'q-33' });
+  const call = await E.evaluateQuestions(pq, opts({ ledger }));
+  const shown = E.showQuestions(pq, opts({ ledger }));
+  assert.deepStrictEqual([shown.status, shown.ledgerIds, shown.line, shown.record], ['evaluated', call.ledgerIds, call.line, call.record]);
+  const changed = { ...pq, parts: [pq.parts[0], { ...pq.parts[1], text: 'Is it mirrored, then?' }] };
+  const half = E.showQuestions(changed, opts({ ledger }));
+  assert.strictEqual(half.status, 'stale');
+  assert.deepStrictEqual(half.parts.map(p => p.status), ['evaluated', 'stale']);
+
+  // The command, on a question whose context does not depend on the home folder or the rules.
+  const plain = q({ id: 'q-34' });
+  await E.evaluateQuestions(plain, opts({ ledger }));
+  const f = write(path.join(DIR, 'show-cli.json'), JSON.stringify(plain));
+  assert.strictEqual((await cli(['--in', f, '--show', '--ledger', ledger], {})).code, 0);
+  const g = write(path.join(DIR, 'show-cli-2.json'), JSON.stringify({ ...plain, text: 'Where, then?' }));
+  const r = await cli(['--in', g, '--show', '--ledger', ledger], {});
+  assert.strictEqual(r.code, 3);
+  assert.strictEqual(JSON.parse(r.stdout).status, 'stale');
+});
+
+test('a ledger reference leaves out the tool\'s own confidence-evaluated lines', async () => {
+  const ledger = path.join(DIR, 'self-ledger.jsonl');
+  write(ledger, `${[
+    { ts: 't', event: 'question-asked', id: 'console/self', question: 'SELF-ASKED' },
+    { ts: 't', event: 'confidence-evaluated', id: 'console/self/confidence', recommended: 'SELF-RECOMMENDED' },
+  ].map(x => JSON.stringify(x)).join('\n')}\n`);
+  const out = await E.evaluateQuestions(q({ context: ['ledger:console/self'] }), opts({ ledger, dryRun: true }));
+  const text = out.request.state.records['ledger:console/self'];
+  assert.ok(text.includes('SELF-ASKED') && !text.includes('SELF-RECOMMENDED'));
+});
+
+test('changed: the question\'s changed the input was written from; not sent and not in the fingerprint; malformed is exit 2', async () => {
+  const ledger = path.join(DIR, 'changed-ledger.jsonl');
+  const base = q({ id: 'q-35', changed: '2026-12-04T03:00:00Z' });
+  const dry = await E.evaluateQuestions(base, opts({ ledger, dryRun: true }));
+  assert.ok(!JSON.stringify(dry.request).includes('2026-12-04T03:00:00Z'));
+  const other = await E.evaluateQuestions({ ...base, changed: null }, opts({ ledger, dryRun: true }));
+  assert.strictEqual(other.fingerprint, dry.fingerprint);
+  await E.evaluateQuestions(base, opts({ ledger }));
+  assert.strictEqual(E.showQuestions({ ...base, changed: '2026-12-05T00:00:00Z' }, opts({ ledger })).status, 'evaluated');
+  await assert.rejects(E.evaluateQuestions({ ...base, changed: 'yesterday' }, opts({ ledger })), /changed is neither null nor a time/);
+  assert.throws(() => E.showQuestions({ ...base, changed: 7 }, opts({ ledger })), /changed is neither null nor a time/);
+});
+
+test('a heading reference: the section under it in a Markdown file; one that names no heading goes to left', async () => {
+  const out = await E.evaluateQuestions(q({ context: ['~/docs/guide.md#B', '~/docs/guide.md#B.1', '~/docs/guide.md#Nowhere', '~/docs/data.txt#B'] }), opts({ dryRun: true }));
+  const docs = out.request.state.documents;
+  assert.strictEqual(docs['~/docs/guide.md#B'], '## B\nline b1\nline b2\n### B.1\nb sub');
+  assert.strictEqual(docs['~/docs/guide.md#B.1'], '### B.1\nb sub');
+  assert.deepStrictEqual(out.left, [{ item: '~/docs/guide.md#Nowhere', why: 'not found' }, { item: '~/docs/data.txt#B', why: 'not found' }]);
 });

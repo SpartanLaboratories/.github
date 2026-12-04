@@ -4,14 +4,17 @@
 //
 //   node evaluate.js --in <a file under ~/.claude/admin-team/work/confidence/>
 //        --by <coordinator | the member's agent id> [--dry-run] [--ledger <path>] [--endpoint <url>]
+//   node evaluate.js --in <file> --show [--ledger <path>]
 //
 // --dry-run gathers the context and prints each request the general tool would send, with its
-// estimate; it sends nothing and writes nothing. --ledger, --endpoint and --spend-log are for the
-// tests only.
+// estimate and its fingerprint (below); it sends nothing and writes nothing. --show makes no call
+// either: for each question it prints the line and the record of its latest evaluation while that
+// evaluation is fresh, its fingerprint the one the input gives now, and else status "stale" or "none"
+// with the reason. --ledger, --endpoint and --spend-log are for the tests only.
 //
 // Input: one question as put, or a list of at most five (more is exit 2, nothing sent; a question of
-// several parts counts as one). Each:
-//   id                the question's ledger id, or for a member's own call its job's id
+// several parts counts as one; --show takes any number). Each:
+//   id                the question's log id (q-<n>), or for a member's own call its job's id
 //   text              the question as put
 //   blocks            what waits on the answer (not sent)
 //   options           [{ key, name?, text, combines? }]: only the name and the text are sent, never the
@@ -24,6 +27,10 @@
 //   recommendedText   on a question with no options only: the recommendation, sent as a proposal of its
 //                     own (its text the one thing evaluated, Noul and Score only)
 //   recommender       its spoken name (Coordinator, Direction-manager, Archivist, ...)
+//   changed           the question's `changed` the input was written from: the time a recheck last
+//                     changed it in place, or null (or absent) when none has. Not sent and not in the
+//                     fingerprint: `questions.js readiness` compares it with the question's own `changed`
+//                     to tell an input written before the question last changed
 //   changes           { text: the one thing that would change it, fact: the fact it turns on, or null }
 //   facts             [{ name, fact, source }]
 //   context           what the recommender names, most important first:
@@ -31,7 +38,10 @@
 //                       <path>                    a whole file (it may start ~/)
 //                       <path>:<n>                in Markdown the section holding line n, else lines n-40 to n+40
 //                       <path>:<a>-<b>            those lines
-//                       ledger:<id>               every ledger line whose id or question is <id> or starts <id>/
+//                       <path>#<heading>          in a Markdown file, the section under that heading, to the next
+//                                                 heading of the same or a higher level (the first, when two match)
+//                       ledger:<id>               every ledger line whose id or question is <id> or starts <id>/,
+//                                                 save this tool's own `confidence-evaluated` lines
 //                       q-<n>, hook-<n>           that line of the question log or the hook log
 //                       git:<checkout>@<ref>:<path>  a file as a branch holds it (git show, read-only)
 //                     A credential-named path is not read; an item that cannot be read goes to `left`
@@ -55,19 +65,34 @@
 // { parts: [{ part, option, ...that part's record }] }), appending its `confidence-evaluated` line to the
 // ledger for each call TypeSafe answers. The ledger line's id is `<id>/confidence` (a part's
 // `<id>/confidence/part-<part>`), then `/2`, `/3` for a second and third on one id; it holds names,
-// paths and hashes, never the text sent.
+// paths and hashes, never the text sent. Its `input` is the evaluation's fingerprint: the SHA-256 of
+// everything the general tool is given for the question or part (the question, the options by name,
+// the facts, the context as gathered, whole, and the readings asked), with the recommended option's
+// name. An evaluation is fresh while the input, read again, gives the same fingerprint. A line with no
+// `input`, written before fingerprints, is fresh while its recommended option is the input's and every
+// context item it sent was sent whole and still hashes the same, with none gathered now that it did not
+// send.
+//
+// --show, for each question or part: the latest `confidence-evaluated` line on its id. None: status
+// "none". Its `input` not the fingerprint now: status "stale", with `changed`, the context items whose
+// text differs from what the line records as sent whole (an item sent cut counts as changed), and the
+// reason. Else status "evaluated", with the line said and the record, rebuilt from that ledger line and
+// the input as the call that wrote it built them.
 //
 // Output (stdout): one JSON object per question, { status, id, line, record, ledgerId } (for a question
 // of several parts, ledgerIds and status "evaluated", "partial" or "none"; a list for a list), or with
-// --dry-run { status: "dry-run", id, request, longContext, estimate, sent, left } (for parts, { status,
-// id, parts: [{ part, request, ... }] }).
-// Exit codes: 0 every question and part evaluated (or a dry run); 3 one or more with no number; 2 the
-// input is malformed.
+// --dry-run { status: "dry-run", id, request, longContext, estimate, fingerprint, sent, left } (for
+// parts, { status, id, parts: [{ part, request, ... }] }); with --show the same as a call's, or
+// { status: "stale" | "none", id, reason, ledgerId, changed } (for parts, status "evaluated" only when
+// every part is, else "stale" or "none", with `parts`: [{ part, status, reason, ledgerId, changed }]).
+// Exit codes: 0 every question and part evaluated (or a dry run, or with --show every one fresh); 3 one
+// or more with no number, or not fresh; 2 the input is malformed.
 
 'use strict';
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const crypto = require('crypto');
 const { execFileSync } = require('child_process');
 const general = require(path.join(__dirname, '..', '..', 'tools', 'jev', 'confidence', 'confidence.js'));
 
@@ -150,6 +175,7 @@ function validate(q, i) {
   if (!isText(q.id)) throw new InputError(`${at}: id is not a non-empty text`);
   if (!isText(q.text)) throw new InputError(`${at}: text is not a non-empty text`);
   if (!isText(q.recommender)) throw new InputError(`${at}: recommender is not a non-empty text`);
+  if (given(q.changed) && (!isText(q.changed) || Number.isNaN(Date.parse(q.changed)))) throw new InputError(`${at}: changed is neither null nor a time`);
   if (!given(q.parts)) { validateUnit(q, at, false); return; }
   if (!Array.isArray(q.parts) || !q.parts.length) throw new InputError(`${at}: parts is not a list of one or more`);
   const beside = UNIT_FIELDS.filter(k => given(q[k]));
@@ -191,7 +217,25 @@ function around(lines, n, markdown) {
   return lines.slice(Math.max(0, i - AROUND), i + AROUND + 1).join('\n');
 }
 
+// The section under the heading `name`: from that heading to the next of the same or a higher level.
+function section(lines, name) {
+  const at = lines.findIndex(l => { const m = /^#{1,6}\s+(.+?)\s*$/.exec(l); return m && m[1] === name; });
+  if (at < 0) return null;
+  const level = /^(#{1,6})/.exec(lines[at])[1].length;
+  let end = lines.length;
+  for (let k = at + 1; k < lines.length; k++) { const m = /^(#{1,6})\s/.exec(lines[k]); if (m && m[1].length <= level) { end = k; break; } }
+  return lines.slice(at, end).join('\n');
+}
+
 function readPath(ref, home) {
+  const h = /^(.+\.(?:md|markdown))#(.+)$/i.exec(ref);
+  if (h) {
+    const file = expand(h[1], home);
+    if (general.credentialNamed(file)) return { why: 'named like a credential' };
+    if (!fs.existsSync(file) || !fs.statSync(file).isFile()) return { why: 'not found' };
+    const text = section(fs.readFileSync(file, 'utf8').split(/\r?\n/), h[2].trim());
+    return text === null ? { why: 'not found' } : { text };
+  }
   const m = /^(.+?):(\d+)(?:-(\d+))?$/.exec(ref);
   const file = expand(m && m[1].length > 1 ? m[1] : ref, home);
   const lineRef = m && m[1].length > 1;
@@ -229,7 +273,8 @@ function gatherOne(ref, o) {
   let m;
   if ((m = /^ledger:(.+)$/.exec(ref))) {
     const id = m[1];
-    const hits = readJsonl(o.ledger).filter(({ row }) => row && [row.id, row.question].some(v => typeof v === 'string' && (v === id || v.startsWith(`${id}/`))));
+    const hits = readJsonl(o.ledger).filter(({ row }) => row && row.event !== 'confidence-evaluated'
+      && [row.id, row.question].some(v => typeof v === 'string' && (v === id || v.startsWith(`${id}/`))));
     return hits.length ? { kind: 'record', text: hits.map(h => h.raw).join('\n') } : { kind: 'record', why: 'not found' };
   }
   if ((m = /^(q|hook)-\d+$/.exec(ref))) {
@@ -288,6 +333,13 @@ function inputOf(question, u, opts, context) {
   return input;
 }
 
+/* ---- the fingerprint ---------------------------------------------------------------------------- */
+
+const sha256 = s => crypto.createHash('sha256').update(s, 'utf8').digest('hex');
+
+// An evaluation's fingerprint: what the general tool is given for it, with the recommended option's name.
+function fingerprint(input, recommended) { return sha256(JSON.stringify({ input, recommended })); }
+
 /* ---- the line, the record and the ledger line --------------------------------------------------- */
 
 const two = v => v.toFixed(2);
@@ -327,12 +379,14 @@ function nextLedgerId(ledger, base) {
 async function evaluateUnit(u, q, o, ledgerBase) {
   const g = gather(u, q, o);
   const opts = optionsOf(u);
-  const out = await general.evaluate(inputOf(u === q ? q.text : u.text, u, opts, g.context), {
+  const input = inputOf(u === q ? q.text : u.text, u, opts, g.context);
+  const fp = fingerprint(input, opts.recommended);
+  const out = await general.evaluate(input, {
     caller: CALLER, dryRun: o.dryRun, spendLog: o.spendLog, endpoint: o.endpoint, env: o.env, now: o.now,
   });
   const ref = x => ({ ...x, item: g.refOf[x.item] || x.item });
   if (out.status === 'dry-run') {
-    return { status: 'dry-run', request: out.request, longContext: out.longContext, estimate: out.estimate, sent: out.sent.map(ref), left: [...g.left, ...out.left.map(ref)] };
+    return { status: 'dry-run', request: out.request, longContext: out.longContext, estimate: out.estimate, fingerprint: fp, sent: out.sent.map(ref), left: [...g.left, ...out.left.map(ref)] };
   }
   if (out.status !== 'evaluated') return { status: 'none', line: `Confidence: none, ${out.reason}.`, record: { noConfidence: out.reason } };
   const mine = out.options[opts.recommended];
@@ -347,7 +401,7 @@ async function evaluateUnit(u, q, o, ledgerBase) {
     recommended: opts.recommended, readings,
     options: Object.fromEntries(Object.entries(out.options).map(([k, v]) => [k, { choice: v.choice ? v.choice.value : null, noul: v.noul ? v.noul.value : null, score: v.score ? v.score.value : null }])),
     jevChoice: out.jevChoice, decidingFact: picked, changesAgree: picked ? u.changes.fact === picked : null,
-    sent: out.sent.map(ref), left: [...g.left, ...out.left.map(ref)],
+    input: fp, sent: out.sent.map(ref), left: [...g.left, ...out.left.map(ref)],
   };
   fs.appendFileSync(o.ledger, `${JSON.stringify(line)}\n`);
   const keyOf = name => (opts.keys[name] !== undefined ? opts.keys[name] : null);
@@ -402,6 +456,99 @@ async function evaluateQuestions(input, opts = {}) {
   return Array.isArray(input) ? results : results[0];
 }
 
+/* ---- --show: the latest evaluation, while it is fresh ------------------------------------------- */
+
+const letterOf = v => (v >= 0.9 ? 'A' : v >= 0.8 ? 'B' : v >= 0.7 ? 'C' : v >= 0.6 ? 'D' : 'F');
+const reading = v => (given(v) ? { value: v, letter: letterOf(v) } : null);
+
+// The latest `confidence-evaluated` line on `base` (base itself, then base/2, base/3), or null.
+function latestLine(rows, base) {
+  let best = null; let bestN = 0;
+  for (const { row } of rows) {
+    if (!row || row.event !== 'confidence-evaluated' || typeof row.id !== 'string') continue;
+    const rest = row.id.startsWith(`${base}/`) ? row.id.slice(base.length + 1) : null;
+    const n = row.id === base ? 1 : rest !== null && /^\d+$/.test(rest) ? Number(rest) : 0;
+    if (n && n >= bestN) { best = row; bestN = n; }
+  }
+  return best;
+}
+
+// One question or part, read against its latest ledger line.
+function showUnit(u, q, o, base, rows) {
+  const g = gather(u, q, o);
+  const opts = optionsOf(u);
+  const fp = fingerprint(inputOf(u === q ? q.text : u.text, u, opts, g.context), opts.recommended);
+  const line = latestLine(rows, base);
+  if (!line) return { status: 'none', reason: 'not evaluated', ledgerId: null, changed: [] };
+  const now = new Map(g.context.map(c => [g.refOf[c.name] || c.name, sha256(c.text)]));
+  const sent = line.sent || [];
+  const then = new Map(sent.filter(s => s.as === 'whole').map(s => [s.item, s.sha256]));
+  const items = [...new Set([...now.keys(), ...sent.map(s => s.item)])];
+  const changed = items.filter(k => now.get(k) !== then.get(k));
+  const fresh = line.input ? line.input === fp : !changed.length && line.recommended === opts.recommended;
+  if (!fresh) {
+    const reason = changed.length ? 'its context has changed'
+      : line.input ? 'its question, options, facts or recommendation have changed'
+        : 'its recommendation has changed';
+    return { status: 'stale', reason, ledgerId: line.id, changed };
+  }
+  const keyOf = name => (opts.keys[name] !== undefined ? opts.keys[name] : null);
+  const readings = line.readings;
+  const changes = changesOf(u, q.recommender, line.decidingFact || null);
+  const record = {
+    by: line.model, evaluation: line.id, ...readings,
+    jevChoice: line.jevChoice ? keyOf(line.jevChoice) : null,
+    options: opts.proposal ? null : opts.options.map(({ name }) => {
+      const v = (line.options || {})[name] || {};
+      return { option: keyOf(name), choice: reading(v.choice), noul: reading(v.noul), score: reading(v.score) };
+    }),
+    changes,
+  };
+  return { status: 'evaluated', ledgerId: line.id, line: shownLine(line.model, readings, changes), record };
+}
+
+function showOne(q, o, rows) {
+  if (!given(q.parts)) {
+    const r = showUnit(q, q, o, `${q.id}/confidence`, rows);
+    return { status: r.status, id: q.id, ...r };
+  }
+  const results = q.parts.map(p => ({ p, r: showUnit(p, q, o, `${q.id}/confidence/part-${p.part}`, rows) }));
+  const fresh = results.every(({ r }) => r.status === 'evaluated');
+  if (!fresh) {
+    return {
+      status: results.some(({ r }) => r.status === 'stale') ? 'stale' : 'none',
+      id: q.id,
+      parts: results.map(({ p, r }) => ({ part: p.part, status: r.status, reason: r.reason || null, ledgerId: r.ledgerId, changed: r.changed || [] })),
+    };
+  }
+  return {
+    status: 'evaluated',
+    id: q.id,
+    ledgerIds: results.map(({ r }) => r.ledgerId),
+    line: results.map(({ p, r }) => `Part ${p.part}:\n${r.line}`).join('\n'),
+    record: { parts: results.map(({ p, r }) => ({ part: p.part, option: p.recommended, ...r.record })) },
+  };
+}
+
+// opts: ledger, teamDir, home, ruleFetch. Makes no call and writes nothing.
+function showQuestions(input, opts = {}) {
+  const list = Array.isArray(input) ? input : [input];
+  if (!list.length) throw new InputError('the input holds no question');
+  list.forEach(validate);
+  const teamDir = opts.teamDir || TEAM_DIR;
+  const o = {
+    ...opts,
+    teamDir,
+    home: opts.home || os.homedir(),
+    ledger: opts.ledger || path.join(teamDir, 'ledger.jsonl'),
+    ruleFetch: opts.ruleFetch !== undefined ? opts.ruleFetch
+      : (process.env.SPARTAN_ORG_POLICIES ? path.join(process.env.SPARTAN_ORG_POLICIES, 'scripts', 'rule-fetch.js') : null),
+  };
+  const rows = readJsonl(o.ledger);
+  const results = list.map(q => showOne(q, o, rows));
+  return Array.isArray(input) ? results : results[0];
+}
+
 /* ---- the command -------------------------------------------------------------------------------- */
 
 function arg(argv, name) {
@@ -415,6 +562,11 @@ async function main(argv) {
     if (!inPath) throw new InputError('--in is not given');
     let input;
     try { input = JSON.parse(fs.readFileSync(inPath, 'utf8')); } catch (e) { throw new InputError(`the input cannot be read as JSON: ${e.message}`); }
+    if (argv.includes('--show')) {
+      const shown = showQuestions(input, { ledger: arg(argv, '--ledger') });
+      process.stdout.write(`${JSON.stringify(shown, null, 2)}\n`);
+      return [].concat(shown).some(r => r.status !== 'evaluated') ? 3 : 0;
+    }
     const out = await evaluateQuestions(input, {
       by: arg(argv, '--by'), dryRun: argv.includes('--dry-run'), ledger: arg(argv, '--ledger'),
       endpoint: arg(argv, '--endpoint'), spendLog: arg(argv, '--spend-log'),
@@ -423,7 +575,7 @@ async function main(argv) {
     return [].concat(out).some(r => r.status !== 'evaluated' && r.status !== 'dry-run') ? 3 : 0;
   } catch (e) {
     if (e instanceof InputError) {
-      process.stderr.write(`evaluate.js: ${e.message}\nusage: evaluate.js --in <file> --by <coordinator | agent id> [--dry-run]\n`);
+      process.stderr.write(`evaluate.js: ${e.message}\nusage: evaluate.js --in <file> --by <coordinator | agent id> [--dry-run] | --in <file> --show\n`);
       return 2;
     }
     throw e;
@@ -434,4 +586,7 @@ if (require.main === module) {
   main(process.argv.slice(2)).then(code => { process.exitCode = code; }, e => { process.stderr.write(`evaluate.js: ${e.message}\n`); process.exitCode = 2; });
 }
 
-module.exports = { evaluateQuestions, gather, gatherOne, shownLine, nextLedgerId, MAX_QUESTIONS, ABOUT, AS_PUT };
+module.exports = {
+  evaluateQuestions, showQuestions, validate, fingerprint, gather, gatherOne, shownLine, nextLedgerId, latestLine,
+  MAX_QUESTIONS, ABOUT, AS_PUT,
+};

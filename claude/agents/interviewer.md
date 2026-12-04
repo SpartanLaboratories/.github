@@ -103,9 +103,9 @@ Markdown, in this order. Nothing else — no design, no file-by-file, no plan.
      - *Options:* 2–4 candidate answers, each with **what work that answer
        leads to** — not just the label.
      - *Recommendation:* which you would pick and why. Always give one.
-     - *Context:* the files, rules and records the right answer turns on,
-       most important first, for the run to have the recommendation
-       evaluated.
+     - *Context:* what it holds as R-10134 (Questions) [10134-T16],
+       **A recommendation's confidence**, says, for the run to have the
+       recommendation evaluated.
      - *Facts:* each fact the recommendation rests on, with a short name
        and where you read it (`path:line`, a `git log` reference, the issue
        comment).

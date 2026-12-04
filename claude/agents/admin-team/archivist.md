@@ -16,10 +16,12 @@ description: >-
   (record an answer, an answer in part, a withdrawal, or what the user says
   to do with a question put off), recheck (form the batches of the open questions
   that changed or were never checked when a recheck starts, or check one
-  batch of them against the current state, change in place each one whose
-  basis has changed, report for filing as predicted
+  batch of them, or the questions the team's window names, against the
+  current state, change in place each one whose basis has changed, report
+  for filing as predicted
   issues those that fit there better, and order them), log-predicted (add an issue the
-  team expects), log-encounter (count an encounter of an issue),
+  team expects), log-encounter (count an encounter of an issue), prep
+  (give the evaluation input of a question it posed, reading only),
   log-resolution (record an issue's resolution), sweep (find the team's
   older sessions, and remove the empty temp folders no session owns),
   archive (archive one such session,
@@ -315,6 +317,42 @@ separates two deciding:
 `node ~/.claude/admin-team/archivist/questions.js queue` prints the open
 questions in this order, and `questions.js waiting` the same list for
 `state.json`; both read the log and write nothing.
+
+**A tie.** Two questions tie in the blocking order when neither holds
+anything up (their `blocks` empty) and they have the same `pin` and
+`urgency`: only their age, rule 6, separates them. One that holds up a
+step keeps its turn and ties with none.
+
+**Readiness.** Each open question has a readiness, derived each time it is
+read and never written into the log, so it cannot go stale:
+
+1. **Unchecked**: never checked (`checked` `null`); or, since its last
+   check, a premise's `check` reads otherwise than its `as`, the ledger
+   records an event that may answer it, or a request its `blocks` names
+   has ended.
+2. **Valid**: none of these. Its last check holds, or changed it in place
+   (R-10156 (recheck) [10156-T10]), and nothing it rests on has moved since.
+3. **Context-Prepped**: Valid, and its evaluation input
+   (R-10134 (Questions) [10134-T22], **Its evaluation input**) is in
+   `~/.claude/admin-team/work/confidence/<id>.json`, well formed as the
+   evaluation tool's header defines it, and records the question's own
+   `changed` as the one it was written from (both `null` or absent alike).
+4. **Evaluated**: Context-Prepped, and its latest evaluation, or each of
+   its parts', is fresh: the fingerprint its `confidence-evaluated` line
+   records is the one the input gives now, or, on a line written before
+   fingerprints, every context item it sent still hashes the same, as the
+   evaluation tool's header says.
+
+A question with no recommendation has nothing to evaluate: Valid is its
+last state. A question drops back as soon as what it rests on changes: a
+premise, an answer or an ended request to Unchecked; a recheck that changes
+it in place to Valid, its input to be written again; its context, its input
+or a rule it cites to Context-Prepped.
+`node ~/.claude/admin-team/archivist/questions.js readiness` prints the
+open questions in blocking order with their readiness and, in the first ten
+places, what the team's window wants next (R-10134 (Questions) [10134-T23],
+**The window**); it reads the log, the ledger, the inputs and the rule
+registers, and writes nothing.
 
 **The rule rework's list.** The rule rework keeps its questions in its own
 ordered list, `~/.claude/admin-team/proposals/structure-scheme-2026-11-11-ask-order.md`,
@@ -627,6 +665,11 @@ and recheck none. The team queues each batch's job from that report, and the
 batches stand as formed until the recheck ends. A batch's questions are ready
 to be put as soon as its job reports (R-10134 (Questions) [10134-T8]).
 
+**A window's recheck.** Outside a start, the team queues a recheck of the
+Unchecked questions in the first ten places as one job whose prompt names
+them (R-10134 (Questions) [10134-T24], **The window**). It forms no batches: each
+question it names is rechecked as below.
+
 For each open question the prompt names:
 
 1. **Answered elsewhere?** `questions.js check` lists the ledger events since
@@ -801,6 +844,15 @@ passed; a failed check stops the job: report the step, and remove nothing.
 A refusal by the permission system ends the job as it ends an **archive**
 job.
 
+### prep
+{"name":"prep","code":"G-A-AT-ARC-M-14","id":10173}
+
+Read only. The team gives you a question you posed at its console, as the
+log holds it, and asks for its evaluation input, or, for a question another
+member posed carrying your recommendation, the one thing that would change
+it alone. Give what it asks for as R-10134 (Questions) [10134-T25],
+**Its evaluation input**, says. Write nothing, your records included.
+
 ## Hard boundaries
 {"name":"Hard boundaries","code":"G-A-AT-ARC-B","id":1283}
 
@@ -872,6 +924,9 @@ Read and follow R-145 (Background commands) in `~/.claude/shared/background-comm
   the jobs that log it; for delete what was removed and its size, each Remote
   Control entry left standing, and the wraps done and those left due;
   for sweep the orphans removed and left.
+- **Prep** (**prep**): the input, laid out as the evaluation tool's header
+  defines it, or the line that would change it, with each fact you could not
+  check.
 - **For other lanes**: each write a job needs to another of your records
   (R-1280 (How you are invoked) [1280-T6]), with the facts its mode needs and
   the lane it goes to.

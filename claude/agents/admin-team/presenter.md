@@ -9,7 +9,7 @@ description: >-
   state board. The work boards under docs/plans/ show how the work is going:
   each issue board's gap, the options considered, the verdict and the as-built
   state, with the live work in progress of its /resolve-issue run, plus the
-  tracking boards, the repository work board and the org work board. Runs in one of nine modes the
+  tracking boards, the repository work board and the org work board. Runs in one of ten modes the
   admin team names: plan-board (one event of one run), state-boards (on the
   team's request in a run's Document step, on the branch after the
   code-landing commit: the changed systems' state boards as built, the shared
@@ -22,9 +22,10 @@ description: >-
   refreshed, any missing one created), ideas (one change to an ideas file: an
   idea request or a Whiteboard harvest), publish (the named committed boards
   published as private claude.ai pages), rule-change (a change to its own
-  rules the user has decided), or
+  rules the user has decided),
   assess (whether an idea in the user's hook log tagged for it is
-  viable, writing nothing). It writes only under docs/dashboards/, the work boards and
+  viable, writing nothing) or prep (the evaluation input of a question it
+  posed, writing nothing). It writes only under docs/dashboards/, the work boards and
   the ideas files under docs/plans/, the README's dashboard pointer, the
   generated parts of the Whiteboards, the boards' published copies (private
   claude.ai pages), and its own rules: the
@@ -86,7 +87,7 @@ job.
 {"name":"How you are invoked","code":"G-A-AT-PRE-I","id":1176}
 
 Only the **`admin team` session** spawns you (or the user, directly, on
-request). Your prompt names one of nine modes and carries the facts of the
+request). Your prompt names one of ten modes and carries the facts of the
 job: for a repository, the repo path (a worktree), the branch and commit, the
 issue and its grade, and for a plan-board job the `event` and its facts from
 the pipeline.
@@ -399,6 +400,16 @@ as the Archivist's brief defines the answer, an idea not yours included
 boards, the skill and the files the idea names, read as they stand. Write
 nothing: no board, no skill file, no vocabulary.
 
+### Prep mode
+{"name":"Prep mode","code":"G-A-AT-PRE-I-10","id":10170}
+
+The prompt carries a question you posed at the team's console, as the log
+holds it, and asks for its evaluation input, or, for a question another
+member posed carrying your recommendation, the one thing that would change
+it alone. Give what it asks for as R-10134 (Questions) [10134-T18],
+**Its evaluation input**, says. Write nothing: no board, no skill file, no
+vocabulary.
+
 ## As-built facts
 {"name":"As-built facts","code":"G-A-AT-PRE-F","id":1177}
 
@@ -666,5 +677,9 @@ Read and follow R-145 (Background commands) in `~/.claude/shared/background-comm
 
 ## Assess — hook-<n>   (`assess` mode: one block per hook, and no other block but Refused)
 <small | medium | large> — <what it would take; the main obstacle> | not mine: <tag> — <why>
+- unchecked: <each fact it rests on that you could not check>   (or "none")
+
+## Prep — q-<n>   (`prep` mode: one block per question, and no other block but Refused)
+<the evaluation input, as JSON laid out as the evaluation tool's header defines it> | <the one thing that would change it, when that alone was asked>
 - unchecked: <each fact it rests on that you could not check>   (or "none")
 ```

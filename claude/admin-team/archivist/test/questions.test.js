@@ -330,5 +330,122 @@ ok(r.code === 1 && /FINDINGS: 5/.test(r.out) && /line 4: addedRecommendations is
   && !/line [123]:/.test(r.out),
   'validate: addedRecommendations is absent, or a list of {option, why, by}');
 
+// --- readiness: the four states and what the window wants ------------------------
+const evaluateJs = path.resolve(process.argv.includes('--evaluate') ? process.argv[process.argv.indexOf('--evaluate') + 1]
+  : path.join(__dirname, '..', '..', 'confidence', 'evaluate.js'));
+if (!fs.existsSync(evaluateJs)) console.log(`skip readiness: no evaluate.js at ${evaluateJs}`);
+else {
+  const work = path.join(dir, 'work'); fs.mkdirSync(work, { recursive: true });
+  const ctx = path.join(dir, 'ctx.txt').replace(/\\/g, '/'); fs.writeFileSync(ctx, 'one\ntwo\nthree\n');
+  const holds = { ts: '2026-11-14T00:00:00Z', result: 'holds', note: null };
+  const rec = { option: 'a', why: 'w', by: 'direction-manager' };
+  const at = n => `2026-11-13T00:${String(n).padStart(2, '0')}:00Z`;
+  const input = (id, context = [ctx]) => ({ id, text: `question ${id}`, recommender: 'Direction-manager',
+    options: [{ key: 'a', text: 'Yes' }, { key: 'b', text: 'No' }], recommended: 'a', changes: { text: 't', fact: null }, facts: [], context });
+  const putInput = (id, body) => fs.writeFileSync(path.join(work, `${id}.json`), typeof body === 'string' ? body : JSON.stringify(body));
+  putInput('q-3', input('q-3')); putInput('q-4', input('q-4')); putInput('q-8', input('q-8'));
+  putInput('q-9', input('q-9', [`${ctx}:1-2`])); putInput('q-11', '{"id":"q-11"}');
+  const dry = JSON.parse(execFileSync(process.execPath, [evaluateJs, '--in', path.join(work, 'q-4.json'), '--by', 'test', '--dry-run'], { encoding: 'utf8' }));
+  const line = (id, over) => ({ ts: '2026-11-15T00:00:00Z', event: 'confidence-evaluated', id, model: 'jev-test', recommended: 'yes',
+    readings: { choice: null, noul: { value: 0.8, letter: 'B' }, score: { value: 0.8, letter: 'B' }, anyFits: null },
+    options: {}, jevChoice: null, decidingFact: null, sent: [], ...over });
+  const ledgerR = write('readiness-ledger.jsonl', [
+    line('q-4/confidence', { input: dry.fingerprint }),
+    line('q-9/confidence', { input: '0'.repeat(64), sent: [{ item: `${ctx}:1-2`, sha256: '0'.repeat(64), as: 'whole' }] }),
+    { ts: '2026-11-20T00:00:00Z', event: 'user-decision', id: 'q-10', words: 'w' },
+  ]);
+  const logR = write('readiness.jsonl', [
+    q('q-1', { ts: at(1), recommendation: rec }),
+    q('q-2', { ts: at(2), recommendation: rec, checked: holds }),
+    q('q-3', { ts: at(3), recommendation: rec, checked: holds }),
+    q('q-4', { ts: at(4), recommendation: rec, checked: holds }),
+    q('q-9', { ts: at(5), recommendation: rec, checked: holds }),
+    q('q-5', { ts: at(6), recommendation: rec, checked: { ...holds, result: 'changed' } }),
+    q('q-6', { ts: at(7), checked: holds }),
+    q('q-7', { ts: at(8), recommendation: rec, checked: holds,
+      premises: [{ fact: 'ctx says absent', source: 'ctx', check: { type: 'file-contains', path: ctx, text: 'absent' }, as: true }] }),
+    q('q-8', { ts: at(9), recommendation: rec, checked: holds }),
+    q('q-10', { ts: at(10), recommendation: rec, checked: holds }),
+    q('q-11', { ts: at(11), recommendation: rec, checked: holds }),
+    q('q-12', { ts: at(12), recommendation: { ...rec, by: null }, by: 'presenter', checked: holds }),
+  ]);
+  r = run(['readiness', '--log', logR, '--ledger', ledgerR, '--work', work, '--evaluate', evaluateJs, '--json']);
+  const got = JSON.parse(r.out);
+  const of = id => got.find(x => x.id === id) || {};
+  const is = (id, state, next) => of(id).state === state && of(id).next === next;
+  ok(r.code === 1 && got.map(x => x.id).join(' ') === 'q-1 q-2 q-3 q-4 q-9 q-5 q-6 q-7 q-8 q-10 q-11 q-12', 'readiness: every open question, in blocking order, exit 1 when the window wants something');
+  ok(is('q-1', 'unchecked', 'recheck') && of('q-1').why[0] === 'never checked', 'readiness: never checked is unchecked, to recheck');
+  ok(is('q-2', 'valid', 'prep'), 'readiness: valid with no input, to prep');
+  ok(is('q-3', 'context-prepped', 'evaluate') && /not evaluated/.test(of('q-3').why[0]), 'readiness: an input in the first five, not evaluated, to evaluate');
+  ok(is('q-4', 'evaluated', null) && of('q-4').evaluation[0] === 'q-4/confidence', 'readiness: a fresh evaluation is evaluated');
+  ok(is('q-9', 'context-prepped', 'fix') && of('q-9').changed[0] === `${ctx}:1-2` && of('q-9').to === 'coordinator', 'readiness: a stale evaluation with a line reference changed, to fix, by its poser');
+  ok(is('q-5', 'valid', 'prep'), 'readiness: a last check that changed it in place, nothing moved since, valid');
+  ok(is('q-6', 'valid', null) && /no recommendation/.test(of('q-6').why[0]), 'readiness: no recommendation, valid is its last state');
+  ok(is('q-7', 'unchecked', 'recheck') && /premise reads otherwise/.test(of('q-7').why[0]), 'readiness: a premise reading otherwise drops it to unchecked');
+  ok(is('q-8', 'context-prepped', null) && of('q-8').wants === 'context-prepped', 'readiness: places six to ten want no evaluation');
+  ok(is('q-10', 'unchecked', 'recheck') && /may answer it/.test(of('q-10').why[0]), 'readiness: an event since the check that may answer it drops it to unchecked');
+  ok(is('q-11', 'valid', null) && /malformed/.test(of('q-11').why[0]) && of('q-11').wants === null, 'readiness: a malformed input is no input; past ten nothing is wanted');
+  ok(of('q-12').poser === 'presenter' && of('q-12').recommender === null && of('q-2').recommender === 'direction-manager'
+  && of('q-2').to === 'coordinator' && of('q-1').to === 'archivist' && of('q-3').to === 'coordinator', 'readiness: the prep goes to the poser, the question\'s by; the recommender is the recommendation\'s by');
+ok(of('q-1').meanwhile === 'q-4', 'readiness: the head not ready, the first ready question tied with it is named meanwhile');
+  r = run(['readiness', '--log', logR, '--ledger', ledgerR, '--work', work, '--evaluate', evaluateJs]);
+  ok(/^4\. q-4 evaluated$/m.test(r.out) && /window: 3 to recheck, 2 to prep, 1 to evaluate, 1 to fix/.test(r.out)
+  && /head not ready: meanwhile q-4/.test(r.out), 'readiness: the text form');
+  const calm = write('readiness-calm.jsonl', [q('q-4', { recommendation: rec, checked: holds }), q('q-6', { checked: holds })]);
+  r = run(['readiness', '--log', calm, '--ledger', ledgerR, '--work', work, '--evaluate', evaluateJs]);
+  ok(r.code === 0 && /window: as it wants/.test(r.out), 'readiness: exit 0 when the window is as it wants');
+
+  // A head that holds up a step keeps its turn: nothing is put meanwhile.
+  const holding = write('readiness-holding.jsonl', [q('q-1', { urgency: 'blocking', blocks: [{ kind: 'lane', ref: 'direction', requester: null }], recommendation: rec }),
+    q('q-4', { recommendation: rec, checked: holds })]);
+  r = run(['readiness', '--log', holding, '--ledger', ledgerR, '--work', work, '--evaluate', evaluateJs, '--json']);
+  ok(JSON.parse(r.out)[0].meanwhile === null, 'readiness: a head that holds up a step keeps its turn; nothing tied with it');
+
+  // A question changed in place: read by its premises as the change left them; its input counts
+  // only when it records the question's `changed`.
+  const premise = (text, as) => ({ fact: `ctx says ${text}`, source: 'ctx', check: { type: 'file-contains', path: ctx, text }, as });
+  const changedAt = '2026-11-14T00:00:00Z';
+  const changedCheck = { ts: changedAt, result: 'changed', note: 'n' };
+  putInput('q-20', { ...input('q-20'), changed: changedAt }); putInput('q-21', { ...input('q-21'), changed: changedAt });
+  putInput('q-23', input('q-23')); putInput('q-24', { ...input('q-24'), changed: changedAt });
+  const logC = write('changed-in-place.jsonl', [
+    q('q-20', { ts: at(1), recommendation: rec, premises: [premise('one', true)], checked: changedCheck, changed: changedAt }),
+    q('q-21', { ts: at(2), recommendation: rec, premises: [premise('one', true)], checked: changedCheck, changed: '2999-01-01T00:00:00Z' }),
+    q('q-22', { ts: at(3), recommendation: rec, premises: [premise('absent', true)], checked: changedCheck, changed: changedAt }),
+    q('q-23', { ts: at(4), recommendation: rec, premises: [premise('one', true)], checked: changedCheck, changed: changedAt }),
+    q('q-24', { ts: at(5), recommendation: rec, checked: holds, changed: null }),
+  ]);
+  r = run(['check', '--log', logC, '--ledger', ledgerR, '--json']);
+  const checkC = JSON.parse(r.out);
+  ok(!checkC.find(x => x.id === 'q-20').changed && checkC.find(x => x.id === 'q-22').changed,
+    'check: a question changed in place is read by its own premises');
+  r = run(['readiness', '--log', logC, '--ledger', ledgerR, '--work', work, '--evaluate', evaluateJs, '--json']);
+  const gotC = JSON.parse(r.out); const ofC = id => gotC.find(x => x.id === id);
+  ok(ofC('q-20').state === 'context-prepped' && ofC('q-20').next === 'evaluate', 'readiness: changed in place, its input recording that change, context-prepped');
+  ok(ofC('q-21').state === 'valid' && ofC('q-21').next === 'prep' && /written from changed 2026-11-14T00:00:00Z, the question's is 2999/.test(ofC('q-21').why[0]),
+    'readiness: changed in place again after its input was written, valid, to prep again');
+  ok(ofC('q-23').state === 'valid' && ofC('q-23').next === 'prep' && /written from changed null/.test(ofC('q-23').why[0]),
+    'readiness: an input recording no change, on a question changed in place, to prep again');
+  ok(ofC('q-24').state === 'valid' && ofC('q-24').next === 'prep' && /the question's is null/.test(ofC('q-24').why[0]),
+    'readiness: an input recording a change the question never had, to prep again');
+  ok(ofC('q-22').state === 'unchecked' && ofC('q-22').next === 'recheck', 'readiness: changed in place, then a premise moved, to recheck');
+
+  // Rule text named by a file and line: flagged, to fix, whatever the evaluation.
+  const claude = path.join(dir, 'claude');
+  fs.mkdirSync(path.join(claude, 'agents'), { recursive: true });
+  const ruleFile = path.join(claude, 'agents', 'rule.md').replace(/\\/g, '/');
+  const plainFile = path.join(claude, 'agents', 'plain.md').replace(/\\/g, '/');
+  fs.writeFileSync(ruleFile, '# Rule\none\ntwo\nthree\n'); fs.writeFileSync(plainFile, '# Plain\none\ntwo\nthree\n');
+  const rules = path.join(dir, 'rule-files.json');
+  fs.writeFileSync(rules, JSON.stringify({ roots: { G: { main: 'CLAUDE.md', files: { 'agents/rule.md': {} }, listed: {} } } }));
+  putInput('q-30', input('q-30', [`${ruleFile}:2-3`])); putInput('q-31', input('q-31', [`${plainFile}:2-3`])); putInput('q-32', input('q-32', [`${ruleFile}#Rule`]));
+  const logRule = write('rule-lines.jsonl', ['q-30', 'q-31', 'q-32'].map((id, k) => q(id, { ts: at(k + 1), recommendation: rec, checked: holds })));
+  r = run(['readiness', '--log', logRule, '--ledger', ledgerR, '--work', work, '--evaluate', evaluateJs, '--rules', rules, '--claude', claude, '--json']);
+  const gotRule = JSON.parse(r.out); const ofRule = id => gotRule.find(x => x.id === id);
+  ok(ofRule('q-30').next === 'fix' && ofRule('q-30').ruleLines[0] === `${ruleFile}:2-3` && /names rule text by line/.test(ofRule('q-30').why.join(' ')),
+    'readiness: an input naming a rule file by line, to fix');
+  ok(ofRule('q-31').next === 'evaluate' && !ofRule('q-31').ruleLines.length && ofRule('q-32').next === 'evaluate', 'readiness: a line in another file, or a rule file by its heading, is not flagged');
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exitCode = fail ? 1 : 0;

@@ -5,12 +5,13 @@
 // of lanes.json as it was, and writes the file whole by an atomic rename.
 //
 //   node export-questions.js [--log <questions.jsonl>] [--lanes <lanes.json>]
-//                            [--order-from <questions.js>] [--dry-run]
+//                            [--order-from <questions.js>] [--ledger <ledger.jsonl>]
+//                            [--work <folder>] [--dry-run]
 //
 // Paths default to ~/.claude/admin-team/questions.jsonl, ~/.claude/admin-team/
-// lanes.json and ~/.claude/admin-team/archivist/questions.js; a path may start
-// with `~/`. With --dry-run it prints the list it would write and writes
-// nothing.
+// lanes.json, ~/.claude/admin-team/archivist/questions.js, ~/.claude/admin-team/
+// ledger.jsonl and ~/.claude/admin-team/work/confidence; a path may start with
+// `~/`. With --dry-run it prints the list it would write and writes nothing.
 //
 // Which questions: the log's entries whose status is "open", in this order:
 // first those waiting on the person, then the rest, each part in the blocking
@@ -47,7 +48,15 @@
 //     "confidence": { "level": "high", "medium" or "low", "value": a number
 //                   from 0 to 1 }, when the recommendation holds a judged
 //                   confidence; left out otherwise,
-//     "batch": the number of the batch it is in, a whole number from 1 }
+//     "batch": the number of the batch it is in, a whole number from 1,
+//     "readiness": "Unchecked", "Valid", "Context-Prepped" or "Evaluated",
+//                  its readiness as the Archivist's script reads it
+//                  (`readinessFor`, required from the same script as the
+//                  order, with --ledger and --work), on a question in the first
+//                  ten places of the blocking order; left out on the rest }
+//
+// When the readiness cannot be read (the script exports no readinessFor, or it
+// fails), every entry is written without it and the reason is named on stderr.
 //
 // A recommendation's confidence: the log's `recommendation.confidence`, in one
 // of three forms (the Archivist's brief, the question log).
@@ -138,10 +147,10 @@
 // blocking order gives it.
 //
 // Exit codes: 0 written (or printed); 1 written, but something was left out,
-// each named on stderr: a log line that is not JSON, or an open question's
-// malformed confidence or "noConfidence"; 2 nothing written: a usage or read
-// error, lanes.json missing or not a JSON object, or lanes.json changed under
-// the exporter three times running.
+// each named on stderr: a log line that is not JSON, an open question's
+// malformed confidence or "noConfidence", or the readiness; 2 nothing
+// written: a usage or read error, lanes.json missing or not a JSON object, or
+// lanes.json changed under the exporter three times running.
 'use strict'
 const fs = require('fs')
 const os = require('os')
@@ -159,6 +168,8 @@ const teamDir = path.join(os.homedir(), '.claude', 'admin-team')
 const logPath = home(arg('--log', path.join(teamDir, 'questions.jsonl')))
 const lanesPath = home(arg('--lanes', path.join(teamDir, 'lanes.json')))
 const orderPath = home(arg('--order-from', path.join(teamDir, 'archivist', 'questions.js')))
+const ledgerPath = home(arg('--ledger', path.join(teamDir, 'ledger.jsonl')))
+const workPath = home(arg('--work', path.join(teamDir, 'work', 'confidence')))
 const isDryRun = process.argv.includes('--dry-run')
 // How many questions one batch holds at most: as many as the pane draws at once
 const BATCH_SIZE = 10
@@ -616,12 +627,34 @@ function batchesOf(queue) {
 
 // The open questions in the order written: waiting first, then the rest, each
 // in the blocking order; each with the batch it is in.
-function exportQuestions(rows, order) {
+// `states`, when given, is a Map from a question's id to its readiness.
+function exportQuestions(rows, order, states) {
   const { queue } = order(rows)
   const batches = batchesOf(queue)
   const waiting = queue.filter(isWaiting)
   const rest = queue.filter((q) => !isWaiting(q))
-  return [...waiting, ...rest].map((q) => ({ ...questionOf(q), batch: batches.get(q) }))
+  return [...waiting, ...rest].map((q) => {
+    const state = states ? states.get(q.id) : undefined
+    return { ...questionOf(q), batch: batches.get(q), ...(state === undefined ? {} : { readiness: state }) }
+  })
+}
+
+// The readiness words the pane draws, by the script's states
+const READINESS = { unchecked: 'Unchecked', valid: 'Valid', 'context-prepped': 'Context-Prepped', evaluated: 'Evaluated' }
+// How many places of the blocking order are given their readiness
+const READINESS_PLACES = 10
+
+// A Map from the id of each question in the first ten places to its
+// readiness word; or why it could not be read.
+function readinessStates(rows, script, given) {
+  if (typeof script.readinessFor !== 'function') return { problem: 'the script exports no readinessFor()' }
+  let list
+  try {
+    list = script.readinessFor(rows, given)
+  } catch (error) {
+    return { problem: error.message }
+  }
+  return { states: new Map(list.filter((r) => r.place <= READINESS_PLACES && READINESS[r.state] !== undefined).map((r) => [r.id, READINESS[r.state]])) }
 }
 
 // The open questions whose confidence or "noConfidence" is malformed, in the
@@ -678,8 +711,10 @@ function writeAtomically(file, text) {
 
 function main() {
   let order
+  let script
   try {
-    order = require(orderPath).order
+    script = require(orderPath)
+    order = script.order
   } catch (error) {
     console.error('the blocking order could not be loaded from ' + orderPath + ': ' + error.message)
     return 2
@@ -696,10 +731,12 @@ function main() {
     return 2
   }
   log.bad.forEach((line) => console.error(logPath + ': line ' + line + ' is not JSON and is left out'))
-  const questions = exportQuestions(log.rows, order)
+  const read = readinessStates(log.rows, script, { teamDir: path.dirname(logPath), ledgerPath, work: workPath })
+  if (read.problem !== undefined) console.error('the readiness could not be read and is left out: ' + read.problem)
+  const questions = exportQuestions(log.rows, order, read.states)
   const left = leftOut(log.rows, order)
   left.forEach((one) => console.error(logPath + ': ' + one.id + ': the confidence of its recommendation is malformed and is left out: ' + one.problem))
-  const isShort = log.bad.length > 0 || left.length > 0
+  const isShort = log.bad.length > 0 || left.length > 0 || read.problem !== undefined
   const waiting = questions.filter((q) => q.waiting).length
   if (isDryRun) {
     console.log(JSON.stringify(questions, null, 2))
@@ -741,4 +778,4 @@ if (require.main === module) {
     process.exitCode = 2
   }
 }
-module.exports = { exportQuestions, questionOf, isWaiting, namedKeys, recommenderOf, writeAtomically, groupsOf, batchesOf, confidenceOf, confidenceLines, tagsOf, keysOf, partKeysOf, leftOut }
+module.exports = { exportQuestions, readinessStates, questionOf, isWaiting, namedKeys, recommenderOf, writeAtomically, groupsOf, batchesOf, confidenceOf, confidenceLines, tagsOf, keysOf, partKeysOf, leftOut }

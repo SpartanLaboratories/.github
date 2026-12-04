@@ -14,12 +14,50 @@
 //                                                        where a line has it, is null or a time, and
 //                                                        `addedRecommendations`, where a line has it,
 //                                                        is a list of {option, why, by}
+//   node questions.js readiness [--log <path>] [--ledger <path>] [--work <dir>] [--evaluate <path>]
+//                              [--rules <path>] [--claude <dir>] [--policies <dir>] [--json]
+//                                                        each open question's readiness, in blocking order,
+//                                                        with its place and what the window wants next
 //
-// The record and the blocking order are defined in the Archivist's brief
-// (its section The questions). Paths default to
+// The record, the blocking order and the readiness are defined in the
+// Archivist's brief (its section The questions). Paths default to
 // ~/.claude/admin-team/; a path in a premise may start with `~/`.
+//
+// readiness: each open question, in blocking order, is
+//   unchecked        never checked; or since its last check a premise's check reads
+//                    otherwise than its `as`, the ledger records an event that may
+//                    answer it, or a request it holds has ended
+//   valid            none of these: its last check holds, or changed it in place
+//   context-prepped  valid, and its evaluation input, <work>/<id>.json (--work defaults
+//                    to ~/.claude/admin-team/work/confidence), is well formed as
+//                    evaluate.js validates it and records the `changed` it was
+//                    written from, the question's own (both null or absent alike)
+//   evaluated        context-prepped, and its latest evaluation, or each of its parts',
+//                    is fresh as `evaluate.js --show` reads it (--evaluate names
+//                    evaluate.js, default ../confidence/evaluate.js beside this folder)
+// A question with no recommendation has nothing to evaluate: valid is its last state.
+// The window wants the first five places evaluated and the next five
+// context-prepped; `next`, for a question in the first ten that is short of
+// it, with `to`, whom it goes to:
+//   recheck   unchecked (the archivist)
+//   prep      valid, no input or a malformed one (the member that posed it, `by`)
+//   fix       its input names rule text by a file and line, a file the rule
+//             registers list (--rules, G's, default ~/.claude/admin-team/rule-files.json,
+//             read under --claude, default ~/.claude, and under the organization
+//             checkout's claude/; and S, P and D's, the checkout's own
+//             rule-files.json; --policies, default $SPARTAN_ORG_POLICIES); or, in the
+//             first five, its evaluation is stale with a line reference among what
+//             changed (the member that posed it)
+//   evaluate  in the first five, its evaluation missing or stale otherwise (the
+//             coordinator)
+// Each question names its poser and its recommender (the recommendation's `by`). When
+// the head question wants something, `meanwhile` names the first question tied
+// with it in the blocking order (the same pin and urgency, neither holding
+// anything up) that is ready, evaluated or with nothing to evaluate, and waits
+// behind no open question; else null.
 // Exit codes: 0 clean, 1 findings (an invalid line, a cycle, a dangling
-// `blockedBy`, a premise that reads otherwise), 2 usage or read error.
+// `blockedBy`, a premise that reads otherwise, for readiness a question in the
+// first ten that wants something), 2 usage or read error.
 
 'use strict';
 const fs = require('fs');
@@ -334,6 +372,166 @@ function check(q, ledger) {
   return { id: q.id, mayAnswer, ended, premises, changed: premises.some(p => p.holds === false) };
 }
 
+// The window: the first five places evaluated, the next five context-prepped.
+const EVALUATED_PLACES = 5;
+const PREPPED_PLACES = 10;
+// A context item named by a file and a line or lines, as the evaluation tool reads them.
+const LINE_REF = /^(?!R-|ledger:|git:|q-|hook-)(.+?):(\d+)(?:-(\d+))?$/;
+
+// Why a question is unchecked, or [] when nothing has moved since its last check (which found it
+// holding, or changed it in place).
+function uncheckedWhy(q, ledger) {
+  if (!q.checked) return ['never checked'];
+  const why = [];
+  const since = Date.parse(q.checked.ts || '');
+  const after = ts => Number.isNaN(since) || Date.parse(ts || '') > since;
+  const c = check(q, ledger);
+  c.premises.filter(p => p.holds === false).forEach(p => why.push(`a premise reads otherwise: ${p.fact}`));
+  const news = [...c.mayAnswer.filter(e => after(e.ts)).map(e => `since its check, ${e.event} ${e.id} may answer it`),
+    ...c.ended.filter(e => after(e.ts)).map(e => `since its check, ${e.id} has ${e.state}`)];
+  why.push(...news);
+  return why;
+}
+
+// The rule files: those the two registers list (the main file, its files and its listed files), G's
+// under the Claude Code folder and in the public copy under the organization checkout's claude/, and
+// S, P and D's under that checkout. Each path resolved, lower-cased on Windows.
+function norm(p) { const r = path.resolve(p); return process.platform === 'win32' ? r.toLowerCase() : r; }
+function ruleFiles(o) {
+  const set = new Set();
+  const read = file => { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { return null; } };
+  const add = (register, rootOf) => {
+    for (const [name, root] of Object.entries((register && register.roots) || {})) {
+      const dir = rootOf(name);
+      if (!dir || !root) continue;
+      [root.main, ...Object.keys(root.files || {}), ...Object.keys(root.listed || {})].filter(Boolean).forEach(rel => set.add(norm(path.join(dir, rel))));
+    }
+  };
+  const g = read(o.rules);
+  add(g, n => (n === 'G' ? o.claude : null));
+  if (o.policies) {
+    add(g, n => (n === 'G' ? path.join(o.policies, 'claude') : null));
+    add(read(path.join(o.policies, 'rule-files.json')), n => (n === 'G' ? null : o.policies));
+  }
+  return set;
+}
+
+// The context items of an input, its parts' included.
+function contextOf(input) {
+  return [...new Set([...(input.context || []), ...(input.parts || []).flatMap(p => p.context || [])])];
+}
+
+// A file expanded from a reference's path part.
+function fileOf(ref, homeDir) {
+  const m = LINE_REF.exec(ref);
+  const p = m ? m[1] : ref;
+  return p.startsWith('~/') ? path.join(homeDir, p.slice(2)) : p;
+}
+
+// Two `changed` values alike: both null or absent, or the same time.
+function sameTime(a, b) {
+  const none = v => v === undefined || v === null;
+  if (none(a) || none(b)) return none(a) && none(b);
+  return Date.parse(a) === Date.parse(b);
+}
+
+// Two questions tied in the blocking order: the same pin and urgency, and neither holding anything
+// up (a question that holds up a step keeps its turn).
+function tied(a, b) {
+  return pinRank(a) === pinRank(b) && a.urgency === b.urgency && !(a.blocks || []).length && !(b.blocks || []).length;
+}
+
+// Each open question's readiness, in blocking order. o: work (folder of inputs), evaluate (path of
+// evaluate.js), ledgerPath, teamDir, rules (G's register), claude (the Claude Code folder), policies
+// (the organization checkout, or null), home.
+function readiness(rows, ledger, o) {
+  const { queue } = order(rows);
+  let E = null;
+  const tool = () => { E = E || require(o.evaluate); return E; };
+  let rules = null;
+  const isRule = file => { rules = rules || ruleFiles(o); return rules.has(norm(file)); };
+  const list = queue.map((q, i) => {
+    const place = i + 1;
+    const wants = place <= EVALUATED_PLACES ? 'evaluated' : place <= PREPPED_PLACES ? 'context-prepped' : null;
+    const recommender = (q.recommendation && q.recommendation.by) || null;
+    const r = { place, id: q.id, state: null, wants, next: null, to: null, poser: q.by || null, recommender,
+      why: uncheckedWhy(q, ledger), input: null, evaluation: null, changed: [], ruleLines: [], meanwhile: null };
+    const evaluable = !!q.recommendation;
+    if (r.why.length) r.state = 'unchecked';
+    else if (!evaluable) { r.state = 'valid'; r.why = ['no recommendation: nothing to evaluate']; }
+    else {
+      r.state = 'valid';
+      const file = path.join(o.work, `${q.id}.json`);
+      if (!fs.existsSync(file)) r.why = ['no evaluation input'];
+      else {
+        r.input = file;
+        let input = null;
+        try {
+          input = JSON.parse(fs.readFileSync(file, 'utf8'));
+          if (Array.isArray(input)) throw new Error('a list, not one question');
+          tool().validate(input, 0);
+        } catch (e) { input = null; r.why = [`its input is malformed: ${e.message}`]; }
+        // An input written from another `changed` than the question's is no input: it is written again.
+        if (input && !sameTime(input.changed, q.changed)) {
+          r.why = [`its input was written from changed ${input.changed ?? 'null'}, the question's is ${q.changed ?? 'null'}`];
+          input = null;
+        }
+        if (input) {
+          r.state = 'context-prepped';
+          r.ruleLines = contextOf(input).filter(c => LINE_REF.test(c) && isRule(fileOf(c, o.home)));
+          const shown = tool().showQuestions(input, { ledger: o.ledgerPath, teamDir: o.teamDir, home: o.home });
+          const units = shown.parts || [shown];
+          if (shown.status === 'evaluated') { r.state = 'evaluated'; r.evaluation = shown.ledgerIds || [shown.ledgerId]; r.why = []; }
+          else {
+            const short = units.filter(x => x.status !== 'evaluated');
+            const one = short.length > 1 && short.length === units.length && short.every(x => x.reason === short[0].reason);
+            r.why = one ? [`every part: ${short[0].reason}`] : short.map(x => `${x.part ? `part ${x.part}: ` : ''}${x.reason}`);
+            r.changed = [...new Set(units.flatMap(x => x.changed || []))];
+            r.evaluation = units.map(x => x.ledgerId).filter(Boolean);
+          }
+          if (r.ruleLines.length) r.why.push(`names rule text by line: ${r.ruleLines.join(', ')}`);
+        }
+      }
+    }
+    if (place <= PREPPED_PLACES) {
+      const drifted = r.changed.some(c => LINE_REF.test(c));
+      if (r.state === 'unchecked') r.next = 'recheck';
+      else if (r.state === 'valid' && evaluable) r.next = 'prep';
+      else if (r.ruleLines.length) r.next = 'fix';
+      else if (r.state === 'context-prepped' && place <= EVALUATED_PLACES) r.next = drifted ? 'fix' : 'evaluate';
+      r.to = { recheck: 'archivist', prep: r.poser, fix: r.poser, evaluate: 'coordinator' }[r.next] || null;
+    }
+    return r;
+  });
+  // The head not ready: a ready question tied with it in the blocking order, waiting behind no open
+  // question, may be put meanwhile.
+  const head = list[0];
+  if (head && head.next) {
+    const open = new Set(queue.map(q => q.id));
+    const ready = x => x.state === 'evaluated' || (x.state === 'valid' && !x.next && x.why[0] === 'no recommendation: nothing to evaluate');
+    const found = list.slice(1).find((x, k) => ready(x) && tied(queue[0], queue[k + 1]) && !(queue[k + 1].blockedBy || []).some(d => open.has(d)));
+    head.meanwhile = found ? found.id : null;
+  }
+  return list;
+}
+
+// The readiness of the log's open questions, with each path not given taken as the team's.
+function readinessFor(rows, given = {}) {
+  const team = given.teamDir || teamDir;
+  const o = {
+    ledgerPath: path.join(team, 'ledger.jsonl'),
+    work: path.join(team, 'work', 'confidence'),
+    evaluate: path.join(__dirname, '..', 'confidence', 'evaluate.js'),
+    rules: path.join(team, 'rule-files.json'),
+    claude: path.join(os.homedir(), '.claude'),
+    policies: process.env.SPARTAN_ORG_POLICIES || null,
+    home: os.homedir(),
+    ...Object.fromEntries(Object.entries(given).filter(([, v]) => v !== undefined && v !== null)),
+    teamDir: team,
+  };
+  return readiness(rows, readLedger(o.ledgerPath), o);
+}
+
 function main() {
   const cmd = process.argv[2];
   const { rows, bad } = readLog(logPath);
@@ -413,11 +611,36 @@ function main() {
     }
     return results.some(r => r.changed) ? 1 : 0;
   }
-  console.error('usage: questions.js queue|waiting|check|stats|validate [--log <path>] [--ledger <path>] [--id q-<n>] [--json]');
+  if (cmd === 'readiness') {
+    const list = readinessFor(rows, {
+      teamDir: path.dirname(logPath), ledgerPath,
+      work: home(arg('--work', path.join(teamDir, 'work', 'confidence'))),
+      evaluate: home(arg('--evaluate', undefined)),
+      rules: home(arg('--rules', path.join(teamDir, 'rule-files.json'))),
+      claude: home(arg('--claude', undefined)),
+      policies: home(arg('--policies', undefined)),
+    });
+    if (asJson) console.log(JSON.stringify(list));
+    else {
+      for (const r of list) {
+        const also = r.next === 'prep' && r.recommender && r.recommender !== r.poser ? `; would change it: ${r.recommender}` : '';
+        const head = `${r.place}. ${r.id} ${r.state}${r.next ? `, next: ${r.next} (to ${r.to || 'no one named'}${also})` : ''}`;
+        console.log(!r.why.length ? head : `${head}: ${r.why.join('; ')}`);
+        if (r.changed.length) console.log(`   changed: ${r.changed.join(', ')}`);
+      }
+      const wanted = {};
+      list.filter(r => r.next).forEach(r => { wanted[r.next] = (wanted[r.next] || 0) + 1; });
+      const said = Object.entries(wanted).map(([k, n]) => `${n} to ${k}`).join(', ');
+      console.log(list.length ? `window: ${said || 'as it wants'}` : 'no open questions');
+      if (list.length && list[0].next) console.log(`head not ready: meanwhile ${list[0].meanwhile || 'none tied and ready'}`);
+    }
+    return list.some(r => r.next) ? 1 : 0;
+  }
+  console.error('usage: questions.js queue|waiting|check|stats|validate|readiness [--log <path>] [--ledger <path>] [--id q-<n>] [--work <dir>] [--evaluate <path>] [--rules <path>] [--claude <dir>] [--policies <dir>] [--json]');
   return 2;
 }
 
 if (require.main === module) {
   try { process.exitCode = main(); } catch (e) { console.error(e.message); process.exitCode = 2; }
 }
-module.exports = { order, compare, check, readPremise, confidenceProblems, noConfidenceProblems, combinesProblems, letter };
+module.exports = { order, compare, check, readPremise, readLedger, readiness, readinessFor, uncheckedWhy, tied, ruleFiles, confidenceProblems, noConfidenceProblems, combinesProblems, letter };

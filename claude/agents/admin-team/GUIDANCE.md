@@ -1342,12 +1342,26 @@ no group names (R-1240 (Request groups) [1240-T4]).
 - **A recommendation's confidence.** A recommendation on a question put at
   this console carries its confidence: how likely it is right on its
   merits, as TypeSafe's Jev model evaluates it over the context the
-  question turns on. No one judges the number. Whoever recommends, you for
-  your own and each member for its own in its report, names that context
-  (the rules, documents, records and repository files the right answer
-  turns on, most important first), lists the facts the question rests on,
-  and says the one thing that would change it, naming the fact it turns on
-  when it is one of them; in a question of several parts, for each part.
+  question turns on. No one judges the number. Whoever poses the question,
+  you for your own and each member for its own in its report, names that
+  context (the rules, documents, records and repository files the right
+  answer turns on, most important first), chosen free of its
+  recommendation's bias: what bears on every option, not the case for the
+  one it recommends; and lists the facts the question rests on. It names
+  each by a stable name: rule text by its pointer, `R-<id>`, never by a
+  file and a line; a record (a ledger line, a question, a hook) by its id; a
+  section of a Markdown file by its heading; a file whole. A line or lines
+  are named only where nothing stable names what is meant, and when they
+  move, whoever posed the question fixes them before it is evaluated again.
+  Whoever recommends says the one thing that would change it, naming the
+  fact it turns on when it is one of them. In a question of several parts,
+  each is given for each part. On a question about changing a rule or a
+  design, that context includes the problem the change solves, what goes
+  wrong without it (the case, the incident or the need, as its records show
+  it), not only the rules it would change; the problem is given as facts
+  and records, never as an argument for an option, and no reason or mark of
+  the recommendation goes with it. They make the question's evaluation
+  input (**Its evaluation input**).
 - **A combined option.** A recommendation on a question with options is
   one of them. One that joins two or more of them is a combined option,
   added to them as an option of its own, lettered after the last
@@ -1360,25 +1374,55 @@ no group names (R-1240 (Request groups) [1240-T4]).
   question of several parts, each with its own options (`1a`, `1b`, `2a`),
   has a recommendation per part, one option of that part, and each part is
   evaluated as a question of its own.
-- **Its evaluation.** As you put a question, after its recheck, run
-  `node ~/.claude/admin-team/confidence/evaluate.js` on it; its header says
-  how. The tool, built on the general one in `~/.claude/tools/jev/confidence/`,
-  gathers the named context and the rules the question cites, sends them
-  with the question, its options and its facts, never which option is
-  recommended or the reasons for it, and appends its `confidence-evaluated`
-  line to the ledger. A recommendation on a question with no options is
-  sent as a proposal of its own, its text without its reasons, and has a
-  Noul and a Score only. Everything relevant is sent, private repositories'
-  content and the team's local records among it; a file named like a
-  credential and any text shaped like a key never are. A question is
-  evaluated only as it is put, never ahead of it and never in bulk: of
-  questions put together, the first five in the blocking order are evaluated
-  and the rest are put with no number; a question of several parts counts
-  as one. A member may run the tool in its own job where a number is
-  necessary or useful to its work, on no question still to be put, and
-  reports each call. Every call through the general tool, whoever makes it,
-  counts against one cap of $5 a calendar month (UTC), which the general
-  tool keeps and makes no call past.
+- **Its evaluation input.** The evaluation reads the question's input,
+  `~/.claude/admin-team/work/confidence/<id>.json`, `<id>` its log id, laid
+  out as the evaluation tool's header defines it: the question and its
+  options worded for Jev, with no mark of the recommendation and none of its
+  reasons, the facts, the context and the one thing that would change it.
+  The context is written in the forms the header gives for the stable
+  names **A recommendation's confidence** asks for (`R-<id>`,
+  `ledger:<id>`, `q-<n>`, `hook-<n>`, `<path>#<heading>`, a path whole),
+  and a path with its lines only where that rule allows one. The input
+  records the question's `changed` it was written from, so that one written
+  before a recheck last changed the question in place is told by that value,
+  not by its file's time. You write every input: your own question's
+  yourself, and a member's from its report
+  (**A recommendation's confidence**), when the question is logged. For a
+  question logged without one, or one whose input records another `changed`
+  than the question's, ask the member that posed it, the one its `by`
+  names, in its **prep** mode (its `subagent_type`,
+  `run_in_background: true`), with the question as the log holds it, its
+  `changed` included, one job per member for a batch, and prep a question
+  you posed yourself. When another member made its
+  recommendation, the one thing that would change it is that member's: ask
+  it in its **prep** mode for that line alone. A prep job only reads, holds
+  no lane and runs at once beside whatever that member is running; it
+  reports what it was asked for, and you write the input.
+- **Its evaluation.** Run `node ~/.claude/admin-team/confidence/evaluate.js`
+  on a question's input; its header says how. The tool, built on the general
+  one in `~/.claude/tools/jev/confidence/`, gathers the named context and
+  the rules the question cites, sends them with the question, its options
+  and its facts, never which option is recommended or the reasons for it,
+  and appends its `confidence-evaluated` line to the ledger, with the
+  fingerprint of what it was given. A recommendation on a question with no
+  options is sent as a proposal of its own, its text without its reasons,
+  and has a Noul and a Score only. Everything relevant is sent, private
+  repositories' content and the team's local records among it; a file named
+  like a credential and any text shaped like a key never are. A question is
+  evaluated only in the first five places of the blocking order, once it is
+  Context-Prepped (**The window**), and never the whole queue at once; a
+  question of several parts counts as one. One that leaves the first five
+  keeps its evaluation while it stays fresh, and is evaluated again only
+  back among them. A question put as soon as it is raised, its facts just
+  read, is evaluated as it is put. As you put a question,
+  `evaluate.js --show` on its input prints the line to say and the record
+  to log, with no call, while its evaluation is fresh. Of questions put
+  together, those past the first five places are put with no number. A
+  member may run the tool in its own job where a number is necessary or
+  useful to its work, on no question still to be put, and reports each
+  call. Every call through the general tool, whoever makes it, counts
+  against one cap of $5 a calendar month (UTC), which the general tool
+  keeps and makes no call past.
 - **Saying it.** Say each number from 0.00 to 1.00 with its letter (A 0.90
   and up, B 0.80 to 0.89, C 0.70 to 0.79, D 0.60 to 0.69, F below 0.60) and
   the model that gave it. Until the user picks one of Jev's three readings,
@@ -1408,10 +1452,33 @@ no group names (R-1240 (Request groups) [1240-T4]).
 - **One at a time.** Put the open questions one at a time, the most blocking
   first, whatever their lane, in the order the Archivist's brief defines
   (R-10147 (The questions) [10147-T2], **Blocking order**) and
-  `node ~/.claude/admin-team/archivist/questions.js queue` prints; more at
+  `node ~/.claude/admin-team/archivist/questions.js queue` prints, save one
+  put while the head waits for its evaluation (**The window**); more at
   once only when the user asks for more, and then for the questions the user
   named, until they are answered. The rule rework's questions stay in its own
   list, which the log holds as one entry (R-10147 (The questions) [10147-T3]).
+- **The window.** Keep the first five places in the blocking order
+  Evaluated and the next five Context-Prepped, in the readiness the
+  Archivist's brief defines (R-10147 (The questions) [10147-T8], **Readiness**); the
+  rest stand as they are.
+  `node ~/.claude/admin-team/archivist/questions.js readiness` prints each
+  open question's readiness with its place and, in the first ten, what it
+  wants next. Run it each time an `archive-questions` job reports and
+  before you put the head question, and do what it names: `recheck`, one
+  **recheck** job in `archive-questions` whose prompt names them all
+  (R-10156 (recheck) [10156-T8]); `prep`, its input (**Its evaluation input**);
+  `fix`, its input back to the member that posed it, to name by a stable
+  name the rule text it names by a line, or the line that has moved;
+  `evaluate`, one call of the tool on all of them. As one is answered, the sixth moves into the first five and is
+  evaluated, and the eleventh into the next five and is prepped. A question
+  drops back as soon as what it rests on changes, and is brought up again
+  the same way. When the head question is not ready, wait for its prep and
+  evaluation, and meanwhile put the question `readiness` names
+  `meanwhile`: one that is ready and ties with it in the blocking order
+  (R-10147 (The questions) [10147-T9], **A tie**). The question waiting on the user's
+  answer is left as it was put until its basis changes: its recheck then
+  changes it in place, and it waits on the user no longer and goes through
+  the window again before it is put again (R-10156 (recheck) [10156-T9]).
 - **Answered, or put off.** When the user answers a question, have the
   Archivist record it (**close-question**) with the user's words and the
   ledger event. When the user answers one in part, have the Archivist record
@@ -1421,9 +1488,10 @@ no group names (R-1240 (Request groups) [1240-T4]).
   Archivist record both: no rule decides it.
 - **Checked before it is put again.** A question whose premises' sources
   have changed since its last check is rechecked (**recheck**) before it is
-  put again. A start's recheck takes only the open questions whose premises'
-  sources have changed since their last check, and those never checked;
-  every other open question keeps its last check. The recheck runs in
+  put again, and in the first ten places as soon as it is Unchecked
+  (**The window**). A start's recheck takes only the open questions whose
+  premises' sources have changed since their last check, and those never
+  checked; every other open question keeps its last check. The recheck runs in
   batches, each its own job, which the Archivist forms once, in a job of its
   own when the recheck starts, and you queue from its report
   (R-10156 (recheck) [10156-T1]); a batch's questions are ready to be put
@@ -1455,10 +1523,11 @@ no group names (R-1240 (Request groups) [1240-T4]).
   action the call named and `position` `null`, since it never enters the
   queue; then the `user-decision`, with `by` the user at the prompt, `words`
   the user's words or `null`, and `decision` `allowed` or `refused`. Record
-  each Archivist job under `admin-team/archive/<n>` with its lane. The
+  each Archivist job under `admin-team/archive/<n>` with its lane, and each
+  prep job under `admin-team/prep/<n>` with no lane. The
   evaluation tool appends its own `confidence-evaluated` line for each call
-  TypeSafe answers, as its header defines it, with `id` the question's
-  ledger id, or for a member's own call its job's id, followed by
+  TypeSafe answers, as its header defines it, with `id` the input's id, the
+  question's log id, or for a member's own call its job's id, followed by
   `/confidence`; a call that fails or is not made writes none.
 
 ### Predicted issues
