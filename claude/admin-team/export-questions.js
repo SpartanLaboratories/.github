@@ -17,9 +17,13 @@
 // first those waiting on the person, then the rest, each part in the blocking
 // order `node questions.js queue` prints (its own `order`, required from the
 // Archivist's script, not copied). A question waits on the person when it has
-// been put (`asked` is not empty), is not answered (`answer` is null), and
-// has been put again since a recheck last changed it (its last `asked` is
-// later than its `changed`, when that is not null).
+// been put (`asked` is not empty), has been put again since a recheck last
+// changed it (its last `asked` is later than its `changed`, when that is not
+// null), and the part last put is not answered: it holds no answer (`answer`
+// is null), or, put one part at a time and answered in part, it has been put
+// again since its last answer (its last `asked` is not earlier than
+// `answer.ts`; a part put in the same second as the answer before it is the
+// next part, not the one answered).
 //
 // Each question as written:
 //   { "id": the log's id,
@@ -199,12 +203,15 @@ function readLog(file) {
   return { rows, bad }
 }
 
-// Whether a question waits on the person: put, not answered, and put again
-// since a recheck last changed it.
+// Whether a question waits on the person: put, put again since a recheck last
+// changed it, and the part last put not answered: no answer, or an answer in
+// part given before the last time it was put.
 function isWaiting(q) {
-  if (!Array.isArray(q.asked) || q.asked.length === 0 || (q.answer !== null && q.answer !== undefined)) return false
-  if (q.changed === null || q.changed === undefined) return true
-  return Date.parse(q.asked[q.asked.length - 1]) > Date.parse(q.changed)
+  if (!Array.isArray(q.asked) || q.asked.length === 0) return false
+  const lastAsked = Date.parse(q.asked[q.asked.length - 1])
+  if (q.changed !== null && q.changed !== undefined && !(lastAsked > Date.parse(q.changed))) return false
+  if (q.answer === null || q.answer === undefined) return true
+  return lastAsked >= Date.parse(q.answer.ts)
 }
 
 // The option keys a recommendation names.

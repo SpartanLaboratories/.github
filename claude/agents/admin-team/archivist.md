@@ -682,7 +682,8 @@ For each open question the prompt names:
    `check`; read a premise with none again yourself. One that reads
    otherwise changes the question then, in its own record, under its own
    id: its `text`, and its `options` where what changed reaches them, come
-   to say what holds now; each premise's `fact` and `source` what it now
+   to say what holds now, worded as R-10134 (Questions) [10134-T28],
+   **Where it places something**, says; each premise's `fact` and `source` what it now
    rests on; and every premise's `as` what its check reads now.
    `checked.result: changed`, `checked.note` naming what changed, `changed`
    the time, and `note` a line more with the time and what changed, for
