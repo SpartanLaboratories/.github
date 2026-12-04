@@ -27,6 +27,7 @@ module.exports = function casesOrgBoard(X) {
     "trees acme/widgets main": ["docs/plans/index.html", "docs/plans/7-parser/dashboard.html"],
     "trees acme/widgets feat%2F8-cache": ["docs/plans/8-cache/dashboard.html"],
     "trees acme/widgets feat%2F11-no-copy": ["docs/plans/other/dashboard.html"],
+    "trees acme/widgets feat%2F12-integration": ["docs/plans/12-tracking/dashboard.html", "docs/plans/12-tracking/13-unit/dashboard.html"],
     "trees acme/empty-repo main": ["README.md"], "trees acme-games/engine master": ["README.md"],
     "head": "1a74516b0c0a4d1f9d6c1e7e0f4ac2d9b1f2c3a4"
   };
@@ -101,6 +102,26 @@ if(v===undefined)process.exit(1);process.stdout.write(typeof v==="string"?v:JSON
     c.push(["#9 (a branch not on GitHub), #10 (no branch recorded) and #11 (a branch on GitHub without the board) stay unlinked, listed", ul.join() === "9,10,11" && !B[9] && !B[10] && !B[11], js(wg.unlinked)]);
     c.push(["#11: the branch exists, the board file is not on it, and the reason says so", /whose copy of the board is not on GitHub yet/.test(((wg.unlinked || []).find(u => u.issue === 11) || {}).why || ""), js(wg.unlinked)]);
     c.push(["no machine's path is left in the data: the worktree row's board and folder are null, the view's markers dropped", ((wg.board || {}).rows || [])[3] && wg.board.rows[3].board === null && wg.board.rows[3].folder === null && !("live" in (wg.board || {})), js(((wg.board || {}).rows || [])[3])]);
+  });
+
+  guard("a board's link when its row shows no branch: the board's own, from its plan.json (a merged branch is not shown on the row)", c => {
+    /* a checkouts folder of its own: a tracking board whose plan has landed, a sub-issue landed into its integration branch whose run's
+       branch is gone, and a board whose run's branch is not on GitHub and whose baseline is the default branch; no row shows a branch */
+    const held = path.join(sc, "own-branch"), wg2 = path.join(held, "widgets"), rt = path.join(sc, "own-branch-root");
+    fs.mkdirSync(path.join(rt, "docs"), { recursive: true }); cp.spawnSync("git", ["init", "-q", rt], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], windowsHide: true });
+    const row = (issue, board, status) => ({ issue, title: `Board ${issue}`, state: "OPEN", waitsOn: [], blocks: [], board, folder: null, branch: null, system: "widgets-core", detail: "", status, active: false, group: "g", order: issue });
+    wr(path.join(wg2, "docs", "plans", ".live", "board.json"), js({ ...live, rows: [row(12, "view/12-tracking/dashboard.html", "building"), row(13, "view/12-tracking/13-unit/dashboard.html", "landed"), row(14, "view/14-gone/dashboard.html", "building")] }));
+    const plan = (branch, ref, status) => js({ branch, baseline: { ref, sha: "0".repeat(40) }, status, wip: {} });
+    wr(path.join(wg2, "docs", "plans", ".live", "view", "12-tracking", "plan.json"), plan("feat/12-integration", "feat/12-integration", "building"));
+    wr(path.join(wg2, "docs", "plans", "12-tracking", "13-unit", "plan.json"), plan("fix/13-unit", "feat/12-integration", "built"));
+    wr(path.join(wg2, "docs", "plans", "14-gone", "plan.json"), plan("fix/14-gone", "main", "building"));
+    const R4 = run(GEN, ["--root", rt, "--checkouts", held, "--config", cfg], { env }), s5 = read(path.join(rt, "docs", "plans", "org-work-board"));
+    const w5 = (s5.j.repositories || []).find(r => r.name === "widgets") || {}, B = w5.boards || {}, U = w5.unlinked || [];
+    c.push(["it exits 0", R4.status === 0, `exit ${R4.status} ${(R4.stderr || "").slice(0, 240)}`]);
+    c.push(["#12, a tracking board whose row shows no branch, links its integration branch, read from its view copy's plan.json", B[12] && B[12].path === "docs/plans/12-tracking/dashboard.html" && B[12].ref === "feat/12-integration", js(B[12])]);
+    c.push(["#13, landed into its integration branch with its run's branch gone, links the integration branch, read from the checkout's plan.json", B[13] && B[13].ref === "feat/12-integration", js(B[13])]);
+    c.push(["#14, whose own branch is not on GitHub, stays unlinked and names that branch; its baseline, the default branch, is not tried again", !B[14] && U.length === 1 && U[0].issue === 14 && U[0].branch === "fix/14-gone" && /^on fix\/14-gone, not on GitHub yet$/.test(U[0].why), js(U)]);
+    c.push(["the committed data holds no plan.json's path", !/plan\.json/.test(rd(path.join(rt, "docs", "plans", "org-work-board", "board.json"))), "a plan.json path in board.json"]);
   });
 
   guard("the board's text goes through the writers' one path (the user's decision on internal names)", c => {

@@ -14,7 +14,8 @@
 // nothing else: no git command that changes a checkout runs. Exit 0 with the summary (JSON) on stdout, 1 when a repository cannot be read or the board fails its checks.
 // A private repository is dropped from the board and its data, by its visibility on GitHub, and the output is held to naming none. A repository's own colours stay
 // its registry's (a Panel's Legend names them). A row's board links to its default branch's copy when the file is there, else its run's branch's copy when that branch and the file
-// are on GitHub, else it is listed under "unlinked" and not linked (the Panel's head Chip counts them). The links' form follows where the board is opened (the template).
+// are on GitHub (the row's branch, else the board's own, read from its plan.json: its branch and its baseline's ref, where a landed sub-issue's board lives on its
+// integration branch, since a merged branch is not shown on the row), else it is listed under "unlinked" and not linked (the Panel's head Chip counts them). The links' form follows where the board is opened (the template).
 // Its text is cleaned on the writers' one path (namerefs.js cleanWorkBoard()), as board.js cleans a repository work board.
 "use strict";
 const fs = require("fs"), path = require("path"), cp = require("child_process");
@@ -79,6 +80,20 @@ function repoPath(srcDir, rel) {
 /* a link that points outside the repository holds a machine's paths: the committed data keeps none (GUIDANCE.md §10) */
 const localPath = (srcDir, rel) => typeof rel !== "string" || !rel ? false : /^[a-z][a-z0-9+.-]*:/i.test(rel) || rel.startsWith("/") || /^\.\.\//.test(path.posix.normalize(path.posix.join(srcDir, rel)));
 
+/* A board's own branches, read from its plan.json in the repository's checkout: the one beside the board the data links (a view copy
+   under docs/plans/.live/view/) first, else the checkout's copy at the board's repository path. A landed board (status built, or wip.step
+   landed) lives on the branch it landed into, its baseline's ref, before its run's branch; any other on its run's branch first. [] where
+   no plan.json is there or none parses. Read only. */
+function ownBranches(name, b) {
+  const dir = path.join(SIBLINGS, name), at = [b.local, b.path].filter(Boolean).map(p => path.join(dir, ...path.posix.dirname(p).split("/"), "plan.json"));
+  for (const f of at) {
+    if (!fs.existsSync(f)) continue;
+    let p; try { p = JSON.parse(fs.readFileSync(f, "utf8")); } catch (e) { continue; }
+    const base = p.baseline && p.baseline.ref, landed = p.status === "built" || (p.wip || {}).step === "landed";
+    return (landed ? [base, p.branch] : [p.branch, base]).filter(x => typeof x === "string" && x);
+  }
+  return [];
+}
 function buildRepo(owner, name, privates, branchTrees) {
   const meta = ghJson(["repo", "view", `${owner}/${name}`, "--json", "nameWithOwner,defaultBranchRef,isPrivate,isArchived,url"]);
   if (meta.nameWithOwner !== `${owner}/${name}`) throw new Error(`${owner}/${name} resolves to ${meta.nameWithOwner}: update the repositories' list`);
@@ -93,8 +108,8 @@ function buildRepo(owner, name, privates, branchTrees) {
   if (raw.schema !== "work-board/1") throw new Error(`${name}: ${src.file} has schema ${raw.schema}`);
   if (raw.repo !== `${owner}/${name}`) throw new Error(`${name}: ${src.file} names ${raw.repo}`);
   const srcDir = path.posix.dirname(src.file), issuesWith = new Map();
-  /* every board the data names, by issue: the row's branch names the run the board lives on */
-  const note = (x, why) => { if (!x || !x.board) return; const p = repoPath(srcDir, x.board); if (p && !issuesWith.has(x.issue)) issuesWith.set(x.issue, { path: p, branch: x.branch || null, why }); };
+  /* every board the data names, by issue: the row's branch names the run the board lives on, and its local path leads to its plan.json */
+  const note = (x, why) => { if (!x || !x.board) return; const p = repoPath(srcDir, x.board); if (p && !issuesWith.has(x.issue)) issuesWith.set(x.issue, { path: p, local: localPath(srcDir, x.board) ? null : path.posix.normalize(path.posix.join(srcDir, x.board)), branch: x.branch || null, why }); };
   (raw.rows || []).forEach(x => note(x)); (raw.groups || []).forEach(g => note({ ...g, branch: ((raw.rows || []).find(x => x.issue === g.issue) || {}).branch })); (raw.roadmap || []).forEach(m => note({ ...m, branch: ((raw.rows || []).find(x => x.issue === m.issue) || {}).branch }));
   N.cleanWorkBoard(raw).forEach(c => process.stderr.write(`internal names: ${name} ${c.at} ${c.now ? "reworded" : "left out"}\n`));
   /* the machine's paths stay out of the committed data: this view's links open the live files through the sidecars it reads (template) */
@@ -120,12 +135,18 @@ function buildRepo(owner, name, privates, branchTrees) {
   r.board = raw;
   issuesWith.forEach((b, issue) => {
     if (tree.has(b.path)) { r.boards[String(issue)] = { path: b.path, ref: defaultBranch }; return; }
-    if (b.branch) {
-      const key = `${owner}/${name}@${b.branch}`; if (!branchTrees.has(key)) branchTrees.set(key, treeOf(cfg, b.branch));
+    /* the branches its copy may be on: the row's (a live run's branch), then the board's own from its plan.json. The row's alone is not
+       enough: a merged branch is not shown (plan/RULES.md §3, "Branches"), while the board's copy still lives on the branch it was written
+       on, or, once it has landed, on the branch it landed into (a sub-issue's on its integration branch) */
+    const cands = [...new Set([b.branch, ...ownBranches(name, b)].filter(x => x && x !== defaultBranch))];
+    let first = null;
+    for (const br of cands) {
+      const key = `${owner}/${name}@${br}`; if (!branchTrees.has(key)) branchTrees.set(key, treeOf(cfg, br));
       const bt = branchTrees.get(key);
-      if (bt && bt.has(b.path)) { r.boards[String(issue)] = { path: b.path, ref: b.branch }; return; }
-      r.unlinked.push({ issue, path: b.path, branch: b.branch, why: bt ? `on ${b.branch}, whose copy of the board is not on GitHub yet` : `on ${b.branch}, not on GitHub yet` });
-      return; }
+      if (bt && bt.has(b.path)) { r.boards[String(issue)] = { path: b.path, ref: br }; return; }
+      if (!first || (!first.bt && bt)) first = { br, bt };
+    }
+    if (first) { r.unlinked.push({ issue, path: b.path, branch: first.br, why: first.bt ? `on ${first.br}, whose copy of the board is not on GitHub yet` : `on ${first.br}, not on GitHub yet` }); return; }
     r.unlinked.push({ issue, path: b.path, branch: null, why: `not on ${defaultBranch}, and on no branch recorded for it` });
   });
   return r;
