@@ -1865,7 +1865,7 @@ systems, the "part of" Chip), the WIP Panel at its step with the event's detail,
 
 **What the check holds.** `check.js` and `check-board.js` pass a foundation in this state, and the sub-issue's warning that its columns are missing waits until they are no longer being written. Once the run is **past its plan's acceptance** (at `branch` or later, or stopped there), an issue board with no Rows fails, marked or not (`GAP UNWRITTEN`), and so does one whose function is still the stand-in (`FOUNDATION NOT FILLED`): a `plan-accepted` raised before the fill ends is refused, nothing written, and goes as any failed event does ("The fast path", below), which the summary names. A cancelled board stops where its run stopped. `NO ROWS AT RESEARCH` is a warning while the foundation's Gap is being written, and a failure otherwise (§3).
 
-**A failure falls back cleanly.** A step, a repository or a baseline nothing tells, a template changed since it was verified, a check or the live board failing: exit 1, every file put back, the laid board's folder and the live markers included, the seed with them, and `enrich: yes` naming `new.js ... --at <the event's time>`. The presenter lays it from the documents and raises the event again, which seeds and starts the unit on its tracking board. With `--view` (a landing's copies, never a run's start) a `sized` on a folder with no board writes nothing and answers `no-board`.
+**A failure falls back cleanly.** A step, a repository or a baseline nothing tells, a template changed since it was verified, a check or the live board failing: exit 1, every file put back, the laid board's folder and the live markers included, the seed with them, and the view copies it was seeded from, which `board.js --live` removes once the seed ties them (GeneralTools #26's `sized`, whose failed seed lost #7's copy), and `enrich: yes` naming `new.js ... --at <the event's time>`. The presenter lays it from the documents and raises the event again, which seeds and starts the unit on its tracking board. With `--view` (a landing's copies, never a run's start) a `sized` on a folder with no board writes nothing and answers `no-board`.
 
 ### The fast path
 {"name":"The fast path","code":"G-S-DB-P-E-2","id":10099}
@@ -2169,8 +2169,10 @@ Row's `asBuilt` (its part's as-built state) and the Merged milestone (the milest
 changed since the landing, read against the base, the tracked board as committed at the landing's merge (of the merges the copy stands for, its own, the
 copies' inside it and a board-less unit's, the newest in the branch's history that holds the board), of which the copy and the tracked board both came; a
 part only the copy changed (a follow-up the post-merge refresh wrote) is the copy's; with no base the tracked board wins on all of it that it
-holds, and a part it holds nothing for (a unit its copy filed) is the copy's. The summary
-names the tracked board's own changes it kept. **Any other conflict is refused**, nothing merged: two different boards, a Row whose as-built state the
+holds, and a part it holds nothing for (a unit its copy filed) is the copy's. A blocker the merged board still names by unit number (`{"unit": k}`)
+whose unit it takes as filed is then written as that unit's issue number, as the filing wrote it on the copy (`lib.js` `mapUnitBlockers()`, §3,
+`unit.blockedBy`; GeneralTools #26's `sized`, where the tracked board's `{"unit": 1}` stood beside the copy's #26). The summary
+names the tracked board's own changes it kept, a blocker so written not among them. **Any other conflict is refused**, nothing merged: two different boards, a Row whose as-built state the
 copy holds that the tracked board has removed since the landing (or, with no base, does not have), and a Row the tracked board added to a board the
 landing built, which no landing gave an as-built state. A refused copy is not carried, and neither is any copy above it or inside it, which stands for the
 same landing: the event goes on, its summary names each (`not seeded: <folder> (the carry's merge refuses it: …)`) and warns (`VIEW COPY CONFLICT`), the

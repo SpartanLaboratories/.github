@@ -206,10 +206,19 @@ function rollback() {
   for (const [file, old] of staged) {
     const cur = fs.existsSync(file) ? fs.readFileSync(file) : null;
     if (old === null) { if (cur !== null) { fs.rmSync(file, { force: true }); n++; } }
-    else if (cur === null || Buffer.compare(cur, old) !== 0) { atomicWrite(file, old); n++; }
+    /* a file whose folder went with it (a view copy board.js --live removed) is put back into the folder made again */
+    else if (cur === null || Buffer.compare(cur, old) !== 0) { fs.mkdirSync(path.dirname(file), { recursive: true }); atomicWrite(file, old); n++; }
   }
   madeDirs.reverse().forEach(d => { try { fs.rmdirSync(d); } catch (e) { /* not empty */ } });
   return n;
+}
+/* every view copy's files under the main checkout's docs/plans/.live/view/ (plan.json, dashboard.html, plan.js), for the staged set */
+function viewCopyFiles(main) {
+  const out = [], walk = d => { let es = []; try { es = fs.readdirSync(d, { withFileTypes: true }); } catch (e) { return; }
+    if (es.some(e => e.isFile() && e.name === "plan.json")) ["plan.json", "dashboard.html", "plan.js"].forEach(f => { if (fs.existsSync(path.join(d, f))) out.push(path.join(d, f)); });
+    es.filter(e => e.isDirectory()).forEach(e => walk(path.join(d, e.name))); };
+  walk(path.join(main, ...lib.VIEW));
+  return out;
 }
 
 /* The request: the protocol's plan-board JSON, alone or as the message's fenced json block. */
@@ -2770,6 +2779,9 @@ async function main() {
       ["board.json", "index.html", "board.js"].forEach(f => stage(path.join(liveDir, f)));
       /* the markers board.js writes in every tree it reads: put back too, or a failed event's marker names a board that is gone */
       [...new Set([main, ROOT])].forEach(t => ["index.js", "boards.js"].forEach(f => stage(path.join(t, "docs", "plans", ".live", f))));
+      /* the view copies board.js --live removes once a seeded board ties them: put back too, or a failed event loses the pending landing it was to
+         seed (GeneralTools #26's sized, 2026-12-04: #7's copy removed while the board it seeded failed its check and was put back) */
+      viewCopyFiles(main).forEach(stage);
       const ex = path.join(main, ".git", "info", "exclude");
       if (fs.existsSync(path.join(main, ".git")) && fs.statSync(path.join(main, ".git")).isDirectory() && !(fs.existsSync(ex) && /^\/?docs\/plans\/\.live\/?\s*$/m.test(fs.readFileSync(ex, "utf8"))))
         S.enrich.push("docs/plans/.live/ is not in the main checkout's .git/info/exclude: the presenter adds the line");

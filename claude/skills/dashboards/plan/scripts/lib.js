@@ -2716,6 +2716,14 @@ function carryMerge(copy, tracked, base) {
       conflicts.push(`Row ${c.id} holds the landing's as-built state on the copy, and the tracked board ${B ? "has removed it since the landing" : "does not have it"}`);
     });
     out.rows = rows;
+    /* a blocker named by unit number ({ unit: k }) whose unit the merge takes as filed (its issue the copy's) is written as that issue's number, as the
+       filing wrote it on the copy (mapUnitBlockers()): a filed unit is never named by its number (GeneralTools #26's sized, 2026-12-04: with no base,
+       the tracked board's { unit: 1 } was kept beside the copy's #26). Where it then reads as the copy's, it was the filing's, not a change of the
+       tracked board's, so it is not named as kept */
+    mapUnitBlockers(out).map(l => l.split(":")[0]).forEach(id => {
+      const r = rows.find(x => x.id === id), c = byId(C, id), i = kept.indexOf(`rows.${id}.unit.blockedBy`);
+      if (i >= 0 && r && c && isObj(c.unit) && same(r.unit.blockedBy, c.unit.blockedBy)) kept.splice(i, 1);
+    });
   }
   Object.keys(out).forEach(k => { if (out[k] === undefined) delete out[k]; });
   return conflicts.length ? { plan: null, conflicts, kept } : { plan: out, conflicts, kept };

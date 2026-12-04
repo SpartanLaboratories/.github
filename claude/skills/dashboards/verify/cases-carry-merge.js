@@ -79,6 +79,12 @@ module.exports = function casesCarryMerge(X) {
     c.push(["with no base: the tracked board wins on every part not owned (the follow-ups too); the owned parts the copy's", R3.plan && js(R3.plan.followUps) === js(tracked.followUps) && R3.plan.status === "built" && R3.plan.function === tracked.function, js([R3.plan && R3.plan.followUps])]);
     const tf = copy(TRK), cf = copy(TRK); tf.rows.forEach(r => { r.unit.issue = null; }); const R5 = lib.carryMerge(cf, tf, null);
     c.push(["with no base, a part the tracked board holds nothing for is the copy's (its units' issues, filed on the copy)", R5.plan && R5.plan.rows.every((r, i) => r.unit.issue === cf.rows[i].unit.issue), js(R5.plan && R5.plan.rows.map(r => r.unit.issue))]);
+    /* GeneralTools #26's sized (2026-12-04): the tracked board names its blockers by unit number, the copy filed every unit and wrote them as issue numbers */
+    const nOf = b => TRK.rows.find(x => x.unit && x.unit.issue === b).unit.n;
+    const tu = copy(TRK); tu.rows.forEach(r => { r.unit.blockedBy = (r.unit.blockedBy || []).map(b => ({ unit: nOf(b) })); r.unit.issue = null; });
+    const R6 = lib.carryMerge(copy(TRK), tu, null), bl = R6.plan ? R6.plan.rows.map(r => r.unit.blockedBy) : null;
+    c.push(["with no base, a blocker the tracked board names by unit number whose unit the copy filed is written as its issue number, as on the copy, and not named as kept",
+      R6.plan && js(bl) === js(TRK.rows.map(r => r.unit.blockedBy)) && !R6.kept.some(k => /\.unit\.blockedBy$/.test(k)), js([bl, R6.kept])]);
     const R4 = lib.carryMerge(copy(base), copy(base), copy(base));
     c.push(["a tracked board as the landing left it and an unchanged copy: the same board, nothing kept", R4.plan && js(R4.plan) === js(Object.assign(copy(base), { rows: base.rows.map(r => { const x = copy(r); if (x.unit) { delete x.unit.live; delete x.unit.landing; } return x; }) })) && !R4.kept.length, js(R4.kept)]);
   });
