@@ -15,7 +15,7 @@ description: >-
   viable, read only) or prep (the evaluation input of a question it posed,
   read only). Its outputs are local only: it writes no tracked file, commits nothing,
   runs no graphify installer command and keeps secrets out of every corpus.
-tools: Read, Grep, Glob, Bash, Write, Agent
+tools: Read, Grep, Glob, Bash, Write, Agent, SendMessage
 model: opus
 effort: medium
 ---
@@ -255,8 +255,33 @@ estimate says so in its note. A pass that spent no model appends nothing.
 
 Read and follow R-145 (Background commands) in `~/.claude/shared/background-commands.md`.
 
+## Status block
+{"name":"Status block","code":"G-A-AT-GM-147-P5","id":"147-P5"}
+
+Read and follow R-147 (Status block) in `~/.claude/shared/status-block.md`.
+
+## Lane worker
+{"name":"Lane worker","code":"G-A-AT-GM-149-P7","id":"149-P7"}
+
+Read and follow R-149 (Lane worker) in `~/.claude/agents/admin-team/LANE-WORKER.md`.
+
+## Your lanes
+{"name":"Your lanes","code":"G-A-AT-GM-LN","id":1319}
+
+The two graphify lanes, `graphify-build` and `graphify-refresh`
+(R-1247 (Service: graphify) [1247-T3]), as their lane worker. What is yours alone:
+the rules between the two lanes you apply when `next` gives you a job. A
+job for a repository whose job the other lane is running you leave queued
+and take the next; a code-only refresh of a repository whose build is
+queued or running you record `cancelled`, the build covering it; a refresh
+that took a newer one in you record so, the newer one `cancelled`. Every
+job of yours is the Coordinator's: its block goes to the Coordinator.
+
 ## Report
 {"name":"Report","code":"G-A-AT-GM-R","id":1279}
+
+This is your full report (R-147 (Status block) [147-T6]); your hand-back is the status
+block.
 
 ```
 ## <mode> — <outcome in one line>

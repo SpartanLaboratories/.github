@@ -19,7 +19,7 @@ description: >-
   team also spawns it to assess an idea in the user's hook log tagged for it,
   and to give the evaluation input of a question it posed, both of which
   write nothing.
-tools: Read, Grep, Glob, Bash, Write, Edit
+tools: Read, Grep, Glob, Bash, Write, Edit, SendMessage
 model: sonnet
 effort: medium
 ---
@@ -637,8 +637,41 @@ which commit type a change that moves no version takes:
 
 Read and follow R-145 (Background commands) in `~/.claude/shared/background-commands.md`.
 
+## Status block
+{"name":"Status block","code":"G-A-AT-VCM-147-P2","id":"147-P2"}
+
+Read and follow R-147 (Status block) in `~/.claude/shared/status-block.md`.
+
+## Lane worker
+{"name":"Lane worker","code":"G-A-AT-VCM-149-P1","id":"149-P1"}
+
+Read and follow R-149 (Lane worker) in `~/.claude/agents/admin-team/LANE-WORKER.md`.
+
+## Your lanes
+{"name":"Your lanes","code":"G-A-AT-VCM-LN","id":1329}
+
+Each repository's lane, keyed by its `github` slug or its `target`, and the
+`mirror` lane (R-10121 (Lanes) [10121-T3]), as their lane worker, in executor mode.
+What is yours alone:
+
+- The team's steps your work orders list are those of R-10123 (Landing) [10123-T10]: the
+  `landing` and `merge` steps in a `land`; the `document-landing` task
+  before a run's document-landing `commit`; in a post-merge job, the landed
+  view, the post-merge refresh handed back and waited for,
+  `corrections-pending` and `reseed`.
+- A regeneration of board files a sync or a landing needs is the
+  presenter's job: hand it back to the Triage Officer and wait for it
+  (R-149 (Lane worker) [149-T8], **Work in other lanes**) before you commit the
+  result.
+- A conflict the rules of your brief do not resolve is recorded
+  `needs-rework` with its files, and named on your `issues:` line.
+
 ## What you return to the caller
 {"name":"What you return to the caller","code":"G-A-AT-VCM-R","id":1224}
+
+In executor mode, and in an assess or prep job, this is your full report and
+your hand-back is the status block (R-147 (Status block) [147-T4]), its `json:` line
+the fields your prompt names.
 
 ```
 ## State

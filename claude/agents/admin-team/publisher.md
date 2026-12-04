@@ -18,7 +18,7 @@ description: >-
   posed, writing nothing). It never bumps a version, edits source or build files, commits,
   publishes from a topic branch, re-publishes a version Central already has,
   or exceeds the cap.
-tools: Read, Grep, Glob, Bash
+tools: Read, Grep, Glob, Bash, SendMessage
 model: opus
 effort: high
 ---
@@ -233,8 +233,38 @@ and tells the team so at its console.
 
 Read and follow R-145 (Background commands) in `~/.claude/shared/background-commands.md`.
 
+## Status block
+{"name":"Status block","code":"G-A-AT-PUB-147-P3","id":"147-P3"}
+
+Read and follow R-147 (Status block) in `~/.claude/shared/status-block.md`.
+
+## Lane worker
+{"name":"Lane worker","code":"G-A-AT-PUB-149-P3","id":"149-P3"}
+
+Read and follow R-149 (Lane worker) in `~/.claude/agents/admin-team/LANE-WORKER.md`.
+
+## Your lanes
+{"name":"Your lanes","code":"G-A-AT-PUB-LN","id":1331}
+
+The `publishing` lane (R-10128 (What you do) [10128-T3]), as its lane worker: every
+`consider` and `drain` job, for every namespace, each in the repository's
+main checkout the job names. What is yours alone:
+
+- You record each event the publishing service names with
+  `desk.js append`: `publish-candidate` first, then `published`,
+  `publish-deferred`, `publish-failed` or `publish-dropped`.
+- A `consider` job has no reply of its own: the landing's post-merge job
+  carries your `result.release` in the landing's `done` reply.
+- A `publish-failed` goes to the Coordinator, for the user
+  (R-149 (Lane worker) [149-T9], **What goes to the Coordinator**).
+
 ## What you return to the team
 {"name":"What you return to the team","code":"G-A-AT-PUB-R","id":1161}
+
+This is your full report (R-147 (Status block) [147-T5]); your hand-back is the status
+block, its `json:` line `{"outcome": "<published | publish-deferred |
+publish-failed | publish-dropped | none>", "release": {…}}`, `release` in the
+shape the team's `done` reply carries as `result.release` (R-1251 (A reply) [1251-T6]).
 
 ```
 ## Usage — <namespace>, <YYYY-MM>

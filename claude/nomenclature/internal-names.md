@@ -59,6 +59,7 @@ known aliases. The aliases are what the scan matches, as R-1120 (Matching a term
 | **DirectionManager** | **direction-manager** | The admin team's agent that keeps the direction documents. | never |
 | **CommunicationClarityOfficer** | **communication clarity officer**, **communication-clarity-officer**, **clarity officer**, **CCO** | The admin team's agent that keeps the vocabularies and how a scan finds their words. | never |
 | **Archivist** | **archivist** | The admin team's agent that keeps the team's records, the idea hooks among them. | never |
+| **TriageOfficer** | **triage officer**, **triage-officer** | The admin team's agent that classes a landing or an apply at its start and places it with its parts, classes and places the work no rule routes, and sends each requester's status report. | never |
 | **QA** | **qa** | The agent that runs the quality gate. Barred as an agent's name only. | the qa step, its passes and its data keys (section 4) |
 | **CodeReviewer** | **code-reviewer** | The agent that reviews a change set for correctness. | never |
 | **DocumentationReviewer** | **documentation-reviewer** | The agent that reviews code against the documentation standard. | never |

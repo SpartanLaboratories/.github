@@ -1,0 +1,1542 @@
+#!/usr/bin/env node
+// The admin team's desk: the scripted part of the Coordinator's routine work.
+//
+// What it does. It takes the cross-session messages that reached the team's session from the session's own
+// transcript, so no request is ever retyped; writes each to the ledger with its arrival time; runs the board fast path
+// for a run's board events; queues every other request in its lane for the lane's worker; names the lanes whose work
+// waits with no worker, for the Coordinator to start; builds each job's work order; files each job's full report,
+// records its outcome, settles the parts of compound work that wait on it, and generates its reply; writes the lanes
+// pane. Work whose follow-ups the rules fix (a land, an apply: its settings' compound.atStart), and a request no rule
+// routes, waits in the Triage Officer's lane under its own id until the Triage Officer places it (desk.js place): the
+// first with its parts, each in its lane and in the order of their dependencies, its own job among them; the second in
+// the lane and after the jobs it gives. Its requester's ack says Received until then, and Accepted, with its lane and
+// place, once it is placed. The desk drops or completes each part when the job it reads is recorded, queues by its
+// recipe a follow-up the placing did not queue, and gives the Triage Officer one no recipe covers (R-10177 (Compound and
+// complex)). Every
+// reply is generated here, from the ledger, as one JSON line per request (R-1251 (A reply)): a reply its requester
+// waits on is printed to send at once, alone; every other line is held for the requester's status report, which the
+// Triage Officer sends when the requester's minute ends. Every write to the ledger, lanes.json and state.json it makes
+// is under one lock, so the Coordinator, the lane workers and the Triage Officer never write over each other. The
+// ledger stays the truth: the queues, the workers, the fills and the held reply lines are read from it at every call;
+// the desk's cursor file is a cache that can be lost.
+//
+// The Coordinator's commands:
+//   node desk.js turn                         the turn's first call: restart check, intake, held fills, lanes to start
+//   node desk.js intake                       intake alone (turn runs it)
+//   node desk.js started <token|job> --agent <id>   records the agent started for a lane worker (or a one-off job)
+//   node desk.js report <agentId> --job <id>  a one-off job's hand-back (no lane): files, indexes, records, prints reply
+//   node desk.js prompt <request id>          a one-off job's prompt, from desk/prompts/<action>.md
+//   node desk.js reply <request id> --state <s> [--comment c] [--result json] [--reason r] [--waiting-on w] [--blocks]
+//                                             records a state of a request the Coordinator works itself (a status, a
+//                                             cancel, a policies-checkout, a needs-user it tells) and prints its reply
+//   node desk.js startup                      after a restart: ends cut-off workers, queues cut-off jobs again
+//   node desk.js watch [<member>] [--reported]   the eight-job batches per member, each worker's context at its end
+// A lane worker's commands (R-149 (Lane worker)):
+//   node desk.js claim --lane <l> --token <t>     claims the lane (prints OK, DUPLICATE or UNKNOWN)
+//   node desk.js next --lane <l> --token <t>      NEXT with the job's work order, NOT-READY, OTHER <member>, ROTATE or EMPTY
+//   node desk.js started <job> --token <t>        records the job started by the lane's worker (its Started line HELD)
+//   node desk.js done <job> --token <t>           files the job's full report from the worker's transcript, records the
+//                                                 outcome, settles the parts that wait on it, queues by its recipe a
+//                                                 follow-up not yet queued and for the Triage Officer one its json
+//                                                 line's followUp names, prints its reply (REPLY, to send at once, or
+//                                                 HELD for the requester's status report)
+//   node desk.js handback <job> --token <t> --member <m> --action <a> [--lane l] [--github g] [--issue n] [--priority]
+//                        [--brief - | --brief-file f]
+//                                                 hands a job in another member's scope back to the Triage Officer
+//   node desk.js wait <job> [--timeout s]         waits for a hand-back (and every job it was routed to) or another job
+//   node desk.js handoff --lane <l> --token <t> --file <f>   records the lane's handoff a worker wrote before it ends
+//   node desk.js worker-done --lane <l> --token <t>   ends the worker (prints END, or MORE when work arrived)
+// The Triage Officer's commands (R-148 (Triage Officer)), beside enqueue:
+//   node desk.js place <request id> [--skip key,...] [--token t]   places a request waiting in its lane whose parts the
+//                                                 settings fix: the request under its own id in the lane its row gives,
+//                                                 and its parts, each in its lane, in the order of their dependencies
+//                                                 (its own job wherever its settings put it); prints its Accepted line
+//   node desk.js place <request id> --lane <l> --member <m> [--after job,...] [--ahead] [--token t]
+//                                                 places any other request waiting in its lane, under its own id, in the
+//                                                 lane and after the jobs given (the parts it waits for queued first)
+//   node desk.js priority <request id> --grant | --decline [--why <w>]   decides a request's priority flag
+//   node desk.js replies [--wait]                 the status reports whose requester's minute has ended, one message each
+//   node desk.js reply <request id> --state <s> [...]   a reply of a complex job's own, as the Coordinator's above
+// Anyone's:
+//   node desk.js enqueue --lane <l> --action <a> [--member m] [--job id] [--after job,...] [--reads job] [--ahead]
+//                        [--github g] [--issue n] [--folder f] [--worktree w] [--main m] [--parent job] [--cluster c]
+//                        [--classed] [--brief - | --brief-file f]
+//                                             a request of the team's own, in its lane (prints the job and START-NEEDED);
+//                                             --after only orders it (it runs however those jobs end), --reads names
+//                                             the job whose outcome it reads (it is cancelled if that job does not
+//                                             complete); one of an action classed at the start waits in the Triage
+//                                             Officer's lane for its placing, unless --classed (placed already)
+//   node desk.js raise <event> --github <g> --worktree <w> [...]   a step the team raises itself, recorded
+//   node desk.js lane --lane <l> --job <text> --state <s> [--detail <d>] [--match <old job prefix>]
+//   node desk.js append --json '<one event>' | append <file.json>   a ledger line (or an array), stamped now
+//   node desk.js state [--dry]                rebuilds state.json from the ledger and the Archivist's records
+//   node desk.js open [--list]                the open requests, read only: their count per state, the older ones (listed
+//                                             with --list) and the ledger lines skipped as malformed
+//   node desk.js fills                        the fills: queued, running, held with their causes; releases cleared holds
+//   node desk.js find <text> [--limit n]      searches the ledger and the reports index
+//
+// Options for every command: --team <dir> (default ~/.claude/admin-team), --transcript <file> (default the team's
+// session's own, found from its live record in ~/.claude/sessions/), --dry (writes nothing; prints what it would),
+// --no-apply (intake runs no fast path; for tests), --agent-file <file> (a member's transcript, for tests).
+//
+// What it never does: it sends no message (a script cannot; the Coordinator, a lane worker or the Triage Officer sends
+// the replies it prints, as printed), composes no reply's wording but from the request and its recorded state, spawns
+// no agent, asks the user nothing, writes no direction document, no Archivist record and
+// no file in a project repository save what apply-event.js itself writes. A request it cannot route by its rules waits
+// in the Triage Officer's lane (its settings' unroutedTo) for its placing, or, with none set, is listed FOR THE
+// COORDINATOR; recorded on arrival either way.
+'use strict';
+const fs = require('fs'), path = require('path'), os = require('os'), cp = require('child_process');
+
+// ---------------------------------------------------------------------------------------------------------------
+// Arguments and places
+// ---------------------------------------------------------------------------------------------------------------
+const argv = process.argv.slice(2);
+const pos = [], opts = {};
+for (let i = 0; i < argv.length; i++) {
+  const a = argv[i];
+  if (a.startsWith('--')) { const k = a.slice(2); const v = argv[i + 1]; if (v === undefined || v.startsWith('--')) opts[k] = true; else { opts[k] = v; i++; } }
+  else pos.push(a);
+}
+const HOME = os.homedir();
+const CLAUDE = path.join(HOME, '.claude');
+const TEAM = opts.team ? path.resolve(opts.team) : path.join(CLAUDE, 'admin-team');
+const DESK = path.join(CLAUDE, 'admin-team', 'desk');          // the desk's own files (config, prompt templates)
+const DESK_SRC = fs.existsSync(path.join(__dirname, 'config.json')) ? __dirname : DESK;
+const WORK = path.join(TEAM, 'work', 'desk');                     // what the desk writes for itself (local, never mirrored)
+const LEDGER = path.join(TEAM, 'ledger.jsonl');
+const LANES = path.join(TEAM, 'lanes.json');
+const STATE = path.join(TEAM, 'state.json');
+const REPORTS = path.join(TEAM, 'reports');
+const REPORTS_INDEX = path.join(TEAM, 'reports.jsonl');
+const LOCK = path.join(TEAM, 'desk.lock');
+const DRY = !!opts.dry;
+const SKILL = path.join(CLAUDE, 'skills', 'dashboards');
+const APPLY_EVENT = path.join(SKILL, 'plan', 'scripts', 'apply-event.js');
+const CONFIG = JSON.parse(fs.readFileSync(path.join(DESK_SRC, 'config.json'), 'utf8'));
+const LEDGER_READ = require(path.join(DESK_SRC, 'ledger.js'));
+// Tests only: DESK_COOLDOWN shortens the requester's minute before its status report, in seconds.
+if (process.env.DESK_COOLDOWN) CONFIG.replies.cooldownSeconds = Number(process.env.DESK_COOLDOWN);
+
+const nowIso = () => new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+const iso = ms => new Date(ms).toISOString().replace(/\.\d+Z$/, 'Z');
+const safe = s => String(s).replace(/[^A-Za-z0-9._-]+/g, '_').slice(0, 120);
+const say = (...l) => console.log(...l);
+let lockHeld = false;
+const die = (m, code = 2) => { console.log('STOP ' + m); if (lockHeld) try { fs.unlinkSync(LOCK); } catch (e) { /* gone */ } process.exit(code); };
+
+// ---------------------------------------------------------------------------------------------------------------
+// The lock: one writer at a time across the Coordinator, the lane workers and the Triage Officer
+// ---------------------------------------------------------------------------------------------------------------
+const sleepMs = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+function withLock(fn) {
+  if (DRY || lockHeld) return fn();   // a dry run, or the lock already ours (a nested call)
+  const until = Date.now() + 30000;
+  for (;;) {
+    try { const fd = fs.openSync(LOCK, 'wx'); fs.writeSync(fd, JSON.stringify({ pid: process.pid, at: nowIso() })); fs.closeSync(fd); break; }
+    catch (e) {
+      if (e.code !== 'EEXIST') throw e;
+      let age = 0; try { age = Date.now() - fs.statSync(LOCK).mtimeMs; } catch (e2) { continue; }
+      if (age > 60000) { try { fs.unlinkSync(LOCK); } catch (e3) { /* another took it */ } continue; }   // a holder that died
+      if (Date.now() > until) die('the desk lock is held (' + LOCK + '); nothing written', 4);
+      sleepMs(100);
+    }
+  }
+  lockHeld = true;
+  try { return fn(); } finally { lockHeld = false; try { fs.unlinkSync(LOCK); } catch (e) { /* gone */ } }
+}
+
+// Replaces a file whole: a temporary file moved into place, retried while a reader holds the file (the lanes pane
+// reads lanes.json every five seconds); after about 1.5 seconds of refusals, a plain write.
+function writeWhole(file, text) {
+  if (DRY) { say('(dry) would write ' + file + ' (' + text.length + ' chars)'); return; }
+  const tmp = file + '.' + process.pid + '.tmp';
+  fs.writeFileSync(tmp, text);
+  for (let i = 0; i < 15; i++) { try { fs.renameSync(tmp, file); return; } catch (e) { sleepMs(100); } }
+  fs.writeFileSync(file, text); try { fs.unlinkSync(tmp); } catch (e) { /* gone */ }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// The ledger
+// ---------------------------------------------------------------------------------------------------------------
+// Read as ledger.js reads it (shared with state-rebuild.js): a line that does not parse is skipped, its number kept in
+// malformed for derive to count.
+let malformed = [];
+function readLedger() {
+  const r = LEDGER_READ.read(LEDGER);
+  malformed = r.malformed;
+  return r.events;
+}
+const pending = [];
+function emit(e) { pending.push(Object.assign({ ts: nowIso() }, e)); }
+function flush() {
+  if (!pending.length) return;
+  const text = pending.map(e => JSON.stringify(e)).join('\n') + '\n';
+  if (DRY) { say('(dry) would append ' + pending.length + ' ledger line(s):'); pending.forEach(e => say('  ' + JSON.stringify(e).slice(0, 300))); pending.length = 0; return; }
+  const cur = fs.existsSync(LEDGER) ? fs.readFileSync(LEDGER, 'utf8') : '';
+  if (cur.length && !cur.endsWith('\n')) die('the ledger does not end with a newline: nothing appended', 3);
+  fs.appendFileSync(LEDGER, text);
+  pending.length = 0;
+}
+
+// What the ledger says now: the requests, the queues per lane, the workers, the fills, the held reply lines and the lanes'
+// handoffs.
+function derive(L) {
+  const req = {}, workers = {}, fills = {}, lands = {}, lastBySender = {}, lastSent = {}, held = {}, since = {}, lastLine = {}, handoffs = {};
+  for (const j of L) {
+    const kind = j.event || j.type;
+    let st;
+    if (LEDGER_READ.isRequest(j)) {
+      const r = req[j.id] = req[j.id] || { id: j.id };
+      Object.assign(r, { attempt: j.attempt, lane: j.lane || r.lane, from: j.from || (j.request && j.request.from), fromSession: j.fromSession || r.fromSession,
+        replyTo: j.replyTo || r.replyTo, arrived: j.arrived || r.arrived || j.ts, request: j.request || r.request, state: j.state || r.state || 'received', at: j.ts,
+        member: j.member || r.member, after: j.after || r.after, ahead: j.ahead || r.ahead, brief: j.brief || r.brief, parent: j.parent || r.parent,
+        holdLane: j.holdLane || r.holdLane, cluster: j.cluster || r.cluster, priorityAsked: j.priorityAsked || r.priorityAsked });
+      // a part of compound work (R-10177): its key, the job whose outcome it reads, its condition, its items, the request
+      // fields that outcome gives it, and whether it carries the reply of the work it is part of
+      Object.assign(r, { partKey: j.partKey || r.partKey, fromJob: j.fromJob || r.fromJob, when: j.when || r.when, each: j.each || r.each, fill: j.fill || r.fill,
+        carriesReply: j.carriesReply || r.carriesReply, replaceQueued: j.replaceQueued || r.replaceQueued });
+      // a request waiting in the Triage Officer's lane for its placing: the lane its row gives, and the job that places it
+      Object.assign(r, { rowLane: j.rowLane || r.rowLane, classing: j.classing || r.classing });
+      const q = j.request || {};
+      r.action = q.action || q.mode || j.action || r.action;
+      if (q.action === 'land' && q.github) lands[q.github + '#' + q.issue] = r;
+      const pre = String(j.id).replace(/\/[^/]*$/, '');
+      if (j.fromSession) lastBySender[pre] = { id: j.id, fromSession: j.fromSession, arrived: r.arrived };
+    } else if ((st = LEDGER_READ.stateOf(j))) {
+      // a state line in any of its forms (ledger.js)
+      const r = req[j.id] = req[j.id] || { id: j.id };
+      Object.assign(r, { state: st, at: j.ts, lane: j.lane || r.lane, attempt: j.attempt || r.attempt, waitingOn: j.waitingOn || null, result: j.result || r.result,
+        token: j.token || (st === 'started' ? null : r.token), cutOff: j.cutOff || (st === 'started' ? false : r.cutOff) });
+      if (st === 'started' && j.token && workers[j.token]) workers[j.token].worked = (workers[j.token].worked || 0) + 1;
+    }
+    if (kind === 'part-resolved' && req[j.id]) req[j.id].request = Object.assign({}, req[j.id].request, j.request);
+    if (kind === 'part-after' && req[j.id]) req[j.id].after = [...(req[j.id].after || []), ...(j.add || [])];
+    // a waiting request placed by the Triage Officer (desk.js place): its lane, its member and the jobs it comes after
+    if (kind === 'request-placed' && req[j.id]) Object.assign(req[j.id], { placed: true, lane: j.lane, member: j.member, after: j.after || undefined, ahead: j.ahead || req[j.id].ahead });
+    if (kind === 'worker-wanted') workers[j.token] = { lane: j.lane, token: j.token, member: j.member, state: 'wanted', at: j.ts, worked: 0 };
+    if (kind === 'worker-claimed' && workers[j.token]) Object.assign(workers[j.token], { state: 'claimed', at: j.ts });
+    if (kind === 'worker-agent' && workers[j.token]) workers[j.token].agent = j.agent;
+    if (kind === 'worker-ended' && workers[j.token]) Object.assign(workers[j.token], { state: 'ended', at: j.ts, why: j.why });
+    if (kind === 'fill-queued') fills[j.board] = { board: j.board, state: 'queued', job: j.job, requests: [...(j.requests || [])], reasons: j.reasons || [], github: j.github, issue: j.issue, at: j.ts };
+    if (kind === 'fill-folded' && fills[j.board]) fills[j.board].requests.push(j.request);
+    if (kind === 'fill-held') fills[j.board] = { board: j.board, state: 'held', job: j.job, requests: [...(j.requests || [])], cause: j.cause, template: j.template, github: j.github, issue: j.issue, at: j.ts };
+    if (kind === 'fill-held-folded' && fills[j.board]) fills[j.board].requests.push(j.request);
+    if (kind === 'fill-released' && fills[j.board]) Object.assign(fills[j.board], { state: 'queued', at: j.ts });
+    if (kind === 'fill-started' && fills[j.board]) Object.assign(fills[j.board], { state: 'running', agent: j.agent, token: j.token, at: j.ts });
+    if (kind === 'fill-started' && j.token && workers[j.token]) workers[j.token].worked = (workers[j.token].worked || 0) + 1;
+    if (kind === 'fill-ended' && fills[j.board]) Object.assign(fills[j.board], { state: 'ended', at: j.ts });
+    if (kind === 'fill-event-held') (fills[j.board] = fills[j.board] || { board: j.board, requests: [] }).heldEvents = [...((fills[j.board] || {}).heldEvents || []), j.request];
+    // the priority flag, the Triage Officer's decision on it (R-10178)
+    if (kind === 'priority-granted' && req[j.request]) req[j.request].ahead = true;
+    if ((kind === 'priority-granted' || kind === 'priority-declined') && req[j.request]) req[j.request].priority = kind === 'priority-granted' ? 'granted' : 'declined';
+    // replies (R-1251 (A reply)): the lines held for each requester's status report, one per request (its latest), the
+    // moment the requester's minute started (its first line held since its last report), and the last line made for
+    // each request, which a repeat of the request gets again
+    if (kind === 'reply-held') {
+      const wasEmpty = !(held[j.to] || []).length;
+      const hs = held[j.to] = (held[j.to] || []).filter(h => h.id !== j.request);
+      if (wasEmpty) since[j.to] = j.ts;
+      hs.push({ key: j.key, id: j.request, to: j.to, name: j.name, line: j.line, at: j.ts });
+      if (j.line) lastLine[j.request] = j.line;
+    }
+    if (kind === 'reply-sent') {
+      const gone = new Set([...(j.ids || []), ...(j.drops || [])]);
+      held[j.to] = (held[j.to] || []).filter(h => !gone.has(h.key));
+      if (!held[j.to].length) delete since[j.to];
+      if (j.line && j.line.id) lastLine[j.line.id] = j.line;
+      lastSent[j.to] = j.ts;
+    }
+    // a lane's handoff (R-149, A lane's handoff): written by the worker that ended, taken by the next one's first job
+    if (kind === 'lane-handoff') handoffs[j.lane] = { lane: j.lane, file: j.file, cluster: j.cluster, by: j.token, at: j.ts };
+    if (kind === 'lane-handoff-taken') delete handoffs[j.lane];
+  }
+  const TERMINAL = LEDGER_READ.TERMINAL;
+  // the open requests whose latest line is older than the settings' ledger.olderOpenDays (state-rebuild.js counts the
+  // same ones as olderOpenRequests)
+  const cutoff = LEDGER_READ.olderCutoff();
+  const olderOpen = Object.values(req).filter(r => !TERMINAL.has(r.state) && String(r.at || '') < cutoff);
+  const queues = {};
+  for (const r of Object.values(req)) if (r.state === 'queued' && r.lane) (queues[r.lane] = queues[r.lane] || []).push(r);
+  // a job a landing or a sync waits for goes ahead of the lane's others (R-10126, Inside a landing or a sync); then arrival
+  for (const q of Object.values(queues)) q.sort((a, b) => (b.ahead ? 1 : 0) - (a.ahead ? 1 : 0) || String(a.arrived).localeCompare(String(b.arrived)));
+  const running = {};
+  for (const r of Object.values(req)) if (r.state === 'started' && r.lane) running[r.lane] = r;
+  const live = Object.values(workers).filter(w => w.state !== 'ended');
+  return { req, queues, running, workers, live, fills, lands, lastBySender, lastSent, held, since, lastLine, handoffs, TERMINAL, olderOpen, malformed: malformed.slice() };
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// The team's session and its transcript
+// ---------------------------------------------------------------------------------------------------------------
+function teamRecord() {
+  const dir = path.join(CLAUDE, 'sessions');
+  if (!fs.existsSync(dir)) return null;
+  const recs = [];
+  for (const f of fs.readdirSync(dir)) {
+    if (!f.endsWith('.json')) continue;
+    try { const s = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); if ((s.agent === 'admin-team' || s.name === 'admin team') && /admin-team$/i.test(String(s.cwd || '').replace(/[\\/]+$/, ''))) recs.push(s); } catch (e) { /* a record being written */ }
+  }
+  recs.sort((a, b) => (b.startedAt || 0) - (a.startedAt || 0));
+  return recs[0] || null;
+}
+const projectSlug = cwd => String(cwd).replace(/[:\\/.]/g, '-');
+function transcriptPath() {
+  if (opts.transcript) return path.resolve(opts.transcript);
+  const r = teamRecord(); if (!r) die('no live record of the team\'s session in ~/.claude/sessions/');
+  return path.join(CLAUDE, 'projects', projectSlug(r.cwd), r.sessionId + '.jsonl');
+}
+
+// Every cross-session message frame in the transcript after the cursor, oldest first. A record whose deliveries were
+// batched holds several frames.
+const FRAME = /<cross-session-message ([^>]*)>\n?([\s\S]*?)\n?<\/cross-session-message>/g;
+const ATTR = /([a-z-]+)="([^"]*)"/g;
+function framesSince(file, cursor) {
+  const out = [];
+  const lines = fs.readFileSync(file, 'utf8').split('\n');
+  let last = cursor && cursor.lastUuid || null, passed = !last, lastTs = cursor && cursor.lastTs || null;
+  for (const l of lines) {
+    if (!l.includes('cross-session-message')) continue;
+    let o; try { o = JSON.parse(l); } catch (e) { continue; }
+    if (o.isSidechain) continue;
+    // Two forms: a message that starts a turn is a user record (its origin, its sentAtMs); one delivered into a
+    // running turn is an attachment record of type queued_command (its origin and its timestamp inside it).
+    const att = o.type === 'attachment' && o.attachment && o.attachment.type === 'queued_command' ? o.attachment : null;
+    if (!(o.type === 'user' && o.origin) && !att) continue;
+    if (att) { o.origin = att.origin || {}; o.sentAtMs = Date.parse(att.timestamp || o.timestamp) || null; }
+    if (!passed) { if (o.uuid === last) passed = true; continue; }
+    if (!last && lastTs && String(o.timestamp) <= lastTs) continue;
+    const c = att ? att.prompt : o.message && o.message.content; const text = typeof c === 'string' ? c : Array.isArray(c) ? c.map(b => b.text || '').join('\n') : '';
+    let m; FRAME.lastIndex = 0; let k = 0;
+    while ((m = FRAME.exec(text))) {
+      const attrs = {}; let a; ATTR.lastIndex = 0; while ((a = ATTR.exec(m[1]))) attrs[a[1]] = a[2];
+      out.push({ uuid: o.uuid, part: k++, msgId: (o.origin.msg_id || o.uuid) + (k > 1 ? '#' + k : ''), sentAt: o.sentAtMs ? iso(o.sentAtMs) : null, enteredAt: o.timestamp ? String(o.timestamp).replace(/\.\d+Z$/, 'Z') : null,
+        replyTo: attrs.from || o.origin.from || null, fromSession: attrs['from-session'] || o.origin.fromSession || null, fromName: attrs['from-name'] || o.origin.name || null, body: m[2] });
+    }
+    last = o.uuid; lastTs = o.timestamp;
+  }
+  return { frames: out, cursor: { lastUuid: last, lastTs } };
+}
+
+// The request a frame carries: its first fenced json block. A run's subagent's message arrives framed in an
+// agent-message inside the body: it is marked relayed.
+function parseFrame(f) {
+  const relayed = /^<\\?agent-message from="/.test(f.body.trim());
+  const m = f.body.match(/```json\s*\n([\s\S]*?)\n```/);
+  const summary = (f.body.replace(/^<\\?agent-message[^>]*>\s*/, '').split('\n').find(x => x.trim() && !x.startsWith('<')) || '').slice(0, 200);
+  if (!m) return { relayed, summary, request: null, why: 'no fenced json block' };
+  try { return { relayed, summary, block: true, request: JSON.parse(m[1]) }; } catch (e) { return { relayed, summary, block: true, request: null, why: 'its json block does not parse: ' + e.message }; }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Lanes and replies
+// ---------------------------------------------------------------------------------------------------------------
+function laneOf(q) {
+  if (q.action === 'plan-board') return 'board-update';
+  if (q.action === 'state-boards' || q.action === 'dashboards-refresh' || q.action === 'idea') return 'presenter:' + q.github;
+  if (q.action === 'mirror-sync') return 'mirror';
+  if (q.action === 'log-hook') return 'archive-hooks';
+  return q.target && q.target !== q.github ? q.target : (q.github || 'none');
+}
+// The member whose worker works a job: the one its request names, the one the action belongs to, or the lane's.
+function memberOf(lane, r) {
+  if (r && r.member) return r.member;
+  const a = r && (r.action || (r.request && r.request.action));
+  if (a && CONFIG.workerActions[a]) return CONFIG.workerActions[a];
+  const m = CONFIG.laneMembers.find(x => new RegExp(x.pattern).test(lane));
+  return m ? m.member : null;
+}
+const newToken = lane => 'w-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5) + '-' + safe(lane).slice(-12);
+// The requests of a lane a worker may take now: those queued through the desk (a request left queued before it, with
+// no member recorded, is the Coordinator's), a land whose qa is ready (R-10121), and every job it is after settled: done,
+// or skipped as not needed, or ended in any way when the job only orders it; a job whose outcome it reads (its fromJob)
+// settles it only by completing, and one that ends otherwise cancels it (settleParts). A job that holds its lane while it waits (a landing's post-merge job, after its release
+// consideration) lets none behind it go first once the job whose outcome it reads is done. A repository's lane and the
+// publishing lane never run a job on the same repository at once: the publisher works in the repository's main checkout
+// (R-10121, one writer per repository).
+const PUB = () => CONFIG.publishingLane;
+const DONE = new Set(['done', 'replied', 'skipped']);
+function settledFor(D, r, a) {
+  const x = D.req[a]; if (!x) return false;
+  return DONE.has(x.state) || (D.TERMINAL.has(x.state) && r.fromJob !== a);
+}
+function readyOf(D, q, lane) {
+  const L = lane || (q[0] && q[0].lane);
+  const out = [];
+  for (const r of q) {
+    const ok = r.member && !(r.action === 'land' && r.request && r.request.issue && !['PASS', 'MINOR-FIXED', 'NONE'].includes(r.request.qa))
+      && (r.after || []).every(a => settledFor(D, r, a))
+      && !(L === PUB() && r.request && r.request.github && D.running[r.request.github])
+      && !(L !== PUB() && D.running[PUB()] && D.running[PUB()].request && D.running[PUB()].request.github === L);
+    const armed = !r.fromJob || (D.req[r.fromJob] && DONE.has(D.req[r.fromJob].state));
+    if (ok) out.push(r); else if (r.holdLane && armed) break;
+  }
+  return out;
+}
+// A reply in the protocol's standard form (R-1251 (A reply)): one JSON line for one request, generated from the request
+// and its recorded state, so no one composes its wording: `about` names the request, `word` gives its status, `comment`
+// only where the status carries one, the facts beside them, and `at`, the moment it was made, so no line is the same as
+// another.
+const nowMs = () => new Date().toISOString();
+function reply(q, kind, fields, comment, word) {
+  q = q || {};
+  const c = comment ? String(comment).trim().replace(/\.$/, '') : '';
+  const line = Object.assign({ v: 1, id: q.id == null ? null : q.id, attempt: q.attempt == null ? null : q.attempt, reply: kind, word: word || CONFIG.replies.words[kind] || kind,
+    about: `${q.action || 'request'}${q.event ? ' ' + q.event : ''}${q.issue != null ? ' #' + q.issue : ''}` }, c ? { comment: c } : {}, fields || {}, { at: nowMs() });
+  for (const k of Object.keys(line)) if (line[k] == null && k !== 'id' && k !== 'attempt') delete line[k];
+  return { kind, action: q.action, id: q.id == null ? null : q.id, line };
+}
+// The two messages a requester gets (R-1251): a reply sent at once, alone, its request and status in its first line;
+// and its status report, one line per request whose state changed since the last. Each is a jsonl block under a first
+// line in the Coordinator's voice.
+const jsonl = ls => '```jsonl\n' + ls.map(l => JSON.stringify(l)).join('\n') + '\n```';
+const renderOne = l => `**Coordinator:** ${l.about} — ${l.word}${l.comment ? ': ' + l.comment : ''}.\n\n${jsonl([l])}`;
+const renderReport = ls => `**Coordinator:** Status report — ${ls.length} request${ls.length > 1 ? 's' : ''}.\n\n${jsonl(ls)}`;
+const replies = [], forYou = [], starts = [], notes = [], replyOut = [];
+let heldCount = 0;
+function queueReply(to, name, r, now) { replies.push({ to, name, line: r.line, kind: r.kind, action: r.action, id: r.id, now: !!now }); }
+// Which replies go at once (R-1251): those the requester waits on. A done of every action but those a run does not
+// wait on (noWait); every needs-user, needs-rework and stopped; a rejected that blocks the run: one of an action it
+// waits on, or one marked blocking (a request never taken in, a group violation, a missing grant). Every other reply is
+// a status line.
+const urgent = x => x.now || CONFIG.replies.atOnce.includes(x.kind)
+  || (x.kind === 'done' && !CONFIG.replies.noWait.includes(x.action))
+  || (x.kind === 'rejected' && (x.line.blocks === true || !CONFIG.replies.noWait.includes(x.action)));
+const replyKey = id => id + '@' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+// The replies of this call, settled under the lock. A reply its requester waits on is printed to send now, alone, and
+// takes its request's held line out of the status report. Every other is held for the report (reply-held), one line
+// per request, its latest; the replies lane gets a send-replies job, and the Triage Officer sends each requester's
+// report when its minute ends: a minute from the first line held for it since its last report. Every message is
+// recorded (reply-sent), with its line where it went alone, so the ledger holds every line made.
+function settleReplies() {
+  if (!replies.length) return;
+  withLock(() => {
+    const D = derive(readLedger().concat(pending));
+    const heldNow = {};
+    let heldAny = false;
+    for (const x of replies.splice(0)) {
+      if (!x.to) continue;
+      if (urgent(x)) {
+        const drops = (D.held[x.to] || []).concat(heldNow[x.to] || []).filter(h => h.id === x.id).map(h => h.key);
+        emit({ event: 'reply-sent', to: x.to, name: x.name, kind: 'at-once', ids: [replyKey(x.id)], drops: drops.length ? drops : undefined, line: x.line, by: 'desk' });
+        replyOut.push({ to: x.to, name: x.name, text: renderOne(x.line) });
+      } else {
+        const key = replyKey(x.id);
+        emit({ event: 'reply-held', to: x.to, name: x.name, request: x.id, key, line: x.line });
+        (heldNow[x.to] = heldNow[x.to] || []).push({ id: x.id, key });
+        heldAny = true; heldCount++;
+      }
+    }
+    if (heldAny) ensureSendReplies(D);
+    flush(); lanesSave();
+  });
+}
+// One send-replies job queued or running in the replies lane is enough: it sends each status report as its minute ends.
+function ensureSendReplies(D) {
+  const lane = CONFIG.replies.lane;
+  if ((D.queues[lane] || []).length || D.running[lane]) return;
+  enqueueOne({ id: 'admin-team/replies/send-' + Date.now().toString(36), lane, action: 'send-replies', member: memberOf(lane, null), request: {} }, D);
+}
+
+let lanesDoc = null;
+function lanesLoad() { if (!lanesDoc) { try { lanesDoc = JSON.parse(fs.readFileSync(LANES, 'utf8')); } catch (e) { lanesDoc = { v: 1, lanes: [] }; } } return lanesDoc; }
+function laneSet(lane, job, state, detail, match) {
+  const j = lanesLoad();
+  let row = match ? j.lanes.find(l => l.lane === lane && String(l.job || '').startsWith(match)) : j.lanes.find(l => l.lane === lane && l.job === job);
+  if (!row) { row = { lane, job, state }; j.lanes.unshift(row); }
+  row.job = job; row.state = state; if (detail) row.detail = detail; else delete row.detail;
+}
+function lanesSave() { if (lanesDoc) writeWhole(LANES, JSON.stringify(lanesDoc, null, 2) + '\n'); }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Intake
+// ---------------------------------------------------------------------------------------------------------------
+const TEAM_ONLY = new Set(['run-restarted', 'state-boards', 'landing', 'merge', 'landed', 'sub-issues-filed', 'reseed', 'seed', 'unit-landed', 'backfill-start']);
+// A coarse net for a request whose notes or body ask for a never-allowed flag (R-1240); the executor's own checks are the
+// rule.
+const SUSPECT = /--no-verify|--no-gpg-sign|--force\b|force-push|reset --hard/i;
+
+function intake() {
+  const file = transcriptPath();
+  const cursorFile = path.join(WORK, 'cursor.json');
+  let cursor = null; try { cursor = JSON.parse(fs.readFileSync(cursorFile, 'utf8')); } catch (e) { /* first run */ }
+  if (cursor && cursor.transcript !== file) cursor = null;   // a new session: start over, deduped by the ledger
+  const L0 = readLedger();
+  if (!cursor) { const arr = L0.filter(j => j.type === 'request' && j.arrived).map(j => j.arrived).sort(); cursor = { lastTs: arr.length ? arr[arr.length - 1] : null }; }
+  const { frames, cursor: next } = framesSince(file, cursor);
+  let n = { board: 0, queued: 0, compound: 0, unique: 0, priority: 0, coordinator: 0, rejected: 0, repeat: 0 };
+  withLock(() => {
+    const L = readLedger();
+    let D = derive(L);
+    for (const f of frames) {
+      const p = parseFrame(f); const q = p.request;
+      const arrived = f.sentAt || f.enteredAt || nowIso();
+      if (!q || !q.id || !q.action) {
+        if (L.some(j => j.event === 'message-refused' && j.msgId === f.msgId)) continue;   // refused already
+        if (p.block) {
+          // a request that cannot be read: refused at once, since the run is blocked by it (R-1251)
+          const why = p.why || 'its json block has no ' + (q && q.id ? 'action' : 'id');
+          emit({ event: 'message-refused', msgId: f.msgId, replyTo: f.replyTo, fromSession: f.fromSession, from: f.fromName, id: q && q.id || null, why });
+          queueReply(f.replyTo, f.fromName, reply(q && typeof q === 'object' ? q : {}, 'rejected', { reason: `unreadable: ${why} (R-1250 (A request))`, blocks: true }, `it could not be read: ${why}`));
+          n.rejected++; continue;
+        }
+        forYou.push(`${f.fromName}: a message with no request (${p.why || 'no id or action'}): "${p.summary}"`); n.coordinator++; continue;
+      }
+      if (L.some(j => j.type === 'request' && j.msgId === f.msgId)) continue;   // taken in already
+      const seen = D.req[q.id];
+      if (seen && seen.attempt === q.attempt) {
+        if (seen.fromSession && f.fromSession && seen.fromSession !== f.fromSession) {
+          const pre = String(q.id).replace(/\/[^/]*$/, ''); let max = 0;
+          for (const id of Object.keys(D.req)) if (id.startsWith(pre + '/')) { const k = parseInt(id.slice(pre.length + 1), 10); if (k > max) max = k; }
+          queueReply(f.replyTo, f.fromName, reply(q, 'rejected', { reason: `id ${q.id} attempt ${q.attempt} is recorded from another session; resend it as ${pre}/${max + 1}`, blocks: true }, `its id is taken; resend it as ${pre}/${max + 1}`));
+          n.rejected++;
+        } else {
+          // a repeat from the same session gets the recorded reply (R-1252): the last line made for it, again, at once
+          const last = D.lastLine[q.id];
+          if (last && f.replyTo) queueReply(f.replyTo, f.fromName, { kind: last.reply, action: q.action, id: q.id, line: Object.assign({}, last, { repeat: true, at: nowMs() }) }, true);
+          else forYou.push(`${q.id} (attempt ${q.attempt}): a repeat from the same session, with no reply recorded yet (state ${seen.state})`);
+          n.repeat++;
+        }
+        continue;
+      }
+      const lane = laneOf(q);
+      const base = { type: 'request', id: q.id, attempt: q.attempt, lane, arrived, fromSession: f.fromSession, replyTo: f.replyTo, msgId: f.msgId };
+      if (p.relayed) base.relayed = true;
+      if (q.action === 'plan-board') { n.board++; boardEvent(q, f, base, D); flush(); D = derive(readLedger().concat(pending)); continue; }
+      const suspect = SUSPECT.test(JSON.stringify(q.notes || '')) || SUSPECT.test(String(q.body || ''));
+      const member = CONFIG.workerActions[q.action];
+      const inScope = member && (!q.permissionReason || CONFIG.permissionReasonToWorker) && !suspect;
+      if (inScope && atStart(q.action) && CONFIG.unroutedTo) {
+        // work whose follow-ups the rules fix waits in the Triage Officer's lane, under its own id, until the Triage
+        // Officer places it with its parts (R-10177): its ack is Received until then
+        const position = waitForPlacing(Object.assign({}, base, { request: q }), q, lane, classingId(q.id, q.attempt), 'compound', D);
+        queueReply(f.replyTo, f.fromName, reply(q, 'ack', { lane: CONFIG.unroutedTo, position }, null, CONFIG.replies.words.received));
+        flush(); D = derive(readLedger());
+        n.compound++;
+        continue;
+      }
+      if (inScope) {
+        const position = (D.queues[lane] || []).length + (D.running[lane] ? 1 : 0) + 1;
+        // the priority flag: the requester's view; the Triage Officer decides it, unless the request is next anyway
+        const asked = q.priority === true && position > 1;
+        emit(Object.assign({}, base, { request: q, member, priorityAsked: asked || undefined })); emit({ type: 'state', id: q.id, attempt: q.attempt, state: 'queued', lane });
+        if (asked) { enqueueOne(prioritySpec(q, lane, position), D); n.priority++; }
+        queueReply(f.replyTo, f.fromName, reply(q, 'ack', { lane, position }, null));
+        laneSet(lane, `${shortRepo(q.github)}${q.issue ? ' #' + q.issue : ''}: ${q.action} queued`, 'queued');
+        flush(); D = derive(readLedger());
+        n.queued++;
+        continue;
+      }
+      if (CONFIG.unroutedTo && !suspect && !CONFIG.coordinatorActions.includes(q.action)) {
+        // no rule routes it: it waits in the Triage Officer's lane, under its own id, until the Triage Officer classes and
+        // places it (R-10177); its ack is Received until then
+        const position = waitForPlacing(Object.assign({}, base, { request: q, routedFrom: lane }), q, lane, placingId(q.id, q.attempt), 'place', D);
+        queueReply(f.replyTo, f.fromName, reply(q, 'ack', { lane: CONFIG.unroutedTo, position }, null, CONFIG.replies.words.received));
+        flush(); D = derive(readLedger());
+        n.unique++;
+        continue;
+      }
+      emit(Object.assign({}, base, { request: q })); flush();
+      forYou.push(`${q.id} (attempt ${q.attempt}) ${q.action}${q.permissionReason ? ' under ' + q.permissionReason : ''}${suspect ? ' (its notes or body name a never-allowed thing)' : ''} from ${f.fromName}: recorded on arrival, yours to act on`);
+      n.coordinator++;
+    }
+    flush();
+    lanesSave();
+  });
+  if (!DRY) { fs.mkdirSync(WORK, { recursive: true }); fs.writeFileSync(cursorFile, JSON.stringify(Object.assign({ transcript: file }, next)) + '\n'); }
+  return n;
+}
+const shortRepo = g => String(g || '').split('/').pop();
+// Work whose follow-ups the rules fix (its settings' compound.atStart: a land, an apply) is identified as compound at
+// the start by the Triage Officer (R-10177 (Compound and complex)), and a request no rule routes is classed by it: either
+// waits in the Triage Officer's lane under its own id, recorded `received` with the lane its row gives and the job that
+// places it, a classing job (`compound`) or a placing job (`place`) queued for the Triage Officer, until it is placed
+// (desk.js place). Returns its place in that lane, for its Received line.
+const atStart = a => ((CONFIG.compound || {}).atStart || []).includes(a);
+const classingId = (id, attempt) => `admin-team/unique/compound-${safe(id).slice(-60)}-${attempt || 1}`;
+const placingId = (id, attempt) => `admin-team/unique/place-${safe(id).slice(-60)}-${attempt || 1}`;
+function waitForPlacing(line, q, rowLane, jobId, action, D) {
+  const ul = CONFIG.unroutedTo;
+  const position = (D.queues[ul] || []).length + (D.running[ul] ? 1 : 0) + 1;
+  emit(Object.assign({}, line, { lane: ul, rowLane, classing: jobId, member: undefined, priorityAsked: q.priority === true || undefined }));
+  emit({ type: 'state', id: q.id, attempt: q.attempt || 1, state: 'received', lane: ul });
+  enqueueOne({ id: jobId, lane: ul, action, member: memberOf(ul, null),
+    request: { github: q.github || null, issue: q.issue == null ? null : q.issue, for: q.id, kind: q.action || q.mode, lane: rowLane } }, D);
+  return position;
+}
+// The Triage Officer's job for a request's priority flag, once the request waits behind others in its lane.
+const prioritySpec = (q, lane, position) => ({ id: 'admin-team/unique/priority-' + safe(q.id).slice(-60) + '-' + (q.attempt || 1), lane: CONFIG.unroutedTo, action: 'priority',
+  member: memberOf(CONFIG.unroutedTo, null), parent: q.id, request: { github: q.github, issue: q.issue, for: q.id, lane, position } });
+
+// One plan-board event: the fast path, or the hold its rules ask for.
+function boardEvent(q, f, base, D) {
+  const lane = 'board-update', board = `${q.github}#${q.issue}`;
+  emit(Object.assign({}, base, { request: q }));
+  if (TEAM_ONLY.has(q.event)) {
+    emit({ type: 'state', id: q.id, attempt: q.attempt, state: 'rejected', lane, reason: 'an event only the team raises' });
+    queueReply(f.replyTo, f.fromName, reply(q, 'rejected', { lane, reason: `${q.event} is raised by the team itself (the plan-board row of the team's brief)` }, 'the team raises this event itself'));
+    return;
+  }
+  const land = D.lands[board];
+  if (land && land.state === 'started') {
+    emit({ type: 'state', id: q.id, attempt: q.attempt, state: 'done', lane, result: { applied: false, recorded: true, why: 'its board\'s landing is running: recorded, not applied' } });
+    queueReply(f.replyTo, f.fromName, reply(q, 'done', { lane, position: 0, result: { applied: false, recorded: true } }, 'recorded, not applied: the board is landing'));
+    return;
+  }
+  const pre = String(q.id).replace(/\/[^/]*$/, ''), last = D.lastBySender[pre];
+  if (q.restarted || (last && f.fromSession && last.fromSession && last.fromSession !== f.fromSession)) {
+    emit({ type: 'state', id: q.id, attempt: q.attempt, state: 'queued', lane, waitingOn: 'run-restarted, raised by the Coordinator first' });
+    forYou.push(`${q.id}: ${q.restarted ? 'carries restarted' : 'comes from a new session'} (last request ${last ? last.id + ' at ' + last.arrived : 'none'}): raise run-restarted (R-10127, "A run not running"), then this event; it waits in board-update`);
+    return;
+  }
+  const fill = D.fills[board];
+  if (q.event === 'implementation-stage' && fill && fill.state === 'running' && hasLeftRows(D, board)) {
+    emit({ type: 'state', id: q.id, attempt: q.attempt, state: 'queued', lane, waitingOn: 'the board\'s fill (Rows left at plan-accepted)' });
+    emit({ event: 'fill-event-held', board, request: q.id });
+    notes.push(`${q.id}: implementation-stage held while ${board}'s fill runs; raised again when it reports`);
+    return;
+  }
+  const r = runFastPath(q, arrivedOf(base));
+  if (r.exit === 3 || r.refused) {
+    emit({ type: 'state', id: q.id, attempt: q.attempt, state: 'rejected', lane, reason: r.refused || 'refused (exit 3)' });
+    queueReply(f.replyTo, f.fromName, reply(q, 'rejected', { lane, reason: String(r.refused || 'refused').slice(0, 400) }, String(r.refused || 'the board script refused it').slice(0, 160)));
+    return;
+  }
+  if (r.exit !== 0) {
+    emit({ type: 'state', id: q.id, attempt: q.attempt, state: 'queued', lane, waitingOn: 'the board script failed: the presenter fixes the cause, then the event is raised again', result: { error: String(r.error || '').slice(0, 400) } });
+    queueReply(f.replyTo, f.fromName, reply(q, 'progress', { lane, result: { held: true } }, 'held, not refused: the board script failed and is being fixed; nothing to resend'));
+    forYou.push(`${q.id}: apply-event.js failed (exit ${r.exit}): ${String(r.error || '').slice(0, 200)} — a presenter job fixes the cause, then raise the event again`);
+    return;
+  }
+  const why = Array.isArray(r.why) ? r.why : [];
+  const result = { enrich: r.enrich, check: r.check || null, arrival: r.arrival || null };
+  if (r.verdicts && r.verdicts.left) result.verdictsLeft = r.verdicts.left;
+  if (r.enrich !== 'yes') {
+    emit({ type: 'state', id: q.id, attempt: q.attempt, state: 'done', lane, result });
+    queueReply(f.replyTo, f.fromName, reply(q, 'done', { lane, position: 0, result: { applied: (r.applied || []).slice(0, 6), enrich: 'no', check: r.check || null, arrival: r.arrival || null, committed: false } }, `applied${r.arrival ? '; ' + String(r.arrival).slice(0, 160) : ''}`));
+    laneSet(lane, `${shortRepo(q.github)} #${q.issue}: ${q.event} applied`, 'done', null, `${shortRepo(q.github)} #${q.issue}:`);
+    return;
+  }
+  // enrich: yes. A reason a fill can act on queues a fill, or folds into the one queued; when every reason is one no
+  // fill can act on, the fill is held until its cause clears.
+  const unfillable = why.filter(w => CONFIG.unfillable.some(u => new RegExp(u.pattern).test(w)));
+  const fillable = why.filter(w => !unfillable.includes(w));
+  result.why = why;
+  emit({ type: 'state', id: q.id, attempt: q.attempt, state: 'started', lane: 'board-fill:' + board, result });
+  const cur = D.fills[board];
+  if (!fillable.length) {
+    const u = CONFIG.unfillable.find(x => new RegExp(x.pattern).test(unfillable[0]));
+    const tpl = (unfillable[0].match(new RegExp(u.pattern)) || [])[1] || null;
+    if (cur && cur.state === 'held') emit({ event: 'fill-held-folded', board, request: q.id });
+    else if (cur && cur.state === 'queued') emit({ event: 'fill-folded', board, request: q.id });
+    else emit({ event: 'fill-held', board, job: 'admin-team/presenter/fill-' + safe(board) + '-' + Date.now().toString(36), requests: [q.id], cause: u.cause, template: tpl, github: q.github, issue: q.issue });
+    queueReply(f.replyTo, f.fromName, reply(q, 'progress', { lane, result: { applied: (r.applied || []).slice(0, 6), enrich: 'held', why: unfillable.slice(0, 2) } }, `applied; what is left waits until ${u.cause}, then a fill`));
+    laneSet('board-fill:' + board, `${shortRepo(q.github)} #${q.issue}: fill held until ${u.cause}`, 'queued', null, `${shortRepo(q.github)} #${q.issue}:`);
+    return;
+  }
+  if (cur && (cur.state === 'queued' || cur.state === 'held')) emit({ event: cur.state === 'held' ? 'fill-held-folded' : 'fill-folded', board, request: q.id });
+  else emit({ event: 'fill-queued', board, job: 'admin-team/presenter/fill-' + safe(board) + '-' + Date.now().toString(36), requests: [q.id], reasons: fillable, github: q.github, issue: q.issue });
+  if (cur && cur.state === 'held') emit({ event: 'fill-released', board, why: 'a reason a fill can act on arrived' });
+  queueReply(f.replyTo, f.fromName, reply(q, 'progress', { lane, result: { applied: (r.applied || []).slice(0, 6), enrich: 'yes', why: fillable.slice(0, 3) } }, 'applied; a fill follows for what the documents decide'));
+  laneSet('board-fill:' + board, `${shortRepo(q.github)} #${q.issue}: fill queued (${fillable.length} reason${fillable.length > 1 ? 's' : ''})`, 'queued', null, `${shortRepo(q.github)} #${q.issue}:`);
+}
+const arrivedOf = base => base.arrived;
+function hasLeftRows(D, board) {
+  for (const r of Object.values(D.req)) if (r.request && r.request.event === 'plan-accepted' && `${r.request.github}#${r.request.issue}` === board && r.result && r.result.verdictsLeft && r.result.verdictsLeft.length) return true;
+  return false;
+}
+function runFastPath(q, arrived) {
+  if (opts['no-apply']) { notes.push(`(no-apply) would run apply-event.js for ${q.id} with --arrived ${arrived}`); return Object.assign({ exit: 0, enrich: 'no', applied: ['(not run)'] }, fakeApply(q)); }
+  fs.mkdirSync(path.join(WORK, 'events'), { recursive: true });
+  const ev = path.join(WORK, 'events', safe(q.id) + '-' + q.attempt + '.json');
+  fs.writeFileSync(ev, JSON.stringify(q) + '\n');
+  const args = [APPLY_EVENT, '--event', ev, '--worktree', q.worktree || q.repo, '--repo', q.github, '--arrived', arrived, '--json'];
+  if (q.repo) args.push('--main', q.repo);
+  const r = cp.spawnSync('node', args, { encoding: 'utf8', timeout: 115000, maxBuffer: 64 * 1024 * 1024 });
+  const lastJson = String(r.stdout || '').trim().split('\n').reverse().find(l => l.startsWith('{'));
+  let j = {}; try { j = JSON.parse(lastJson); } catch (e) { /* no summary */ }
+  return Object.assign({ exit: r.status == null ? 1 : r.status, error: (r.stderr || '') + (r.error ? String(r.error) : '') }, j);
+}
+// Tests only: DESK_FAKE_APPLY names a JSON file mapping a request id to the summary apply-event.js would print.
+function fakeApply(q) { try { return JSON.parse(fs.readFileSync(process.env.DESK_FAKE_APPLY, 'utf8'))[q.id] || {}; } catch (e) { return {}; } }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Fills
+// ---------------------------------------------------------------------------------------------------------------
+function templateVerified(rel) {
+  if (!rel) return false;
+  try { const dev = require(path.join(SKILL, 'system', 'scripts', 'deviation.js')); return !!dev.verified(path.join(SKILL, rel)).ok; } catch (e) { return false; }
+}
+function fillsTurn(print) {
+  return withLock(() => {
+    const D = derive(readLedger());
+    const all = Object.values(D.fills).filter(x => x.state && x.state !== 'ended');
+    for (const x of all) if (x.state === 'held' && x.template && templateVerified(x.template)) { emit({ event: 'fill-released', board: x.board, why: `${x.template} verified` }); x.state = 'queued'; }
+    flush();
+    // A queued fill starts as the worker of its board's fill lane (nameStarts), at most maxFills at once.
+    const lines = [];
+    if (print) for (const x of all.sort((a, b) => String(a.at).localeCompare(String(b.at)))) lines.push(`fill ${x.state} ${x.board}${x.cause ? ' until ' + x.cause : ''} (${x.requests.length})`);
+    return lines;
+  });
+}
+function buildFillPrompt(x, D, token) {
+  const reqs = x.requests.map(id => D.req[id]).filter(Boolean);
+  const tpl = fs.readFileSync(path.join(DESK_SRC, 'prompts', 'fill.md'), 'utf8');
+  const q0 = reqs[0] && reqs[0].request || {};
+  const text = tpl.replace(/\{\{JOB\}\}/g, x.job).replace(/\{\{TOKEN\}\}/g, token || '?').replace(/\{\{LANE\}\}/g, 'board-fill:' + x.board).replace(/\{\{BOARD\}\}/g, x.board).replace(/\{\{WORKTREE\}\}/g, q0.worktree || q0.repo || '?').replace(/\{\{MAIN\}\}/g, q0.repo || '?')
+    .replace(/\{\{FOLDER\}\}/g, q0.folder || '?').replace(/\{\{BRANCH\}\}/g, q0.branch || '?')
+    .replace(/\{\{EVENTS\}\}/g, reqs.map(r => '```json\n' + JSON.stringify(r.request) + '\n```\nFast path: ' + JSON.stringify(r.result || {})).join('\n\n'));
+  return writePrompt(x.job, text);
+}
+function writePrompt(job, text) {
+  const dir = path.join(WORK, 'prompts'); const p = path.join(dir, safe(job) + '.md');
+  if (DRY) say('(dry) would write prompt ' + p); else { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(p, text); }
+  return `Read the file ${p.split(path.sep).join('/')} and do exactly what it says. It is your whole brief for this job, from the admin team.`;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Work orders (the direct handover): a job's whole brief, built from its request and the template for its action
+// ---------------------------------------------------------------------------------------------------------------
+function templateFor(r) {
+  const own = path.join(DESK_SRC, 'prompts', r.action + '.md');
+  if (fs.existsSync(own)) return own;
+  if (r.lane === CONFIG.unroutedTo) return path.join(DESK_SRC, 'prompts', 'classify.md');
+  return path.join(DESK_SRC, 'prompts', '_default.md');
+}
+function order(r, D, token) {
+  const q = r.request || {}; const job = r.id + '#' + (r.attempt || 1);
+  const parent = r.parent && D.req[r.parent] || null;
+  // a post-merge job reads the land's outcome and the release consideration's, where one ran
+  const siblings = parent ? Object.values(D.req).filter(x => x.parent === r.parent && x.id !== r.id && x.state === 'done') : [];
+  const parentResult = parent ? '```json\n' + JSON.stringify({ [parent.id]: parent.result || null, ...Object.fromEntries(siblings.map(x => [x.id, x.result || null])) }, null, 1) + '\n```' : '(none)';
+  let text = fs.readFileSync(templateFor(r), 'utf8');
+  const val = { JOB: job, JOB_ID: r.id, TOKEN: token || '?', LANE: r.lane, REQUEST: '```json\n' + JSON.stringify(q, null, 1) + '\n```',
+    WORKTREE: q.worktree || q.repo || '?', MAIN: q.repo || '?', GITHUB: q.github || '?', ISSUE: q.issue == null ? '?' : q.issue, FOLDER: q.folder || '?',
+    PASSES: passesFor(q, D), BRIEF: r.brief ? '**The Coordinator\'s brief for it:**\n\n' + r.brief : '', PARENT: r.parent || '?', PARENT_RESULT: parentResult, FOR: q.for || '?' };
+  text = text.replace(/\{\{([A-Z_]+)\}\}/g, (m, k) => (k in val ? String(val[k]) : m));
+  if (r.cutOff) text = '**This job was cut off** by a session end (R-1248 (Startup)): first check what it left behind, then finish it.\n\n' + text;
+  const ho = D.handoffs[r.lane];
+  if (ho && ho.by !== token) text = `**The lane's handoff** (R-149 (Lane worker), **A lane's handoff**). The worker before you ended in the middle of ${ho.cluster ? 'the work `' + ho.cluster + '`' : 'its work'} and left its handoff: read \`${ho.file}\` first, and carry its work on with this job. The desk empties it when this job is recorded.\n\n` + text;
+  return writePrompt(job, text);
+}
+// A job that holds no lane (an assess, a prep) is spawned once by the Coordinator: its prompt the same way.
+function prompt(id) {
+  const D = derive(readLedger()); const r = D.req[id]; if (!r || !r.request) die('no request ' + id + ' in the ledger');
+  say(order(r, D, null));
+}
+// The internal-names passes the user granted that still hold for this request: on its branch until the branch lands,
+// or on this one mirror-sync request (R-10122). Recorded as user-decision events carrying `pass`.
+function passesFor(q, D) {
+  const L = readLedger(); const out = [];
+  for (const j of L) if ((j.event === 'user-decision') && j.pass && ((q.branch && j.pass.branch === q.branch) || (q.action === 'mirror-sync' && j.pass.request === q.id))) out.push(`- ${j.pass.file}: "${j.pass.text}" (${j.id})`);
+  return out.length ? out.join('\n') : 'none recorded with a `pass` field (a pass recorded before the desk, with no `pass` field, the Coordinator names in the request\'s brief)';
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// A member's report: the full report filed, the status block indexed, the outcome recorded, the reply printed
+// ---------------------------------------------------------------------------------------------------------------
+function subagentFile(agent) {
+  const t = transcriptPath(); return path.join(t.replace(/\.jsonl$/, ''), 'subagents', 'agent-' + agent + '.jsonl');
+}
+// Reads a member's transcript: the last full report it wrote for a job (or any, with no job), and its hand-back.
+function readTranscript(file, job) {
+  let status = null, full = null;
+  for (const l of fs.readFileSync(file, 'utf8').split('\n')) {
+    let o; try { o = JSON.parse(l); } catch (e) { continue; }
+    const c = o.message && o.message.content; if (o.type !== 'assistant' || !Array.isArray(c)) continue;
+    for (const b of c) {
+      if (b.type === 'text' && /^#\s*Full report\b/.test(b.text.trim()) && (!job || b.text.split('\n')[0].includes(job))) full = b.text.trim();
+      if (b.type === 'tool_use' && /handback/i.test(b.name || '') && b.input) status = String(b.input.message || Object.values(b.input).find(v => typeof v === 'string') || '');
+    }
+  }
+  return { status, full };
+}
+function parseBlock(lines) {
+  const jsonLine = lines.find(x => /^json:\s*\{/.test(x.trim()));
+  if (!jsonLine) return null;
+  try { return JSON.parse(jsonLine.trim().replace(/^json:\s*/, '')); } catch (e) { notes.push('the status block\'s json line does not parse: ' + e.message); return null; }
+}
+const at = (o, p) => String(p).split('.').reduce((v, k) => (v == null ? v : v[k]), o);
+const truthy = v => Array.isArray(v) ? v.length > 0 : !!v;
+// A recipe part's condition: one path or several, each read from the job's json line, or, under `request.`, from its request.
+const meets = (when, data, r) => [].concat(when).every(p => truthy(String(p).startsWith('request.') ? at({ request: r.request }, p) : at(data, p)));
+
+// One job's outcome, under the lock: the full report filed, the block indexed, the ledger written, the parts of compound
+// work that wait on it settled (R-10177), the reply printed.
+function recordOutcome(job, lines, full, data, agent, member, token, context) {
+  const out = path.join(REPORTS, safe(job) + '.md');
+  if (!DRY) { fs.mkdirSync(REPORTS, { recursive: true }); fs.writeFileSync(out, (full || lines.join('\n')) + '\n'); }
+  const idx = { ts: nowIso(), job, agent, member, status: lines.slice(0, CONFIG.statusLines).join('\n'), data, full: full ? out : null };
+  if (DRY) say('(dry) would index ' + JSON.stringify(idx).slice(0, 300)); else fs.appendFileSync(REPORTS_INDEX, JSON.stringify(idx) + '\n');
+  const D = derive(readLedger());
+  const fill = Object.values(D.fills).find(x => x.job === job);
+  if (fill) {
+    emit({ event: 'fill-ended', board: fill.board, job, agent, token, result: data || { status: lines[0] } });
+    for (const id of fill.requests) {
+      const r = D.req[id]; if (!r) continue;
+      emit({ type: 'state', id, attempt: r.attempt, state: 'done', lane: 'board-fill:' + fill.board, agent: 'presenter', result: { filledBy: job } });
+      queueReply(r.replyTo, r.from, reply(r.request, 'done', { lane: 'board-fill:' + fill.board, position: 0, result: Object.assign({ filled: true, committed: false }, data && data.result || {}) }, `the board is filled${data && data.left && data.left !== 'none' ? '; left off: ' + String(data.left).slice(0, 160) : ''}`));
+    }
+    for (const id of (fill.heldEvents || [])) forYou.push(`raise again now, in order: ${id} (held for the fill ${job})`);
+    laneSet('board-fill:' + fill.board, `${fill.board}: filled`, 'done', null, `${shortRepo(String(fill.board).split('#')[0])} #`);
+    return out;
+  }
+  const id = job.replace(/#\d+$/, ''); const r = D.req[id];
+  if (!r) { notes.push(`${job}: no request of that id: the outcome is for its caller to record`); return out; }
+  const kind = data && data.reply || 'done';
+  emit({ type: 'state', id, attempt: r.attempt, state: kind, lane: r.lane, agent: member || null, token: token || undefined, result: data && data.result || null, reportFile: out, context: context || undefined });
+  // the lane's handoff, read by this worker's first job, is taken and emptied (R-149, A lane's handoff)
+  const ho = D.handoffs[r.lane];
+  if (ho && token && ho.by !== token) { emit({ event: 'lane-handoff-taken', lane: r.lane, token, job }); if (!DRY) try { fs.writeFileSync(ho.file, ''); } catch (e) { /* gone */ } }
+  // a send-replies job that ends with replies still held leaves the next one queued
+  if (r.action === 'send-replies') { const D2 = derive(readLedger().concat(pending)); if (Object.values(D2.held).some(h => h.length)) ensureSendReplies(D2); }
+  laneSet(r.lane, `${shortRepo(r.request && r.request.github)}${r.request && r.request.issue ? ' #' + r.request.issue : ''}: ${r.action} ${kind}`, kind === 'done' ? 'done' : kind === 'needs-user' ? 'waiting on you' : kind, null, `${shortRepo(r.request && r.request.github)}${r.request && r.request.issue ? ' #' + r.request.issue : ''}:`);
+  // the parts of compound work that read this job's outcome, the recipe's edge cases, a follow-up for the Triage Officer
+  const parts = settleParts(r, kind, data, D);
+  // The reply: the request's own, or, for a part that carries the work's (a post-merge job), the work's.
+  const target = data && data.replyFor ? D.req[data.replyFor] : r;
+  const waitsOnFollowUps = kind === 'done' && parts.carriesReply;
+  if (target && target.replyTo && data && !waitsOnFollowUps) {
+    const res = target === r ? (data.result || {}) : Object.assign({}, target.result || {}, { release: data.result && data.result.release || null });
+    queueReply(target.replyTo, target.from, reply(target.request, kind, { lane: target.lane, position: 0, result: res, reason: data.reason || null, waitingOn: data.waitingOn || null, blocks: data.blocks === true || null }, data.comment || data.line || data.reason || data.waitingOn || null));
+    if (target !== r) emit({ type: 'state', id: target.id, attempt: target.attempt, state: 'replied', lane: target.lane, by: job });
+  } else if (waitsOnFollowUps) notes.push(`${id}: recorded; its reply is sent by its post-merge job`);
+  return out;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Compound work (R-10177 (Compound and complex)): the parts its settings fix, placed at the start by the Triage Officer
+// with the request (desk.js place) and settled here as the job each part reads is recorded; the recipe for a part the
+// start did not queue; the Triage Officer for a follow-up no part and no recipe covers
+// ---------------------------------------------------------------------------------------------------------------
+const PARTS = () => (CONFIG.compound || {}).parts || {};
+// A part's request: the work's own fields, then the part's: a value under `request.` read from the work's request, one
+// under `result.` from the outcome of the job the part reads, which, until that job is recorded, waits in `fill`.
+function partSpec(root, p, item, data) {
+  const q = root.request || {}; const own = {}, fill = {};
+  for (const [k, v] of Object.entries(p.request || {})) {
+    if (typeof v === 'string' && v.startsWith('request.')) own[k] = at({ request: q }, v);
+    else if (typeof v === 'string' && v.startsWith('result.')) { if (data) own[k] = at(data, v); else fill[k] = v; }
+    else own[k] = v;
+  }
+  const id = `admin-team/${safe(p.action)}/${safe(root.id).slice(-60)}-a${root.attempt || 1}${item ? '-' + safe(item).slice(-24) : ''}`;
+  return { id, lane: p.lane.replace('{lane}', root.lane).replace('{github}', q.github || ''), action: p.action, member: p.member, ahead: !!p.ahead,
+    holdLane: !!p.holdLane, parent: root.id, request: Object.assign({ github: q.github, issue: q.issue, folder: q.folder, repo: q.repo, worktree: q.repo, item }, own),
+    part: { partKey: p.key, fill: Object.keys(fill).length ? fill : undefined, carriesReply: p.carriesReply || undefined, replaceQueued: p.replaceQueued || undefined } };
+}
+// The request fields a part's `fill` reads from the outcome it waited for.
+const resolveFill = (fill, data) => Object.fromEntries(Object.entries(fill || {}).map(([k, v]) => [k, at(data, v)]));
+// A queued part dropped: `skipped` (not needed: what it reads says so; it settles the jobs after it) or `cancelled`
+// (the job it reads ended without completing); the parts that read it go with it.
+function dropPart(x, state, why, D, seen = new Set()) {
+  if (seen.has(x.id)) return; seen.add(x.id);
+  emit({ type: 'state', id: x.id, attempt: x.attempt, state, lane: x.lane, why });
+  notes.push(`${x.id}: ${state}, ${why}`);
+  for (const y of Object.values(D.req)) if (y.state === 'queued' && y.fromJob === x.id) dropPart(y, state, `${x.id} ${state}`, D, seen);
+}
+// A part that replaces the older ones of its action still waiting in its lane (the org work board carries the latest
+// state): those whose own outcome they read is in, and not started.
+function replaceOlder(x, D) {
+  for (const y of (D.queues[x.lane] || [])) if (y.id !== x.id && y.action === x.action && (!y.fromJob || (D.req[y.fromJob] && DONE.has(D.req[y.fromJob].state))))
+    emit({ type: 'state', id: y.id, attempt: y.attempt, state: 'cancelled', lane: x.lane, why: 'replaced by ' + x.id });
+}
+function settleParts(r, kind, data, D) {
+  const res = { carriesReply: false };
+  if (!D.TERMINAL.has(kind)) return res;   // a needs-user: its parts wait
+  const ok = kind === 'done';
+  // 1. the parts queued at the start that read this job's outcome
+  for (const x of Object.values(D.req)) {
+    if (x.state !== 'queued' || x.fromJob !== r.id) continue;
+    if (!ok) { dropPart(x, 'cancelled', `${r.id} ended ${kind}`, D); continue; }
+    if (x.when && !meets(x.when, data, r)) { dropPart(x, 'skipped', `not needed: ${[].concat(x.when).join(' and ')} not in ${r.id}'s outcome`, D); continue; }
+    const fill = resolveFill(x.fill, data);
+    if (x.each) {
+      const root = D.req[x.parent] || r; const p = (PARTS()[root.action] || []).find(y => y.key === x.partKey) || {};
+      const items = [].concat(at(data, x.each) || []); const into = [];
+      for (const item of items) { const spec = partSpec(root, p, item, data); spec.after = (x.after || []).slice(); const e = enqueueOne(spec, D); into.push(e.id); }
+      emit({ type: 'state', id: x.id, attempt: x.attempt, state: 'skipped', lane: x.lane, why: `expanded into ${into.length}: ${into.join(', ')}` });
+      notes.push(`${x.id}: expanded, one ${x.action} job for each of its ${items.length} (${into.join(', ')})`);
+      continue;
+    }
+    if (Object.keys(fill).length) emit({ event: 'part-resolved', id: x.id, request: fill });
+    notes.push(`${x.id} in ${x.lane}: its input is in (${r.id})${Object.keys(fill).length ? ', its ' + Object.keys(fill).join(', ') + ' filled' : ''}`);
+    if (x.replaceQueued) replaceOlder(x, D);
+    if (x.carriesReply) res.carriesReply = true;
+  }
+  // 2. the edge case: a part the start did not queue, by the recipe, when this job's outcome meets its condition
+  const root = r.partKey ? D.req[r.parent] : (PARTS()[r.action] ? r : null);
+  if (ok && root) {
+    const key = r.partKey || root.action; const list = PARTS()[root.action] || [];
+    const has = k => Object.values(D.req).filter(y => y.parent === root.id && y.partKey === k && y.state !== 'cancelled');
+    for (const p of list.filter(y => !y.self && (y.from || root.action) === key)) {
+      if (has(p.key).length || !meets(p.when, data, r)) continue;
+      const items = p.each ? [].concat(at(data, p.each) || []) : [null]; const added = [];
+      for (const item of items) {
+        const spec = partSpec(root, p, item, data);
+        spec.after = [r.id, ...(p.after || []).flatMap(k => has(k).map(y => y.id))];
+        if (spec.part.replaceQueued) spec.replaceQueued = true;
+        const e = enqueueOne(spec, D); added.push(e.id);
+        say(`QUEUED ${e.id} in ${e.lane} (${e.member}), a follow-up of ${r.id} by its recipe: not queued at the start`);
+      }
+      // a part still waiting that comes after this one waits for it too
+      for (const q2 of list.filter(y => (y.after || []).includes(p.key))) for (const y of has(q2.key)) if (y.state === 'queued') emit({ event: 'part-after', id: y.id, add: added });
+      if (p.carriesReply && added.length) res.carriesReply = true;
+    }
+  }
+  // 3. a follow-up no part and no recipe covers, named on the job's json line: the Triage Officer classes it
+  const fu = data && data.followUp ? [].concat(data.followUp).filter(Boolean) : [];
+  if (fu.length) {
+    const e = enqueueOne({ id: `admin-team/unique/follow-up-${safe(r.id).slice(-48)}-${Date.now().toString(36)}`, lane: CONFIG.unroutedTo, action: 'follow-up', member: memberOf(CONFIG.unroutedTo, null),
+      parent: r.id, brief: 'The follow-ups the job named that no part and no recipe queued:\n\n' + fu.map(x => '- ' + x).join('\n'), request: { github: (r.request || {}).github, issue: (r.request || {}).issue, for: r.id } }, D);
+    say(`QUEUED ${e.id} in ${e.lane} (${e.member}): the follow-up ${r.id} named, for the Triage Officer to class`);
+  }
+  return res;
+}
+// The Triage Officer's placing of a request waiting in its lane (desk.js place), under the request's own id. One whose
+// settings fix its parts (a land, an apply, classed compound at the start) goes in the lane its row gives, with its
+// parts, each a regular request in its lane, all in the order of their dependencies: a part after the job whose outcome
+// it reads (`from`) and the parts it waits for (`after`), the request's own job wherever its settings' `self` entry puts
+// it, after the parts that entry names, or first with none. Left out: a part the rules exclude from the start (--skip),
+// one whose condition on the request already fails, and one that reads a part left out. The request's own job only
+// waits for its parts: it reads none, so it always runs and its requester always gets its reply. Any other request goes
+// in the lane, to the member and after the jobs the Triage Officer gives, those jobs queued first. Either way its
+// requester's Accepted line, with its lane and place, is printed or held, and a priority flag set on a request behind
+// others there gets its priority job.
+function placeCmd(id) {
+  const usage = 'place <request id> [--skip key,...] [--token t]  |  place <request id> --lane <l> --member <m> [--after job,...] [--ahead] [--token t]';
+  if (!id) die(usage);
+  const arg = k => (opts[k] && opts[k] !== true ? String(opts[k]) : null);
+  const skip = new Set(arg('skip') ? arg('skip').split(',') : []);
+  const by = arg('token') || 'triage-officer';
+  const said = [];
+  withLock(() => {
+    const D = derive(readLedger()); const root = D.req[id]; if (!root) die('no request ' + id);
+    if (root.placed) die(`${id} is placed already, in ${root.lane}`);
+    if (!root.classing) die(`${id} is not waiting in ${CONFIG.unroutedTo} for its placing (it is ${root.state} in ${root.lane})`);
+    if (D.TERMINAL.has(root.state)) die(`${id} is ${root.state}: nothing to place`);
+    const list = PARTS()[root.action];
+    const placeRoot = (lane, member, after, ahead) => {
+      emit({ event: 'request-placed', id, attempt: root.attempt, lane, member, after: after.length ? after : undefined, ahead: ahead || undefined, from: root.lane, by });
+      emit({ type: 'state', id, attempt: root.attempt, state: 'queued', lane });
+      const q = root.request || {};
+      laneSet(lane, `${shortRepo(q.github)}${q.issue ? ' #' + q.issue : ''}: ${root.action} queued`, 'queued');
+      if (!D.live.find(w => w.lane === lane && w.member === member)) needed.add(`${lane} (${member})`);
+      said.push(`PLACED ${id} in ${lane} (${member})${after.length ? ', after ' + after.join(', ') : ''}`);
+    };
+    const parts = [], left = [];
+    if (!list) {
+      const lane = arg('lane'), member = arg('member');
+      if (!lane || !member) die(`${id} (${root.action}): the settings fix no parts for it; give --lane and --member, and --after the jobs it waits for, queued first (R-10177)`);
+      const after = arg('after') ? arg('after').split(',') : [];
+      for (const a of after) if (!D.req[a]) die(`no job ${a} to place ${id} after: queue it first`);
+      placeRoot(lane, member, after, !!opts.ahead);
+    } else {
+      if (arg('lane') || arg('member') || arg('after')) die(`${id} (${root.action}): its lane is its row's (R-10121) and its parts' order its settings'; give only --skip`);
+      const self = list.find(p => p.self) || { key: root.action, self: true };
+      if (self.from) die(`the settings' self entry for ${root.action} names a job it reads (from): its own job only waits for its parts; fix compound.parts`);
+      if (skip.has(self.key)) die(`${self.key} is the request's own job: it is never left out`);
+      const entries = list.some(p => p.self) ? list : [self, ...list];
+      const byKey = Object.fromEntries(entries.map(p => [p.key, p]));
+      const depsOf = p => (p.self ? [] : [p.from || self.key]).concat(p.after || []);
+      // the parts in the order of their dependencies, each after every one it reads or waits for
+      const ordered = [], seen = new Set(), visiting = new Set();
+      const visit = p => {
+        if (seen.has(p.key)) return;
+        if (visiting.has(p.key)) die(`the parts of ${root.action} wait on each other in a circle at ${p.key}: fix compound.parts`);
+        visiting.add(p.key); for (const k of depsOf(p)) if (byKey[k]) visit(byKey[k]); visiting.delete(p.key);
+        seen.add(p.key); ordered.push(p);
+      };
+      entries.forEach(visit);
+      const rowLane = root.rowLane || laneOf(root.request || {});
+      const inRow = Object.assign({}, root, { lane: rowLane });
+      const ids = {};
+      for (const p of ordered) {
+        if (p.self) {
+          placeRoot(rowLane, CONFIG.workerActions[root.action] || memberOf(rowLane, root), (p.after || []).filter(k => ids[k]).map(k => ids[k]), false);
+          ids[p.key] = id; continue;
+        }
+        const from = p.from || self.key;
+        const reqWhen = [].concat(p.when || []).filter(w => String(w).startsWith('request.'));
+        if (skip.has(p.key)) { left.push(p.key); continue; }
+        if (!(from in ids)) { left.push(`${p.key} (it reads ${from}, left out)`); continue; }
+        if (reqWhen.length && !meets(reqWhen, {}, root)) { left.push(`${p.key} (${reqWhen.join(' and ')} not in the request)`); continue; }
+        const spec = partSpec(inRow, p, null, null);
+        Object.assign(spec.part, { fromJob: ids[from], when: p.when, each: p.each });
+        spec.after = [ids[from], ...(p.after || []).filter(k => ids[k]).map(k => ids[k])];
+        const e = enqueueOne(spec, D); ids[p.key] = e.id; parts.push(e.id);
+        said.push(`QUEUED ${e.id} in ${e.lane} (${e.member}), after ${spec.after.join(', ')}`);
+      }
+    }
+    // its Accepted line: its lane and its place there, its own parts queued ahead of it not counted
+    const D2 = derive(readLedger().concat(pending)); const r2 = D2.req[id]; const lane = r2.lane;
+    const qd = D2.queues[lane] || []; const k = qd.findIndex(x => x.id === id);
+    const position = qd.slice(0, k < 0 ? qd.length : k).filter(x => x.parent !== id).length + (D2.running[lane] ? 1 : 0) + 1;
+    if (root.replyTo) queueReply(root.replyTo, root.from, reply(Object.assign({ id, attempt: root.attempt }, root.request || {}), 'ack', { lane, position }, null));
+    if (root.priorityAsked && position > 1) { const e = enqueueOne(prioritySpec(Object.assign({ id, attempt: root.attempt }, root.request || {}), lane, position), D); said.push(`PRIORITY ${id} asks to go ahead: ${e.id} queued for you to decide`); }
+    emit({ event: 'compound-parts', request: id, lane, parts: parts.length ? parts : undefined, left: left.length ? left : undefined, by });
+    if (left.length) said.push('LEFT OUT ' + left.join('; '));
+    said.push(`ACCEPTED ${id}: ${lane}, place ${position}${root.replyTo ? '' : ' (a request of the team\'s own: no reply)'}`);
+    flush(); lanesSave();
+  });
+  said.forEach(l => say(l));
+  settleReplies();
+  if (heldCount) say(`HELD its Accepted line for the requester's status report`);
+}
+// A request of the team's own, in its lane; a queued, not started one of the same action replaced when the part says so.
+function enqueueOne(spec, D) {
+  const member = spec.member || CONFIG.workerActions[spec.action] || memberOf(spec.lane, null);
+  const q = Object.assign({ v: 1, id: spec.id, attempt: 1, from: 'admin-team', action: spec.action }, spec.request || {});
+  for (const k of Object.keys(q)) if (q[k] == null) delete q[k];
+  if (spec.replaceQueued) replaceOlder({ id: spec.id, lane: spec.lane, action: spec.action }, D);
+  emit(Object.assign({ type: 'request', id: spec.id, attempt: 1, from: 'admin-team', lane: spec.lane, member, after: spec.after && spec.after.length ? spec.after : undefined, ahead: spec.ahead || undefined,
+    holdLane: spec.holdLane || undefined, cluster: spec.cluster || undefined, parent: spec.parent || undefined, brief: spec.brief || undefined }, spec.part || {}, { request: q }));
+  emit({ type: 'state', id: spec.id, attempt: 1, state: 'queued', lane: spec.lane });
+  laneSet(spec.lane, `${spec.action}${q.github ? ' ' + shortRepo(q.github) : ''}${q.issue ? ' #' + q.issue : ''}: queued`, 'queued');
+  const live = D.live.find(w => w.lane === spec.lane && w.member === member);
+  if (!live) needed.add(`${spec.lane} (${member})`);
+  return { id: spec.id, lane: spec.lane, member };
+}
+const needed = new Set();
+
+// A one-off job's hand-back (a job that holds no lane): the Coordinator runs it when the member hands back.
+function report(agent, job) {
+  const file = opts['agent-file'] ? path.resolve(opts['agent-file']) : subagentFile(agent);
+  if (!fs.existsSync(file)) die('no transcript for agent ' + agent + ' at ' + file);
+  let meta = {}; try { meta = JSON.parse(fs.readFileSync(file.replace(/\.jsonl$/, '.meta.json'), 'utf8')); } catch (e) { /* none */ }
+  let { status, full } = readTranscript(file, null);
+  if (status == null) die('agent ' + agent + ' has made no hand-back yet');
+  const lines = status.split('\n');
+  if (!full && lines.length > CONFIG.statusLines + 2) { full = status; notes.push(`agent ${agent} gave its whole report as its hand-back: filed as the full report; its first lines stand as the status`); }
+  let out;
+  withLock(() => { out = recordOutcome(job, lines, full, parseBlock(lines), agent, meta.agentType || null, null); flush(); lanesSave(); });
+  say(lines.slice(0, CONFIG.statusLines).join('\n'));
+  say('full: ' + out);
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Lane workers (R-149 (Lane worker)): claim, next, started, done, wait, end
+// ---------------------------------------------------------------------------------------------------------------
+function claim(lane, token) {
+  withLock(() => {
+    const D = derive(readLedger());
+    const w = D.workers[token];
+    if (!w || w.lane !== lane || w.state === 'ended') { say('UNKNOWN token ' + token + ' for ' + lane + ': end now'); return; }
+    const other = D.live.find(x => x.lane === lane && x.token !== token && x.state === 'claimed');
+    if (other) { emit({ event: 'worker-ended', lane, token, why: 'duplicate of ' + other.token }); flush(); say('DUPLICATE: ' + other.token + ' holds ' + lane + ': end now'); return; }
+    emit({ event: 'worker-claimed', lane, token }); flush();
+    say('OK ' + lane + ' as ' + (w.member || '?') + ': ' + ((D.queues[lane] || []).length) + ' queued');
+  });
+}
+// A worker's context: the tokens its last model call read, from its own transcript's usage fields.
+function contextOf(w) {
+  const file = opts['agent-file'] ? path.resolve(opts['agent-file']) : (w && w.agent ? subagentFile(w.agent) : null);
+  if (!file || !fs.existsSync(file)) return null;
+  let n = null;
+  for (const l of fs.readFileSync(file, 'utf8').split('\n')) {
+    if (!l.includes('"usage"')) continue;
+    let o; try { o = JSON.parse(l); } catch (e) { continue; }
+    const u = o.message && o.message.usage; if (o.type !== 'assistant' || !u) continue;
+    n = (u.input_tokens || 0) + (u.cache_read_input_tokens || 0) + (u.cache_creation_input_tokens || 0);
+  }
+  return n;
+}
+// The cluster of the last job this worker recorded: the work a lane's handoff carries over (R-149, A lane's handoff).
+function lastCluster(D, token) {
+  const mine = Object.values(D.req).filter(r => r.token === token && D.TERMINAL.has(r.state)).sort((a, b) => String(a.at).localeCompare(String(b.at)));
+  return mine.length ? mine[mine.length - 1].cluster || null : null;
+}
+const handoffFile = lane => path.join(TEAM, 'work', 'handoffs', safe(lane) + '.md').split(path.sep).join('/');
+// What the worker holding a lane may take next, without writing: a job, or why none. A worker ends after rotateAfter
+// jobs (ROTATE), between jobs, never inside one. In a lane whose settings give a handoff threshold (the direction lane),
+// the count does not end a worker whose next job continues the cluster of its last; the threshold does, and the worker
+// then writes the lane's handoff before it ends.
+function nextFor(D, lane, w) {
+  if (lane.startsWith('board-fill:')) {
+    const x = D.fills[lane.slice('board-fill:'.length)];
+    if (x && x.state === 'running') return { kind: 'RUNNING', text: x.job + ' (finish it first)' };
+    if (!x || x.state !== 'queued') return { kind: x && x.state === 'held' ? 'NOT-READY' : 'EMPTY', text: x && x.state === 'held' ? 'the fill is held until ' + x.cause : '' };
+    if ((w.worked || 0) >= CONFIG.rotateAfter) return { kind: 'ROTATE', text: `after ${w.worked} jobs: end; a fresh worker takes the lane` };
+    return { kind: 'NEXT', fill: x };
+  }
+  if (D.running[lane]) return { kind: 'RUNNING', text: D.running[lane].id + ' (finish it first)' };
+  const q = D.queues[lane] || [];
+  if (!q.length) return { kind: 'EMPTY', text: '' };
+  const r = readyOf(D, q, lane)[0];
+  const ho = (CONFIG.handoff || {})[lane];
+  const cont = !!(ho && r && r.cluster && lastCluster(D, w.token) === r.cluster);
+  if (ho && w.ctx != null && w.ctx >= ho.atTokens) return { kind: 'ROTATE', handoff: cont, text: `your context is ${w.ctx} tokens, past the lane's ${ho.atTokens}` + (cont ? `, and the next job continues ${r.cluster}: HANDOFF first (R-149, A lane's handoff): write ${handoffFile(lane)}, run desk.js handoff --lane ${lane} --token ${w.token} --file ${handoffFile(lane)}, then worker-done` : ': end; a fresh worker takes the lane') };
+  if ((w.worked || 0) >= CONFIG.rotateAfter && !cont) return { kind: 'ROTATE', text: `after ${w.worked} jobs: end; a fresh worker takes the lane` };
+  if (!r) return { kind: 'NOT-READY', text: q.map(x => x.id + (x.after ? ' after ' + x.after.join(',') : '')).join(', ') };
+  const m = memberOf(lane, r);
+  if (w.member && m !== w.member) return { kind: 'OTHER', text: `${m}: ${r.id} is a ${m} job; end, and the Coordinator starts a ${m} worker` };
+  return { kind: 'NEXT', r };
+}
+function nextOf(lane, token) {
+  withLock(() => {
+    const D = derive(readLedger());
+    const w = D.workers[token]; if (!w || w.state !== 'claimed' || w.lane !== lane) die('token ' + token + ' does not hold ' + lane);
+    w.ctx = contextOf(w);
+    const n = nextFor(D, lane, w);
+    if (n.kind !== 'NEXT') { say(n.kind + (n.text ? ' ' + n.text : '')); return; }
+    if (n.fill) {
+      const x = n.fill;
+      emit({ event: 'fill-started', board: x.board, job: x.job, token, agent: w.agent || null }); flush();
+      laneSet(lane, `${x.board}: filling`, 'running', null, `${shortRepo(String(x.board).split('#')[0])} #`); lanesSave();
+      say(`NEXT ${x.job} fill of ${x.board} (${x.requests.length} event${x.requests.length > 1 ? 's' : ''}): started`);
+      say(buildFillPrompt(x, D, token));
+      return;
+    }
+    const r = n.r;
+    say('NEXT ' + r.id + '#' + (r.attempt || 1) + ' ' + r.action + (r.request && r.request.dependsOn ? ' dependsOn ' + r.request.dependsOn.join(',') + ' (check closed first, read only)' : '') + (r.cutOff ? ' (cut off: check what it left)' : '') + (w.ctx != null ? ' · your context ' + w.ctx + ' tokens' : ''));
+    if (r.replyTo) say('replyTo ' + r.replyTo + ' (' + r.from + ')');
+    say(order(r, D, token));
+  });
+}
+// The job the lane's worker took is started (a fill is recorded started by next).
+function startedByWorker(job, token) {
+  withLock(() => {
+    const D = derive(readLedger());
+    const w = D.workers[token]; if (!w || w.state !== 'claimed') die('token ' + token + ' holds no lane');
+    const id = job.replace(/#\d+$/, ''); const r = D.req[id]; if (!r || r.lane !== w.lane) die('no job ' + job + ' in ' + w.lane);
+    emit({ type: 'state', id, attempt: r.attempt, state: 'started', lane: r.lane, agent: w.agent || null, token });
+    // its Started line, for the requester's status report (R-1251)
+    if (r.replyTo) queueReply(r.replyTo, r.from, reply(r.request || { id: r.id, attempt: r.attempt }, 'progress', { lane: r.lane, position: 0 }, null));
+    laneSet(r.lane, `${shortRepo(r.request && r.request.github)}${r.request && r.request.issue ? ' #' + r.request.issue : ''}: ${r.action} running`, 'running', null, `${shortRepo(r.request && r.request.github)}${r.request && r.request.issue ? ' #' + r.request.issue : ''}:`);
+    flush(); lanesSave();
+  });
+  settleReplies();
+  say('started ' + job + (heldCount ? ': its Started line is held for the status report' : ''));
+}
+// The lanes with ready work and no worker, but the given one: what a worker's START-NEEDED line names.
+function lanesWanting(D, but) {
+  const out = [];
+  for (const [lane, q] of Object.entries(D.queues)) {
+    if (lane === but || CONFIG.deskLanes.includes(lane) || lane.startsWith('board-fill:') || D.running[lane]) continue;
+    const r = readyOf(D, q, lane)[0]; if (!r) continue;
+    if (!D.live.some(w => w.lane === lane)) out.push(`${lane} (${memberOf(lane, r)})`);
+  }
+  return out;
+}
+// A job's end, by its worker: the full report and its block read from the worker's own transcript (written as its
+// turn's text before this call, R-149), filed, recorded, the follow-ups queued, the reply printed or held.
+function done(job, token) {
+  const D0 = derive(readLedger());
+  const w = D0.workers[token]; if (!w) die('no worker ' + token);
+  const file = opts['agent-file'] ? path.resolve(opts['agent-file']) : (w.agent ? subagentFile(w.agent) : null);
+  if (!file || !fs.existsSync(file)) die('no transcript for the worker ' + token + (w.agent ? ' (agent ' + w.agent + ')' : ': its agent id was never recorded (desk.js started <token> --agent <id>)'));
+  const { full } = readTranscript(file, job);
+  if (!full) die('no "# Full report — ' + job + '" in your transcript: write it as your turn\'s text, its status block under "## Status", then run done in the same turn');
+  const st = full.split(/\n##\s*Status\s*\n/)[1];
+  if (!st) die('the full report for ' + job + ' has no "## Status" block at its end');
+  const lines = st.trim().split('\n').map(x => x.replace(/^```\w*$/, '')).filter(x => x.trim()).slice(0, CONFIG.statusLines);
+  // a Triage Officer's classing or placing job ends done only once the request it places is placed, or answered
+  const jr = D0.req[job.replace(/#\d+$/, '')]; const fr = jr && jr.request && jr.request.for ? D0.req[jr.request.for] : null;
+  const blk = parseBlock(lines);
+  if (fr && fr.classing === jr.id && !fr.placed && fr.state === 'received' && (!blk || !blk.reply || blk.reply === 'done'))
+    die(`${fr.id} still waits in ${fr.lane} for its placing: place it (desk.js place), or reply to it (desk.js reply), or record this job needs-user with what goes to the Coordinator`);
+  const ctx = contextOf(w);
+  let out;
+  withLock(() => {
+    out = recordOutcome(job, lines, full, blk, w.agent || null, w.member || null, token, ctx);
+    // what is the Coordinator's is left for its next desk call, not printed to the worker
+    for (const x of forYou.splice(0)) emit({ event: 'for-coordinator', from: job, text: x });
+    flush(); lanesSave();
+  });
+  settleReplies();
+  say('filed ' + out + (ctx != null ? ' · your context ' + ctx + ' tokens' : ''));
+  printOut();
+  // a lane of your own needs no message: your end brings the Coordinator's turn
+  const need = lanesWanting(derive(readLedger()), w.lane);
+  if (need.length) say('START-NEEDED ' + need.join(', ') + ' — send the Coordinator this line');
+}
+// A job in another member's scope, handed back to the Triage Officer (R-149, Work in other lanes): queued in its lane
+// for it to route; the worker waits for it with `wait`, holding its own lane.
+function handback(job, token) {
+  if (!job || !token || !opts.member || !opts.action) die('handback <job> --token <t> --member <m> --action <a> [--lane l] [--github g] [--issue n] [--priority] [--brief - | --brief-file f]');
+  const brief = opts.brief === '-' ? fs.readFileSync(0, 'utf8') : opts['brief-file'] ? fs.readFileSync(opts['brief-file'], 'utf8') : (typeof opts.brief === 'string' ? opts.brief : null);
+  let res;
+  withLock(() => {
+    const D = derive(readLedger());
+    const w = D.workers[token]; if (!w || w.state !== 'claimed') die('token ' + token + ' holds no lane');
+    const id = job.replace(/#\d+$/, ''); const r = D.req[id]; if (!r || r.lane !== w.lane || r.state !== 'started') die('no started job ' + job + ' in ' + w.lane);
+    if (opts.member === w.member) die('the job is your own member\'s: no hand-back');
+    const q = r.request || {};
+    res = enqueueOne({ id: 'admin-team/unique/handback-' + safe(id).slice(-48) + '-' + Date.now().toString(36), lane: CONFIG.unroutedTo, action: 'handback', member: memberOf(CONFIG.unroutedTo, null), parent: id, brief,
+      request: { github: opts.github || q.github || null, issue: opts.issue ? Number(opts.issue) : (q.issue == null ? null : q.issue), for: id, priority: opts.priority ? true : null,
+        wants: { member: opts.member, action: opts.action, lane: opts.lane && opts.lane !== true ? opts.lane : null } } }, D);
+    flush(); lanesSave();
+  });
+  say('HANDED BACK ' + res.id + ' to the Triage Officer: wait for it with desk.js wait \'' + res.id + '\'');
+  if (needed.size) say('START-NEEDED ' + [...needed].join(', ') + ' — send the Coordinator this line');
+}
+// A job a worker waits for: a hand-back, with every job the Triage Officer routed it to, or another job. Polls the
+// ledger for at most waitSeconds (under the 180-second limit of R-145); run it again while it prints STILL.
+function waitFor(job) {
+  const id = String(job).replace(/#\d+$/, ''); const until = Date.now() + 1000 * parseInt(opts.timeout || CONFIG.waitSeconds, 10);
+  const OPEN = ['queued', 'started', 'received', 'progress'];
+  for (;;) {
+    const D = derive(readLedger());
+    if (!D.req[id]) die('no job ' + job);
+    const set = new Set([id]); let grew = true;
+    while (grew) { grew = false; for (const x of Object.values(D.req)) if (x.parent && set.has(x.parent) && !set.has(x.id)) { set.add(x.id); grew = true; } }
+    const all = [...set].map(k => D.req[k]);
+    const open = all.filter(x => OPEN.includes(x.state));
+    if (!open.length) { say('ENDED ' + all.map(x => x.id + ' ' + x.state + (x.result ? ' ' + JSON.stringify(x.result).slice(0, 300) : '')).join(' | ')); return; }
+    if (Date.now() > until) { say('STILL ' + open.map(x => x.id + ' ' + x.state).join(', ') + ': run wait again'); return; }
+    sleepMs(5000);
+  }
+}
+// A lane's handoff, written by its worker before it ends mid a cluster of jobs (R-149, A lane's handoff).
+function handoff(lane, token) {
+  const file = opts.file && opts.file !== true ? path.resolve(opts.file) : null;
+  if (!lane || !token || !file) die('handoff --lane <l> --token <t> --file <the handoff you wrote>');
+  if (!fs.existsSync(file) || !fs.readFileSync(file, 'utf8').trim()) die('the handoff ' + file + ' is missing or empty: write it first');
+  withLock(() => {
+    const D = derive(readLedger());
+    const w = D.workers[token]; if (!w || w.lane !== lane || w.state !== 'claimed') die('token ' + token + ' does not hold ' + lane);
+    emit({ event: 'lane-handoff', lane, token, file: file.split(path.sep).join('/'), cluster: lastCluster(D, token) }); flush();
+  });
+  say('HANDOFF recorded for ' + lane + ': the next worker reads it first; now worker-done');
+}
+function workerDone(lane, token) {
+  withLock(() => {
+    const D = derive(readLedger());
+    const w = D.workers[token]; if (!w || w.lane !== lane || w.state === 'ended') { say('UNKNOWN token ' + token + ' for ' + lane + ': end now'); return; }
+    w.ctx = contextOf(w);
+    const n = nextFor(D, lane, w);
+    if (n.kind === 'NEXT' || n.kind === 'RUNNING') { say('MORE ' + (n.kind === 'RUNNING' ? n.text : 'a job is ready') + ': go back to next'); return; }
+    if (n.handoff && !(D.handoffs[lane] && D.handoffs[lane].by === token)) { say('HANDOFF-FIRST ' + n.text); return; }
+    emit({ event: 'worker-ended', lane, token, member: w.member, worked: w.worked || 0, context: w.ctx == null ? undefined : w.ctx,
+      why: n.kind === 'EMPTY' ? 'lane empty' : n.kind.toLowerCase() + (n.text ? ': ' + n.text : '') }); flush();
+    say('END ' + lane + (n.kind !== 'EMPTY' ? ' (' + n.kind + ')' : ''));
+  });
+}
+// The lanes whose ready work waits with no live worker: a worker wanted for each, for the Coordinator to start.
+// A worker wanted and never claimed within wantedStaleMinutes is ended and wanted again.
+function nameStarts() {
+  withLock(() => {
+    const D = derive(readLedger()); const now = Date.now();
+    const want = (lane, member) => { const token = newToken(lane); emit({ event: 'worker-wanted', lane, token, member }); starts.push({ lane, token, member }); };
+    const idle = lane => {
+      const live = D.live.filter(w => w.lane === lane);
+      const fresh = live.filter(w => w.state === 'claimed' || now - Date.parse(w.at) < CONFIG.wantedStaleMinutes * 60000);
+      for (const w of live) if (!fresh.includes(w)) emit({ event: 'worker-ended', lane, token: w.token, why: 'wanted and never claimed' });
+      return !fresh.length;
+    };
+    for (const [lane, q] of Object.entries(D.queues)) {
+      if (CONFIG.deskLanes.includes(lane) || lane.startsWith('board-fill:') || D.running[lane]) continue;
+      const r = readyOf(D, q, lane)[0]; if (!r) continue;
+      const member = memberOf(lane, r); if (!member) { forYou.push(`${lane}: ${r.id} waits, and no member works the lane: yours`); continue; }
+      if (idle(lane)) want(lane, member);
+    }
+    const open = Object.values(D.fills).filter(x => x.state && x.state !== 'ended');
+    let room = CONFIG.maxFills - open.filter(x => x.state === 'running' || D.live.some(w => w.lane === 'board-fill:' + x.board)).length;
+    for (const x of open.sort((a, b) => String(a.at).localeCompare(String(b.at)))) {
+      if (x.state !== 'queued' || room <= 0) continue;
+      const lane = 'board-fill:' + x.board;
+      if (idle(lane)) { room--; want(lane, 'presenter'); }
+    }
+    flush();
+  });
+}
+// A request of the team's own: `desk.js enqueue`, the brief on stdin (--brief -) or from a file.
+function enqueue() {
+  if (!opts.lane || !opts.action) die('enqueue --lane <l> --action <a> [--member m] [--job id] [--after job,...] [--reads job] [--ahead] [--github g] [--issue n] [--folder f] [--worktree w] [--main m] [--parent job] [--cluster c] [--brief - | --brief-file f]');
+  const brief = opts.brief === '-' ? fs.readFileSync(0, 'utf8') : opts['brief-file'] ? fs.readFileSync(opts['brief-file'], 'utf8') : (typeof opts.brief === 'string' ? opts.brief : null);
+  const id = opts.job || `admin-team/${safe(opts.lane).replace(/_+/g, '-')}/${safe(opts.action)}-${Date.now().toString(36)}`;
+  let res, cres = null;
+  withLock(() => {
+    const D = derive(readLedger());
+    if (D.req[id]) die('the id ' + id + ' is taken');
+    const after = opts.after && opts.after !== true ? String(opts.after).split(',') : [];
+    // the job whose outcome it reads: it comes after it, and is cancelled if it does not complete (R-10177)
+    const reads = opts.reads && opts.reads !== true ? String(opts.reads) : null;
+    if (reads) { if (!D.req[reads]) die('no job ' + reads + ' for it to read'); if (!after.includes(reads)) after.push(reads); }
+    const request = { github: opts.github || null, issue: opts.issue ? Number(opts.issue) : null, folder: opts.folder || null, worktree: opts.worktree || null, repo: opts.main || null };
+    // an action classed at the start (an apply, a land) waits in the Triage Officer's lane for its placing with its
+    // parts, unless it is placed already (--classed)
+    if (atStart(opts.action) && !opts.classed && CONFIG.unroutedTo) {
+      const cid = classingId(id, 1);
+      const q = Object.assign({ v: 1, id, attempt: 1, from: 'admin-team', action: opts.action }, request);
+      for (const k of Object.keys(q)) if (q[k] == null) delete q[k];
+      waitForPlacing({ type: 'request', id, attempt: 1, from: 'admin-team', member: opts.member || undefined, ahead: opts.ahead || undefined, parent: opts.parent || undefined, brief: brief || undefined,
+        cluster: opts.cluster && opts.cluster !== true ? opts.cluster : undefined, request: q }, q, opts.lane, cid, 'compound', D);
+      res = { id, lane: CONFIG.unroutedTo, member: 'waiting for its placing' }; cres = { id: cid, lane: CONFIG.unroutedTo, member: memberOf(CONFIG.unroutedTo, null) };
+    } else {
+      res = enqueueOne({ id, lane: opts.lane, action: opts.action, member: opts.member || null, ahead: !!opts.ahead, parent: opts.parent || null, brief,
+        cluster: opts.cluster && opts.cluster !== true ? opts.cluster : null, after, replaceQueued: !!opts.replace, request, part: reads ? { fromJob: reads } : undefined }, D);
+    }
+    flush(); lanesSave();
+  });
+  say(cres ? `WAITING ${res.id} in ${res.lane} for its placing with its parts, by its classing ${cres.id} (${cres.member}); it goes to ${opts.lane} when placed`
+    : 'QUEUED ' + res.id + ' in ' + res.lane + ' (' + res.member + ')');
+  if (needed.size) say('START-NEEDED ' + [...needed].join(', ') + ' — the Coordinator\'s next desk call starts it; the Triage Officer sends the Coordinator this line');
+}
+// The Triage Officer's decision on a request's priority flag (R-10178): granted, the request goes ahead of its lane's
+// queue; declined, it keeps its place.
+function priority(id) {
+  if (!id || !(opts.grant || opts.decline)) die('priority <request id> --grant | --decline [--why <w>]');
+  withLock(() => {
+    const D = derive(readLedger()); const r = D.req[id]; if (!r) die('no request ' + id);
+    if (r.state !== 'queued') { say('NOT-QUEUED ' + id + ' is ' + r.state + ': nothing to decide'); return; }
+    emit({ event: opts.grant ? 'priority-granted' : 'priority-declined', request: id, lane: r.lane, why: opts.why && opts.why !== true ? opts.why : null }); flush();
+    say((opts.grant ? 'GRANTED ' : 'DECLINED ') + id + (opts.grant ? ': it goes ahead of ' + r.lane + '\'s queue' : ': it keeps its place in ' + r.lane));
+  });
+}
+// The status reports whose requester's minute has ended, one message per requester, recorded sent as they are printed:
+// the Triage Officer sends each as printed (R-1251). With --wait it waits, in calls under 180 seconds, for the next.
+function repliesDue() {
+  const until = Date.now() + 1000 * parseInt(opts.timeout || CONFIG.waitSeconds, 10); const cool = CONFIG.replies.cooldownSeconds * 1000;
+  for (;;) {
+    let printed = 0, rest = 0, nextAt = Infinity;
+    withLock(() => {
+      const D = derive(readLedger()); const now = Date.now();
+      for (const [to, hs] of Object.entries(D.held)) {
+        if (!hs.length) continue;
+        const dueAt = Date.parse(D.since[to] || hs[0].at) + cool;
+        if (dueAt > now) { rest++; nextAt = Math.min(nextAt, dueAt); continue; }
+        const lines = hs.map(h => h.line).filter(Boolean);
+        emit({ event: 'reply-sent', to, name: hs[0].name, kind: 'status-report', ids: hs.map(h => h.key), n: lines.length, by: 'triage-officer' });
+        printed++;
+        say(`SEND ${printed} → ${to} (${hs[0].name}): a status report of ${lines.length} request${lines.length > 1 ? 's' : ''}`);
+        say(renderReport(lines));
+      }
+      flush();
+    });
+    if (printed) { say(rest ? `MORE-HELD ${rest} requester(s): run replies --wait again` : 'NONE-HELD'); return; }
+    if (!rest) { say('NONE-HELD'); return; }
+    if (!opts.wait) { say(`NOTHING-DUE the next in ${Math.ceil((nextAt - Date.now()) / 1000)} s`); return; }
+    if (Date.now() >= until) { say('STILL held: run replies --wait again'); return; }
+    sleepMs(Math.max(200, Math.min(nextAt, until) - Date.now()));
+  }
+}
+// A state of a request the Coordinator works itself (a status, a cancel, a policies-checkout, a needs-user it tells the
+// requester), or a reply a complex job of the Triage Officer's owes: recorded (but a warning, which is no state), and its
+// reply generated like every other (R-1251), printed to send at once or held for the status report.
+const REPLY_KINDS = ['ack', 'progress', 'done', 'rejected', 'needs-user', 'needs-rework', 'stopped', 'warning'];
+function replyCmd(id) {
+  const st = opts.state;
+  if (!id || !REPLY_KINDS.includes(st)) die('reply <request id> --state <' + REPLY_KINDS.join(' | ') + '> [--comment c] [--result json] [--reason r] [--waiting-on w] [--blocks]');
+  const s = v => (v && v !== true ? String(v) : null);
+  let result = null; if (s(opts.result)) { try { result = JSON.parse(opts.result); } catch (e) { die('--result does not parse: ' + e.message); } }
+  withLock(() => {
+    const D = derive(readLedger()); const r = D.req[id]; if (!r) die('no request ' + id);
+    if (!r.replyTo) die(id + ' has no reply address (a request of the team\'s own): no reply');
+    if (st !== 'warning') emit({ type: 'state', id, attempt: r.attempt, state: st === 'ack' ? 'queued' : st === 'progress' ? 'started' : st, lane: r.lane, by: 'coordinator',
+      result: result || undefined, reason: s(opts.reason) || undefined, waitingOn: s(opts['waiting-on']) || undefined });
+    const at = (D.queues[r.lane] || []).findIndex(x => x.id === id);
+    const fields = { lane: r.lane, position: st === 'ack' ? (at >= 0 ? at + 1 : (D.queues[r.lane] || []).length + 1) : st === 'progress' ? 0 : null,
+      result, reason: s(opts.reason), waitingOn: s(opts['waiting-on']), blocks: opts.blocks ? true : null };
+    queueReply(r.replyTo, r.from, reply(Object.assign({ id: r.id, attempt: r.attempt }, r.request || {}), st, fields, s(opts.comment) || s(opts.reason) || s(opts['waiting-on'])));
+    flush();
+  });
+  printOut();
+}
+
+// The context watch (the user's direction on choice 15): per member, the workers that ended after a full batch of
+// rotateAfter jobs, each with its context at its end; at watchBatches the Coordinator reports them to the user.
+function watchRows(L) {
+  const by = {};
+  for (const j of L) if (j.event === 'worker-ended' && j.member && /^rotate/.test(String(j.why)) && (j.worked || 0) >= CONFIG.rotateAfter) (by[j.member] = by[j.member] || []).push(j);
+  return by;
+}
+function watch(member) {
+  const L = readLedger(); const by = watchRows(L);
+  for (const [m, rows] of Object.entries(by)) {
+    if (member && m !== member) continue;
+    say(`${m}: ${rows.length} batch(es) of ${CONFIG.rotateAfter}`);
+    for (const j of rows) {
+      const jobs = L.filter(x => x.type === 'state' && x.token === j.token && x.context != null).map(x => x.context);
+      say(`  ${j.ts} ${j.lane} · ${j.worked} jobs · context at its end ${j.context == null ? '?' : j.context} · per job ${jobs.join(', ') || '?'}`);
+    }
+  }
+  if (opts.reported && member) withLock(() => { emit({ event: 'watch-reported', member, batches: (by[member] || []).length }); flush(); });
+}
+
+
+// ---------------------------------------------------------------------------------------------------------------
+// Turn, restart check and startup
+// ---------------------------------------------------------------------------------------------------------------
+function restartCheck() {
+  const r = teamRecord(); if (!r) return 'restart: no live record found (check by hand)';
+  const L = readLedger(); const noted = [...L].reverse().find(j => j.event === 'live-record-noted');
+  if (!noted) return 'RESTART: no live-record-noted in the ledger: run Startup (R-1248)';
+  const started = iso(r.startedAt);
+  if (String(noted.pid) !== String(r.pid) || (noted.startedAt && noted.startedAt !== started)) return `RESTART: live record pid ${r.pid} started ${started}, noted pid ${noted.pid} started ${noted.startedAt}: run Startup (R-1248) first`;
+  return 'restart: no';
+}
+function turn() {
+  say(restartCheck());
+  const n = intake();
+  const fl = fillsTurn(false);
+  withLock(() => {
+    const D = derive(readLedger());
+    // a worker whose agent finished without ending (its task notification is this turn's input): ended, its started
+    // job left for you, and its lane started again below when work waits in it
+    for (const w of D.live) {
+      if (w.state !== 'claimed' || !w.agent) continue;
+      let m = {}; try { m = JSON.parse(fs.readFileSync(subagentFile(w.agent).replace(/\.jsonl$/, '.meta.json'), 'utf8')); } catch (e) { /* none */ }
+      if (!m.finished) continue;
+      emit({ event: 'worker-ended', lane: w.lane, token: w.token, why: 'its agent finished without ending' });
+      const r = D.running[w.lane]; if (r && r.token === w.token) forYou.push(`${r.id}: started by the worker of ${w.lane}, which ended without recording it: read its transcript (agent ${w.agent}) and record it`);
+    }
+    // what workers left for you since your last desk call (R-149, What goes to the Coordinator, reaches you by message)
+    const cf = path.join(WORK, 'cursor-for.json'); let since = ''; try { since = JSON.parse(fs.readFileSync(cf, 'utf8')).ts || ''; } catch (e) { /* first */ }
+    let last = since;
+    for (const j of readLedger()) if (j.event === 'for-coordinator' && String(j.ts) > since) { forYou.push(`${j.text} (from ${j.from})`); last = j.ts; }
+    if (!DRY && last !== since) { fs.mkdirSync(WORK, { recursive: true }); fs.writeFileSync(cf, JSON.stringify({ ts: last }) + '\n'); }
+    // the context watch: a member whose workers have ended watchBatches full batches is reported to the user, once
+    const L = readLedger(); const by = watchRows(L);
+    for (const [m, rows] of Object.entries(by)) if (rows.length >= CONFIG.watchBatches && !L.some(j => (j.event === 'watch-due' || j.event === 'watch-reported') && j.member === m)) {
+      emit({ event: 'watch-due', member: m, batches: rows.length });
+      forYou.push(`watch: ${m} has completed ${rows.length} batches of ${CONFIG.rotateAfter} jobs: report their context to the user (desk.js watch ${m}; then desk.js watch ${m} --reported)`);
+    }
+    flush();
+  });
+  settleReplies();
+  nameStarts();
+  say(`intake: ${n.board} board, ${n.queued} queued for lane workers, ${n.compound + n.unique} waiting in ${CONFIG.unroutedTo} for the Triage Officer to place (${n.compound} compound at the start, ${n.unique} no rule routes), ${n.priority} priority flags for it, ${n.coordinator} for you, ${n.rejected} rejected, ${n.repeat} repeats`);
+  printOut(fl);
+}
+function printOut(extra) {
+  for (const s of starts) say(`START ${s.member} for lane ${s.lane} token ${s.token} → Agent ${s.member}, background, prompt: "Lane worker (R-149 (Lane worker)): lane ${s.lane}, token ${s.token}." Then: desk.js started ${s.token} --agent <its id>`);
+  for (const l of extra || []) say(l);
+  for (const x of forYou) say('FOR YOU ' + x);
+  for (const x of notes) say('note ' + x);
+  // the replies to send now, each alone (R-1251); the status lines held, which the Triage Officer sends in each
+  // requester's status report when its minute ends
+  settleReplies();
+  replyOut.forEach((r, i) => { say(`REPLY ${i + 1} → ${r.to} (${r.name})`); say(r.text); });
+  if (heldCount) say(`HELD ${heldCount} status line${heldCount > 1 ? 's' : ''} for the requesters' status reports: the Triage Officer sends each report when its minute ends`);
+}
+// After a restart (R-1248, step 5): every worker the session end cut off is ended, its started job queued again marked
+// cut off (its next worker first checks what it left behind), a running fill queued again; then the lanes to start.
+function startup() {
+  withLock(() => {
+    const D = derive(readLedger());
+    for (const w of D.live) emit({ event: 'worker-ended', lane: w.lane, token: w.token, why: 'the session ended (cut off)' });
+    for (const r of Object.values(D.running)) if (r.token) emit({ type: 'state', id: r.id, attempt: r.attempt, state: 'queued', lane: r.lane, cutOff: true, why: 'cut off by the session end' });
+    for (const x of Object.values(D.fills)) if (x.state === 'running') emit({ event: 'fill-released', board: x.board, why: 'its fill was cut off by the session end: queued again' });
+    flush();
+  });
+  nameStarts();
+  printOut(fillsTurn(true));
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// The smaller commands
+// ---------------------------------------------------------------------------------------------------------------
+// The Coordinator records the agent it started for a lane worker's token (or for a one-off job); a lane worker records
+// its own job started (--token).
+function started(job, agent) {
+  if (opts.token) return startedByWorker(job, opts.token);
+  withLock(() => {
+    const D = derive(readLedger());
+    if (D.workers[job]) emit({ event: 'worker-agent', lane: D.workers[job].lane, token: job, agent });
+    else { const id = job.replace(/#\d+$/, ''); const r = D.req[id]; if (!r) die('no job ' + job); emit({ type: 'state', id, attempt: r.attempt, state: 'started', lane: r.lane, agent }); }
+    flush(); lanesSave();
+  });
+  say('recorded ' + job + ' → ' + agent);
+}
+function append() {
+  let ev;
+  if (opts.json) ev = JSON.parse(opts.json); else if (pos[1]) ev = JSON.parse(fs.readFileSync(pos[1], 'utf8')); else die('append --json \'<event>\' or append <file.json>');
+  const list = Array.isArray(ev) ? ev : [ev];
+  withLock(() => { for (const e of list) { const { ts, ...rest } = e; emit(rest); } flush(); });   // the clock, never a typed time
+  say('appended ' + list.length);
+}
+// A step the team raises itself (landing, merge, landed, unit-landed, reseed, seed, state-boards, document-landing,
+// sub-issues-filed, backfill-start, run-restarted): the event file written here, apply-event.js run on it, and a
+// board-event line recorded, so no one writes an event file by hand. Never with --arrived: a team-raised event takes
+// its own time (--at) or the clock.
+//   desk.js raise <event> --github <owner/repo> [--issue <n>] [--folder <f>] [--facts '<json>'] --worktree <w>
+//                 [--main <m>] [--view] [--at <ISO>] [--why <the reason, for the ledger line>]
+function raise(event) {
+  if (!event || !opts.github || !opts.worktree) die('raise <event> --github <owner/repo> --worktree <path> [--issue n] [--folder f] [--facts json] [--main m] [--view] [--at ISO]');
+  const q = { v: 1, action: 'plan-board', github: opts.github, event, facts: opts.facts ? JSON.parse(opts.facts) : {} };
+  if (opts.issue) q.issue = Number(opts.issue); if (opts.folder) q.folder = opts.folder;
+  fs.mkdirSync(path.join(WORK, 'events'), { recursive: true });
+  const ev = path.join(WORK, 'events', 'team-' + safe(opts.github) + '-' + (opts.issue || 'x') + '-' + event + '-' + Date.now().toString(36) + '.json');
+  if (!DRY) fs.writeFileSync(ev, JSON.stringify(q) + '\n');
+  const args = [APPLY_EVENT, '--event', ev, '--worktree', opts.worktree, '--repo', opts.github, '--json'];
+  if (opts.main) args.push('--main', opts.main); if (opts.view) args.push('--view'); if (opts.at) args.push('--at', opts.at);
+  if (DRY) { say('(dry) would run node ' + args.join(' ')); return; }
+  const r = cp.spawnSync('node', args, { encoding: 'utf8', timeout: 115000, maxBuffer: 64 * 1024 * 1024 });
+  const lastJson = String(r.stdout || '').trim().split('\n').reverse().find(l => l.startsWith('{'));
+  let j = {}; try { j = JSON.parse(lastJson); } catch (e) { /* no summary */ }
+  const result = r.status === 0 ? `apply-event: ok enrich: ${j.enrich || '?'} check: ${j.check || '?'}` : r.status === 3 ? 'refused: ' + String(j.refused || '').slice(0, 300) : 'failed (exit ' + r.status + '): ' + String(r.stderr || '').slice(0, 300);
+  withLock(() => { emit({ type: 'board-event', github: opts.github, issue: q.issue, event, facts: q.facts, view: !!opts.view, by: 'the team', why: opts.why || null, result }); flush(); });
+  say(result); if (j.enrich === 'yes' && Array.isArray(j.why)) say('why: ' + j.why.join(' | ').slice(0, 600));
+  if (Array.isArray(j.defects) && j.defects.length) say('issue defects: ' + j.defects.join(' | '));
+  process.exitCode = r.status || 0;
+}
+function lane() {
+  if (!opts.lane || !opts.job || !opts.state) die('lane --lane <l> --job <text> --state <running|queued|done|waiting on you> [--detail <d>] [--match <prefix>]');
+  withLock(() => { laneSet(opts.lane, opts.job, opts.state, opts.detail || null, opts.match || null); lanesSave(); });
+  say('lane ' + opts.lane + ': ' + opts.state);
+}
+function find(text) {
+  const re = new RegExp(text, 'i'); const lim = parseInt(opts.limit || '20', 10); const hits = [];
+  for (const f of [LEDGER, REPORTS_INDEX]) { if (!fs.existsSync(f)) continue; for (const l of fs.readFileSync(f, 'utf8').split('\n')) if (l && re.test(l)) hits.push(path.basename(f) + ': ' + l.slice(0, 400)); }
+  hits.slice(-lim).forEach(h => say(h));
+  say(hits.length + ' match' + (hits.length === 1 ? '' : 'es') + (hits.length > lim ? ', the last ' + lim + ' shown' : ''));
+}
+function state() {
+  // The state rebuild (state-rebuild.js), with the desk's own queues, workers and fills beside it. All of it derived
+  // from the ledger and the Archivist's records.
+  const L = readLedger(); const D = derive(L);
+  let old = {}; try { old = JSON.parse(fs.readFileSync(STATE, 'utf8')); } catch (e) { /* none */ }
+  const rebuild = path.join(DESK_SRC, 'state-rebuild.js');
+  let base = {};
+  if (fs.existsSync(rebuild)) { const r = cp.spawnSync('node', [rebuild, '--dry', '--print', '--team', TEAM], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }); try { base = JSON.parse(r.stdout.slice(r.stdout.indexOf('{'))); } catch (e) { base = old; } }
+  else base = old;
+  const s = Object.assign({}, base, { ts: nowIso(),
+    desk: { queues: Object.fromEntries(Object.entries(D.queues).map(([k, v]) => [k, v.map(r => ({ id: r.id, attempt: r.attempt, action: r.action, arrived: r.arrived, waitingOn: r.waitingOn || undefined }))])),
+      waiting: Object.values(D.req).filter(r => r.classing && !r.placed && !D.TERMINAL.has(r.state)).map(r => ({ id: r.id, attempt: r.attempt, action: r.action, state: r.state, rowLane: r.rowLane, by: r.classing })),
+      workers: D.live, fills: Object.values(D.fills).filter(x => x.state && x.state !== 'ended'),
+      olderOpen: D.olderOpen.length, malformedLines: D.malformed } });
+  withLock(() => writeWhole(STATE, JSON.stringify(s, null, 1) + '\n'));
+  say('state.json: ' + Object.keys(s.desk.queues).length + ' lanes with a queue, ' + s.desk.workers.length + ' workers, ' + s.desk.fills.length + ' fills open, ' + D.olderOpen.length + ' older open requests, ' + D.malformed.length + ' malformed ledger lines skipped');
+  const theirs = base.olderOpenRequests && base.olderOpenRequests.count;
+  if (theirs != null && theirs !== D.olderOpen.length) say('note state-rebuild.js counts ' + theirs + ' older open requests, the desk ' + D.olderOpen.length + ': they read the ledger differently');
+}
+// The open requests, read only: their count per state, the older ones listed, and the ledger lines skipped.
+function openCmd() {
+  const D = derive(readLedger());
+  const open = Object.values(D.req).filter(r => !D.TERMINAL.has(r.state));
+  const by = {}; for (const r of open) by[r.state] = (by[r.state] || 0) + 1;
+  say(JSON.stringify({ open: open.length, olderOpen: D.olderOpen.length, olderThanDays: LEDGER_READ.olderOpenDays, byState: by, malformedLines: D.malformed }));
+  if (opts.list) for (const r of D.olderOpen.sort((a, b) => String(a.at).localeCompare(String(b.at)))) say(`${r.at} ${r.state} ${r.lane || '-'} ${r.id}`);
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+const cmd = pos[0];
+try {
+  if (cmd === 'turn') turn();
+  else if (cmd === 'intake') { const n = intake(); say(JSON.stringify(n)); printOut(); }
+  else if (cmd === 'started') started(pos[1], opts.agent);
+  else if (cmd === 'report') { report(pos[1], opts.job); printOut(); }
+  else if (cmd === 'prompt') prompt(pos[1]);
+  else if (cmd === 'done') done(pos[1], opts.token);
+  else if (cmd === 'wait') waitFor(pos[1]);
+  else if (cmd === 'handback') handback(pos[1], opts.token);
+  else if (cmd === 'handoff') handoff(opts.lane, opts.token);
+  else if (cmd === 'priority') priority(pos[1]);
+  else if (cmd === 'place') placeCmd(pos[1]);
+  else if (cmd === 'replies') repliesDue();
+  else if (cmd === 'reply') replyCmd(pos[1]);
+  else if (cmd === 'watch') watch(pos[1]);
+  else if (cmd === 'enqueue') { enqueue(); printOut(); }
+  else if (cmd === 'claim') claim(opts.lane, opts.token);
+  else if (cmd === 'next') nextOf(opts.lane, opts.token);
+  else if (cmd === 'worker-done') workerDone(opts.lane, opts.token);
+  else if (cmd === 'lane') lane();
+  else if (cmd === 'raise') raise(pos[1]);
+  else if (cmd === 'append') append();
+  else if (cmd === 'state') state();
+  else if (cmd === 'open') openCmd();
+  else if (cmd === 'fills') fillsTurn(true).forEach(l => say(l));
+  else if (cmd === 'find') find(pos[1]);
+  else if (cmd === 'startup') startup();
+  else die('commands: turn, intake, started, report, prompt, reply, claim, next, done, handback, wait, handoff, worker-done, priority, parts, replies, enqueue, raise, lane, append, state, open, fills, find, startup, watch');
+} catch (e) { console.log('FAILED ' + (e && e.stack || e)); process.exit(1); }

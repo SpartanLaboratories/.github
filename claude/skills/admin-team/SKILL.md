@@ -76,6 +76,10 @@ ask for a publish otherwise, and never need to: the team's publisher releases
 every version-bumping landing on its own within the budget, and the reply
 says what it did.
 
+Set `priority: true` on a request you consider priority, such as one your
+run waits on while others queue in its lane. It is your view, not a grant:
+the team decides whether the request goes ahead of its lane's queue.
+
 A pipeline's steps map to actions like this:
 
 | Pipeline step | Action |
@@ -117,14 +121,30 @@ A pipeline's steps map to actions like this:
 your session has no issue. The reply comes back as a cross-session
 message from `admin team` and starts your next turn when you are idle, so end
 your turn after sending a request that you need the result of; do not poll. A
-`commit`, `plan-board`, `idea` or `log-hook` request needs no wait.
+`commit`, `plan-board`, `idea` or `log-hook` request needs no wait. A reply
+you wait on comes alone and at once; the rest (an acknowledgement, a start,
+a board event's completion) come together in a status report, about a minute
+later (R-1251 (A reply) [1251-T4]).
 
 ## 5. Act on the reply
 {"name":"5. Act on the reply","code":"G-S-AT-A","id":1271}
 
+Every message from the team carries one JSON line per request, a reply sent
+at once or a status report (R-1251 (A reply) [1251-T5]). Read it with the skill's
+reader, `node ~/.claude/skills/admin-team/scripts/replies.js --mine '<prefix>'`,
+the prefix being your requests' `id` up to its number
+(`<your session name>/<issue>/`): it takes the team's messages that reached
+your session since it last ran from your session's own transcript, and
+prints each reply to your requests with its status, what you do (the table
+below) and its facts. Act on each in turn, as if it came alone; an `ack` or
+`progress` line needs nothing but noting. Where it finds no transcript it
+says so: give it the message on standard input (`--stdin`), or read the
+lines yourself by the table.
+
 | `reply` | What you do |
 |---------|-------------|
 | `ack` | Note the lane and position. Nothing else. |
+| `progress` | Its job is running. Nothing else. |
 | `done` | Carry `result` forward (SHAs, PR, merge commit, comment link, worktree path). For a `land`, `result.release` says whether the bump was `published` (coordinates, tags, release URLs), `deferred` (reason, usage) or `failed` (the user decides at the team's console); `none` means no published module moved. `result.tracking` names the tracking issues the merge closed, any of them with a sub-issue reopened before the merge, and the first one above its issue left open, with what keeps it open. |
 | `rejected` | Read `reason`. Fix the request and send it with a **new** `id`: the next free id `reason` names, when the `id` and `attempt` were already recorded from another session. If the reason is a rule you cannot meet, stop and tell the user. |
 | `needs-user` | The team is waiting on the user at its own console or in the Remote Control app. Tell the user so, naming the request and what it waits on. On a `plan-board` carry on: it stops nothing. On any other request, whatever else is being actioned goes on, and you end your turn once nothing is; in a `/resolve-issue` run that is the halt (R-1258 (Halted — at any step) [1258-T3]). |

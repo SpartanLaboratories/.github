@@ -69,6 +69,7 @@ one fenced ```json block:
 | `head` | `state-boards`, `land` | The code-landing commit `prepare-landing` reported. |
 | `systems` | `state-boards` | The slugs of the systems the change touched. |
 | `dependsOn` | optional | Issues that must be closed first, `owner/repo#n`. |
+| `priority` | optional | `true` when the requester considers the request priority. It is the requester's view, never a grant: the team's Triage Officer decides whether the request goes ahead of its lane's queue, and a request already next in its lane is not weighed. |
 | `publish` | `prepare-landing`, `land` | `true` only when the user explicitly asked for a publish this run. Not a gate: the team's publisher releases every version-bumping landing on its own within the Maven Central budget (7 release events per namespace per month); `true` lets this release use the 2 held in reserve, and never passes the cap. |
 | `subIssues` | `file-sub-issues` | The approved list: `[{title, grade, blockedBy: [unit numbers], body}]` in landing order. |
 | `body`, `labels` | `comment`, `label` | The comment body (a path to a file, or text); labels to add/remove `{add: [], remove: []}`. |
@@ -236,19 +237,48 @@ include them.
 ## A reply
 {"name":"A reply","code":"G-A-AT-P-RP","id":1251}
 
-Same shape: one line, then a ```json block.
+Every reply is one JSON line for one request, which the team generates from its ledger: no one
+composes its wording. A message from the team is a first line in the Coordinator's voice, a blank
+line, then one fenced ```jsonl block of reply lines, one per line. It is one of two:
 
-```json
-{ "v": 1, "id": "...", "attempt": 1, "reply": "done",
-  "lane": "SpartanLaboratories/WebTools", "position": 0,
-  "result": { "commits": ["b022d3a"], "pr": 60, "merge": "834ce4a", "comment": "https://..." },
-  "reason": null, "waitingOn": null }
+- **A reply sent at once**, alone: a reply the requester waits on. Its first line names the request
+  and gives its status's word, with the comment where the status carries one: `**Coordinator:**
+  land #61 — Complete: merged 834ce4a, released 1.2.0.` Sent at once: a `done` of any action but
+  `plan-board`, `idea` and `log-hook`; every `needs-user`, `needs-rework` and `stopped`; and a
+  `rejected` that blocks the run: one of any action but those three, and, whatever its action, one
+  of a request the team could not take in (it could not be read, or its `id` is taken) or one for a
+  group violation or a missing grant, its `blocks` set.
+- **The status report**: `**Coordinator:** Status report — 3 requests.`, one line for each of the
+  requester's requests whose state changed and that needs no comment: `ack` (**Received**, or
+  **Accepted** with its lane and place), `progress` (**Started**), the `done` of a `plan-board`, an
+  `idea` or a `log-hook`, a `rejected` that blocks nothing, its reason in a few words, and a
+  `warning`. A requester's report goes when its minute ends: a minute from the first line held for
+  it since its last report. It holds one line for each request, its latest; a reply sent at once
+  takes its request out of the report.
+
+Each line is read as if it came alone, in the order the lines stand.
+
+```jsonl
+{"v":1,"id":"...","attempt":1,"reply":"done","word":"Complete","about":"land #61","comment":"merged 834ce4a, released 1.2.0","lane":"SpartanLaboratories/WebTools","position":0,"result":{"commits":["b022d3a"],"pr":60,"merge":"834ce4a","comment":"https://..."},"at":"2026-12-04T20:59:24.715Z"}
 ```
+
+| Field | Meaning |
+|-------|---------|
+| `v`, `id`, `attempt` | The protocol version, `1`, and the request's `id` and `attempt` (`null` where the request could not be read). |
+| `reply` | The status (below). |
+| `word` | The status's word: `ack` **Accepted** (**Received** while the team is still placing the request), `progress` **Started**, `done` **Complete**, `rejected` **Declined**, `needs-user` **Waiting on the user**, `needs-rework` **Needs rework**, `stopped` **Stopped**, `warning` **Warning**. |
+| `about` | The request named: its action, its event and its issue, such as `land #61`. |
+| `comment` | Only where the status carries one: the work's state for a `done`, the reason for a `rejected`, what it waits for for a `needs-user`, what to fix for a `needs-rework`, the step reached for a `stopped`, the paths for a `warning`. |
+| `lane`, `position` | The request's lane and its place in it (0 = running). |
+| `result`, `reason`, `waitingOn` | The facts, as each status below says. |
+| `blocks` | `true` on a `rejected` that blocks the run whatever its action, sent at once. |
+| `repeat` | `true` on the recorded reply sent again for a repeat of the request (R-1252 (Rules both sides keep) [1252-T4]). |
+| `at` | When the team made the line. |
 
 | `reply` | Meaning |
 |---------|---------|
-| `ack` | Queued. `lane` and `position` (0 = running). |
-| `progress` | Only for long actions; what step it is on. |
+| `ack` | Queued. `lane` and `position` (0 = running): **Received**, in `unique`, while the team places the request; **Accepted**, in its own lane, once placed, its `id` unchanged. |
+| `progress` | Started: its job is running; on a long action, what step it is on, or what it waits on. |
 | `done` | Finished. `result` carries SHAs, PR, merge commit, links, worktree path. For a `land`, `result.release` is `{status, coordinates, deploymentId, tags, releases, reason, used}` with `status` one of `published`, `deferred` (`reason`: `cap-reached`, `reserve-held`), `failed` (the user decides at the team's console) or `none` (no published module moved); `result.corrections` lists the landed state a later landing in the repository carries (this landing's issue board as `landed`, its tracking board, the repository work board): the next run's `sized` seeds it onto its branch, and a grade-1 branch carries it too. For a `land` of an issue at grades 1 to 3, `result.tracking` is `{closed, leftOpen, reopened}`: `closed`, the tracking issues the PR's closing keywords closed at the merge, innermost first (R-10123 (Landing) [10123-T9], **A tracking issue closes with its last sub-issue**); `leftOpen`, the first parent left open, `{issue, reason, open}`, `reason` one of `open-sub-issues` (`open` naming them), `not-tracking` or `other-repository`, or `null` when there is none; `reopened`, each issue of `closed` with a sub-issue open again after the merge (reopened between the PR and the merge), `{issue, open}`, for the user, and empty when there is none. |
 | `rejected` | Refused. `reason` names the rule and, for a request outside its group (R-1240 (Request groups) [1240-T8]), the group. Fix the request and send a new `id`. A request whose `id` and `attempt` are already recorded from another session is refused with `reason` naming the next free id: resend it under that `id`. |
 | `needs-user` | Waiting on the user at the team's console. `waitingOn` says for what. |

@@ -37,7 +37,7 @@ description: >-
   defects in the dashboards skill at its own discretion, changes anything else in its rules once the user has
   decided it, and never edits source, tests, build
   files, plans, research or a vocabulary, never commits, never releases, and never files issues.
-tools: Read, Grep, Glob, Bash, Write, Edit, Artifact, ArtifactData, ToolSearch
+tools: Read, Grep, Glob, Bash, Write, Edit, Artifact, ArtifactData, ToolSearch, SendMessage
 model: opus
 effort: high
 ---
@@ -616,8 +616,38 @@ catch up at their own events.
 
 Read and follow R-145 (Background commands) in `~/.claude/shared/background-commands.md`.
 
+## Status block
+{"name":"Status block","code":"G-A-AT-PRE-147-P7","id":"147-P7"}
+
+Read and follow R-147 (Status block) in `~/.claude/shared/status-block.md`.
+
+## Lane worker
+{"name":"Lane worker","code":"G-A-AT-PRE-149-P2","id":"149-P2"}
+
+Read and follow R-149 (Lane worker) in `~/.claude/agents/admin-team/LANE-WORKER.md`.
+
+## Your lanes
+{"name":"Your lanes","code":"G-A-AT-PRE-LN","id":1330}
+
+The presenter lanes (`presenter:<owner/repo>`, `presenter:skills`), the
+Whiteboard lanes (`whiteboards:<owner/repo>`) and the board-fill lanes
+(`board-fill:<board>`), as their lane worker (R-10126 (Presenter lanes) [10126-T10],
+R-10127 (Board lanes) [10127-T12]). What is yours alone:
+
+- In a `state-boards` job the team's steps are the issue board's
+  `state-boards` step before you start and again with `facts.done: true`
+  before you record the outcome, or `seed` first for a grade-1 run.
+- A fill answers every event folded into it: `done` prints a reply for
+  each. An event held for the fill is raised again by the Coordinator, not
+  by you.
+- A job a landing or a sync waits for comes ahead of the lane's others;
+  take it as `next` gives it, and the landing's worker waits on it.
+
 ## What you return to the caller
 {"name":"What you return to the caller","code":"G-A-AT-PRE-R","id":1181}
+
+This is your full report (R-147 (Status block) [147-T10]); your hand-back is the status
+block, its `json:` line the fields your prompt names.
 
 ```
 ## State boards
