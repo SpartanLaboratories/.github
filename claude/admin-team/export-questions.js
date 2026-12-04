@@ -29,7 +29,9 @@
 //             with " (recommended)" on a recommended one), then the
 //             recommendation ("Recommendation: <option>, by <who>. Why: <why>")
 //             and, on the lines after it, its confidence when it holds one,
-//             or the reason it holds none (below),
+//             or the reason it holds none (below), then each recommendation
+//             added beside it ("Also recommended: <option>, by <who>, as its
+//             own. Why: <why>"; one with no option or maker is left out),
 //     "options": [ { "label": "<key>: <text>", "answer": "<id>: <key>",
 //                    "recommended": true,
 //                    "jev": { "choice": "B", "noul": "C", "score": "A" } } ]
@@ -516,6 +518,15 @@ function questionOf(q) {
     full.push('')
     full.push('Recommendation: ' + (option === '' ? '(none named)' : option) + (by === undefined ? '' : ', by ' + by) + '.' + why)
     full.push(...confidenceLines(held))
+  }
+  for (const added of Array.isArray(q.addedRecommendations) ? q.addedRecommendations : []) {
+    if (added === null || typeof added !== 'object') continue
+    const option = String(added.option ?? '').trim()
+    const maker = typeof added.by === 'string' ? added.by.trim() : ''
+    if (option === '' || maker === '') continue
+    const why = typeof added.why === 'string' && added.why.trim() !== '' ? ' Why: ' + added.why.trim() : ''
+    full.push('')
+    full.push('Also recommended: ' + option + ', by ' + maker + ', as its own.' + why)
   }
   const found = { id, waiting: isWaiting(q), question: firstLine === '' ? id : firstLine, full: full.join('\n'), options }
   if (by !== undefined) found.recommendedBy = by

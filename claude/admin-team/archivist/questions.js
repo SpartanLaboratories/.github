@@ -10,8 +10,10 @@
 //   node questions.js validate [--log <path>]            every line parses and has the record's keys,
 //                                                        each combined option joins options of the question,
 //                                                        a recommendation's confidence, or the reason
-//                                                        it has none, is well formed, and `changed`,
-//                                                        where a line has it, is null or a time
+//                                                        it has none, is well formed, `changed`,
+//                                                        where a line has it, is null or a time, and
+//                                                        `addedRecommendations`, where a line has it,
+//                                                        is a list of {option, why, by}
 //
 // The record and the blocking order are defined in the Archivist's brief
 // (its section The questions). Paths default to
@@ -346,6 +348,17 @@ function main() {
       if (!STATUSES.includes(q.status)) problems.push({ line: q._line, why: `status ${q.status}` });
       if (!['blocking', 'optional'].includes(q.urgency)) problems.push({ line: q._line, why: `urgency ${q.urgency}` });
       if ('changed' in q && q.changed !== null && (!isText(q.changed) || Number.isNaN(Date.parse(q.changed)))) problems.push({ line: q._line, why: 'changed is neither null nor a time' });
+      if ('addedRecommendations' in q) {
+        if (!Array.isArray(q.addedRecommendations)) problems.push({ line: q._line, why: 'addedRecommendations is not a list' });
+        else q.addedRecommendations.forEach((a, n) => {
+          if (!a || typeof a !== 'object' || Array.isArray(a)) problems.push({ line: q._line, why: `addedRecommendations ${n + 1} is not an object` });
+          else {
+            if (!isText(a.option)) problems.push({ line: q._line, why: `addedRecommendations ${n + 1} names no option` });
+            if (typeof a.why !== 'string') problems.push({ line: q._line, why: `addedRecommendations ${n + 1} has no why` });
+            if (!isText(a.by)) problems.push({ line: q._line, why: `addedRecommendations ${n + 1} names no maker` });
+          }
+        });
+      }
       const rec = q.recommendation;
       if (rec && typeof rec === 'object' && 'confidence' in rec) {
         const options = Array.isArray(q.options) ? q.options : [];

@@ -315,5 +315,20 @@ ok(r.code === 1 && /FINDINGS: 2/.test(r.out) && /line 4: changed is neither null
   && /line 5: changed is neither null nor a time/.test(r.out) && !/line [123]:/.test(r.out),
   'validate: changed is absent, null or a time');
 
+// --- addedRecommendations: a recommendation added beside the original -----------
+const log11 = write('added.jsonl', [
+  q('q-1'),
+  q('q-2', { addedRecommendations: [] }),
+  q('q-3', { recommendation: { option: 'a', why: 'w', by: 'presenter' }, addedRecommendations: [{ option: 'b', why: 'w', by: 'archivist' }] }),
+  q('q-4', { addedRecommendations: { option: 'b', why: 'w', by: 'archivist' } }),
+  q('q-5', { addedRecommendations: [{ option: '', why: 'w', by: 'archivist' }, { option: 'b', by: '' }, 7] }),
+]);
+r = run(['validate', '--log', log11]);
+ok(r.code === 1 && /FINDINGS: 5/.test(r.out) && /line 4: addedRecommendations is not a list/.test(r.out)
+  && /line 5: addedRecommendations 1 names no option/.test(r.out) && /line 5: addedRecommendations 2 has no why/.test(r.out)
+  && /line 5: addedRecommendations 2 names no maker/.test(r.out) && /line 5: addedRecommendations 3 is not an object/.test(r.out)
+  && !/line [123]:/.test(r.out),
+  'validate: addedRecommendations is absent, or a list of {option, why, by}');
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exitCode = fail ? 1 : 0;

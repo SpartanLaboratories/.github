@@ -206,6 +206,7 @@ A line:
                  "score":{"value":0.45,"letter":"F"}}],
      "changes":[{"text":"<the one thing that would change it>","by":["<the recommender's spoken name>"]},
        {"text":"<the fact Jev picked>","by":["Jev"]}]}},
+ "addedRecommendations":[{"option":"b","why":"…","by":"archivist"}],
  "blocks":[{"kind":"request","ref":"<id>","requester":"<the session waiting on it, or null>"}],
  "blockedBy":["q-9"],"urgency":"blocking","pin":null,
  "premises":[{"fact":"…","source":"<file:line, ledger id or command>",
@@ -262,6 +263,13 @@ A line:
   medium 0.50 to 0.79, low below 0.50), `changes` a text, and `by` who gave
   it when that is not `recommendation.by`; it is left as it is.
   `questions.js validate` checks both keys where they are.
+- `addedRecommendations` lists the recommendations added beside
+  `recommendation`, each `{option, why, by}`, `by` the member that added
+  it as its own: the Archivist's, from a recheck that changed the question
+  (R-10156 (recheck) [10156-T7]). Each leaves `recommendation` and its
+  `by` as they were, and has no `confidence` of its own: the question's
+  evaluation rests on its inputs, not on who recommends. A line without the
+  key reads as `[]`; `questions.js validate` checks it where it is.
 - `blocks` lists what waits on the answer: a request, a lane or a step, with
   `requester` the session waiting on a request held `needs-user`, `null` for
   the team's own work. `urgency` is `blocking` when something waits, else
@@ -630,13 +638,19 @@ For each open question the prompt names:
 2. **Premises.** `questions.js check` reads each premise again by its
    `check`; read a premise with none again yourself. One that reads
    otherwise changes the question then, in its own record, under its own
-   id: its `text`, and its `options` and `recommendation` where what changed
-   reaches them, come to say what holds now; each premise's `fact` and
-   `source` what it now rests on; and every premise's `as` what its check
-   reads now. `checked.result: changed`, `checked.note` naming what
-   changed, and `changed` the time. A question put and not yet answered is
-   changed so too, and waits on the user no longer: its `asked` keeps each
-   time it was put, and it is put again, as it now reads, in its turn. When
+   id: its `text`, and its `options` where what changed reaches them, come
+   to say what holds now; each premise's `fact` and `source` what it now
+   rests on; and every premise's `as` what its check reads now.
+   `checked.result: changed`, `checked.note` naming what changed, `changed`
+   the time, and `note` a line more with the time and what changed, for
+   the team to say. The recommendation stays as its maker made it, with its
+   `by`; when you hold a view of your own, add it beside it in
+   `addedRecommendations`, `by` `archivist`. The question's evaluation
+   rests on its own inputs, not on who recommends, and is run again once
+   they change (R-10134 (Questions) [10134-T14]). A question put and not
+   yet answered is changed so too, and waits on the user no longer: its
+   `asked` keeps each time it was put, and it is put again, as it now
+   reads, in its turn, with what changed since the user last saw it. When
    what changed leaves the question as it stands, it holds, and the
    premise's `as` takes what the check reads now.
 3. **Still relevant?** What the question is about still exists, in the state
@@ -841,9 +855,10 @@ Read and follow R-145 (Background commands) in `~/.claude/shared/background-comm
   R-10155 (close-question) [10155-T4], R-10156 (recheck) [10156-T3]): ids
   and statuses, each recheck result with its reason, each withdrawal with its
   fact or reasoning, each question to file as a predicted issue with your
-  reason, each question changed with what changed, for a recheck its batch
-  and the questions of it ready to be put, or the batches it formed and the
-  questions it left out, and the queue, head first.
+  reason, each question changed with what changed and each recommendation
+  you added, for a recheck its batch and the questions of it ready to be
+  put, or the batches it formed and the questions it left out, and the
+  queue, head first.
 - **Predicted issues** (R-10157 (log-predicted) [10157-T3],
   R-10158 (log-encounter) [10158-T1], R-10159 (log-resolution) [10159-T1]):
   each entry's id with its count, and that `predicted-issues.md` changed, for

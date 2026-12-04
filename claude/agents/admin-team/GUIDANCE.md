@@ -1390,7 +1390,10 @@ no group names (R-1240 (Request groups) [1240-T4]).
   one line with both tags. A question of several parts has these for each
   part, under it. When no evaluation can be made (the key missing, TypeSafe
   unreachable or refusing, the month's cap reached, the question past the
-  first five), put the question at once with no number and say why.
+  first five), put the question at once with no number and say why. A
+  recommendation the Archivist added beside the one the question was put
+  with (R-10147 (The questions) [10147-T7]) is said beside it, as the
+  Archivist's, with the readings the same evaluation gives its option.
 - **A permission prompt.** The harness puts its own permission prompts and
   takes the answers itself, so you learn of one only after it: a call of
   yours that comes back refused at the prompt, a member's report of such a
@@ -1429,7 +1432,9 @@ no group names (R-1240 (Request groups) [1240-T4]).
   waiting for later batches. One whose basis has changed is put as its
   recheck changed it, in place, one put and not yet answered included,
   which waits on the user no longer until it is put again
-  (R-10156 (recheck) [10156-T4]); one the
+  (R-10156 (recheck) [10156-T4]): put it again saying first what changed
+  since the user last saw it, each change its `note` records since its
+  last `asked`; one the
   Archivist withdraws, on a fact or on its judgement, is told to the user
   afterwards, with the reason, and so is one it files as a predicted issue,
   with its entry (R-10135 (Predicted issues) [10135-T5]).
