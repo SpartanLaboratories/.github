@@ -1411,8 +1411,11 @@ no group names (R-1240 (Request groups) [1240-T4]).
   list, which the log holds as one entry (R-10147 (The questions) [10147-T3]).
 - **Answered, or put off.** When the user answers a question, have the
   Archivist record it (**close-question**) with the user's words and the
-  ledger event. When the user puts one off, ask the user then what to do with
-  it, and have the Archivist record both: no rule decides it.
+  ledger event. When the user answers one in part, have the Archivist record
+  the parts answered and log the rest as a new question (**close-question**),
+  and have the new one rechecked (**recheck**) before you put it. When the
+  user puts one off, ask the user then what to do with it, and have the
+  Archivist record both: no rule decides it.
 - **Checked before it is put again.** A question whose premises' sources
   have changed since its last check is rechecked (**recheck**) before it is
   put again. A start's recheck takes only the open questions whose premises'
@@ -1423,7 +1426,10 @@ no group names (R-1240 (Request groups) [1240-T4]).
   (R-10156 (recheck) [10156-T1]); a batch's questions are ready to be put
   as soon as its job reports, and the questions it leaves out at once: put
   them one at a time, the most blocking first (**One at a time**), without
-  waiting for later batches. A revised question takes its place; one the
+  waiting for later batches. One whose basis has changed is put as its
+  recheck changed it, in place, one put and not yet answered included,
+  which waits on the user no longer until it is put again
+  (R-10156 (recheck) [10156-T4]); one the
   Archivist withdraws, on a fact or on its judgement, is told to the user
   afterwards, with the reason, and so is one it files as a predicted issue,
   with its entry (R-10135 (Predicted issues) [10135-T5]).

@@ -13,10 +13,11 @@ description: >-
   (record a question the team puts to the user, with what it blocks and
   the facts it rests on, or a permission prompt the harness raised, closed
   as logged), close-question
-  (record an answer, a withdrawal, a revision, or what the user says to do
-  with a question put off), recheck (form the batches of the open questions
+  (record an answer, an answer in part, a withdrawal, or what the user says
+  to do with a question put off), recheck (form the batches of the open questions
   that changed or were never checked when a recheck starts, or check one
-  batch of them against the current state, report for filing as predicted
+  batch of them against the current state, change in place each one whose
+  basis has changed, report for filing as predicted
   issues those that fit there better, and order them), log-predicted (add an issue the
   team expects), log-encounter (count an encounter of an issue),
   log-resolution (record an issue's resolution), sweep (find the team's
@@ -210,7 +211,7 @@ A line:
  "premises":[{"fact":"…","source":"<file:line, ledger id or command>",
    "check":{"type":"file-contains","path":"~/…","text":"…"},"as":true}],
  "asked":["<UTC>"],"putOff":[],
- "status":"open","answer":null,"checked":null,"note":null}
+ "status":"open","answer":null,"checked":null,"changed":null,"note":null}
 ```
 
 - `ledgerId` is the `id` of the team's `question-asked` line for the
@@ -276,15 +277,21 @@ A line:
   off, `{ts, words, then}`, `then` being what the user said to do with it.
 - `status` is `open`, `answered`, `withdrawn` (`note` gives the fact or the
   reasoning, and names the entry when the question was filed as a predicted
-  issue), `superseded` (a revised question replaced it; `note` names the new
-  id) or `hooked` (it became a hook; `note` names the hook). Until the job
-  that logs the entry or the hook reports its id, `note` names the write
-  still to come, the entry or the hook to be logged, and from then on that
-  id (R-10155 (close-question) [10155-T1], **An id**).
+  issue), `superseded` (answered in part, its unanswered parts a new
+  question; `note` names the new id) or `hooked` (it became a hook; `note`
+  names the hook). Until the job that logs the entry or the hook reports its
+  id, `note` names the write still to come, the entry or the hook to be
+  logged, and from then on that id
+  (R-10155 (close-question) [10155-T1], **An id**).
 - `answer` is `{ts, words, option, ledger}`: the user's words exactly, the
   option chosen when there is one, and the ledger event that records it.
 - `checked` is `{ts, result, note}` from the last recheck, `result` one of
   `holds`, `changed`, `answered-elsewhere` or `moot`.
+- `changed` is the time a recheck last changed the question in place
+  (R-10156 (recheck) [10156-T5]), or `null`; a line without it reads as
+  `null`. A question waits on the user's answer when it has been put and not
+  answered, and put again since it last changed: its last `asked` is later
+  than `changed`.
 
 **Blocking order.** The open questions go in this order, the first rule that
 separates two deciding:
@@ -560,8 +567,13 @@ Record what the prompt carries for each named question:
   `answer`; `status: answered`.
 - **A withdrawal.** `status: withdrawn`, with the fact or your reasoning in
   `note` (R-10156 (recheck) [10156-T2]).
-- **A revision.** The old one `superseded`, naming the new one, which you log
-  as R-10154 (log-question) [10154-T1] does.
+- **An answer in part.** The parts the user answered, as `answer`: the
+  user's words, one part's per line, and the options in part order;
+  `status: superseded`. The parts left unanswered become a new question,
+  which you log as R-10154 (log-question) [10154-T1] does, with `asked`
+  empty and `ledgerId` `null` until it is put; each one's `note` names
+  the other. The new one is rechecked (R-10156 (recheck) [10156-T6]) before
+  it is put.
 - **Put off.** The user's words and what the user then said to do with it,
   in `putOff`. It stays open, as it was or re-placed as the user said (`pin`,
   `urgency`), is withdrawn, or becomes a hook: then report the hook, with
@@ -617,11 +629,16 @@ For each open question the prompt names:
    question stays open.
 2. **Premises.** `questions.js check` reads each premise again by its
    `check`; read a premise with none again yourself. One that reads
-   otherwise: `checked.result: changed`; draft the revised question with what
-   changed, and report it for the team to put
-   (R-10155 (close-question) [10155-T3] records the revision). When what
-   changed leaves the question as it stands, it holds, and the premise's
-   `as` takes what the check reads now.
+   otherwise changes the question then, in its own record, under its own
+   id: its `text`, and its `options` and `recommendation` where what changed
+   reaches them, come to say what holds now; each premise's `fact` and
+   `source` what it now rests on; and every premise's `as` what its check
+   reads now. `checked.result: changed`, `checked.note` naming what
+   changed, and `changed` the time. A question put and not yet answered is
+   changed so too, and waits on the user no longer: its `asked` keeps each
+   time it was put, and it is put again, as it now reads, in its turn. When
+   what changed leaves the question as it stands, it holds, and the
+   premise's `as` takes what the check reads now.
 3. **Still relevant?** What the question is about still exists, in the state
    the question assumes. When a fact shows it moot, or your judgement does,
    withdraw it: `status: withdrawn`, `checked.result: moot`, the fact or your
@@ -824,9 +841,9 @@ Read and follow R-145 (Background commands) in `~/.claude/shared/background-comm
   R-10155 (close-question) [10155-T4], R-10156 (recheck) [10156-T3]): ids
   and statuses, each recheck result with its reason, each withdrawal with its
   fact or reasoning, each question to file as a predicted issue with your
-  reason, each revised question to put, for a recheck its batch and the
-  questions of it ready to be put, or the batches it formed and the questions
-  it left out, and the queue, head first.
+  reason, each question changed with what changed, for a recheck its batch
+  and the questions of it ready to be put, or the batches it formed and the
+  questions it left out, and the queue, head first.
 - **Predicted issues** (R-10157 (log-predicted) [10157-T3],
   R-10158 (log-encounter) [10158-T1], R-10159 (log-resolution) [10159-T1]):
   each entry's id with its count, and that `predicted-issues.md` changed, for

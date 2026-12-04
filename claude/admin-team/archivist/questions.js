@@ -9,8 +9,9 @@
 //   node questions.js stats    [--log <path>]            counts by status
 //   node questions.js validate [--log <path>]            every line parses and has the record's keys,
 //                                                        each combined option joins options of the question,
-//                                                        and a recommendation's confidence, or the reason
-//                                                        it has none, is well formed
+//                                                        a recommendation's confidence, or the reason
+//                                                        it has none, is well formed, and `changed`,
+//                                                        where a line has it, is null or a time
 //
 // The record and the blocking order are defined in the Archivist's brief
 // (its section The questions). Paths default to
@@ -344,6 +345,7 @@ function main() {
       seen.add(q.id);
       if (!STATUSES.includes(q.status)) problems.push({ line: q._line, why: `status ${q.status}` });
       if (!['blocking', 'optional'].includes(q.urgency)) problems.push({ line: q._line, why: `urgency ${q.urgency}` });
+      if ('changed' in q && q.changed !== null && (!isText(q.changed) || Number.isNaN(Date.parse(q.changed)))) problems.push({ line: q._line, why: 'changed is neither null nor a time' });
       const rec = q.recommendation;
       if (rec && typeof rec === 'object' && 'confidence' in rec) {
         const options = Array.isArray(q.options) ? q.options : [];

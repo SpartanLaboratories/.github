@@ -16,7 +16,9 @@
 // first those waiting on the person, then the rest, each part in the blocking
 // order `node questions.js queue` prints (its own `order`, required from the
 // Archivist's script, not copied). A question waits on the person when it has
-// been put (`asked` is not empty) and is not answered (`answer` is null).
+// been put (`asked` is not empty), is not answered (`answer` is null), and
+// has been put again since a recheck last changed it (its last `asked` is
+// later than its `changed`, when that is not null).
 //
 // Each question as written:
 //   { "id": the log's id,
@@ -184,9 +186,12 @@ function readLog(file) {
   return { rows, bad }
 }
 
-// Whether a question waits on the person: put, and not answered.
+// Whether a question waits on the person: put, not answered, and put again
+// since a recheck last changed it.
 function isWaiting(q) {
-  return Array.isArray(q.asked) && q.asked.length > 0 && (q.answer === null || q.answer === undefined)
+  if (!Array.isArray(q.asked) || q.asked.length === 0 || (q.answer !== null && q.answer !== undefined)) return false
+  if (q.changed === null || q.changed === undefined) return true
+  return Date.parse(q.asked[q.asked.length - 1]) > Date.parse(q.changed)
 }
 
 // The option keys a recommendation names.

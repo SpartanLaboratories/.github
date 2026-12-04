@@ -302,5 +302,18 @@ ok(r.code === 1 && /FINDINGS: 3/.test(r.out) && /line 2: option d combines e/.te
   && /line 5: confidence options is null on a question with options/.test(r.out) && !/line [13]:/.test(r.out),
   'validate: a combined option and a question of several parts pass; each malformed one is named on its line');
 
+// --- changed: when a recheck last changed the question in place ----------------
+const log10 = write('changed.jsonl', [
+  q('q-1'),
+  q('q-2', { changed: null }),
+  q('q-3', { changed: '2026-11-14T00:00:00Z' }),
+  q('q-4', { changed: 'yesterday' }),
+  q('q-5', { changed: 7 }),
+]);
+r = run(['validate', '--log', log10]);
+ok(r.code === 1 && /FINDINGS: 2/.test(r.out) && /line 4: changed is neither null nor a time/.test(r.out)
+  && /line 5: changed is neither null nor a time/.test(r.out) && !/line [123]:/.test(r.out),
+  'validate: changed is absent, null or a time');
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exitCode = fail ? 1 : 0;
