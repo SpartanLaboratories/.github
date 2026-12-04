@@ -11,7 +11,7 @@
 "use strict";
 
 const ALL = ["system", "supersystem", "plan-board", "work-board"], STATE = ["system", "supersystem"], BOARDS = ["plan-board", "work-board"];
-/* the org work board (plan/template/org-board.html) is a fifth kind of board, built on the repository work board's rules: the shared features it takes, by id (each detector's own
+/* the org work board (templates/work/org-board.html) is a fifth kind of board, built on the repository work board's rules: the shared features it takes, by id (each detector's own
    types list is left as it is, as a type outside TYPES needs no reason on the others), then its own at the end of FEATURES. */
 const ORG = "org-work-board", ORG_TAKES = ["twelve-slots", "plain-system", "theme-prepaint", "theme-switch", "dark-palette", "wide-1500", "one-line-ledes", "reduced-motion", "keyboard-buttons", "tab-keys", "context-legend", "switch-look", "code-label", "board-ui-classes", "level-phrases"];
 const head = h => (/<head>([\s\S]*?)<\/head>/.exec(h) || [, ""])[1];
@@ -610,7 +610,7 @@ const FEATURES = [
       "the board draws no runs on one clock (lanesAxis(), lanesPeak(), lanesFigure(), its host, the runs' records it reads, its CSS)"); })(scripts(h)) },
   /* slot s95 end */
   /* slot s96 begin */
-  /* the runs landed per repository by ISO week, on the org work board's Tab of the runs' lanes (plan/template/org-board.html, slots s43 and s50): it draws
+  /* the runs landed per repository by ISO week, on the org work board's Tab of the runs' lanes (templates/work/org-board.html, slots s43 and s50): it draws
      through no hook, so a board drawn before it, or one whose slot s50 stands empty, passes until its next generation */
   { id: "landings-by-week", name: "the runs landed per repository by ISO week, on the Tab of the runs' lanes: the count in every Cell on the neutral ramp, a total column, a Cell choosing its runs (issueKey) through the board's one selection, a landing with no recorded date counted and said, never placed in a week", since: PRP_SINCE.B, types: [ORG],
     notFor: { system: "a state board shows the code at a commit, not runs landing", supersystem: "a state board shows the code at a commit, not runs landing", "plan-board": "an issue board is one run; a tracking board's units land a run or two a week, which its chain and its flow say better", "work-board": "a repository lands a run or two a week: its cumulative flow on Runs says more" },

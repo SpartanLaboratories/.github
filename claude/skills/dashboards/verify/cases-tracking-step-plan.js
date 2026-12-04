@@ -14,7 +14,7 @@ const fs = require("fs"), path = require("path"), cp = require("child_process"),
 
 module.exports = function casesTrackingStepPlan(X) {
   const { sk, out, targets, dumpDom, withData, chrome } = X;
-  const PB = (targets.find(t => t.name === "plan/template/dashboard.html") || {}).path;
+  const PB = (targets.find(t => t.name === "templates/work/dashboard.html") || {}).path;
   if (!PB) return [["a tracking board's plan step and its parent's roadmap item (the plan-board template under test)", [["the plan-board template is under test", false, "a repository template set without it skips these groups"]]]];
   const rd = f => fs.readFileSync(f, "utf8"), wr = (f, t) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, t); return f; };
   const J = n => JSON.parse(rd(sk(n))), copy = x => JSON.parse(JSON.stringify(x)), js = x => JSON.stringify(x);
@@ -148,7 +148,7 @@ if (require.main === module) {
   process.env.DASHBOARDS_VERIFY = "1"; process.env.DASHBOARDS_PRIVATES = process.env.DASHBOARDS_PRIVATES || path.join(__dirname, "fixtures", "private-repositories.json");
   const SKILL = path.resolve(__dirname, ".."), sk = p => path.join(SKILL, ...p.split("/"));
   const args = process.argv.slice(2), i = args.indexOf("--out"), out = path.resolve(i >= 0 && args[i + 1] ? args[i + 1] : SCR.out);
-  const targets = ["plan/template/dashboard.html", "plan/template/board.html"].map(name => ({ name, path: sk(name) }));
+  const targets = ["templates/work/dashboard.html", "templates/work/board.html"].map(name => ({ name, path: sk(name) }));
   let bad = 0;
   module.exports({ sk, out, targets, chrome: null, dumpDom: () => null, withData: null }).forEach(([what, cases]) => { const b = cases.filter(x => !x[1] && x[2] !== "no Chrome or Edge"); bad += b.length;
     console.log(`${b.length ? "FAILED " : "checked"}  ${what}: ${cases.length - cases.filter(x => !x[1]).length}/${cases.length} cases`); b.forEach(x => console.log(`  ${x[0]}: ${x[2]}`)); });

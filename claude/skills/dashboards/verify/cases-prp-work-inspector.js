@@ -1,5 +1,5 @@
-// The cases of the work boards' inspector (verify/slots.json, job work-inspector: slots s24, s30, s32 in plan/template/board.html and s38, s44,
-// s45 in plan/template/org-board.html; plan/RULES.md §5, "The inspector"; GUIDANCE.md §6, "The inspector Switch"), run by verify-templates.js
+// The cases of the work boards' inspector (verify/slots.json, job work-inspector: slots s24, s30, s32 in templates/work/board.html and s38, s44,
+// s45 in templates/work/org-board.html; plan/RULES.md §5, "The inspector"; GUIDANCE.md §6, "The inspector Switch"), run by verify-templates.js
 // (it passes its helpers in), or on its own with no browser: node verify/cases-prp-work-inspector.js [--out <dir>] [--pages <dir>].
 // 1. The slots: the same three bodies in both work-board templates; the inspector's markup the issue board's (its heading, the Hide Button right
 //    of it with the same icon, its body); its CSS in the neutrals, with no animation; its script filling WORK_INSPECTOR.show and .clear,
@@ -82,9 +82,9 @@ module.exports = function casesPrpWorkInspector(X) {
   const rd = f => fs.readFileSync(f, "utf8").replace(/\r\n/g, "\n"), js = JSON.stringify, groups = [];
   const guard = (title, fn) => { const c = []; try { fn(c); } catch (e) { c.push(["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]); } groups.push([title, c]); };
   const S = require(sk("verify/slots.js"));
-  const T = { work: { name: "plan/template/board.html", what: "the repository work board template", css: "s24", markup: "s30", script: "s32" }, org: { name: "plan/template/org-board.html", what: "the org work board template", css: "s38", markup: "s44", script: "s45" } };
+  const T = { work: { name: "templates/work/board.html", what: "the repository work board template", css: "s24", markup: "s30", script: "s32" }, org: { name: "templates/work/org-board.html", what: "the org work board template", css: "s38", markup: "s44", script: "s45" } };
   Object.values(T).forEach(t => { t.h = rd(tp(t.name)); t.b = S.bodiesOf(t.h); });
-  const PLAN = rd(tp("plan/template/dashboard.html"));
+  const PLAN = rd(tp("templates/work/dashboard.html"));
   const block = h => { const a = h.indexOf("/* displays:begin"), b = h.indexOf("/* displays:end */"); return a < 0 || b < 0 ? null : h.slice(a, b + "/* displays:end */".length); };
   const glue = h => { const a = h.indexOf("/* displays:end */") + "/* displays:end */".length; return h.slice(a, h.indexOf("/* slot ", a)); };
   /* the issue board's inspector markup, as cases-inspector-hide.js pins it */

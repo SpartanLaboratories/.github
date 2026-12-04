@@ -13,7 +13,7 @@ module.exports = function cases35(X) {
   const { sk, out, targets, dumpDom, withData, chrome } = X;
   const lib = require(sk("plan/scripts/lib.js")), F = require(sk("system/scripts/features.js")), LR = require(sk("system/scripts/levelrefs.js"));
   const tp = name => (targets.find(t => t.name === name) || {}).path;
-  const PB = tp("plan/template/dashboard.html"), WB = tp("plan/template/board.html"), SB = tp("system/template/system.html");
+  const PB = tp("templates/work/dashboard.html"), WB = tp("templates/work/board.html"), SB = tp("templates/state/system.html");
   if (!PB || !WB) return [["the dashboards-skill/35 cases (both plan-set templates under test)", [["both plan-set templates are under test", false, "a repository template set without them skips these groups"]]]];
   const rd = f => fs.readFileSync(f, "utf8"), wr = (f, t) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, t); return f; };
   const J = n => JSON.parse(rd(sk(n))), copy = x => JSON.parse(JSON.stringify(x)), js = x => JSON.stringify(x);
@@ -315,7 +315,7 @@ module.exports = function cases35(X) {
 
   /* 12. the Systems tab by visibility, a system's parts inside its panel, archived (convention 13) */
   guard("the Systems tab: grouped by visibility (far to near, unset last), a supersystem's subsystems inside its panel, an Archived group apart; the registry checked (dashboards-skill/35)", c => {
-    const SUP = tp("system/template/supersystem.html"); if (!SUP) { c.push(["the supersystem template is under test", false, "skipped"]); return; }
+    const SUP = tp("templates/state/supersystem.html"); if (!SUP) { c.push(["the supersystem template is under test", false, "skipped"]); return; }
     const L = require(sk("system/scripts/statelib.js"));
     const reg = { repo: "acme/widgets", updated: "2026-10-26", systems: [
       { slug: "widgets", name: "widgets", kind: "repo", parent: null, status: "built", function: "Verification case.", paths: ["."], version: null, board: "index.html", dsl: "workspace.dsl" },

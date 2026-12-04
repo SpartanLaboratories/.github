@@ -1305,12 +1305,12 @@ function issueLinkWarnings(plan, dir, html) {
     if (!uniq.length) return;
     const field = kind === "unit" ? "unit.board" : kind === "parent" ? "parent.board" : `issueBoards["${n}"]`;
     const fixes = [];
-    if (mine.some(r => !r.crumb && rule < need(r))) fixes.push("the board is on a template older than the rule: re-render it (copy plan/template/dashboard.html over it, then embed.js)");
+    if (mine.some(r => !r.crumb && rule < need(r))) fixes.push("the board is on a template older than the rule: re-render it (copy templates/work/dashboard.html over it, then embed.js)");
     if (!dataOk) fixes.push(`${field} is ${has ? JSON.stringify(has) : "unset"}: run embed.js, which links it`);
     if (mine.some(r => r.how === "url")) fixes.push(`write the issue as #${n} in the data, and the board links it to the board`);
     warn(`#${n}${kind === "parent" ? " (the parent)" : ""} has a board (${hit}), but this board links #${n} to its GitHub issue, or leaves it as plain text, in ${uniq.length} place${uniq.length === 1 ? "" : "s"}: ${uniq.join("; ")}. Fix: ${fixes.join("; ")}`);
   });
-  if (plainOld.length) { const u = [...new Set(plainOld)]; warn(`this board is on a template older than the widened link rule (plan/RULES.md §1): ${u.length} issue reference${u.length === 1 ? " is" : "s are"} not linked to the issue's GitHub page: ${u.join("; ")}. Fix: re-render it (copy plan/template/dashboard.html over it, then embed.js)`); }
+  if (plainOld.length) { const u = [...new Set(plainOld)]; warn(`this board is on a template older than the widened link rule (plan/RULES.md §1): ${u.length} issue reference${u.length === 1 ? " is" : "s are"} not linked to the issue's GitHub page: ${u.join("; ")}. Fix: re-render it (copy templates/work/dashboard.html over it, then embed.js)`); }
 }
 /* The same on the repository work board: an issue with a board (a row with "board"), on a board whose template does not link it there. A
    template with the SUB_BOARDS map linked a sub-issue's row, roadmap entry, waits-on and blocks, but left the "part of" line,
@@ -1360,7 +1360,7 @@ function checkHtml(htmlPath, id, data, kindMeta) {
   let missing = 0; panels.forEach(p => { const pid = (p.match(/id="([^"]+)"/) || [])[1]; if (!/class="(?:legend|key)"/.test(p)) { fail(`tab panel ${pid} has no legend (.legend)`); missing++; } });
   if (panels.length && !missing) ok(`${panels.length} tab panels, each with a legend`);
   if (kindMeta === "plan-board" && !/<section class="wip[ "]/.test(html)) fail('the board has no WIP strip (<section class="wip wip-panel">)');
-  if (kindMeta === "plan-board" && !/id="p-impact"/.test(html)) warn("the board has no Impact tab: it is on a template older than the tab (plan/RULES.md §2, Impact); re-render it (copy plan/template/dashboard.html over it, then embed.js)");
+  if (kindMeta === "plan-board" && !/id="p-impact"/.test(html)) warn("the board has no Impact tab: it is on a template older than the tab (plan/RULES.md §2, Impact); re-render it (copy templates/work/dashboard.html over it, then embed.js)");
   if (!/<title>/.test(html)) fail("the board has no <title>");
   if (/href="#"/.test(html)) fail('the board has a dead href="#" link');
   if (!/prefers-color-scheme:dark/.test(html)) fail("the board has no dark-mode block");
@@ -1475,7 +1475,7 @@ function browser(page, outDir, modes) {
   });
 }
 
-/* The org work board (plan/scripts/org-board.js; plan/template/org-board.html): an organization's repositories, each with its work-board data; no sidecar (the
+/* The org work board (plan/scripts/org-board.js; templates/work/org-board.html): an organization's repositories, each with its work-board data; no sidecar (the
    committed snapshot embeds its data; the live view re-reads each sibling checkout itself). A repository is public: a private one is on no list. */
 const ORG_SCHEMAS = ["org-work-board/1", "org-work-board/2"];
 function checkOrgBoard(dir) {

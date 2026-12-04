@@ -1,9 +1,9 @@
 {
   "$comment": "Written by verify/verify-templates.js: each template's sha256 (line endings normalised to LF) at its last verification, when every check that needs no browser passed (its modes: \"--auto --no-browser\"; a run with --browser, made only when a person asks for it, lists the browser passes instead). check-board.js --auto and check.js --auto trust a template only while its hash matches. Each template's history lists every verified version, its text kept in verify/history/<file> for system/scripts/splice.js's three-way merge. verify/history/ is a local cache, kept out of the .github mirror: a version whose file is missing (or no longer hashes to its sha256) is rebuilt on demand by system/scripts/history.js from the mirror's git history (SpartanLaboratories/.github, claude/skills/dashboards/<template path>; a local clone with --history-repo, else gh api), matched by this sha256 and written back; a version nothing matches is warned on, and with none left the splice is two-way.",
   "templates": {
-    "plan/template/dashboard.html": {
-      "sha256": "46e976b358cc9d81313178a45ad50139c7e75369f44fb3e8a2c62af657b6b271",
-      "verified": "2026-11-23",
+    "templates/work/dashboard.html": {
+      "sha256": "cb0b57df8facab34233da891d81dfc5311273d78a7d4801f5f98952399a123a2",
+      "verified": "2026-12-04",
       "fixtures": [
         "plan",
         "tracking",
@@ -466,12 +466,17 @@
           "sha256": "46e976b358cc9d81313178a45ad50139c7e75369f44fb3e8a2c62af657b6b271",
           "verified": "2026-11-23",
           "file": "dashboard/46e976b358cc.html"
+        },
+        {
+          "sha256": "cb0b57df8facab34233da891d81dfc5311273d78a7d4801f5f98952399a123a2",
+          "verified": "2026-12-04",
+          "file": "dashboard/cb0b57df8fac.html"
         }
       ]
     },
-    "plan/template/board.html": {
-      "sha256": "4a4f3ca40dd22bb2f3e08301ec0ba143d090a0950c52fd4f213ef94c45145c25",
-      "verified": "2026-11-23",
+    "templates/work/board.html": {
+      "sha256": "1dada87833702671ee67a73c88e02749bcccb0f2214c95b7eaa091f714adca03",
+      "verified": "2026-12-04",
       "fixtures": [
         "work-board",
         "work-board-live",
@@ -738,12 +743,22 @@
           "sha256": "4a4f3ca40dd22bb2f3e08301ec0ba143d090a0950c52fd4f213ef94c45145c25",
           "verified": "2026-11-23",
           "file": "board/4a4f3ca40dd2.html"
+        },
+        {
+          "sha256": "148676999f37715288615d3bde5b0f5e4cb5203b290d82b9fca8bc6b14709ab3",
+          "verified": "2026-12-04",
+          "file": "board/148676999f37.html"
+        },
+        {
+          "sha256": "1dada87833702671ee67a73c88e02749bcccb0f2214c95b7eaa091f714adca03",
+          "verified": "2026-12-04",
+          "file": "board/1dada8783370.html"
         }
       ]
     },
-    "system/template/system.html": {
-      "sha256": "024053ee1f61335ae73b26494341633d9c4271d3e3405300ab7d663e86e52841",
-      "verified": "2026-11-23",
+    "templates/state/system.html": {
+      "sha256": "7228a0325deb9f3a11634422ec4ca61e285f5fc098809e59e7e31d95ef600ef6",
+      "verified": "2026-12-04",
       "fixtures": [
         "placeholder"
       ],
@@ -928,12 +943,17 @@
           "sha256": "024053ee1f61335ae73b26494341633d9c4271d3e3405300ab7d663e86e52841",
           "verified": "2026-11-23",
           "file": "system/024053ee1f61.html"
+        },
+        {
+          "sha256": "7228a0325deb9f3a11634422ec4ca61e285f5fc098809e59e7e31d95ef600ef6",
+          "verified": "2026-12-04",
+          "file": "system/7228a0325deb.html"
         }
       ]
     },
-    "system/template/supersystem.html": {
-      "sha256": "cc6b5baa3cffe81cd35417d6ef19ae8b7649f8a7fc27b4360c81eeff4b6f0a29",
-      "verified": "2026-11-23",
+    "templates/state/supersystem.html": {
+      "sha256": "b144d980fc3c834de976bd17053568474aafc63d2b70284ca3d4556a85217366",
+      "verified": "2026-12-04",
       "fixtures": [
         "placeholder"
       ],
@@ -1154,12 +1174,17 @@
           "sha256": "cc6b5baa3cffe81cd35417d6ef19ae8b7649f8a7fc27b4360c81eeff4b6f0a29",
           "verified": "2026-11-23",
           "file": "supersystem/cc6b5baa3cff.html"
+        },
+        {
+          "sha256": "b144d980fc3c834de976bd17053568474aafc63d2b70284ca3d4556a85217366",
+          "verified": "2026-12-04",
+          "file": "supersystem/b144d980fc3c.html"
         }
       ]
     },
-    "plan/template/org-board.html": {
-      "sha256": "f57ca5d869bc952bbb25dd36ce31fd64a93036d49a6f0db5ebb61042ab8c57c1",
-      "verified": "2026-11-23",
+    "templates/work/org-board.html": {
+      "sha256": "26664d1fa8c5bf1b50077ed29e4e8da48ba7feb42a77d34f8824c93bab5b2735",
+      "verified": "2026-12-04",
       "fixtures": [
         "org-work-board",
         "placeholder"
@@ -1237,6 +1262,16 @@
           "sha256": "f57ca5d869bc952bbb25dd36ce31fd64a93036d49a6f0db5ebb61042ab8c57c1",
           "verified": "2026-11-23",
           "file": "org-board/f57ca5d869bc.html"
+        },
+        {
+          "sha256": "2afd1f28c9cd7a28ce64b509c7cec99deee0c8e781454ff5c633f91d7773d60e",
+          "verified": "2026-12-04",
+          "file": "org-board/2afd1f28c9cd.html"
+        },
+        {
+          "sha256": "26664d1fa8c5bf1b50077ed29e4e8da48ba7feb42a77d34f8824c93bab5b2735",
+          "verified": "2026-12-04",
+          "file": "org-board/26664d1fa8c5.html"
         }
       ]
     }

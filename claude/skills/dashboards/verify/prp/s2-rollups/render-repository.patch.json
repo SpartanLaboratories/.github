@@ -2,7 +2,7 @@
  "$comment": "For verify/slots.js render --patch only (not a standard fixture patch): the supersystem template, which draws the repository state board, rendered with a surface (two modules of the template's own systems: system-alpha with an ABI dump and explicit-API mode, system-beta with neither) and the consumers block in its repository form, so its module table is drawn.",
  "set": [
   {
-   "file": "system/template/supersystem.html",
+   "file": "templates/state/supersystem.html",
    "block": "state",
    "path": "surface",
    "value": {
@@ -25,7 +25,7 @@
    }
   },
   {
-   "file": "system/template/supersystem.html",
+   "file": "templates/state/supersystem.html",
    "block": "state",
    "path": "consumers",
    "value": {

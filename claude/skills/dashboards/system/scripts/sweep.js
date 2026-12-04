@@ -25,7 +25,7 @@
 //       breaks it, already on a board or not.
 //   node sweep.js status [<rule>] [--json]        every sweep recorded, each repository's stage (warning, or ended at its landing)
 //   node sweep.js repos [--config <repositories.json>] [--json]
-//       the repositories on the org work board (plan/template/org-board.repositories.json, less every private repository): those a sweep checks.
+//       the repositories on the org work board (templates/work/org-board.repositories.json, less every private repository): those a sweep checks.
 // It reads git and the files, and writes only the boards it fixes (--fix) and the record; it commits nothing. The fixes in --tree land through the
 // team's version control (a docs-only landing per repository); the view copies are git-ignored and need none.
 // Exit 0 when it ran (finds or none), 1 when a board or the record could not be read or written, 2 on a usage error or a refusal.
@@ -49,7 +49,7 @@ const rel = (root, f) => path.relative(root, f).split(path.sep).join("/");
 
 /* ---------- The repositories on the org work board ---------- */
 function boardRepos() {
-  const file = path.resolve(opt("config", path.join(SKILL, "plan", "template", "org-board.repositories.json")));
+  const file = path.resolve(opt("config", path.join(SKILL, "templates", "work", "org-board.repositories.json")));
   let cfg; try { cfg = JSON.parse(fs.readFileSync(file, "utf8")); } catch (e) { failed(`${file}: ${e.message}`); }
   const all = [...(cfg.repositories || []).map(n => `${cfg.owner}/${n}`), ...(cfg.organizations || []).flatMap(o => (o.repositories || []).map(n => `${o.owner}/${n}`))];
   let privates; try { privates = require("./privaterefs.js").privatesOf([cfg.owner, ...(cfg.organizations || []).map(o => o.owner)]); } catch (e) { failed(e.message); }

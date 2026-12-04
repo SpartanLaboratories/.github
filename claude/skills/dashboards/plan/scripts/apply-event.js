@@ -2468,7 +2468,7 @@ function cleanText(v) {
 function layFoundation(req, facts, folder, now) {
   const name = path.basename(DIR), issue = parseInt(name, 10), applied = [], enrich = [];
   if (req.issue != null && req.issue !== issue) refuse(`the request names issue #${req.issue}, the folder is #${issue}'s`);
-  const tplPlan = JSON.parse(fs.readFileSync(path.resolve(__dirname, "..", "template", "plan.json"), "utf8"));
+  const tplPlan = JSON.parse(fs.readFileSync(path.resolve(__dirname, "..", "..", "templates", "work", "plan.json"), "utf8"));
   let reg = null; try { reg = lib.registry(ROOT); } catch (e) { enrich.push(`docs/dashboards/systems.json does not parse (${e.message}): the systems are laid as the event names them`); }
   /* the repository */
   const inGit = fs.existsSync(path.join(ROOT, ".git"));

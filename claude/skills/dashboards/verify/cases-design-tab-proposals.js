@@ -21,8 +21,8 @@ module.exports = function casesDesignTabProposals(X) {
   const wr = (f, t) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, t); return f; };
   const tp = name => (targets.find(t => t.name === name) || {}).path || sk(name);
   const lib = require(sk("plan/scripts/lib.js")), F = require(sk("system/scripts/features.js")), C = require(sk("plan/scripts/check.js"));
-  const PB = rd(tp("plan/template/dashboard.html")), WB = rd(tp("plan/template/board.html"));
-  const SYS = rd(tp("system/template/system.html")), SUP = rd(tp("system/template/supersystem.html"));
+  const PB = rd(tp("templates/work/dashboard.html")), WB = rd(tp("templates/work/board.html"));
+  const SYS = rd(tp("templates/state/system.html")), SUP = rd(tp("templates/state/supersystem.html"));
   const EMBED = sk("plan/scripts/embed.js"), CHECK = sk("plan/scripts/check.js");
   const sc = path.join(out, "design-tab-proposals"); fs.rmSync(sc, { recursive: true, force: true }); fs.mkdirSync(sc, { recursive: true });
   const env = { ...process.env, DASHBOARDS_ADMIN_STATE: path.join(sc, "no-state.json"), DASHBOARDS_NO_BROWSER: "1" };

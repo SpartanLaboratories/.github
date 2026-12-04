@@ -20,7 +20,7 @@ module.exports = function casesPrpC3Coverage(X) {
   const SKILL = path.resolve(__dirname, ".."), sk = (X && X.sk) || (p => path.join(SKILL, ...p.split("/")));
   const rd = f => fs.readFileSync(sk(f), "utf8").replace(/\r\n/g, "\n"), groups = [];
   const guard = (title, fn) => { const c = []; try { fn(c); } catch (e) { c.push(["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]); } groups.push([title, c]); };
-  const TPL = rd("plan/template/dashboard.html");
+  const TPL = rd("templates/work/dashboard.html");
   const slotBody = (h, id) => { const m = new RegExp(`/\\* slot ${id} begin \\*/\\n?([\\s\\S]*?)/\\* slot ${id} end \\*/`).exec(h); return m ? m[1] : null; };
   const json = f => JSON.parse(rd(f));
 

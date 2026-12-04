@@ -1,7 +1,7 @@
 // The organizations' private repositories, which no board, no Whiteboard's generated part, no published copy and no ideas file names
 // (plan/RULES.md §1, "Private repositories"; §10). Not a command: every board writer, both checkers and the companions' scripts take it.
 //   privatesOf([owners])        the private repositories of the organizations (owner/name, a Set), read from GitHub (`gh repo list` for each
-//                               owner, the organizations of plan/template/org-board.repositories.json by default; DASHBOARDS_GH names another gh
+//                               owner, the organizations of templates/work/org-board.repositories.json by default; DASHBOARDS_GH names another gh
 //                               command, as org-board.js reads it) and cached on this machine only, outside every mirrored path, in
 //                               ~/.claude/cache/dashboards/private-repositories.json (DASHBOARDS_PRIVATES_CACHE names another file). A cache read
 //                               less than FRESH_MS ago is used as it stands; an older one, or none, is read again from GitHub and written back. Where
@@ -168,7 +168,7 @@ const sweepPage = text => pageRefs(text, privatesOf());
 
 /* ---------- The list: a fixture, this machine's cache, GitHub ---------- */
 function ownersOf() {
-  const cfg = JSON.parse(fs.readFileSync(path.join(SKILL, "plan", "template", "org-board.repositories.json"), "utf8"));
+  const cfg = JSON.parse(fs.readFileSync(path.join(SKILL, "templates", "work", "org-board.repositories.json"), "utf8"));
   return [cfg.owner, ...(cfg.organizations || []).map(o => o.owner)];
 }
 const sameOwners = (a, b) => Array.isArray(a) && Array.isArray(b) && a.slice().sort().join(",") === b.slice().sort().join(",");

@@ -30,7 +30,7 @@ if (!issue || !slug || !/^[a-z0-9][a-z0-9-]*$/.test(slug)) {
   process.exit(2);
 }
 let root; try { root = repoRoot(args); } catch (e) { console.error(e.message); process.exit(2); }
-const tpl = path.resolve(__dirname, "..", "template");
+const tpl = path.resolve(__dirname, "..", "..", "templates", "work");
 const name = slug.startsWith(issue + "-") ? slug : `${issue}-${slug}`;
 const parent = opt(args, "parent", "");
 /* --fix-of <n>: a fix to the work of an earlier, landed issue (plan/RULES.md §1, "A fix to an earlier plan's work"; dashboards-skill/35):

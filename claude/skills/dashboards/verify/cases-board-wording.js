@@ -21,7 +21,7 @@ module.exports = function casesBoardWording(X) {
   const run = (f, a) => cp.spawnSync(process.execPath, [f, ...a], { encoding: "utf8" });
   const PN = require(sk("plan/scripts/passnames.js")), lib = require(sk("plan/scripts/lib.js")), F = require(sk("system/scripts/features.js")), LR = require(sk("system/scripts/levelrefs.js"));
   const APPLY = sk("plan/scripts/apply-event.js"), CHECK = sk("plan/scripts/check.js"), EMBED = sk("plan/scripts/embed.js"), SPLICE = sk("system/scripts/splice.js");
-  const PB = tp("plan/template/dashboard.html"), WB = tp("plan/template/board.html");
+  const PB = tp("templates/work/dashboard.html"), WB = tp("templates/work/board.html");
   const sc = path.join(out, "board-wording"); fs.rmSync(sc, { recursive: true, force: true }); fs.mkdirSync(sc, { recursive: true });
   const EXD = "plan/examples/38-handshake-empty-name", EX = J(`${EXD}/plan.json`);
   const groups = [];
@@ -54,9 +54,9 @@ module.exports = function casesBoardWording(X) {
 
   guard("the pipeline's agent names: on no template of any board type, the older routes still read", c => {
     const AGENT = /\b(?:planner|interviewer|researcher|verifier|architect|plan-writer|rookie-dev|test-inspector|code-reviewer|documentation-reviewer)\b/i;
-    const paths = [...new Set([...targets.map(t => t.path), PB, WB, tp("plan/template/org-board.html"), tp("plan/template/plan.json")])].filter(f => fs.existsSync(f));
+    const paths = [...new Set([...targets.map(t => t.path), PB, WB, tp("templates/work/org-board.html"), tp("templates/work/plan.json")])].filter(f => fs.existsSync(f));
     paths.forEach(f => { const t = rd(f), m = AGENT.exec(t); c.push([`${path.relative(sk(""), f).split(path.sep).join("/")} carries none`, !m, m ? t.slice(Math.max(0, m.index - 40), m.index + 40) : ""]); });
-    const blocks = [["the issue board", PB], ["the work board", WB], ["the org work board", tp("plan/template/org-board.html")]].filter(([, f]) => fs.existsSync(f));
+    const blocks = [["the issue board", PB], ["the work board", WB], ["the org work board", tp("templates/work/org-board.html")]].filter(([, f]) => fs.existsSync(f));
     blocks.forEach(([what, f]) => { const B = namesOf(rd(f)), got = [["rookie-dev", "Correction"], ["planner-then-rookie-dev", "Resolution"], ["remediation", "Correction"], ["re-plan-then-remediation", "Resolution"], ["on-the-spot", "Correction"], [null, "Correction"]].map(([r, w]) => [r, B.routeName(r), w, PN.routeName(r)]);
       c.push([`${what}: an older route reads as passnames.js reads it`, got.every(([, a, w, p]) => a === w && a === p), js(got)]); });
   });
@@ -143,20 +143,20 @@ module.exports = function casesBoardWording(X) {
   });
 
   guard("the classes carry their element's type: .kpi-tile, .verdict-pill, .legend, on every board type", c => {
-    const T = [["plan/template/dashboard.html", "plan-board"], ["plan/template/board.html", "work-board"], ["system/template/system.html", "system"], ["system/template/supersystem.html", "supersystem"]];
+    const T = [["templates/work/dashboard.html", "plan-board"], ["templates/work/board.html", "work-board"], ["templates/state/system.html", "system"], ["templates/state/supersystem.html", "supersystem"]];
     T.forEach(([f, k]) => { const h = rd(tp(f)), css = [...h.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(m => m[1]).join("\n"), cls = [...h.matchAll(/class(?:Name)?="([^"]*)"/g)].map(m => m[1].split(/\s+/)).flat();
       const oldCss = css.match(/\.(?:kpi|vp|key|c4key)(?![-\w])/g) || [], oldCls = cls.filter(x => ["kpi", "vp", "key", "c4key"].includes(x));
       c.push([`${f}: no .kpi, .vp, .key or .c4key, in its CSS or its markup; .legend styled`, !oldCss.length && !oldCls.length && /\.legend\{/.test(css), js([[...new Set(oldCss)], [...new Set(oldCls)]])]);
       const miss = F.probe(h, k).filter(m => ["board-ui-classes", "board-wording"].includes(m.id)); c.push([`${f}: the probes of dashboards-skill/41 hold it`, !miss.length, js(miss)]); });
     /* a state board drawn before them, brought onto the template by the splice: its own tiles and legends renamed */
-    const H = require(sk("system/scripts/history.js")), V = (H.versions ? H.versions(sk("system/template/system.html")) : []) || [];
+    const H = require(sk("system/scripts/history.js")), V = (H.versions ? H.versions(sk("templates/state/system.html")) : []) || [];
     const base = path.join(sc, "splice", "index.html"); wr(base, rd(sk("system/examples/webtools-udp/index.html")).replace(/class="kpi-tile"/g, 'class="kpi"').replace(/<div class="legend"/g, '<div class="key"').replace(/class="c4-legend"/g, 'class="c4key"'));
     ["state.json", "workspace.dsl"].forEach(f => { if (fs.existsSync(sk(`system/examples/webtools-udp/${f}`))) fs.copyFileSync(sk(`system/examples/webtools-udp/${f}`), path.join(sc, "splice", f)); });
-    const s = run(SPLICE, [base, "--template", tp("system/template/system.html"), "--json"]); let R = {}; try { R = JSON.parse(s.stdout); } catch (e) { /* below */ }
+    const s = run(SPLICE, [base, "--template", tp("templates/state/system.html"), "--json"]); let R = {}; try { R = JSON.parse(s.stdout); } catch (e) { /* below */ }
     const h2 = rd(base);
     c.push(["splice.js renames a board's own classes (class kpi, key, c4key) and reports it; its property accesses are left alone", (R.renamed || []).some(x => /class kpi → kpi-tile/.test(x)) && (R.renamed || []).some(x => /class key → legend/.test(x)) && (R.renamed || []).some(x => /class c4key → c4-legend/.test(x)) && !/class="(?:kpi|key|c4key)"/.test(h2) && /\.key\b/.test(h2.replace(/<style>[\s\S]*?<\/style>/g, "")) === /[\w)\]]\.key\b/.test(h2.replace(/<style>[\s\S]*?<\/style>/g, "")), js([R.renamed, s.stderr && s.stderr.slice(0, 200)])]);
     c.push(["…and the spliced board carries the probe's classes", !F.probe(h2, "system").some(m => m.id === "board-ui-classes"), js(F.probe(h2, "system").map(m => m.id))]);
-    const oldTpl = rd(sk("system/template/system.html")).replace(/\.legend(?![-\w])/g, ".key");
+    const oldTpl = rd(sk("templates/state/system.html")).replace(/\.legend(?![-\w])/g, ".key");
     c.push(["a board on the older classes is told so (FEATURE MISSING: board-ui-classes), the older features still read on it", F.probe(oldTpl, "system").some(m => m.id === "board-ui-classes") && !F.probe(oldTpl, "system").some(m => ["kpi-tile-legends", "ref-num-shown"].includes(m.id)), js(F.probe(oldTpl, "system").map(m => m.id))]);
   });
 
@@ -190,7 +190,7 @@ if (require.main === module) {
   process.env.DASHBOARDS_VERIFY = "1"; process.env.DASHBOARDS_PRIVATES = process.env.DASHBOARDS_PRIVATES || path.join(__dirname, "fixtures", "private-repositories.json");
   const SKILL = path.resolve(__dirname, ".."), sk = p => path.join(SKILL, ...p.split("/"));
   const args = process.argv.slice(2), i = args.indexOf("--out"), out = path.resolve(i >= 0 && args[i + 1] ? args[i + 1] : SCR.out);
-  const targets = ["plan/template/dashboard.html", "plan/template/board.html", "system/template/supersystem.html", "system/template/system.html"].map(name => ({ name, path: sk(name) }));
+  const targets = ["templates/work/dashboard.html", "templates/work/board.html", "templates/state/supersystem.html", "templates/state/system.html"].map(name => ({ name, path: sk(name) }));
   let bad = 0;
   module.exports({ sk, out, targets }).forEach(([what, cases]) => { const b = cases.filter(x => !x[1]); bad += b.length;
     console.log(`${b.length ? "FAILED " : "checked"}  ${what}: ${cases.length - b.length}/${cases.length} cases`); b.forEach(x => console.log(`  ${x[0]}: ${x[2]}`)); });

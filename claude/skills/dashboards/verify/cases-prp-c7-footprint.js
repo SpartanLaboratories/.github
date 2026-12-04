@@ -1,5 +1,5 @@
 // The cases of the change's footprint at a landing (plan/scripts/footprint.js; asBuilt.footprint, verify/fixtures/prp-contracts/asBuilt.footprint.json)
-// and of its view on the issue board (plan/template/dashboard.html, slot s19), run by verify-templates.js (it passes its helpers in), or on its own
+// and of its view on the issue board (templates/work/dashboard.html, slot s19), run by verify-templates.js (it passes its helpers in), or on its own
 // with no browser: node verify/cases-prp-c7-footprint.js [--out <dir>]. Each file's kind by its path and its system by the registry's longest
 // matching path; the aggregate (the folder tree to four levels, the largest files, the rest summed); git diff --numstat --no-renames <merge>^1 <merge>
 // read from a stand-in repository the cases make in their scratch (a merge commit, a deep path, a file at the root, a binary file, the registry as the
@@ -20,7 +20,7 @@ module.exports = function casesPrpC7Footprint(X) {
   const git = (cwd, ...a) => cp.spawnSync("git", ["-c", "user.name=verify", "-c", "user.email=verify@example.invalid", "-c", "core.autocrlf=false", ...a], { cwd, encoding: "utf8", windowsHide: true });
   const FP = require(sk("plan/scripts/footprint.js")), PR = require(sk("system/scripts/privaterefs.js")), FE = require(sk("system/scripts/features.js"));
   const APPLY = sk("plan/scripts/apply-event.js"), EMBED = sk("plan/scripts/embed.js"), CHECK = sk("plan/scripts/check.js");
-  const PB = ((targets || []).find(t => t.name === "plan/template/dashboard.html") || {}).path;
+  const PB = ((targets || []).find(t => t.name === "templates/work/dashboard.html") || {}).path;
   const sc = path.join(out, "prp-c7-footprint"); fs.rmSync(sc, { recursive: true, force: true }); fs.mkdirSync(sc, { recursive: true });
   const env = { ...process.env, DASHBOARDS_ADMIN_STATE: path.join(sc, "no-state.json") };
   const privates = PR.privatesOf();
@@ -211,7 +211,7 @@ module.exports = function casesPrpC7Footprint(X) {
   });
 
   guard("the view on the issue board: drawn from asBuilt.footprint in a script context (no browser)", c => {
-    const tpl = rd(PB || sk("plan/template/dashboard.html")), m = /\/\* slot s19 begin \*\/([\s\S]*?)\/\* slot s19 end \*\//.exec(tpl);
+    const tpl = rd(PB || sk("templates/work/dashboard.html")), m = /\/\* slot s19 begin \*\/([\s\S]*?)\/\* slot s19 end \*\//.exec(tpl);
     if (!m || !/\S/.test(m[1])) { c.push(["slot s19 holds the display", false, "empty"]); return; }
     /* the board's helpers the display uses, stood in as the template defines them */
     const ctx = plan => { const D = []; let SEL = null; const SYSTEMS = plan.systems || [];
@@ -303,7 +303,7 @@ if (require.main === module) {
   process.env.DASHBOARDS_VERIFY = "1"; process.env.DASHBOARDS_PRIVATES = process.env.DASHBOARDS_PRIVATES || path.join(__dirname, "fixtures", "private-repositories.json");
   const SKILL = path.resolve(__dirname, ".."), sk = p => path.join(SKILL, ...p.split("/"));
   const args = process.argv.slice(2), i = args.indexOf("--out"), out = path.resolve(i >= 0 && args[i + 1] ? args[i + 1] : SCR.out);
-  const targets = ["plan/template/dashboard.html"].map(name => ({ name, path: sk(name) }));
+  const targets = ["templates/work/dashboard.html"].map(name => ({ name, path: sk(name) }));
   let bad = 0;
   module.exports({ sk, out, targets }).forEach(([what, cases]) => { const b = cases.filter(x => !x[1]); bad += b.length;
     console.log(`${b.length ? "FAILED " : "checked"}  ${what}: ${cases.length - b.length}/${cases.length} cases`); b.forEach(x => console.log(`  ${x[0]}: ${x[2]}`)); });

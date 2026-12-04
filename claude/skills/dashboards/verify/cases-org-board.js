@@ -10,7 +10,7 @@ module.exports = function casesOrgBoard(X) {
   const { sk, out } = X;
   const rd = f => fs.readFileSync(f, "utf8"), wr = (f, t) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, t); return f; }, js = x => JSON.stringify(x, null, 2) + "\n";
   const run = (f, a, o) => cp.spawnSync(process.execPath, [f, ...a], { encoding: "utf8", windowsHide: true, stdio: ["ignore", "pipe", "pipe"], ...(o || {}) });
-  const GEN = sk("plan/scripts/org-board.js"), CHECK = sk("plan/scripts/check.js"), TPL = sk("plan/template/org-board.html"), lib = require(sk("plan/scripts/lib.js")), N = require(sk("system/scripts/namerefs.js"));
+  const GEN = sk("plan/scripts/org-board.js"), CHECK = sk("plan/scripts/check.js"), TPL = sk("templates/work/org-board.html"), lib = require(sk("plan/scripts/lib.js")), N = require(sk("system/scripts/namerefs.js"));
   const sc = path.join(out, "org-board"); fs.rmSync(sc, { recursive: true, force: true }); fs.mkdirSync(sc, { recursive: true });
   const groups = [], guard = (title, fn) => { const c = []; try { fn(c); } catch (e) { c.push(["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]); } groups.push([title, c]); };
 
@@ -137,7 +137,7 @@ if(v===undefined)process.exit(1);process.stdout.write(typeof v==="string"?v:JSON
     c.push(["the committed board and the live view share the template; a live view is only re-read on disk", /const isLive=\(\)=>!!B\.live&&LOCAL/.test(tpl) && /function readSiblings\(\)\{ if\(!LOCAL\) return;/.test(tpl), "no"]);
   });
   guard("the issue tree (plan/RULES.md §5, §10): the real sub-issue chain to any depth, in both work-board templates, one block", c => {
-    const W = rd(sk("plan/template/board.html")), O = rd(TPL), block = t => (/\/\* tree:begin[\s\S]*?\/\* tree:end \*\//.exec(t) || [""])[0], css = t => (/\/\* tree-css:begin[\s\S]*?\/\* tree-css:end \*\//.exec(t) || [""])[0];
+    const W = rd(sk("templates/work/board.html")), O = rd(TPL), block = t => (/\/\* tree:begin[\s\S]*?\/\* tree:end \*\//.exec(t) || [""])[0], css = t => (/\/\* tree-css:begin[\s\S]*?\/\* tree-css:end \*\//.exec(t) || [""])[0];
     c.push(["the tree's code is the same block in the repository work board and the org work board", !!block(O) && block(W) === block(O), "the blocks differ"]);
     c.push(["so are its styles", !!css(O) && css(W) === css(O), "the blocks differ"]);
     const vm = require("vm"), mk = () => { const st = {}; const ctx = vm.createContext({ esc: x => String(x == null ? "" : x), plural: (n, one, many) => n + " " + (n === 1 ? one : (many || one + "s")), STATUS: { "not-started": { g: "…", l: "not started" }, "not-planned": { g: "⊖", l: "closed · not planned" }, duplicate: { g: "⊜", l: "closed · duplicate" } }, stOf: r => r.status, pill: d => "PILL:" + d.l, pair: (n, t) => "#" + n + " " + t, ilink: n => "#" + n, closedWord: x => x && x.state === "CLOSED" ? (x.stateReason === "NOT_PLANNED" ? "closed · not planned" : x.stateReason === "DUPLICATE" ? "closed · duplicate" : "closed") : "", TREE_KEY: "k", localStorage: { getItem: k => st[k] || null, setItem: (k, v) => { st[k] = v; } }, document: { addEventListener() {} }, out: null }); vm.runInContext(block(O).replace("const TREE_BUSY", "this.TREE_BUSY_MARK=1; const TREE_BUSY") + "\nthis.F=issueForest; this.FL=treeFlat; this.BU=treeBareStatus; this.P=treePref; this.BUSY=treeBusy; this.OF=x=>x;", ctx); return ctx; };

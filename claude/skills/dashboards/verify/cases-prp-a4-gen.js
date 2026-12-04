@@ -224,11 +224,11 @@ module.exports = function casesPrpA4Gen(X) {
     const reg = regBase();
     wr(path.join(dash, "systems.json"), JSON.stringify(reg, null, 2) + "\n");
     const sys = slug => ({ slug, version: "1.0.0", asIs: { ref: "main", sha: "sha", date: "YYYY-MM-DD" }, lastAmended: { issue: 0, sha: "sha" }, written: { sha: "sha" } });
-    wr(alphaBoard, L.embedInto(L.norm(rd(tp("system/template/system.html"))), "state", L.stateText(sys("system-alpha"))));
-    wr(betaBoard, L.embedInto(L.norm(rd(tp("system/template/system.html"))), "state", L.stateText(sys("system-beta"))));
+    wr(alphaBoard, L.embedInto(L.norm(rd(tp("templates/state/system.html"))), "state", L.stateText(sys("system-alpha"))));
+    wr(betaBoard, L.embedInto(L.norm(rd(tp("templates/state/system.html"))), "state", L.stateText(sys("system-beta"))));
     const sup = slug => ({ slug, version: null, asIs: { ref: "main", sha: "sha", date: "YYYY-MM-DD" }, lastAmended: { issue: 1, sha: "sha" }, written: { sha: "sha" } });
-    wr(grpBoard, L.embedInto(L.embedInto(L.norm(rd(tp("system/template/supersystem.html"))), "state", L.stateText(sup("grp"))), "systems", JSON.stringify(reg, null, 2)));
-    wr(repoBoard, L.embedInto(L.embedInto(L.norm(rd(tp("system/template/supersystem.html"))), "state", L.stateText(sup("repo"))), "systems", JSON.stringify(reg, null, 2)));
+    wr(grpBoard, L.embedInto(L.embedInto(L.norm(rd(tp("templates/state/supersystem.html"))), "state", L.stateText(sup("grp"))), "systems", JSON.stringify(reg, null, 2)));
+    wr(repoBoard, L.embedInto(L.embedInto(L.norm(rd(tp("templates/state/supersystem.html"))), "state", L.stateText(sup("repo"))), "systems", JSON.stringify(reg, null, 2)));
     const c1 = commitAll("the boards");
     const s1 = ap("first", { sha: c1 });
     const A = stOf(alphaBoard), B = stOf(betaBoard), G = stOf(grpBoard), RS = stOf(repoBoard);
@@ -322,7 +322,7 @@ if (require.main === module) {
   process.env.DASHBOARDS_VERIFY = "1"; process.env.DASHBOARDS_PRIVATES = process.env.DASHBOARDS_PRIVATES || path.join(__dirname, "fixtures", "private-repositories.json");
   const SKILL = path.resolve(__dirname, ".."), sk = p => path.join(SKILL, ...p.split("/"));
   const args = process.argv.slice(2), i = args.indexOf("--out"), out = path.resolve(i >= 0 && args[i + 1] ? args[i + 1] : SCR.out);
-  const targets = ["system/template/system.html", "system/template/supersystem.html"].map(name => ({ name, path: sk(name) }));
+  const targets = ["templates/state/system.html", "templates/state/supersystem.html"].map(name => ({ name, path: sk(name) }));
   let bad = 0;
   module.exports({ sk, out, targets }).forEach(([what, cases]) => { const b = cases.filter(x => !x[1]); bad += b.length;
     console.log(`${b.length ? "FAILED " : "checked"}  ${what}: ${cases.length - b.length}/${cases.length} cases`); b.forEach(x => console.log(`  ${x[0]}: ${x[2]}`)); });

@@ -20,7 +20,7 @@ module.exports = function casesSwitches(X) {
   const sc = path.join(out, "switches"); fs.rmSync(sc, { recursive: true, force: true }); fs.mkdirSync(sc, { recursive: true });
   const groups = [];
   const guard = (title, fn) => { const c = []; try { fn(c); } catch (e) { c.push(["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]); } groups.push([title, c]); };
-  const T = { "plan-board": rd(tp("plan/template/dashboard.html")), "work-board": rd(tp("plan/template/board.html")), system: rd(tp("system/template/system.html")), supersystem: rd(tp("system/template/supersystem.html")) };
+  const T = { "plan-board": rd(tp("templates/work/dashboard.html")), "work-board": rd(tp("templates/work/board.html")), system: rd(tp("templates/state/system.html")), supersystem: rd(tp("templates/state/supersystem.html")) };
   const NAME = { "plan-board": "the issue and tracking board template", "work-board": "the repository work board template", system: "the system board template", supersystem: "the supersystem and repository state board template" };
   const css = h => [...h.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(m => m[1]).join("\n"), head = h => (/<head>([\s\S]*?)<\/head>/.exec(h) || [, ""])[1];
   const iife = (h, name) => { const a = h.indexOf(`(function ${name}(){`); if (a < 0) return null; const b = h.indexOf("label(); })();", a); return b < 0 ? null : h.slice(a, b + "label(); })();".length); };
@@ -118,7 +118,7 @@ module.exports = function casesSwitches(X) {
   guard("a state board brought onto the template carries both switches (splice.js, the head's script before the first paint)", c => {
     const V = require(sk("verify/verified.json")).templates;
     ["system", "supersystem"].forEach(k => {
-      const key = `system/template/${k}.html`, rec = V[key] || {}, cur = require(sk("system/scripts/deviation.js")).sha(T[k]);
+      const key = `templates/state/${k}.html`, rec = V[key] || {}, cur = require(sk("system/scripts/deviation.js")).sha(T[k]);
       /* the newest recorded version without the switch, read through history.js: verify/history/ first, rebuilt from the history clone
          (--history-repo) where a copy of the skill has no cache */
       let oldHtml = null;
@@ -165,7 +165,7 @@ if (require.main === module) {
   process.env.DASHBOARDS_VERIFY = "1"; process.env.DASHBOARDS_PRIVATES = process.env.DASHBOARDS_PRIVATES || path.join(__dirname, "fixtures", "private-repositories.json");
   const SKILL = path.resolve(__dirname, ".."), sk = p => path.join(SKILL, ...p.split("/"));
   const args = process.argv.slice(2), i = args.indexOf("--out"), out = path.resolve(i >= 0 && args[i + 1] ? args[i + 1] : SCR.out);
-  const targets = ["plan/template/dashboard.html", "plan/template/board.html", "system/template/supersystem.html", "system/template/system.html"].map(name => ({ name, path: sk(name) }));
+  const targets = ["templates/work/dashboard.html", "templates/work/board.html", "templates/state/supersystem.html", "templates/state/system.html"].map(name => ({ name, path: sk(name) }));
   let bad = 0, skipped = 0;
   module.exports({ sk, out, targets }).forEach(([what, cases]) => { const nr = cases.filter(x => x[2] === "needs a browser: not run (verify-templates.js --browser runs it)"), run = cases.filter(x => !nr.includes(x)), b = run.filter(x => !x[1]); bad += b.length; skipped += nr.length;
     console.log(`${b.length ? "FAILED " : "checked"}  ${what}: ${run.length - b.length}/${run.length} cases${nr.length ? ` · not run without a browser: ${nr.length}` : ""}`); b.forEach(x => console.log(`  ${x[0]}: ${x[2]}`)); });

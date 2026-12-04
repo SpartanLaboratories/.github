@@ -24,8 +24,8 @@ module.exports = function casesCodeLabel(X) {
   const tp = name => (targets.find(t => t.name === name) || {}).path || sk(name);
   const run = (f, a) => cp.spawnSync(process.execPath, [f, ...a], { encoding: "utf8", env: { ...process.env, DASHBOARDS_NO_BROWSER: "1", DASHBOARDS_ADMIN_STATE: path.join(sc, "no-state.json") } });
   const F = require(sk("system/scripts/features.js")), lib = require(sk("plan/scripts/lib.js"));
-  const T = { "plan/template/dashboard.html": ["plan-board"], "plan/template/board.html": ["work-board"], "plan/template/org-board.html": ["org-work-board"], "system/template/system.html": ["system"], "system/template/supersystem.html": ["supersystem"] };
-  const H = Object.fromEntries(Object.keys(T).map(n => [n, rd(tp(n))])), PB = H["plan/template/dashboard.html"];
+  const T = { "templates/work/dashboard.html": ["plan-board"], "templates/work/board.html": ["work-board"], "templates/work/org-board.html": ["org-work-board"], "templates/state/system.html": ["system"], "templates/state/supersystem.html": ["supersystem"] };
+  const H = Object.fromEntries(Object.keys(T).map(n => [n, rd(tp(n))])), PB = H["templates/work/dashboard.html"];
   const sc = path.join(out, "code-label"); fs.rmSync(sc, { recursive: true, force: true }); fs.mkdirSync(sc, { recursive: true });
   const CHECK = sk("plan/scripts/check.js"), EMBED = sk("plan/scripts/embed.js"), FILL = sk("plan/scripts/fill.js");
   const EX = JSON.parse(rd(sk("plan/examples/38-handshake-empty-name/plan.json"))), LIVE = JSON.parse(rd(sk("verify/fixtures/live-issue.plan.json")));
@@ -88,12 +88,12 @@ module.exports = function casesCodeLabel(X) {
     c.push(["code.codeblock: the code label set as a block, wrapping in itself (the approved look)", /code\.codeblock\{display:block;margin:3px 0;padding:3px 6px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1\.4;font-weight:400\}/.test(k) && /\.inspector \.sigblock code\.codeblock\{font-size:12\.5px;margin:5px 0 6px\}/.test(k), "css"]);
     const miss2 = F.probe(PB, "plan-board").filter(m => m.id === "option-signature");
     c.push(["the feature probe finds it on the issue-board template; it applies to no other type", !miss2.length && F.applicable("work-board").every(f => f.id !== "option-signature") && F.applicable("system").every(f => f.id !== "option-signature"), js(miss2)]);
-    c.push(["the plan.json skeleton shows the field on an option", /"signature": "<optional: the signature the name stands for/.test(rd(sk("plan/template/plan.json"))), "plan/template/plan.json"]);
+    c.push(["the plan.json skeleton shows the field on an option", /"signature": "<optional: the signature the name stands for/.test(rd(sk("templates/work/plan.json"))), "templates/work/plan.json"]);
   });
 
   guard("code spans in a name drawn as code: the issue board's header title, a state board's \"last amended by\" title", c => {
-    c.push(["the issue board's title (a unit row's name at its foundation) through codeOnly()", /#\$\{esc\(PLAN\.issue\)\}<\/a> · \$\{codeOnly\(PLAN\.title\|\|""\)\}`;/.test(PB), "plan/template/dashboard.html"]);
-    ["system/template/system.html", "system/template/supersystem.html"].forEach(name =>
+    c.push(["the issue board's title (a unit row's name at its foundation) through codeOnly()", /#\$\{esc\(PLAN\.issue\)\}<\/a> · \$\{codeOnly\(PLAN\.title\|\|""\)\}`;/.test(PB), "templates/work/dashboard.html"]);
+    ["templates/state/system.html", "templates/state/supersystem.html"].forEach(name =>
       c.push([`${name}: the last amendment's title draws its code spans as code`, /<a data-board="\$\{la\.issue\}">\$\{esc\(la\.title\)\.replace\(\/`\(\[\^`\]\*\)`\/g,"<code>\$1<\/code>"\)\}<\/a>/.test(H[name]), name]));
   });
 

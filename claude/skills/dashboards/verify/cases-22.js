@@ -12,7 +12,7 @@ module.exports = function cases22(X) {
   const { sk, out, targets, dumpDom, inner, chrome, checker, embedJs, checkJs, node, withData } = X;
   const lib = require(sk("plan/scripts/lib.js")), TL = require(sk("plan/scripts/testslib.js")), F = require(sk("system/scripts/features.js"));
   const tp = name => (targets.find(t => t.name === name) || {}).path;
-  const PB = tp("plan/template/dashboard.html"), WB = tp("plan/template/board.html");
+  const PB = tp("templates/work/dashboard.html"), WB = tp("templates/work/board.html");
   if (!PB || !WB) return [["the dashboards-skill/22 cases (both plan-set templates under test)", [["both plan-set templates are under test", false, "a repository template set without them skips these groups"]]]];
   const rd = f => fs.readFileSync(f, "utf8"), wr = (f, t) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, t); return f; };
   const J = n => JSON.parse(rd(sk(n))), copy = x => JSON.parse(JSON.stringify(x));
@@ -283,7 +283,7 @@ module.exports = function cases22(X) {
     c.push(["the work-board template carries each it takes (the tiles' legends, no board tag)", !F.probe(T.work, "work-board").length && F.applicable("work-board").filter(f => f.since === 22).map(f => f.id).sort().join(",") === "kpi-tile-legends,no-model-tag", F.probe(T.work, "work-board").map(F.line).join(" | ")]);
     /* a recorded version, from verify/history/ or rebuilt from the mirror's git history (system/scripts/history.js) */
     const hist = (n, note) => require(sk("system/scripts/history.js")).readVersion(sk(n), x => new RegExp(note).test(x.note || ""), { historyRepo: X.historyRepo });
-    const oldP = hist("plan/template/dashboard.html", "dashboards-skill/26"), oldW = hist("plan/template/board.html", "dashboards-skill/26");
+    const oldP = hist("templates/work/dashboard.html", "dashboards-skill/26"), oldW = hist("templates/work/board.html", "dashboards-skill/26");
     c.push(["the plan-board template as dashboards-skill/26 left it misses all seven", !!oldP && ids.every(id => F.probe(oldP, "plan-board").some(m => m.id === id)), oldP ? F.probe(oldP, "plan-board").map(m => m.id).join(", ") : "no recorded history"]);
     c.push(["the work-board template as dashboards-skill/26 left it misses the board tag's removal", !!oldW && F.probe(oldW, "work-board").some(m => m.id === "no-model-tag") && !F.probe(oldW, "work-board").some(m => m.id === "kpi-tile-legends"), oldW ? F.probe(oldW, "work-board").map(m => m.id).join(", ") : "no recorded history"]);
     ["system", "supersystem"].forEach(k => c.push([`none of them is held to a ${k} page (each names why it does not fit)`, mine.every(f => !f.types.includes(k) && f.notFor && f.notFor[k]), mine.map(f => f.id + ": " + (f.notFor || {})[k]).join(" | ").slice(0, 300)]));

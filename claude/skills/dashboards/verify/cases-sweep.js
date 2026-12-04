@@ -37,7 +37,7 @@ module.exports = function casesSweep(X) {
   const parse = a => { try { return JSON.parse((a.stdout || "").trim().split(/\r?\n/).pop()); } catch (e) { return { parseError: (a.stdout || a.stderr || "").slice(0, 300) }; } };
   const groups = [], guard = (title, fn) => { const c = []; try { fn(c); } catch (e) { c.push(["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]); } groups.push([title, c]); };
   const SWEEP = sk("system/scripts/sweep.js"), APPLY = sk("plan/scripts/apply-event.js"), EMBED = sk("plan/scripts/embed.js"), CHECK = sk("plan/scripts/check.js"), FILL = sk("plan/scripts/fill.js"), CB = sk("system/scripts/check-board.js");
-  const PB = tp("plan/template/dashboard.html");
+  const PB = tp("templates/work/dashboard.html");
   const fails = r => (r.stdout || "").split(/\r?\n/).filter(l => /^FAIL/.test(l)), warns = r => (r.stdout || "").split(/\r?\n/).filter(l => /^warn/i.test(l));
 
   /* an issue board in implementation, from the worked example (as cases-private-names.js lays one) */
@@ -109,7 +109,7 @@ module.exports = function casesSweep(X) {
     /* a view copy in the main checkout, and a state board's own text */
     const main = path.join(sc, `main-${++n}`), lib = require(sk("plan/scripts/lib.js")), v = named(), vdir = path.join(main, "docs", "plans", ".live", "view", ...v.folder.split("/")), vj = JSON.stringify(v, null, 2) + "\n";
     wr(path.join(vdir, "plan.json"), vj); wr(path.join(vdir, "dashboard.html"), lib.writeBlock(rd(PB), "plan", vj));
-    const root3 = tree([flight()], [["docs/dashboards/system-alpha/index.html", rd(tp("system/template/system.html")).replace("<footer>", "<p>Its client code is shared with acme/VaultKeeper.</p>\n<footer>")]]);
+    const root3 = tree([flight()], [["docs/dashboards/system-alpha/index.html", rd(tp("templates/state/system.html")).replace("<footer>", "<p>Its client code is shared with acme/VaultKeeper.</p>\n<footer>")]]);
     const d = sweep(["run", "private-repositories", "--repo", "acme/widgets", "--tree", root3, "--main", main, "--placed", "2026-11-17", "--binds-closed", "yes"], path.join(sc, `record-${++n}.json`));
     c.push(["with --main, a view copy is checked too", d.r.status === 0 && (d.s.listed || []).some(x => /^docs\/plans\/\.live\/view\//.test(x.board) && x.at === "rows[0].gap.summary"), js(d.s.listed)]);
     c.push(["a state board's own text is listed by its line, to be reworded by hand", (d.s.listed || []).some(x => x.board === "docs/dashboards/system-alpha/index.html" && /^its page, line \d+$/.test(x.at) && /by hand/.test(x.why)), js(d.s.listed)]);
@@ -145,7 +145,7 @@ module.exports = function casesSweep(X) {
     const f0 = files(root, p.folder), f2 = fill({ rows: [{ id: p.rows[0].id, gap: { summary: "The helpers now live in acme/VaultKeeper." } }] });
     c.push(["…and refuses a text newly written that names one: exit 2, nothing written", f2.r.status === 2 && /PRIVATE REPOSITORY: the fields .*rows\[0\]\.gap\.summary/.test(f2.s.error || "") && files(root, p.folder) === f0, js([f2.r.status, f2.s.error])]);
     /* a state board's own text, kept */
-    const sroot = tree([flight()], [["docs/dashboards/system-alpha/index.html", rd(tp("system/template/system.html")).replace("<footer>", "<p>Its client code is shared with acme/VaultKeeper.</p>\n<footer>")]]);
+    const sroot = tree([flight()], [["docs/dashboards/system-alpha/index.html", rd(tp("templates/state/system.html")).replace("<footer>", "<p>Its client code is shared with acme/VaultKeeper.</p>\n<footer>")]]);
     const srec = path.join(sc, `record-${++n}.json`), page = path.join(sroot, "docs", "dashboards", "system-alpha", "index.html");
     swept(sroot, srec);
     const b1 = run(CB, [page, "--auto", "--no-browser"], envWith(srec));

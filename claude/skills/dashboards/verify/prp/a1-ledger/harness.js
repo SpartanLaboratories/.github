@@ -7,7 +7,7 @@ const fs = require("fs"), path = require("path"), vm = require("vm");
 const SKILL = path.resolve(__dirname, "..", "..", "..");
 const S = require(path.join(SKILL, "verify", "slots.js"));
 const rd = rel => fs.readFileSync(path.join(SKILL, ...rel.split("/")), "utf8").replace(/\r\n/g, "\n");
-const T = { work: "plan/template/board.html", plan: "plan/template/dashboard.html" };
+const T = { work: "templates/work/board.html", plan: "templates/work/dashboard.html" };
 const SLOT = { work: { css: "s28", script: "s36" }, plan: { css: "s09", script: "s21" } };
 /* the findings' own slot (a3-findings), where slotBarFindings() lives in each template */
 const FINDINGS = { work: "s33", plan: "s13" };

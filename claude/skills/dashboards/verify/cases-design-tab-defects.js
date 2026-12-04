@@ -21,8 +21,8 @@ module.exports = function casesDesignTabDefects(X) {
   const rd = f => fs.readFileSync(f, "utf8"), js = x => JSON.stringify(x);
   const tp = name => (targets.find(t => t.name === name) || {}).path || sk(name);
   const lib = require(sk("plan/scripts/lib.js")), N = require(sk("system/scripts/namerefs.js")), F = require(sk("system/scripts/features.js"));
-  const PB = rd(tp("plan/template/dashboard.html")), WB = rd(tp("plan/template/board.html"));
-  const SYS = rd(tp("system/template/system.html")), SUP = rd(tp("system/template/supersystem.html"));
+  const PB = rd(tp("templates/work/dashboard.html")), WB = rd(tp("templates/work/board.html"));
+  const SYS = rd(tp("templates/state/system.html")), SUP = rd(tp("templates/state/supersystem.html"));
   const sc = path.join(out, "design-tab-defects"); fs.rmSync(sc, { recursive: true, force: true }); fs.mkdirSync(sc, { recursive: true });
   const groups = [];
   const guard = (title, fn) => { const c = []; try { fn(c); } catch (e) { c.push(["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]); } groups.push([title, c]); };
@@ -72,7 +72,7 @@ module.exports = function casesDesignTabDefects(X) {
   });
 
   guard("a count and its noun agree (\"1 step\", \"1 change\", \"1 commit\"), on every template that writes a count", c => {
-    [["plan/template/dashboard.html", PB], ["plan/template/board.html", WB], ["system/template/system.html", SYS], ["system/template/supersystem.html", SUP]].forEach(([n, h]) => {
+    [["templates/work/dashboard.html", PB], ["templates/work/board.html", WB], ["templates/state/system.html", SYS], ["templates/state/supersystem.html", SUP]].forEach(([n, h]) => {
       const H = helpers(h, ["plural"]);
       c.push([`${n}: plural()`, H.plural(1, "step") === "1 step" && H.plural(2, "step") === "2 steps" && H.plural(0, "commit") === "0 commits" && H.plural("1", "unit") === "1 unit" && H.plural(3, "class", "classes") === "3 classes", H.plural(1, "step")]);
       const s = code(h), left = (s.match(/\$\{[^{}`]*(?:length|\bqmax|\bM|\bm|\bchanges|\.tests|total)\}\s(?:steps|tests|risks|changes|commits|stages|units|parts|events|slots|elements|relationships|views|styles)\b/g) || []);

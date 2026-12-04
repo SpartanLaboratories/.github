@@ -55,7 +55,7 @@ module.exports = function casesPrpC1Grid(X) {
   const SKILL = path.resolve(__dirname, ".."), sk = (X && X.sk) || (p => path.join(SKILL, ...p.split("/")));
   const rd = f => fs.readFileSync(sk(f), "utf8").replace(/\r\n/g, "\n"), js = JSON.stringify, groups = [];
   const guard = (title, fn) => { const c = []; try { fn(c); } catch (e) { c.push(["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]); } groups.push([title, c]); };
-  const TPL = "plan/template/dashboard.html", H = rd(TPL), FSRC = rd("system/scripts/features.js"), SLOTS = JSON.parse(rd("verify/slots.json"));
+  const TPL = "templates/work/dashboard.html", H = rd(TPL), FSRC = rd("system/scripts/features.js"), SLOTS = JSON.parse(rd("verify/slots.json"));
   const body = (text, id) => { const m = new RegExp(`/\\* slot ${id} begin \\*/([\\s\\S]*?)/\\* slot ${id} end \\*/`).exec(text); return m ? m[1] : null; };
   const S06 = body(H, "s06"), S18 = body(H, "s18"), S91 = body(FSRC, "s91");
   const MAIN = [...H.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).sort((a, b) => b.length - a.length)[0];

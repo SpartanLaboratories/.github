@@ -437,7 +437,7 @@
  "slots": [
   {
    "id": "s01",
-   "file": "plan/template/dashboard.html",
+   "file": "templates/work/dashboard.html",
    "kind": "css",
    "owner": "a3-findings",
    "wave": "A",
@@ -457,7 +457,7 @@
   },
   {
    "id": "s02",
-   "file": "plan/template/dashboard.html",
+   "file": "templates/work/dashboard.html",
    "kind": "css",
    "owner": "s3-dump-view",
    "wave": "A",
@@ -475,7 +475,7 @@
   },
   {
    "id": "s03",
-   "file": "plan/template/dashboard.html",
+   "file": "templates/work/dashboard.html",
    "kind": "css",
    "owner": "s4-unit-dump",
    "wave": "A",
@@ -494,7 +494,7 @@
   },
   {
    "id": "s04",
-   "file": "plan/template/dashboard.html",
+   "file": "templates/work/dashboard.html",
    "kind": "css",
    "owner": "c4-reach",
    "wave": "A",
@@ -513,7 +513,7 @@
   },
   {
    "id": "s05",
-   "file": "plan/template/dashboard.html",
+   "file": "templates/work/dashboard.html",
    "kind": "css",
    "owner": "a2-flow",
    "wave": "B",
@@ -531,7 +531,7 @@
   },
   {
    "id": "s06",
-   "file": "plan/template/dashboard.html",
+   "file": "templates/work/dashboard.html",
    "kind": "css",
    "owner": "c1-grid",
    "wave": "B",
@@ -550,7 +550,7 @@
   },
   {
    "id": "s07",
-   "file": "plan/template/dashboard.html",
+   "file": "templates/work/dashboard.html",
    "kind": "css",
    "owner": "c7-footprint",
    "wave": "B",
@@ -569,7 +569,7 @@
   },
   {
    "id": "s08",
-   "file": "plan/template/dashboard.html",
+   "file": "templates/work/dashboard.html",
    "kind": "css",
    "owner": "c3-coverage",
    "wave": "B",
@@ -587,7 +587,7 @@
   },
   {
    "id": "s09",
-   "file": "plan/template/dashboard.html",
+   "file": "templates/work/dashboard.html",
    "kind": "css",
    "owner": "a1-ledger",
    "wave": "B",
@@ -606,7 +606,7 @@
   },
   {
    "id": "s10",
-   "file": "plan/template/dashboard.html",
+   "file": "templates/work/dashboard.html",
    "kind": "css",
    "owner": "c2-lanes",
    "wave": "B",
@@ -625,7 +625,7 @@
   },
   {
    "id": "s11",
-   "file": "plan/template/dashboard.html",
+   "file": "templates/work/dashboard.html",
    "kind": "css",
    "owner": "statements-strip",
    "wave": "A",
@@ -644,7 +644,7 @@
   },
   {
    "id": "s12",
-   "file": "plan/template/dashboard.html",
+   "file": "templates/work/dashboard.html",
    "kind": "markup",
    "owner": "statements-strip",
    "wave": "A",
@@ -666,7 +666,7 @@
   },
   {
    "id": "s13",
-   "file": "plan/template/dashboard.html",
+   "file": "templates/work/dashboard.html",
    "kind": "script",
    "owner": "a3-findings",
    "wave": "A",
@@ -686,7 +686,7 @@
   },
   {
    "id": "s14",
-   "file": "plan/template/dashboard.html",
+   "file": "templates/work/dashboard.html",
    "kind": "script",
    "owner": "s3-dump-view",
    "wave": "A",
@@ -705,7 +705,7 @@
   },
   {
    "id": "s15",
-   "file": "plan/template/dashboard.html",
+   "file": "templates/work/dashboard.html",
    "kind": "script",
    "owner": "s4-unit-dump",
    "wave": "A",
@@ -724,7 +724,7 @@
   },
   {
    "id": "s16",
-   "file": "plan/template/dashboard.html",
+   "file": "templates/work/dashboard.html",
    "kind": "script",
    "owner": "c4-reach",
    "wave": "A",
@@ -743,7 +743,7 @@
   },
   {
    "id": "s17",
-   "file": "plan/template/dashboard.html",
+   "file": "templates/work/dashboard.html",
    "kind": "script",
    "owner": "a2-flow",
    "wave": "B",
@@ -765,7 +765,7 @@
   },
   {
    "id": "s18",
-   "file": "plan/template/dashboard.html",
+   "file": "templates/work/dashboard.html",
    "kind": "script",
    "owner": "c1-grid",
    "wave": "B",
@@ -788,7 +788,7 @@
   },
   {
    "id": "s19",
-   "file": "plan/template/dashboard.html",
+   "file": "templates/work/dashboard.html",
    "kind": "script",
    "owner": "c7-footprint",
    "wave": "B",
@@ -811,7 +811,7 @@
   },
   {
    "id": "s20",
-   "file": "plan/template/dashboard.html",
+   "file": "templates/work/dashboard.html",
    "kind": "script",
    "owner": "c3-coverage",
    "wave": "B",
@@ -833,7 +833,7 @@
   },
   {
    "id": "s21",
-   "file": "plan/template/dashboard.html",
+   "file": "templates/work/dashboard.html",
    "kind": "script",
    "owner": "a1-ledger",
    "wave": "B",
@@ -856,7 +856,7 @@
   },
   {
    "id": "s22",
-   "file": "plan/template/dashboard.html",
+   "file": "templates/work/dashboard.html",
    "kind": "script",
    "owner": "c2-lanes",
    "wave": "B",
@@ -879,7 +879,7 @@
   },
   {
    "id": "s23",
-   "file": "plan/template/dashboard.html",
+   "file": "templates/work/dashboard.html",
    "kind": "script",
    "owner": "statements-strip",
    "wave": "A",
@@ -898,7 +898,7 @@
   },
   {
    "id": "s24",
-   "file": "plan/template/board.html",
+   "file": "templates/work/board.html",
    "kind": "css",
    "owner": "work-inspector",
    "wave": "A",
@@ -915,7 +915,7 @@
   },
   {
    "id": "s25",
-   "file": "plan/template/board.html",
+   "file": "templates/work/board.html",
    "kind": "css",
    "owner": "a3-findings",
    "wave": "A",
@@ -934,7 +934,7 @@
   },
   {
    "id": "s26",
-   "file": "plan/template/board.html",
+   "file": "templates/work/board.html",
    "kind": "css",
    "owner": "a2-flow",
    "wave": "A",
@@ -951,7 +951,7 @@
   },
   {
    "id": "s27",
-   "file": "plan/template/board.html",
+   "file": "templates/work/board.html",
    "kind": "css",
    "owner": "c4-reach",
    "wave": "B",
@@ -968,7 +968,7 @@
   },
   {
    "id": "s28",
-   "file": "plan/template/board.html",
+   "file": "templates/work/board.html",
    "kind": "css",
    "owner": "a1-ledger",
    "wave": "B",
@@ -986,7 +986,7 @@
   },
   {
    "id": "s29",
-   "file": "plan/template/board.html",
+   "file": "templates/work/board.html",
    "kind": "css",
    "owner": "c2-lanes",
    "wave": "B",
@@ -1004,7 +1004,7 @@
   },
   {
    "id": "s30",
-   "file": "plan/template/board.html",
+   "file": "templates/work/board.html",
    "kind": "markup",
    "owner": "work-inspector",
    "wave": "A",
@@ -1021,7 +1021,7 @@
   },
   {
    "id": "s31",
-   "file": "plan/template/board.html",
+   "file": "templates/work/board.html",
    "kind": "markup",
    "owner": "a2-flow",
    "wave": "A",
@@ -1041,7 +1041,7 @@
   },
   {
    "id": "s32",
-   "file": "plan/template/board.html",
+   "file": "templates/work/board.html",
    "kind": "script",
    "owner": "work-inspector",
    "wave": "A",
@@ -1058,7 +1058,7 @@
   },
   {
    "id": "s33",
-   "file": "plan/template/board.html",
+   "file": "templates/work/board.html",
    "kind": "script",
    "owner": "a3-findings",
    "wave": "A",
@@ -1077,7 +1077,7 @@
   },
   {
    "id": "s34",
-   "file": "plan/template/board.html",
+   "file": "templates/work/board.html",
    "kind": "script",
    "owner": "a2-flow",
    "wave": "A",
@@ -1094,7 +1094,7 @@
   },
   {
    "id": "s35",
-   "file": "plan/template/board.html",
+   "file": "templates/work/board.html",
    "kind": "script",
    "owner": "c4-reach",
    "wave": "B",
@@ -1115,7 +1115,7 @@
   },
   {
    "id": "s36",
-   "file": "plan/template/board.html",
+   "file": "templates/work/board.html",
    "kind": "script",
    "owner": "a1-ledger",
    "wave": "B",
@@ -1137,7 +1137,7 @@
   },
   {
    "id": "s37",
-   "file": "plan/template/board.html",
+   "file": "templates/work/board.html",
    "kind": "script",
    "owner": "c2-lanes",
    "wave": "B",
@@ -1159,7 +1159,7 @@
   },
   {
    "id": "s38",
-   "file": "plan/template/org-board.html",
+   "file": "templates/work/org-board.html",
    "kind": "css",
    "owner": "work-inspector",
    "wave": "A",
@@ -1175,7 +1175,7 @@
   },
   {
    "id": "s39",
-   "file": "plan/template/org-board.html",
+   "file": "templates/work/org-board.html",
    "kind": "css",
    "owner": "a3-findings",
    "wave": "A",
@@ -1193,7 +1193,7 @@
   },
   {
    "id": "s40",
-   "file": "plan/template/org-board.html",
+   "file": "templates/work/org-board.html",
    "kind": "css",
    "owner": "a2-flow",
    "wave": "A",
@@ -1209,7 +1209,7 @@
   },
   {
    "id": "s41",
-   "file": "plan/template/org-board.html",
+   "file": "templates/work/org-board.html",
    "kind": "css",
    "owner": "c4-reach",
    "wave": "B",
@@ -1226,7 +1226,7 @@
   },
   {
    "id": "s42",
-   "file": "plan/template/org-board.html",
+   "file": "templates/work/org-board.html",
    "kind": "css",
    "owner": "c2-lanes",
    "wave": "B",
@@ -1243,7 +1243,7 @@
   },
   {
    "id": "s43",
-   "file": "plan/template/org-board.html",
+   "file": "templates/work/org-board.html",
    "kind": "css",
    "owner": "a5-calendar",
    "wave": "B",
@@ -1258,7 +1258,7 @@
   },
   {
    "id": "s44",
-   "file": "plan/template/org-board.html",
+   "file": "templates/work/org-board.html",
    "kind": "markup",
    "owner": "work-inspector",
    "wave": "A",
@@ -1274,7 +1274,7 @@
   },
   {
    "id": "s45",
-   "file": "plan/template/org-board.html",
+   "file": "templates/work/org-board.html",
    "kind": "script",
    "owner": "work-inspector",
    "wave": "A",
@@ -1290,7 +1290,7 @@
   },
   {
    "id": "s46",
-   "file": "plan/template/org-board.html",
+   "file": "templates/work/org-board.html",
    "kind": "script",
    "owner": "a3-findings",
    "wave": "A",
@@ -1308,7 +1308,7 @@
   },
   {
    "id": "s47",
-   "file": "plan/template/org-board.html",
+   "file": "templates/work/org-board.html",
    "kind": "script",
    "owner": "a2-flow",
    "wave": "A",
@@ -1324,7 +1324,7 @@
   },
   {
    "id": "s48",
-   "file": "plan/template/org-board.html",
+   "file": "templates/work/org-board.html",
    "kind": "script",
    "owner": "c4-reach",
    "wave": "B",
@@ -1345,7 +1345,7 @@
   },
   {
    "id": "s49",
-   "file": "plan/template/org-board.html",
+   "file": "templates/work/org-board.html",
    "kind": "script",
    "owner": "c2-lanes",
    "wave": "B",
@@ -1366,7 +1366,7 @@
   },
   {
    "id": "s50",
-   "file": "plan/template/org-board.html",
+   "file": "templates/work/org-board.html",
    "kind": "script",
    "owner": "a5-calendar",
    "wave": "B",
@@ -1385,7 +1385,7 @@
   },
   {
    "id": "s51",
-   "file": "system/template/system.html",
+   "file": "templates/state/system.html",
    "kind": "css",
    "owner": "s1-view",
    "wave": "S",
@@ -1402,7 +1402,7 @@
   },
   {
    "id": "s52",
-   "file": "system/template/system.html",
+   "file": "templates/state/system.html",
    "kind": "css",
    "owner": "c6-view",
    "wave": "S",
@@ -1419,7 +1419,7 @@
   },
   {
    "id": "s53",
-   "file": "system/template/system.html",
+   "file": "templates/state/system.html",
    "kind": "css",
    "owner": "a4-view",
    "wave": "S",
@@ -1436,7 +1436,7 @@
   },
   {
    "id": "s54",
-   "file": "system/template/system.html",
+   "file": "templates/state/system.html",
    "kind": "css",
    "owner": "a4-view",
    "wave": "S",
@@ -1453,7 +1453,7 @@
   },
   {
    "id": "s55",
-   "file": "system/template/system.html",
+   "file": "templates/state/system.html",
    "kind": "script",
    "owner": "s1-view",
    "wave": "S",
@@ -1474,7 +1474,7 @@
   },
   {
    "id": "s56",
-   "file": "system/template/system.html",
+   "file": "templates/state/system.html",
    "kind": "script",
    "owner": "c6-view",
    "wave": "S",
@@ -1495,7 +1495,7 @@
   },
   {
    "id": "s57",
-   "file": "system/template/system.html",
+   "file": "templates/state/system.html",
    "kind": "script",
    "owner": "a4-view",
    "wave": "S",
@@ -1515,7 +1515,7 @@
   },
   {
    "id": "s58",
-   "file": "system/template/system.html",
+   "file": "templates/state/system.html",
    "kind": "script",
    "owner": "a4-view",
    "wave": "S",
@@ -1532,7 +1532,7 @@
   },
   {
    "id": "s59",
-   "file": "system/template/supersystem.html",
+   "file": "templates/state/supersystem.html",
    "kind": "css",
    "owner": "s1-view",
    "wave": "S",
@@ -1549,7 +1549,7 @@
   },
   {
    "id": "s60",
-   "file": "system/template/supersystem.html",
+   "file": "templates/state/supersystem.html",
    "kind": "css",
    "owner": "s2-rollups",
    "wave": "S",
@@ -1566,7 +1566,7 @@
   },
   {
    "id": "s61",
-   "file": "system/template/supersystem.html",
+   "file": "templates/state/supersystem.html",
    "kind": "css",
    "owner": "c6-view",
    "wave": "S",
@@ -1583,7 +1583,7 @@
   },
   {
    "id": "s62",
-   "file": "system/template/supersystem.html",
+   "file": "templates/state/supersystem.html",
    "kind": "css",
    "owner": "a4-view",
    "wave": "S",
@@ -1600,7 +1600,7 @@
   },
   {
    "id": "s63",
-   "file": "system/template/supersystem.html",
+   "file": "templates/state/supersystem.html",
    "kind": "css",
    "owner": "a4-view",
    "wave": "S",
@@ -1617,7 +1617,7 @@
   },
   {
    "id": "s64",
-   "file": "system/template/supersystem.html",
+   "file": "templates/state/supersystem.html",
    "kind": "script",
    "owner": "s1-view",
    "wave": "S",
@@ -1638,7 +1638,7 @@
   },
   {
    "id": "s65",
-   "file": "system/template/supersystem.html",
+   "file": "templates/state/supersystem.html",
    "kind": "script",
    "owner": "s2-rollups",
    "wave": "S",
@@ -1659,7 +1659,7 @@
   },
   {
    "id": "s66",
-   "file": "system/template/supersystem.html",
+   "file": "templates/state/supersystem.html",
    "kind": "script",
    "owner": "c6-view",
    "wave": "S",
@@ -1680,7 +1680,7 @@
   },
   {
    "id": "s67",
-   "file": "system/template/supersystem.html",
+   "file": "templates/state/supersystem.html",
    "kind": "script",
    "owner": "a4-view",
    "wave": "S",
@@ -1701,7 +1701,7 @@
   },
   {
    "id": "s68",
-   "file": "system/template/supersystem.html",
+   "file": "templates/state/supersystem.html",
    "kind": "script",
    "owner": "a4-view",
    "wave": "S",
@@ -2391,7 +2391,7 @@
   "T-1": {
    "what": "As built's fourth sub-Tab: the Rows against the stages, and the change's footprint",
    "templates": {
-    "plan/template/dashboard.html": [
+    "templates/work/dashboard.html": [
      "s18",
      "s19"
     ]
@@ -2400,7 +2400,7 @@
   "T-2": {
    "what": "Tests' new first sub-Tab: the Rows against the test sets",
    "templates": {
-    "plan/template/dashboard.html": [
+    "templates/work/dashboard.html": [
      "s20"
     ]
    }
@@ -2408,7 +2408,7 @@
   "T-5": {
    "what": "the tracking board's Tab of its units' runs (ledger, lanes, flow)",
    "templates": {
-    "plan/template/dashboard.html": [
+    "templates/work/dashboard.html": [
      "s21",
      "s22",
      "s17"
@@ -2418,11 +2418,11 @@
   "T-3": {
    "what": "the landed-record Tab (repository work board: the ledger and the lanes; org work board: the lanes and the calendar)",
    "templates": {
-    "plan/template/board.html": [
+    "templates/work/board.html": [
      "s36",
      "s37"
     ],
-    "plan/template/org-board.html": [
+    "templates/work/org-board.html": [
      "s49",
      "s50"
     ]
@@ -2431,10 +2431,10 @@
   "T-4": {
    "what": "the reach Tab of the work boards",
    "templates": {
-    "plan/template/board.html": [
+    "templates/work/board.html": [
      "s35"
     ],
-    "plan/template/org-board.html": [
+    "templates/work/org-board.html": [
      "s48"
     ]
    }
@@ -2442,10 +2442,10 @@
   "T-6": {
    "what": "the state boards' public-surface Tab",
    "templates": {
-    "system/template/system.html": [
+    "templates/state/system.html": [
      "s55"
     ],
-    "system/template/supersystem.html": [
+    "templates/state/supersystem.html": [
      "s65",
      "s64"
     ]
@@ -2454,10 +2454,10 @@
   "T-7": {
    "what": "the state boards' reach Tab",
    "templates": {
-    "system/template/system.html": [
+    "templates/state/system.html": [
      "s56"
     ],
-    "system/template/supersystem.html": [
+    "templates/state/supersystem.html": [
      "s66"
     ]
    }
@@ -2465,7 +2465,7 @@
  },
  "hooks": [
   {
-   "template": "plan/template/dashboard.html",
+   "template": "templates/work/dashboard.html",
    "name": "review-tile",
    "args": "qa (the passes drawn), qmax (the slots)",
    "where": "the Quality Reviews Tile, under its SlotBar, above its Legend",
@@ -2474,7 +2474,7 @@
    ]
   },
   {
-   "template": "plan/template/dashboard.html",
+   "template": "templates/work/dashboard.html",
    "name": "built-cell",
    "args": "r (the Row)",
    "where": "every As built Cell of the Design Tab, under its run line (a tracking board's unit Row among them)",
@@ -2483,7 +2483,7 @@
    ]
   },
   {
-   "template": "plan/template/dashboard.html",
+   "template": "templates/work/dashboard.html",
    "name": "built-inspector",
    "args": "r (the Row)",
    "where": "the As built entry in the inspector (inspectBuilt(): a unit chosen on Landing Order too), as <dt>/<dd> pairs before Detail",
@@ -2493,7 +2493,7 @@
    ]
   },
   {
-   "template": "plan/template/dashboard.html",
+   "template": "templates/work/dashboard.html",
    "name": "impact-api-tags",
    "args": "x (the impact.api entry)",
    "where": "the tags of an API changes Card on Consequences (and in its inspector entry), after its tier Badge",
@@ -2502,7 +2502,7 @@
    ]
   },
   {
-   "template": "plan/template/dashboard.html",
+   "template": "templates/work/dashboard.html",
    "name": "impact-section",
    "args": "key (the section: downstream, adaptation, api, conversion), xs (its entries)",
    "where": "the head of each section of Consequences, under its question",
@@ -2512,7 +2512,7 @@
    ]
   },
   {
-   "template": "plan/template/dashboard.html",
+   "template": "templates/work/dashboard.html",
    "name": "impact-legend",
    "args": "",
    "where": "the end of the Consequences Legend",
@@ -2522,7 +2522,7 @@
    ]
   },
   {
-   "template": "plan/template/dashboard.html",
+   "template": "templates/work/dashboard.html",
    "name": "chain-card",
    "args": "r (the unit Row), box {w, h}",
    "where": "inside each unit card of Landing Order, SVG in the card's own coordinates",
@@ -2531,7 +2531,7 @@
    ]
   },
   {
-   "template": "plan/template/dashboard.html",
+   "template": "templates/work/dashboard.html",
    "name": "chain-legend",
    "args": "",
    "where": "the end of the Landing Order Legend",
@@ -2540,7 +2540,7 @@
    ]
   },
   {
-   "template": "plan/template/board.html",
+   "template": "templates/work/board.html",
    "name": "review-cell",
    "args": "r (the run's Row), p (the pass)",
    "where": "each pass in the Quality Reviews column of the runs table",
@@ -2549,7 +2549,7 @@
    ]
   },
   {
-   "template": "plan/template/board.html",
+   "template": "templates/work/board.html",
    "name": "runs-legend",
    "args": "",
    "where": "the end of the Runs Legend",
@@ -2558,7 +2558,7 @@
    ]
   },
   {
-   "template": "plan/template/org-board.html",
+   "template": "templates/work/org-board.html",
    "name": "review-cell",
    "args": "r (the run's Row), p (the pass)",
    "where": "each pass in the Quality Reviews column of the runs table (inside a repository Panel: CUR, D and ROWS are that repository's)",
@@ -2567,7 +2567,7 @@
    ]
   },
   {
-   "template": "plan/template/org-board.html",
+   "template": "templates/work/org-board.html",
    "name": "runs-legend",
    "args": "",
    "where": "the end of a repository Panel's Legend (runsLegend(), inside the Panel)",
@@ -2576,7 +2576,7 @@
    ]
   },
   {
-   "template": "plan/template/org-board.html",
+   "template": "templates/work/org-board.html",
    "name": "repo-panel",
    "args": "r (the repository, entered: CUR, D, ROWS)",
    "where": "a repository Panel with work-board data, under its head, above its tree",
@@ -2585,7 +2585,7 @@
    ]
   },
   {
-   "template": "system/template/system.html",
+   "template": "templates/state/system.html",
    "name": "structure-inspector",
    "args": "n (the component map's node, MODEL.structure.nodes[])",
    "where": "the component map's entry in the inspector (selectNode()), as <dt>/<dd> pairs before its end",
@@ -2594,7 +2594,7 @@
    ]
   },
   {
-   "template": "system/template/supersystem.html",
+   "template": "templates/state/supersystem.html",
    "name": "structure-inspector",
    "args": "n (the component map's node, MODEL.structure.nodes[])",
    "where": "the component map's entry in the inspector (selectNode()), as <dt>/<dd> pairs before its end",

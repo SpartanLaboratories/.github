@@ -24,7 +24,7 @@ module.exports = function casesFindingsLine(X) {
   const rd = f => fs.readFileSync(f, "utf8").replace(/\r\n/g, "\n"), js = x => JSON.stringify(x), copy = x => JSON.parse(JSON.stringify(x));
   const wr = (f, t) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, t); return f; };
   const tp = name => (targets.find(t => t.name === name) || {}).path || sk(name);
-  const PB = rd(tp("plan/template/dashboard.html")), WB = rd(tp("plan/template/board.html"));
+  const PB = rd(tp("templates/work/dashboard.html")), WB = rd(tp("templates/work/board.html"));
   const APPLY = sk("plan/scripts/apply-event.js"), EMBED = sk("plan/scripts/embed.js"), CHECK = sk("plan/scripts/check.js"), BOARD = sk("plan/scripts/board.js");
   const sc = path.join(out, "findings-line"); fs.rmSync(sc, { recursive: true, force: true }); fs.mkdirSync(sc, { recursive: true });
   const env = { ...process.env, DASHBOARDS_NO_BROWSER: "1", DASHBOARDS_NO_WATCHER: "1", DASHBOARDS_ADMIN_STATE: path.join(sc, "no-state.json") };
@@ -169,7 +169,7 @@ if (require.main === module) {
   const a = process.argv.slice(2), oi = a.indexOf("--out"), out = path.resolve(oi >= 0 ? a[oi + 1] : SCR.out);
   let fails = 0;
   /* on its own, the templates count as under test, as verify-templates.js counts them (deviation.js verified()) */
-  if (!process.env.DASHBOARDS_TEMPLATES_UNDER_TEST) { const { sha } = require(sk("system/scripts/deviation.js")); process.env.DASHBOARDS_TEMPLATES_UNDER_TEST = JSON.stringify(["plan/template/dashboard.html", "plan/template/board.html"].map(f => sha(fs.readFileSync(sk(f), "utf8")))); }
+  if (!process.env.DASHBOARDS_TEMPLATES_UNDER_TEST) { const { sha } = require(sk("system/scripts/deviation.js")); process.env.DASHBOARDS_TEMPLATES_UNDER_TEST = JSON.stringify(["templates/work/dashboard.html", "templates/work/board.html"].map(f => sha(fs.readFileSync(sk(f), "utf8")))); }
   module.exports({ sk, out, targets: [] }).forEach(([title, cases]) => { const bad = cases.filter(x => !x[1]); fails += bad.length; console.log(`${bad.length ? "FAILED  " : "checked "} ${title}: ${cases.length - bad.length}/${cases.length} cases`); bad.forEach(x => console.log(`  ${x[0]}: ${x[2]}`)); });
   process.exit(fails ? 1 : 0);
 }

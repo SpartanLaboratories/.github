@@ -26,7 +26,7 @@ module.exports = function casesFileTree(X) {
   const sc = path.join(out, "file-tree"); fs.rmSync(sc, { recursive: true, force: true }); fs.mkdirSync(sc, { recursive: true });
   const run = (f, a) => cp.spawnSync(process.execPath, [f, ...a], { encoding: "utf8", env: { ...process.env, DASHBOARDS_NO_BROWSER: "1", DASHBOARDS_ADMIN_STATE: path.join(sc, "no-state.json") } });
   const F = require(sk("system/scripts/features.js"));
-  const PB = rd(tp("plan/template/dashboard.html"));
+  const PB = rd(tp("templates/work/dashboard.html"));
   const CHECK = sk("plan/scripts/check.js"), EMBED = sk("plan/scripts/embed.js");
   const EX = JSON.parse(rd(sk("plan/examples/38-handshake-empty-name/plan.json"))), LIVE = JSON.parse(rd(sk("verify/fixtures/live-issue.plan.json")));
   const groups = [];

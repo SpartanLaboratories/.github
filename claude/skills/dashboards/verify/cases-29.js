@@ -13,7 +13,7 @@ module.exports = function cases29(X) {
   const NEEDS_BROWSER = X.NEEDS_BROWSER || "needs a browser: not run (verify-templates.js --browser runs it)", notRun = X.notRun || (() => false);
   const { sk, out, targets, dumpDom, inner, checker } = X;
   const tp = name => (targets.find(t => t.name === name) || {}).path;
-  const SYS = tp("system/template/system.html"), SUP = tp("system/template/supersystem.html");
+  const SYS = tp("templates/state/system.html"), SUP = tp("templates/state/supersystem.html");
   if (!SYS || !SUP) return [["the dashboards-skill/29 cases (both system templates under test)", [["both system templates are under test", false, "a repository template set without both skips these groups"]]]];
   const rd = f => fs.readFileSync(f, "utf8"), wr = (f, t) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, t); return f; };
   const text = h => (h || "").replace(/<!--[\s\S]*?-->/g, "").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/\s+/g, " ").trim();
@@ -30,7 +30,7 @@ module.exports = function cases29(X) {
     fs.readdirSync(sk("system/scripts")).filter(f => f.endsWith(".js")).forEach(f => wr(fsk("system/scripts/" + f), rd(sk("system/scripts/" + f))));
     const ver = norm(rd(SYS)), old = ver.replace("footer{margin-top:28px;", "footer{margin-top:24px;"), edit = ver.replace("footer{margin-top:28px;", "footer{margin-top:32px;");
     if (old === ver || edit === ver) throw new Error("the system template has no footer{margin-top:28px; rule to vary");
-    const KEY = "system/template/system.html", TPL = wr(fsk(KEY), ver);
+    const KEY = "templates/state/system.html", TPL = wr(fsk(KEY), ver);
     const vOld = { sha256: sha(old), verified: "2026-10-24", file: `system/${sha(old).slice(0, 12)}.html`, note: "the old version (verify case)" };
     const vVer = { sha256: sha(ver), verified: "2026-10-25", file: `system/${sha(ver).slice(0, 12)}.html`, note: "the verified version (verify case)" };
     const record = () => wr(fsk("verify/verified.json"), JSON.stringify({ templates: { [KEY]: { sha256: sha(ver), verified: "2026-10-25", history: [vOld, vVer] } } }, null, 2) + "\n");
@@ -53,7 +53,7 @@ module.exports = function cases29(X) {
 
     /* a cached version given as --template: its template's history, not none */
     wr(page, old); ({ r, j } = splice("--template", VERF));
-    c.push(["a cached version as --template: onto that version, the template it is a version of named, its history read (the defect: none was)", r.status === 0 && j && /^the recorded version [0-9a-f]{12} \(the verified version \(verify case\)\) of system\/template\/system\.html$/.test(j.onto) && path.resolve(j.template) === path.resolve(TPL) && j.history.read === 2 && /replaced: the board had not changed it/.test(how(j, "style block 1").how || "") && margin() === "28", JSON.stringify(j && { onto: j.onto, t: j.template, h: j.history, p: how(j, "style block 1") }) || r.stderr]);
+    c.push(["a cached version as --template: onto that version, the template it is a version of named, its history read (the defect: none was)", r.status === 0 && j && /^the recorded version [0-9a-f]{12} \(the verified version \(verify case\)\) of templates\/state\/system\.html$/.test(j.onto) && path.resolve(j.template) === path.resolve(TPL) && j.history.read === 2 && /replaced: the board had not changed it/.test(how(j, "style block 1").how || "") && margin() === "28", JSON.stringify(j && { onto: j.onto, t: j.template, h: j.history, p: how(j, "style block 1") }) || r.stderr]);
 
     /* a declared divergence, merged three ways onto the verified version */
     const div = old.replace("</head>", '<meta name="template-divergence" content="a rule of its own (verify case)">\n</head>').replace("<style>", "<style>\n.page-own{outline:0}");
@@ -62,11 +62,11 @@ module.exports = function cases29(X) {
 
     /* the plain report names what it spliced onto */
     wr(page, old); const txt = cp.spawnSync(process.execPath, [SP, page, "--template", TPL, "--verified", "--dry-run"], { encoding: "utf8" });
-    c.push(["the plain report names the verified version it splices onto", txt.status === 0 && /^splice: .* onto .*system\/template\/system\.html as the verified version [0-9a-f]{12}/m.test(txt.stdout || ""), (txt.stdout || "").split(/\r?\n/)[0]]);
+    c.push(["the plain report names the verified version it splices onto", txt.status === 0 && /^splice: .* onto .*templates\/state\/system\.html as the verified version [0-9a-f]{12}/m.test(txt.stdout || ""), (txt.stdout || "").split(/\r?\n/)[0]]);
 
     /* refusals: no record, and a verified version that can be read from nowhere */
     fs.rmSync(fsk("verify/verified.json")); ({ r } = splice("--template", TPL, "--verified"));
-    c.push(["--verified with no verified record exits 2, naming why", r.status === 2 && /--verified: system\/template\/system\.html has no verified record/.test(r.stderr || ""), (r.stderr || "").trim()]);
+    c.push(["--verified with no verified record exits 2, naming why", r.status === 2 && /--verified: templates\/state\/system\.html has no verified record/.test(r.stderr || ""), (r.stderr || "").trim()]);
     record(); fs.rmSync(VERF); const noGh = path.join(sc, "not-a-clone"); fs.mkdirSync(noGh, { recursive: true });
     ({ r } = splice("--template", TPL, "--verified", "--history-repo", noGh));
     c.push(["--verified with the verified version neither on disk nor rebuildable exits 2, and the board is not written", r.status === 2 && /neither the template on disk nor a readable recorded version/.test(r.stderr || "") && margin() === "24", (r.stderr || "").trim().slice(0, 240)]);

@@ -11,7 +11,7 @@ const fs = require("fs"), path = require("path"), cp = require("child_process");
 module.exports = function casesLiveView(X) {
   const { sk, out, targets } = X;
   const lib = require(sk("plan/scripts/lib.js")), dev = require(sk("system/scripts/deviation.js"));
-  const PB = (targets.find(t => t.name === "plan/template/dashboard.html") || {}).path;
+  const PB = (targets.find(t => t.name === "templates/work/dashboard.html") || {}).path;
   if (!PB) return [["the live view cases (the plan-board template under test)", [["the plan-board template is under test", false, "a repository template set without it skips these groups"]]]];
   const rd = f => fs.readFileSync(f, "utf8"), wr = (f, t) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, t); return f; };
   const J = n => JSON.parse(rd(sk(n))), copy = x => JSON.parse(JSON.stringify(x)), js = x => JSON.stringify(x);

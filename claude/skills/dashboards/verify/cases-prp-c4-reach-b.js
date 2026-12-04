@@ -10,7 +10,7 @@
 //    the list becomes the centre; Enter and Space on a numbered circle choose it; the keyboard focus kept through each redraw, a live one too.
 //    A list of issues selected elsewhere (a day of the flow): each marked where it stands, the centre kept, no chain, a line saying how many.
 //    Every key is the board's issueKey().
-// 3. Nothing open with anything waiting: the Tab says so.
+// 3. Nothing open with anything waiting: the Tab says so, its Legend naming what was left out.
 // 4. The org work board: the same Tab across repositories, every issue labelled by its repository, an issue of one repository waited on from
 //    another reached; the Panels' own state given back after it draws.
 // Each group returns [title, cases], a case [name, ok, detail].
@@ -24,7 +24,7 @@ module.exports = function casesPrpC4ReachB(X) {
   const rd = f => fs.readFileSync(f, "utf8"), js = JSON.stringify, groups = [];
   const guard = (title, fn) => { const c = []; try { fn(c); } catch (e) { c.push(["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]); } groups.push([title, c]); };
   const { runTemplate } = require(sk("verify/prp/c4-reach/dom.js"));
-  const WB = rd(tp("plan/template/board.html")), OB = rd(tp("plan/template/org-board.html"));
+  const WB = rd(tp("templates/work/board.html")), OB = rd(tp("templates/work/org-board.html"));
   const errs = T => T.errors.map(e => String(e && e.message || e)).slice(0, 3);
   const labelOf = h => { const m = /^const TAB_LABELS=(\{.*\});$/m.exec(h.replace(/\r\n/g, "\n")); return m ? JSON.parse(m[1])["T-4"] : null; };
   const open = (tpl, data, host) => { const T = runTemplate(tpl, "board", data); T.flush(); const t = T.doc.getElementById("t-t4"); if (t) { t.click(); T.flush(); } T.host = T.doc.getElementById(host); return T; };
@@ -88,6 +88,8 @@ module.exports = function casesPrpC4ReachB(X) {
     const d = JSON.parse(rd(sk("verify/fixtures/work-board.json"))); d.rows.forEach(r => { r.waitsOn = (r.waitsOn || []).filter(x => x.issue === 61 && !x.repo); });
     const T = open(WB, JSON.stringify(d), "slot-s35");
     c.push(["the Tab says so, and draws nothing else", !!T.doc.getElementById("t-t4") && /Nothing open on this board has anything waiting on it\./.test(T.host.textContent) && !T.host.querySelector("svg") && !T.errors.length, js([T.host && T.host.textContent.slice(0, 120), errs(T)])]);
+    const lg = T.host && T.host.querySelector(".legend");
+    c.push(["…and keeps its Legend, naming what was left out (every Tab shows a visible Legend, GUIDANCE.md §2; check-board.js's NO LEGEND)", !!lg && lg.children.length > 0 && /Every issue something here waits on has landed, merged or closed\./.test(lg.textContent), lg ? lg.textContent : "no .legend"]);
   });
 
   guard("c4-reach (wave B): the org work board, across repositories", c => {
@@ -101,6 +103,8 @@ module.exports = function casesPrpC4ReachB(X) {
     c.push(["an issue chosen in the drawing: selected, opened in the inspector by its repository, its chain drawn", T.run("SELECTION.key") === "acme/gadgets#3" && /gadgets #3/.test(T.run("WORK_INSPECTOR.html")) && !!T.host.querySelector("polyline.wait-path") && T.focused() === chip(T, "acme/gadgets#3"), js(errs(T))]);
     const S = open(OB, rd(sk("verify/fixtures/org-work-board.json")), "slot-s48");
     c.push(["the standard org work board (its one wait on a landed issue): the Tab says nothing open has anything waiting, in any repository", !S.errors.length && !!S.host && /Nothing open on this board has anything waiting on it, in any repository\./.test(S.host.textContent), js([S.host && S.host.textContent.slice(0, 100), errs(S)])]);
+    const sl = S.host && S.host.querySelector(".legend");
+    c.push(["…and keeps its Legend, naming what was left out", !!sl && sl.children.length > 0 && /Every issue something here waits on has landed, merged or closed\./.test(sl.textContent), sl ? sl.textContent : "no .legend"]);
   });
   return groups;
 };

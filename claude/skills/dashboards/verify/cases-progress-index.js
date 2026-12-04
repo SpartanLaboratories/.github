@@ -9,7 +9,7 @@ const fs = require("fs"), path = require("path"), cp = require("child_process"),
 module.exports = function casesProgressIndex(X) {
   const { sk, out, targets } = X;
   const tp = name => (targets.find(t => t.name === name) || {}).path;
-  const PB = tp("plan/template/dashboard.html");
+  const PB = tp("templates/work/dashboard.html");
   if (!PB) return [["the progress notes' index (the plan-board template under test)", [["the plan-board template is under test", false, "a repository template set without it skips these groups"]]]];
   const SCRIPT = sk("plan/scripts/progress-index.js"), L = require(SCRIPT);
   const sc = path.join(out, "progress-index"); fs.rmSync(sc, { recursive: true, force: true }); fs.mkdirSync(sc, { recursive: true });

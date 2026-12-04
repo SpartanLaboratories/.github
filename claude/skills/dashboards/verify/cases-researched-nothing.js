@@ -16,7 +16,7 @@ const fs = require("fs"), path = require("path"), cp = require("child_process"),
 
 module.exports = function casesResearchedNothing(X) {
   const { sk, out, targets } = X;
-  const PB = (targets.find(t => t.name === "plan/template/dashboard.html") || {}).path;
+  const PB = (targets.find(t => t.name === "templates/work/dashboard.html") || {}).path;
   if (!PB) return [["a researched with nothing to research (the plan-board template under test)", [["the plan-board template is under test", false, "a repository template set without it skips these groups"]]]];
   const rd = f => fs.readFileSync(f, "utf8"), wr = (f, t) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, t); return f; };
   const J = n => JSON.parse(rd(sk(n))), copy = x => JSON.parse(JSON.stringify(x)), js = x => JSON.stringify(x);
@@ -107,7 +107,7 @@ module.exports = function casesResearchedNothing(X) {
     c.push(["a path pattern quoted in an excerpt and in a code span is no placeholder", !/placeholders left/.test(ck.stdout || ""), (ck.stdout || "").split(/\r?\n/).filter(l => /placeholder/.test(l)).join(" | ").slice(0, 300)]);
     const r2 = root0(), q = copy(EX); q.title = "<short name of the change>"; q.rows[0].name = "Rows for docs/plans/<issue>-<slug>"; const d2 = put(r2, q), ck2 = run(CHECK, [d2], { env });
     c.push(["a placeholder left in the data still fails, a whole value or a named one outside quotes", ck2.status === 1 && /FAIL\s+placeholders left from the template: title, rows\[0\]\.name/.test(ck2.stdout || ""), (ck2.stdout || "").split(/\r?\n/).filter(l => /placeholder/.test(l)).join(" | ").slice(0, 300)]);
-    const tpl = J("plan/template/plan.json"), r3 = root0(); tpl.folder = "docs/plans/96-tpl"; tpl.slug = "96-tpl"; tpl.issue = 96; const d3 = put(r3, tpl), ck3 = run(CHECK, [d3], { env });
+    const tpl = J("templates/work/plan.json"), r3 = root0(); tpl.folder = "docs/plans/96-tpl"; tpl.slug = "96-tpl"; tpl.issue = 96; const d3 = put(r3, tpl), ck3 = run(CHECK, [d3], { env });
     c.push(["the template's own skeleton still fails as placeholders", ck3.status === 1 && /placeholders left from the template/.test(ck3.stdout || ""), (ck3.stdout || "").split(/\r?\n/).filter(l => /placeholder/.test(l)).join(" | ").slice(0, 300)]);
   });
 
@@ -143,9 +143,9 @@ module.exports = function casesResearchedNothing(X) {
   guard("B4. no template class names an element's kind without its type word", c => {
     const G = TR.loadGlossary();
     if (!G) { c.push(["the glossary is found, ui.md and boards.md each at its home", false, TR.notFound(TR.glossaryFiles()).join(" | ")]); return; }
-    ["plan/template/dashboard.html", "plan/template/board.html", "plan/template/org-board.html", "system/template/system.html", "system/template/supersystem.html"].forEach(t => {
+    ["templates/work/dashboard.html", "templates/work/board.html", "templates/work/org-board.html", "templates/state/system.html", "templates/state/supersystem.html"].forEach(t => {
       const hits = TR.classRefs(rd(sk(t)), G); c.push([`${t}: no TERM CLASS`, !hits.length, js(hits)]); });
-    const pb = rd(sk("plan/template/dashboard.html")), wb = rd(sk("plan/template/board.html"));
+    const pb = rd(sk("templates/work/dashboard.html")), wb = rd(sk("templates/work/board.html"));
     c.push(["the WIP Panel keeps .wip beside .wip-panel (the browser check and older readers query .wip); its styles name .wip-panel", /<section class="wip wip-panel" id="wip"/.test(pb) && /w\.className="wip wip-panel";/.test(pb) && /\.wip-panel\{/.test(pb) && !/\.wip[{ .][^\n]*\{/.test((pb.match(/<style\b[^>]*>[\s\S]*?<\/style>/) || [""])[0].replace(/\.wip-panel/g, "")), "classes"]);
     c.push(["the chain's unit Cards are .unit-card", /<g class="unit-card \$\{S\.cls\}/.test(pb) && /\.chainsvg \.unit-card\{cursor:pointer\}/.test(pb) && !/\.chainsvg \.unit(?![-\w])/.test(pb), "classes"]);
     const classPlaces = t => { const all = (re, i) => [...t.matchAll(re)].map(m => m[i]), strs = s => [...s.matchAll(/(["'`])((?:(?!\1)[^\\]|\\.)*)\1/g)].map(m => m[2]);
@@ -212,10 +212,10 @@ if (require.main === module) {
   process.env.DASHBOARDS_VERIFY = "1"; process.env.DASHBOARDS_PRIVATES = process.env.DASHBOARDS_PRIVATES || path.join(__dirname, "fixtures", "private-repositories.json");
   const SKILL = path.resolve(__dirname, ".."), sk = p => path.join(SKILL, ...p.split("/"));
   const args = process.argv.slice(2), i = args.indexOf("--out"), out = path.resolve(i >= 0 && args[i + 1] ? args[i + 1] : SCR.out);
-  const targets = ["plan/template/dashboard.html", "plan/template/board.html"].map(name => ({ name, path: sk(name) }));
+  const targets = ["templates/work/dashboard.html", "templates/work/board.html"].map(name => ({ name, path: sk(name) }));
   /* run alone, the templates under test count as verified for the scripts the cases run, as verify-templates.js names them (deviation.js verified()) */
   const DV = require(sk("system/scripts/deviation.js"));
-  process.env.DASHBOARDS_TEMPLATES_UNDER_TEST = JSON.stringify(["plan/template/dashboard.html", "plan/template/board.html", "plan/template/org-board.html"].map(t => DV.verified(sk(t)).hash));
+  process.env.DASHBOARDS_TEMPLATES_UNDER_TEST = JSON.stringify(["templates/work/dashboard.html", "templates/work/board.html", "templates/work/org-board.html"].map(t => DV.verified(sk(t)).hash));
   let bad = 0;
   module.exports({ sk, out, targets }).forEach(([what, cases]) => { const b = cases.filter(x => !x[1]); bad += b.length;
     console.log(`${b.length ? "FAILED " : "checked"}  ${what}: ${cases.length - b.length}/${cases.length} cases`); b.forEach(x => console.log(`  ${x[0]}: ${x[2]}`)); });

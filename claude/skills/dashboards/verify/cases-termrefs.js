@@ -103,7 +103,7 @@ module.exports = function casesTermrefs(X) {
     const clean = ['<i class="kpi-tile">', '<i class="chip now">', '<i class="cell verdict">', '<i class="wipcard unit">', "<style>.chip.now{a:b}</style>", '<i class="other">', '<path class="party-orbit">', '<text class="orbit-label">', '<g class="entry-chip warning">', "<style>.who-orbits .entry-chip circle{a:b}</style>", '<span class="entry-chip critical">', "<style>.who-list .entry-chip.warning{a:b}</style>"];
     const wrong = [...flagged.filter(([h, w]) => js(cl(h)) !== js(w)).map(([h, w]) => [h, cl(h), w]), ...clean.filter(h => cl(h).length).map(h => [h, cl(h)])];
     c.push(["a subject and a retired word are named; a class with, or standing beside, a type word is not", !wrong.length, js(wrong)]);
-    const pb = rd(sk("plan/template/dashboard.html"));
+    const pb = rd(sk("templates/work/dashboard.html"));
     c.push(["the current template's class list is read from its markup and its selectors", T.classesOf(pb).has("kpi-tile") && T.classesOf(pb).has("stepbar"), ""]);
     const pc = T.classesOf(pb), who = ["party-orbit", "orbit-label", "entry-chip"].filter(x => !pc.has(x));
     c.push(["the template's Who feels it uses .party-orbit, .orbit-label and .entry-chip, the number beside a line of its list an entry Chip too, and no class names a kind without its type word", !who.length && !pc.has("wk") && /<span class="entry-chip\$\{/.test(pb) && !T.classRefs(pb, G).length, js([who, pc.has("wk"), T.classRefs(pb, G)])]);
@@ -132,7 +132,7 @@ module.exports = function casesTermrefs(X) {
     const sc = fs.mkdtempSync(path.join(os.tmpdir(), "termrefs-")), root = path.join(sc, "r"), dir = path.join(root, "docs", "plans", "38-handshake-empty-name");
     const node = process.execPath, run = (s, a) => cp.spawnSync(node, [sk(s), ...a], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], env: Object.assign({}, process.env, { DASHBOARDS_NO_BROWSER: "1" }) });
     const ex = JSON.parse(rd(sk("plan/examples/38-handshake-empty-name/plan.json")));
-    wr(path.join(dir, "plan.json"), JSON.stringify(ex, null, 2) + "\n"); wr(path.join(dir, "dashboard.html"), rd(sk("plan/template/dashboard.html"))); run("plan/scripts/embed.js", [dir]);
+    wr(path.join(dir, "plan.json"), JSON.stringify(ex, null, 2) + "\n"); wr(path.join(dir, "dashboard.html"), rd(sk("templates/work/dashboard.html"))); run("plan/scripts/embed.js", [dir]);
     const base = run("plan/scripts/check.js", [dir, "--root", root]);
     c.push(["check.js on the worked example: no TERM BANNED WORD, its plan excerpt left out", base.status !== null && !/TERM BANNED/.test(base.stdout || ""), ((base.stdout || "").match(/^warn +TERM .*$/gm) || ["none"]).join(" | ")]);
     ex.rows[0].gap.summary = "A Bubble on the board and a Status Pill."; ex.issueTitle = "Retitle the Glow";
@@ -141,13 +141,13 @@ module.exports = function casesTermrefs(X) {
     c.push(["check.js warns once per kind, on data and classes", lines.some(l => /^warn +TERM BANNED WORD: .*"Bubble \(Card\)"/.test(l)) && lines.some(l => /^warn +TERM UNKNOWN NAME: .*"Status Pill"/.test(l)) && lines.every(l => /^warn/.test(l)), js(lines)]);
     c.push(["a quoted title is left out", !lines.some(l => /Glow/.test(l)), js(lines)]);
     c.push(["a term warning changes neither the exit code nor the failures", k.status === base.status && (k.stdout.match(/^FAIL/gm) || []).length === (base.stdout.match(/^FAIL/gm) || []).length, `${base.status} → ${k.status}`]);
-    const sys = wr(path.join(sc, "state", "index.html"), rd(sk("system/template/system.html")).replace("</body>", "<p>a Bubble and a Status Pill</p></body>"));
+    const sys = wr(path.join(sc, "state", "index.html"), rd(sk("templates/state/system.html")).replace("</body>", "<p>a Bubble and a Status Pill</p></body>"));
     const b = run("system/scripts/check-board.js", [sys, "--auto", "--no-browser"]), bl = (b.stdout || "").split(/\r?\n/).filter(l => /TERM /.test(l));
     c.push(["check-board.js prints them as warnings on a state board", bl.some(l => /warning: TERM BANNED WORD: .*"Bubble \(Card\)"/.test(l)) && bl.some(l => /warning: TERM UNKNOWN NAME: .*"Status Pill"/.test(l)), js(bl)]);
-    const bare = wr(path.join(sc, "state2", "index.html"), rd(sk("system/template/system.html")));
+    const bare = wr(path.join(sc, "state2", "index.html"), rd(sk("templates/state/system.html")));
     const b0 = run("system/scripts/check-board.js", [bare, "--auto", "--no-browser"]);
     c.push(["…and its verdict is the same with them", b.status === b0.status, `${b0.status} → ${b.status}`]);
-    const ret = wr(path.join(sc, "state3", "index.html"), rd(sk("system/template/system.html")).replace("</body>", '<p>"Bubble" is retired, &ldquo;Page&rdquo; is retired</p><i class="entry"></i><b class="entry-chip warning"></b></body>'));
+    const ret = wr(path.join(sc, "state3", "index.html"), rd(sk("templates/state/system.html")).replace("</body>", '<p>"Bubble" is retired, &ldquo;Page&rdquo; is retired</p><i class="entry"></i><b class="entry-chip warning"></b></body>'));
     const b3 = run("system/scripts/check-board.js", [ret, "--auto", "--no-browser"]), l3 = (b3.stdout || "").split(/\r?\n/).filter(l => /TERM /.test(l));
     c.push(["check-board.js: a word quoted as retired gives no TERM BANNED WORD; a bare .entry a TERM CLASS, its entry Chip beside a colour none", !l3.some(l => /TERM BANNED/.test(l)) && l3.some(l => /warning: TERM CLASS: .*\.entry \(Chip\)/.test(l)) && !l3.some(l => /\.entry-chip/.test(l)) && b3.status === b0.status, js([l3, b3.status])]);
     /* the plain browser pass (no --auto) prints and counts the checks that need no browser as the --auto and --no-browser passes do: read from

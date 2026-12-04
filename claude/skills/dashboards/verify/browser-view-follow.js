@@ -20,7 +20,7 @@ const rd = f => fs.readFileSync(f, "utf8"), wr = (f, t) => { fs.mkdirSync(path.d
 const copy = x => JSON.parse(JSON.stringify(x)), js = x => JSON.stringify(x);
 const browsers = [process.env.CHROME, "C:/Program Files/Google/Chrome/Application/chrome.exe", "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe", "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "/usr/bin/google-chrome", "/usr/bin/chromium", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"].filter(Boolean);
 const browser = browsers.find(b => fs.existsSync(b)); if (!browser) { console.error("no Chrome/Edge found; set CHROME=<path to binary>"); process.exit(2); }
-const PB = sk("plan/template/dashboard.html"), APPLY = sk("plan/scripts/apply-event.js"), EMBED = sk("plan/scripts/embed.js"), BOARD = sk("plan/scripts/board.js");
+const PB = sk("templates/work/dashboard.html"), APPLY = sk("plan/scripts/apply-event.js"), EMBED = sk("plan/scripts/embed.js"), BOARD = sk("plan/scripts/board.js");
 const EX = JSON.parse(rd(sk("plan/examples/38-handshake-empty-name/plan.json"))), TRK = JSON.parse(rd(sk("verify/fixtures/tracking.plan.json")));
 const env = { ...process.env, DASHBOARDS_ADMIN_STATE: path.join(OUT, "no-state.json") };
 const run = (f, a, cwd) => cp.spawnSync(process.execPath, [f, ...a], { encoding: "utf8", windowsHide: true, env, cwd });

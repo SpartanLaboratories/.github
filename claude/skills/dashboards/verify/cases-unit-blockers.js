@@ -27,7 +27,7 @@ module.exports = function casesUnitBlockers(X) {
   const run = (f, a) => cp.spawnSync(process.execPath, [f, ...a], { encoding: "utf8", env });
   const APPLY = sk("plan/scripts/apply-event.js"), EMBED = sk("plan/scripts/embed.js"), CHECK = sk("plan/scripts/check.js"), FILL = sk("plan/scripts/fill.js"), BOARD = sk("plan/scripts/board.js");
   const lib = require(sk("plan/scripts/lib.js")), FEAT = require(sk("system/scripts/features.js"));
-  const PB = rd(tp("plan/template/dashboard.html")), WB = rd(tp("plan/template/board.html"));
+  const PB = rd(tp("templates/work/dashboard.html")), WB = rd(tp("templates/work/board.html"));
   const TRK = J("verify/fixtures/tracking.plan.json"), F0 = TRK.folder;
   const groups = [];
   const guard = (title, fn) => { const c = []; try { fn(c); } catch (e) { c.push(["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]); } groups.push([title, c]); };

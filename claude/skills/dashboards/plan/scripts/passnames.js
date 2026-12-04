@@ -1,5 +1,5 @@
 // The names a board shows for the run's steps, its Quality Reviews and what follows them. Not a command.
-// Each name has one home: here for the scripts, and the templates' copy of it (plan/template/dashboard.html and board.html: PASS_NAME,
+// Each name has one home: here for the scripts, and the templates' copy of it (templates/work/dashboard.html and board.html: PASS_NAME,
 // STEP_NAME, ROUTE_NAME, …), which verify/cases-board-wording.js holds equal to this one. Never free text: the fast path (apply-event.js)
 // writes every name it composes from here and rewords every fact text it writes (renamePassText()); every rewrite of a board (lib.js
 // resolveBoard(): apply-event.js, embed.js, fill.js, new.js) rewords what the board already holds (renamePasses()); board.js rewords the

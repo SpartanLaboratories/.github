@@ -23,7 +23,7 @@ module.exports = function casesPrpA3Findings(X) {
   const tp = name => (targets.find(t => t.name === name) || {}).path || sk(name);
   const rd = f => fs.readFileSync(f, "utf8").replace(/\r\n/g, "\n"), js = JSON.stringify, groups = [];
   const guard = (title, fn) => { const c = []; try { fn(c); } catch (e) { c.push(["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]); } groups.push([title, c]); };
-  const T = { plan: "plan/template/dashboard.html", work: "plan/template/board.html", org: "plan/template/org-board.html" }, SLOT = { plan: "s13", work: "s33", org: "s46" }, CSS = { plan: "s01", work: "s25", org: "s39" };
+  const T = { plan: "templates/work/dashboard.html", work: "templates/work/board.html", org: "templates/work/org-board.html" }, SLOT = { plan: "s13", work: "s33", org: "s46" }, CSS = { plan: "s01", work: "s25", org: "s39" };
   const H = Object.fromEntries(Object.entries(T).map(([k, f]) => [k, rd(tp(f))]));
   const body = (h, id) => { const a = `/* slot ${id} begin */\n`, i = h.indexOf(a), j = h.indexOf(`/* slot ${id} end */`); return i < 0 || j < i ? null : h.slice(i + a.length, j); };
   const END = 'return w?`<span class="review-findings">${dEsc(w)}</span>`:""; }';

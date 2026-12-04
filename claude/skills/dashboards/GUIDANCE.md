@@ -493,7 +493,7 @@ Inline CSS, JS and SVG; no external resources (an issue board's or the live repo
 sidecar, `plan.js` or `board.js` beside the board, is its data, not a resource: the board renders
 without it and re-reads it only while its run is live, R-1195 (1. Files) [1195-T4]); a face a board sets is embedded in its style as a `data:` URI,
 subset to the characters the boards write, with its copyright and licence named beside it (the issue and tracking boards' Barlow and
-Barlow Condensed, SIL Open Font License 1.1, the licence's text in `plan/template/fonts/OFL.txt`); light and dark; no horizontal scroll at
+Barlow Condensed, SIL Open Font License 1.1, the licence's text in `templates/fonts/OFL.txt`); light and dark; no horizontal scroll at
 phone width (diagrams scroll inside their own frame); every control reachable by keyboard (every tablist: Left and Right, Home and End, one
 Tab in the Tab order, a roving tabindex);
 under 16 MB. On a wide desktop screen (over 1500 px) every board — system, supersystem and repository

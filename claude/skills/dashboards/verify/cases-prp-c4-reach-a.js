@@ -22,7 +22,7 @@ module.exports = function casesPrpC4ReachA(X) {
   const rd = f => fs.readFileSync(f, "utf8"), js = JSON.stringify, groups = [];
   const guard = (title, fn) => { const c = []; try { fn(c); } catch (e) { c.push(["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]); } groups.push([title, c]); };
   const { runTemplate } = require(sk("verify/prp/c4-reach/dom.js"));
-  const PB = rd(tp("plan/template/dashboard.html")), TRK = rd(sk("verify/fixtures/tracking.plan.json")), CROWD = rd(sk("verify/prp/c4-reach/tracking-crowded.json"));
+  const PB = rd(tp("templates/work/dashboard.html")), TRK = rd(sk("verify/fixtures/tracking.plan.json")), CROWD = rd(sk("verify/prp/c4-reach/tracking-crowded.json"));
   const errs = T => T.errors.map(e => String(e && e.message || e)).slice(0, 3);
   /* the board run, Landing Order shown, the unit chosen (by its row) */
   const open = (data, row) => { const T = runTemplate(PB, "plan", data, { width: 1200 }); T.flush(); const t = T.doc.getElementById("t-landing-order"); if (t) { t.click(); T.flush(); }

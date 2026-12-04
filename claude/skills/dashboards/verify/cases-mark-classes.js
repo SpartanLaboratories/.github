@@ -31,7 +31,7 @@ const IDS = /\b(?:glowCls|cellGlow|colGlowCls|KEY_GLOW|KEY_COLGLOW)\b/g;
    template's renderer writes it, and the Legend entries taken from the template's own strings. */
 const FIX_DIR = "verify/fixtures/mark-classes";
 function buildFixture(rdT) {
-  const D = rdT("plan/template/dashboard.html"), W = rdT("plan/template/board.html");
+  const D = rdT("templates/work/dashboard.html"), W = rdT("templates/work/board.html");
   /* the slots' CSS left out (verify/slots.json; verify/slots.js outside()): a display's own styles are not the marks', so a slot filled leaves the fixture current */
   const style = h => [...h.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(m => require("./slots.js").outside(m[1])).join("\n");
   const NEXT_TAG = `<span class="tag-next">UP NEXT</span>`;
@@ -141,7 +141,7 @@ module.exports = function casesMarkClasses(X) {
   const rd = f => fs.readFileSync(f, "utf8").replace(/\r\n/g, "\n");
   const tp = name => ((targets || []).find(t => t.name === name) || {}).path || sk(name);
   const F = require(sk("system/scripts/features.js"));
-  const T = { "plan-board": rd(tp("plan/template/dashboard.html")), "work-board": rd(tp("plan/template/board.html")) };
+  const T = { "plan-board": rd(tp("templates/work/dashboard.html")), "work-board": rd(tp("templates/work/board.html")) };
   const css = h => [...h.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(m => m[1]).join("\n");
   const OLD = /\.(?:glow|glow-soft|colglow|upnext|pulse)(?![-\w])|" (?:glow|glow-soft|colglow|upnext|pulse)"/g;
   const groups = [];
@@ -169,15 +169,15 @@ module.exports = function casesMarkClasses(X) {
     c.push(["check-board.js counts the FullPulse marks, a board drawn before included, and limits none", /document\.querySelectorAll\("\.fullpulse,\.glow"\)\.length; console\.log\("CHECK fullpulse: "/.test(cb) && !/querySelectorAll\("\.glow"\)/.test(cb), "CHECK fullpulse"]);
     groups.push(["check-board.js's count of the in-progress marks", c]); }
   { const c = [], skT = f => rd(sk(f));
-    const files = { "plan/template/dashboard.html": T["plan-board"], "plan/template/board.html": T["work-board"], "system/template/system.html": rd(tp("system/template/system.html")),
-      "system/template/supersystem.html": rd(tp("system/template/supersystem.html")), "plan/examples/38-handshake-empty-name/dashboard.html": skT("plan/examples/38-handshake-empty-name/dashboard.html") };
+    const files = { "templates/work/dashboard.html": T["plan-board"], "templates/work/board.html": T["work-board"], "templates/state/system.html": rd(tp("templates/state/system.html")),
+      "templates/state/supersystem.html": rd(tp("templates/state/supersystem.html")), "plan/examples/38-handshake-empty-name/dashboard.html": skT("plan/examples/38-handshake-empty-name/dashboard.html") };
     for (const [f, h] of Object.entries(files)) { const left = (visible(h).replace(IDS, "").match(/[^\n]{0,40}glow[^\n]{0,40}/gi) || []);
       c.push([`${f}: no "glow" a reader sees (only the identifiers glowCls, cellGlow, colGlowCls, KEY_GLOW, KEY_COLGLOW)`, !left.length, left.slice(0, 3).join(" | ") || "none"]); }
-    for (const [k, h] of [["plan/template/dashboard.html", T["plan-board"]], ["the worked example", files["plan/examples/38-handshake-empty-name/dashboard.html"]]]) {
+    for (const [k, h] of [["templates/work/dashboard.html", T["plan-board"]], ["the worked example", files["plan/examples/38-handshake-empty-name/dashboard.html"]]]) {
       c.push([`${k}: its Legend names the FullPulse, the still outer Ring, the column's FullPulse and the Ring alone`, /<i class="gl"><\/i>FullPulse, breathing: being worked on now/.test(h) && (h.match(/\$\{TAG_NEXT\} still outer Ring: the next unit, not started/g) || []).length === 2 && /<i class="gl colk"><\/i>FullPulse around a whole column/.test(h) && /<i class="hold"><\/i>Ring alone: being worked on/.test(h) && /<i class="hold colk"><\/i>Ring around a whole column/.test(h) && /merged; nothing in a FullPulse<\/span>/.test(h), "the Legend entries"]);
       c.push([`${k}: the research StepBar's aria-label names a StepBar`, /aria-label="The research StepBar"/.test(h) && !/research timeline"/.test(h), "aria-label"]); }
-    c.push(["plan/template/board.html: the Active now Tile says \"in a FullPulse below\", its Legend the FullPulse, the Ring alone and the still outer Ring", /\["Active now",ROWS\.filter\(r=>r\.active\)\.length,"in a FullPulse below"\]/.test(T["work-board"]) && /<i class="gl"><\/i>FullPulse, breathing: being worked on now/.test(T["work-board"]) && /<i class="hold"><\/i>Ring alone, still: being worked on/.test(T["work-board"]) && /\$\{TAG_NEXT\} still outer Ring: the next unit, not started/.test(T["work-board"]), "the Tile and the Legend"]);
-    c.push(["system/template/supersystem.html: the sample thread note names the Context Panel", /note:"Planned: its plan is in the Context Panel\."/.test(files["system/template/supersystem.html"]) && !/Context section\."/.test(files["system/template/supersystem.html"]), "the note"]);
+    c.push(["templates/work/board.html: the Active now Tile says \"in a FullPulse below\", its Legend the FullPulse, the Ring alone and the still outer Ring", /\["Active now",ROWS\.filter\(r=>r\.active\)\.length,"in a FullPulse below"\]/.test(T["work-board"]) && /<i class="gl"><\/i>FullPulse, breathing: being worked on now/.test(T["work-board"]) && /<i class="hold"><\/i>Ring alone, still: being worked on/.test(T["work-board"]) && /\$\{TAG_NEXT\} still outer Ring: the next unit, not started/.test(T["work-board"]), "the Tile and the Legend"]);
+    c.push(["templates/state/supersystem.html: the sample thread note names the Context Panel", /note:"Planned: its plan is in the Context Panel\."/.test(files["templates/state/supersystem.html"]) && !/Context section\."/.test(files["templates/state/supersystem.html"]), "the note"]);
     groups.push(["the visible wording of the marks on every template and the worked example (no \"glow\" a reader sees)", c]); }
 
   { const c = [];

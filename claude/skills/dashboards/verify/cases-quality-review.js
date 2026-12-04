@@ -16,7 +16,7 @@ module.exports = function casesQualityReview(X) {
   const run = (f, a) => cp.spawnSync(process.execPath, [f, ...a], { encoding: "utf8" });
   const PN = require(sk("plan/scripts/passnames.js")), lib = require(sk("plan/scripts/lib.js")), F = require(sk("system/scripts/features.js"));
   const APPLY = sk("plan/scripts/apply-event.js"), CHECK = sk("plan/scripts/check.js"), EMBED = sk("plan/scripts/embed.js"), FILL = sk("plan/scripts/fill.js"), BOARD = sk("plan/scripts/board.js");
-  const PB = tp("plan/template/dashboard.html");
+  const PB = tp("templates/work/dashboard.html");
   const sc = path.join(out, "quality-review"); fs.rmSync(sc, { recursive: true, force: true }); fs.mkdirSync(sc, { recursive: true });
   const EX = J("plan/examples/38-handshake-empty-name/plan.json");
   const groups = [];
@@ -50,7 +50,7 @@ module.exports = function casesQualityReview(X) {
     c.push(["the issue-board template names a pass from PASS_NAME, and its qaShown() and trail rule read both wordings", /const PASS_NAME="Quality Review"/.test(h) && /const RE=\/\\b\(\?:qa\\s\+pass\|quality\\s\+review\)\\s\+#\?\(\\d\+\)\\b\/i/.test(h) && /\[\/\^\(\?:qa pass\|quality review\)\/i,"qa"\]/.test(h) && /\["quality review","qa"\]/.test(h), "dashboard.html"]);
     const hs = h.replace(/<!--[\s\S]*?-->/g, "").replace(/\/\*[\s\S]*?\*\//g, "");
     c.push(["…and composes no \"qa pass N\" or \"Pass N\" of its own", !/qa pass \$\{/i.test(hs) && !/[`>]Pass \$\{/.test(hs), (hs.match(/.{30}(?:qa pass|[`>]Pass) \$\{.{30}/i) || [""])[0]]);
-    ["plan/template/dashboard.html:plan-board", "plan/template/board.html:work-board"].forEach(x => { const [p, k] = x.split(":"), miss = F.probe(rd(tp(p)), k).filter(m => m.id === "quality-review"); c.push([`the feature probe holds ${p} to it`, !miss.length, js(miss)]); });
+    ["templates/work/dashboard.html:plan-board", "templates/work/board.html:work-board"].forEach(x => { const [p, k] = x.split(":"), miss = F.probe(rd(tp(p)), k).filter(m => m.id === "quality-review"); c.push([`the feature probe holds ${p} to it`, !miss.length, js(miss)]); });
     { const bad = h.replace("Answering ${esc(passName(n||\"?\"))}", "Answering qa pass ${esc(n||\"?\")}"); c.push(["…and fails a template that composes \"qa pass ${n}\"", bad !== h && F.probe(bad, "plan-board").some(m => m.id === "quality-review"), "probe"]); }
     const f = F.FEATURES.find(x => x.id === "quality-review");
     c.push(["the probe: dated, the issue board's, each type it does not fit named with the reason", !!f && f.since === 40 && js(f.types) === js(["plan-board"]) && ["system", "supersystem", "work-board"].every(t => f.notFor && f.notFor[t]), f ? js([f.since, f.types]) : "missing"]);
@@ -122,7 +122,7 @@ if (require.main === module) {
   process.env.DASHBOARDS_VERIFY = "1"; process.env.DASHBOARDS_PRIVATES = process.env.DASHBOARDS_PRIVATES || path.join(__dirname, "fixtures", "private-repositories.json");
   const SKILL = path.resolve(__dirname, ".."), sk = p => path.join(SKILL, ...p.split("/"));
   const args = process.argv.slice(2), i = args.indexOf("--out"), out = path.resolve(i >= 0 && args[i + 1] ? args[i + 1] : SCR.out);
-  const targets = ["plan/template/dashboard.html", "plan/template/board.html", "system/template/supersystem.html", "system/template/system.html"].map(name => ({ name, path: sk(name) }));
+  const targets = ["templates/work/dashboard.html", "templates/work/board.html", "templates/state/supersystem.html", "templates/state/system.html"].map(name => ({ name, path: sk(name) }));
   let bad = 0;
   module.exports({ sk, out, targets }).forEach(([what, cases]) => { const b = cases.filter(x => !x[1]); bad += b.length;
     console.log(`${b.length ? "FAILED " : "checked"}  ${what}: ${cases.length - b.length}/${cases.length} cases`); b.forEach(x => console.log(`  ${x[0]}: ${x[2]}`)); });

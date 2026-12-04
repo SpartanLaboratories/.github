@@ -6,7 +6,7 @@ const fs = require("fs"), path = require("path"), vm = require("vm");
 const SKILL = path.resolve(__dirname, "..", "..", "..");
 const S = require(path.join(SKILL, "verify", "slots.js"));
 const rd = rel => fs.readFileSync(path.join(SKILL, ...rel.split("/")), "utf8").replace(/\r\n/g, "\n");
-const T = { work: "plan/template/board.html", org: "plan/template/org-board.html", plan: "plan/template/dashboard.html" };
+const T = { work: "templates/work/board.html", org: "templates/work/org-board.html", plan: "templates/work/dashboard.html" };
 const SLOT = { work: { css: "s29", script: "s37" }, org: { css: "s42", script: "s49" }, plan: { css: "s10", script: "s22" } };
 const HOST = { work: "slot-s37", org: "slot-s49", plan: "slot-s22" };
 /* a slot's body in a template (the template's own text, or one given) */

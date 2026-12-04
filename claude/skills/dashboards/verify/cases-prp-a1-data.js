@@ -18,7 +18,7 @@ module.exports = function casesPrpA1Data(X) {
   const J = n => JSON.parse(rd(sk(n))), copy = x => JSON.parse(JSON.stringify(x)), js = x => JSON.stringify(x), pj = x => JSON.stringify(x, null, 2) + "\n";
   const run = (f, a, o) => cp.spawnSync(process.execPath, [f, ...a], { encoding: "utf8", windowsHide: true, stdio: ["ignore", "pipe", "pipe"], ...(o || {}) });
   const BOARD = sk("plan/scripts/board.js"), EMBED = sk("plan/scripts/embed.js"), CHECK = sk("plan/scripts/check.js"), GEN = sk("plan/scripts/org-board.js");
-  const PB = sk("plan/template/dashboard.html"), lib = require(sk("plan/scripts/lib.js"));
+  const PB = sk("templates/work/dashboard.html"), lib = require(sk("plan/scripts/lib.js"));
   const sc = path.join(out, "prp-a1-data"); fs.rmSync(sc, { recursive: true, force: true }); fs.mkdirSync(sc, { recursive: true });
   const env = { ...process.env, DASHBOARDS_ADMIN_STATE: path.join(sc, "no-state.json") };
   const groups = [], guard = (title, fn) => { const c = []; try { fn(c); } catch (e) { c.push(["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]); } groups.push([title, c]); };

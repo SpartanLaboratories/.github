@@ -274,7 +274,7 @@ function backfillStages(w) {
     if (c && c.state !== "todo" && !c.started) { c.started = e.at; out.push(`${c.id} started`); } });
   return out;
 }
-/* The registry's colour slots, computed exactly as the system boards compute them (system/template/supersystem.html, sysColour;
+/* The registry's colour slots, computed exactly as the system boards compute them (templates/state/supersystem.html, sysColour;
    system/scripts/palette.js colourSlots()): the systems in registry order without the repo entry; a top-level system is one whose parent is
    not itself such a system; tops take slots 1..6 by their place, a child takes its top-level ancestor's slot; an archived system holds no slot
    (0, neutral), and the slot its place frees goes to the next system with none, a thirteenth top-level system first; with none left it is 0 too.

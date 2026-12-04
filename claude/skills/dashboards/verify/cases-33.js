@@ -15,7 +15,7 @@ module.exports = function cases33(X) {
   const NEEDS_BROWSER = X.NEEDS_BROWSER || "needs a browser: not run (verify-templates.js --browser runs it)", notRun = X.notRun || (() => false);
   const { sk, out, targets, dumpDom, inner, embedJs, node, withData, checker } = X;
   const tp = name => (targets.find(t => t.name === name) || {}).path;
-  const PB = tp("plan/template/dashboard.html"), WB = tp("plan/template/board.html"), SYS = tp("system/template/system.html"), SUP = tp("system/template/supersystem.html");
+  const PB = tp("templates/work/dashboard.html"), WB = tp("templates/work/board.html"), SYS = tp("templates/state/system.html"), SUP = tp("templates/state/supersystem.html");
   if (!PB || !WB || !SYS || !SUP) return [["the dashboards-skill/33 cases (the four templates under test)", [["the four templates are under test", false, "a repository template set without them skips these groups"]]]];
   const N = require(sk("system/scripts/namerefs.js")), LR = require(sk("system/scripts/levelrefs.js")), lib = require(sk("plan/scripts/lib.js")), F = require(sk("system/scripts/features.js")), L = require(sk("system/scripts/statelib.js"));
   const rd = f => fs.readFileSync(f, "utf8"), wr = (f, t) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, t); return f; };
@@ -155,7 +155,7 @@ module.exports = function cases33(X) {
 
   /* 5. the splice migrates a state board's names */
   guard("splice.js: a state board made before is brought onto the template with guarantee cards and fill: marks, no bubble or presenter: left (dashboards-skill/33)", c => {
-    const V = JSON.parse(rd(sk("verify/verified.json"))).templates["system/template/system.html"], hist = (V.history || []).filter(v => v.file && fs.existsSync(sk("verify/history/" + v.file)));
+    const V = JSON.parse(rd(sk("verify/verified.json"))).templates["templates/state/system.html"], hist = (V.history || []).filter(v => v.file && fs.existsSync(sk("verify/history/" + v.file)));
     const old = hist.map(v => rd(sk("verify/history/" + v.file))).reverse().find(h => /class="bubble"/.test(h) && /<!-- presenter:/.test(h));
     if (!old) { c.push(["a recorded version with bubble classes and presenter: marks is in verify/history/", false, "none cached"]); return; }
     const f = wr(path.join(sc, "splice", "docs", "dashboards", "alpha", "index.html"), old.replace("</footer>", "</footer><style>.bubble.mine{outline:0}</style>"));

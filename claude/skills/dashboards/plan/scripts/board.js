@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Regenerate the repository work board (plan/RULES.md §5): docs/plans/board.json from every plan.json under docs/plans/ plus the
-// tracker (gh: issues, sub-issues, parents, blocked-by), then docs/plans/index.html from template/board.html with board.json
+// tracker (gh: issues, sub-issues, parents, blocked-by), then docs/plans/index.html from templates/work/board.html with board.json
 // embedded verbatim.
 //   node board.js [--root <repo>] [--ref <branch>] [--refresh-template] [--no-gh] [--live]
 // The root is --root, else the current directory. A row's "system" for an issue with no board, and an unscheduled issue's
@@ -440,7 +440,7 @@ catch (e) { console.error(`board.js: ${e.message}`); process.exit(1); }
 fs.mkdirSync(outDir, { recursive: true });
 atomicWrite(jsonPath, JSON.stringify(board, null, 2) + "\n");
 // the live board is always the current template: it is regenerated at every event and never committed
-if (!fs.existsSync(htmlPath) || live || flag(args, "refresh-template")) atomicWrite(htmlPath, fs.readFileSync(path.resolve(__dirname, "..", "template", "board.html")));
+if (!fs.existsSync(htmlPath) || live || flag(args, "refresh-template")) atomicWrite(htmlPath, fs.readFileSync(path.resolve(__dirname, "..", "..", "templates", "work", "board.html")));
 embed(outDir);
 /* The live view's markers and copies (plan/RULES.md §1, §5), in every tree read: docs/plans/.live/index.js names the live repository work board (this
    checkout's, or from a worktree the main checkout's: a relative path where one exists, else a file URL; the file is git-ignored and

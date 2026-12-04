@@ -46,23 +46,23 @@ module.exports = function casesArchivedColours(X) {
     c.push(["every slot at least 3:1 against its theme's Card surface, the six added against the page background and the Card's darker fill too", P2.light.every(v => cr(v, "#fcfcfd") >= 3) && P2.dark.every(v => cr(v, "#171c25") >= 3) && P2.light.slice(6).every(v => cr(v, "#f3f5f8") >= 3) && P2.dark.slice(6).every(v => cr(v, "#10141b") >= 3 && cr(v, "#1f2530") >= 3), js([...P2.light.map(v => [v, cr(v, "#fcfcfd").toFixed(1)]), ...P2.dark.map(v => [v, cr(v, "#171c25").toFixed(1)])])]);
     c.push(["no two slots share a colour in a theme", new Set(P2.light).size === 12 && new Set(P2.dark).size === 12, "distinct"]);
     const check = (name, rel, dark) => { const h = rd(tp(rel)), found = n => new RegExp("--sys-" + n + "\\s*:\\s*" + (dark ? P2.dark[n - 1] : P2.light[n - 1]).replace("#", "#")).test(h); c.push([name + ": --sys-1 to --sys-12, in " + (dark ? "dark" : "light"), [...Array(12).keys()].every(i => found(i + 1)), "tokens"]); };
-    [["the issue and tracking board template", "plan/template/dashboard.html"], ["the repository work board template", "plan/template/board.html"], ["the org work board template", "plan/template/org-board.html"], ["the supersystem and repository state board template", "system/template/supersystem.html"]].forEach(([n, rel]) => { check(n, rel, false); check(n, rel, true); });
-    const lit = rel => /s\.slot<=12/.test(rd(tp(rel))); c.push(["the work boards draw a system up to slot 12", ["plan/template/dashboard.html", "plan/template/board.html", "plan/template/org-board.html"].every(lit), "sysLit()"]);
-    c.push(["the feature probe (twelve-slots) passes the templates", !F.probe(rd(tp("plan/template/dashboard.html")), "plan-board").some(m => m.id === "twelve-slots") && !F.probe(rd(tp("plan/template/board.html")), "work-board").some(m => m.id === "twelve-slots") && !F.probe(rd(tp("system/template/supersystem.html")), "supersystem").some(m => m.id === "twelve-slots"), "probe"]);
-    c.push(["…and names a board drawn with six", F.probe(rd(tp("plan/template/board.html")).replace(/--sys-12:#[0-9a-f]+/g, ""), "work-board").some(m => m.id === "twelve-slots"), "probe"]);
+    [["the issue and tracking board template", "templates/work/dashboard.html"], ["the repository work board template", "templates/work/board.html"], ["the org work board template", "templates/work/org-board.html"], ["the supersystem and repository state board template", "templates/state/supersystem.html"]].forEach(([n, rel]) => { check(n, rel, false); check(n, rel, true); });
+    const lit = rel => /s\.slot<=12/.test(rd(tp(rel))); c.push(["the work boards draw a system up to slot 12", ["templates/work/dashboard.html", "templates/work/board.html", "templates/work/org-board.html"].every(lit), "sysLit()"]);
+    c.push(["the feature probe (twelve-slots) passes the templates", !F.probe(rd(tp("templates/work/dashboard.html")), "plan-board").some(m => m.id === "twelve-slots") && !F.probe(rd(tp("templates/work/board.html")), "work-board").some(m => m.id === "twelve-slots") && !F.probe(rd(tp("templates/state/supersystem.html")), "supersystem").some(m => m.id === "twelve-slots"), "probe"]);
+    c.push(["…and names a board drawn with six", F.probe(rd(tp("templates/work/board.html")).replace(/--sys-12:#[0-9a-f]+/g, ""), "work-board").some(m => m.id === "twelve-slots"), "probe"]);
   });
 
   guard("every board type takes it: the templates, the in-flight boards, check-board.js", c => {
     /* the supersystem template's own runtime of the rule, evaluated against the same registries */
-    const sup = rd(tp("system/template/supersystem.html")), start = sup.indexOf("const SLOTS=12"), end = sup.indexOf("function sysColour");
+    const sup = rd(tp("templates/state/supersystem.html")), start = sup.indexOf("const SLOTS=12"), end = sup.indexOf("function sysColour");
     const runRule = list => { const fn = new Function("SYSTEMS", `${sup.slice(start, end)}; return slug => { const n=sysSlot(slug); return n; };`); return fn(list.filter(s => s.kind !== "repo")); };
     const lists = [WT, [...WT, S("webtools-common", "webtools", "planned")], [S("x", null, "archived"), S("x1", "x"), S("b", null)], ["a", "b", "c", "d", "e", "f", "g", "h"].map((x, i) => S(x, null, i === 1 ? "archived" : "built"))];
     c.push(["the supersystem template's rule and colourSlots() agree on every slug", lists.every(l => { const a = runRule(l), C = P.colourSlots(l); return l.filter(s => s.kind !== "repo").every(s => a(s.slug) === C.slot(s.slug)); }), js(lists.map(l => { const a = runRule(l); return l.filter(s => s.kind !== "repo").map(s => [s.slug, a(s.slug), P.colourSlots(l).slot(s.slug)]); }).slice(0, 1))]);
-    const dash = rd(tp("plan/template/dashboard.html")), work = rd(tp("plan/template/board.html")), sys = rd(tp("system/template/system.html"));
+    const dash = rd(tp("templates/work/dashboard.html")), work = rd(tp("templates/work/board.html")), sys = rd(tp("templates/state/system.html"));
     c.push(["an issue board: an archived entry draws neutral whatever slot it records, faded, its legend and tag saying so", /const sysLit=s=>(?:sysPlain\(s\)\|\|\()?!!s&&s\.status!=="archived"/.test(dash) && /sys-archived/.test(dash) && /\(⊟ archived\)/.test(dash) && /" · ⊟ archived"/.test(dash), "dashboard.html"]);
     c.push(["the repository work board: neutral, faded, tagged, with its legend entry", /const sysLit=s=>(?:sysPlain\(s\)\|\|\()?!!s&&s\.status!=="archived"/.test(work) && /\.sysarch/.test(work) && /class="sbar arch"/.test(work), "board.html"]);
     c.push(["a system board: an archived system's three sides neutral, by its status chip", /:root:has\(\.chip\[data-sys-status="archived"\]\)\{--server:var\(--muted\)/.test(sys), "system.html"]);
-    ["plan/template/dashboard.html:plan-board", "plan/template/board.html:work-board", "system/template/supersystem.html:supersystem", "system/template/system.html:system"].forEach(x => { const [p, k] = x.split(":"), miss = F.probe(rd(tp(p)), k).filter(m => m.id === "archived-no-colour");
+    ["templates/work/dashboard.html:plan-board", "templates/work/board.html:work-board", "templates/state/supersystem.html:supersystem", "templates/state/system.html:system"].forEach(x => { const [p, k] = x.split(":"), miss = F.probe(rd(tp(p)), k).filter(m => m.id === "archived-no-colour");
       c.push([`the feature probe holds ${p} to it`, !miss.length, js(miss)]); });
     c.push(["…and fails a template that assigns an archived system a colour", F.probe(sup.replace('s.status==="archived"||sysPlain(slug)) return null', 's.status==="x"||sysPlain(slug)) return null'), "supersystem").some(m => m.id === "archived-no-colour"), "probe"]);
     /* an in-flight board's entry follows the registry, a landed one's is kept */
@@ -84,7 +84,7 @@ if (require.main === module) {
   process.env.DASHBOARDS_VERIFY = "1"; process.env.DASHBOARDS_PRIVATES = process.env.DASHBOARDS_PRIVATES || path.join(__dirname, "fixtures", "private-repositories.json");
   const SKILL = path.resolve(__dirname, ".."), sk = p => path.join(SKILL, ...p.split("/"));
   const args = process.argv.slice(2), i = args.indexOf("--out"), out = path.resolve(i >= 0 && args[i + 1] ? args[i + 1] : SCR.out);
-  const targets = ["plan/template/dashboard.html", "plan/template/board.html", "system/template/supersystem.html", "system/template/system.html"].map(name => ({ name, path: sk(name) }));
+  const targets = ["templates/work/dashboard.html", "templates/work/board.html", "templates/state/supersystem.html", "templates/state/system.html"].map(name => ({ name, path: sk(name) }));
   let bad = 0;
   module.exports({ sk, out, targets }).forEach(([what, cases]) => { const b = cases.filter(x => !x[1]); bad += b.length;
     console.log(`${b.length ? "FAILED " : "checked"}  ${what}: ${cases.length - b.length}/${cases.length} cases`); b.forEach(x => console.log(`  ${x[0]}: ${x[2]}`)); });

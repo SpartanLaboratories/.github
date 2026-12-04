@@ -46,7 +46,7 @@ module.exports = function casesPrpScaffold(X) {
   const rd = f => fs.readFileSync(sk(f), "utf8").replace(/\r\n/g, "\n"), js = JSON.stringify, groups = [];
   const guard = (title, fn) => { const c = []; try { fn(c); } catch (e) { c.push(["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]); } groups.push([title, c]); };
   const S = require(sk("verify/slots.js")), doc = JSON.parse(rd("verify/slots.json"));
-  const T = { plan: "plan/template/dashboard.html", work: "plan/template/board.html", org: "plan/template/org-board.html", sys: "system/template/system.html", sup: "system/template/supersystem.html" };
+  const T = { plan: "templates/work/dashboard.html", work: "templates/work/board.html", org: "templates/work/org-board.html", sys: "templates/state/system.html", sup: "templates/state/supersystem.html" };
   const H = Object.fromEntries(Object.entries(T).map(([k, f]) => [k, rd(f)]));
   const block = h => { const a = h.indexOf("/* displays:begin"), b = h.indexOf("/* displays:end */"); return a < 0 || b < 0 ? null : h.slice(a, b + "/* displays:end */".length); };
   const places = h => { const L = /^const TAB_LABELS=(\{.*\});$/m.exec(h), D = /^const DISPLAY_TABS=(\[.*\]);$/m.exec(h), O = /^const DISPLAY_HOSTS=(\[.*\]);$/m.exec(h); return { labels: L && JSON.parse(L[1]), tabs: D && JSON.parse(D[1]), hosts: O && JSON.parse(O[1]) }; };
@@ -204,7 +204,7 @@ module.exports = function casesPrpScaffold(X) {
     const tmp = fs.mkdtempSync(path.join(require("os").tmpdir(), "prp-article-")), dir = path.join(tmp, "docs", "plans", "38-handshake-empty-name"); fs.mkdirSync(dir, { recursive: true });
     const plan = JSON.parse(rd("plan/examples/38-handshake-empty-name/plan.json")), r = plan.rows.find(x => x.asBuilt && x.asBuilt.state === "amended");
     const sayOf = st => { r.asBuilt.state = st; (r.asBuilt.statements || []).forEach(s => { if (s && s.state === "amended" || s && s.state === "deviated") s.state = st; }); r.asBuilt.changes = [];
-      const j = JSON.stringify(plan, null, 2) + "\n", tpl = rd("plan/template/dashboard.html"), open = '<script type="application/json" id="plan">', a = tpl.indexOf(open), b = tpl.indexOf("</script>", a);
+      const j = JSON.stringify(plan, null, 2) + "\n", tpl = rd("templates/work/dashboard.html"), open = '<script type="application/json" id="plan">', a = tpl.indexOf(open), b = tpl.indexOf("</script>", a);
       fs.writeFileSync(path.join(dir, "plan.json"), j); fs.writeFileSync(path.join(dir, "dashboard.html"), tpl.slice(0, a + open.length) + "\n" + j + tpl.slice(b));
       const o = cp.spawnSync(process.execPath, [sk("plan/scripts/check.js"), dir], { encoding: "utf8", windowsHide: true, timeout: 100000, env: { ...process.env, DASHBOARDS_NO_BROWSER: "1", DASHBOARDS_VERIFY: "1", DASHBOARDS_PRIVATES: process.env.DASHBOARDS_PRIVATES || sk("verify/fixtures/private-repositories.json") } });
       return (o.stdout || "") + (o.stderr || ""); };

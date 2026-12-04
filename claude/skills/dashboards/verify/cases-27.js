@@ -11,7 +11,7 @@ const fs = require("fs"), path = require("path"), cp = require("child_process");
 module.exports = function cases27(X) {
   const { sk, out, targets } = X;
   const TITLE = "verify/history/ rebuilt on demand from the mirror's git history (history.js, splice.js --history-repo, the two-way fallback)";
-  const SYS = (targets.find(t => t.name === "system/template/system.html") || {}).path;
+  const SYS = (targets.find(t => t.name === "templates/state/system.html") || {}).path;
   if (!SYS) return [[TITLE, [["the system template is under test", false, "a repository template set without system.html skips this group"]]]];
   const c = [];
   try {
@@ -23,7 +23,7 @@ module.exports = function cases27(X) {
     fs.readdirSync(sk("system/scripts")).filter(f => f.endsWith(".js")).forEach(f => wr(fsk("system/scripts/" + f), rd(sk("system/scripts/" + f))));
     const cur = norm(rd(SYS)), old = cur.replace("footer{margin-top:28px;", "footer{margin-top:24px;"), other = cur.replace("footer{margin-top:28px;", "footer{margin-top:20px;");
     if (old === cur) throw new Error("the system template has no footer{margin-top:28px; rule to vary");
-    const TPL = wr(fsk("system/template/system.html"), cur), KEY = "system/template/system.html", REL = "claude/skills/dashboards/" + KEY;
+    const TPL = wr(fsk("templates/state/system.html"), cur), KEY = "templates/state/system.html", REL = "claude/skills/dashboards/" + KEY;
     const vOld = { sha256: sha(old), verified: "2026-10-25", file: `system/${sha(old).slice(0, 12)}.html`, note: "the old version (verify case)" };
     const vCur = { sha256: sha(cur), verified: "2026-10-25", file: `system/${sha(cur).slice(0, 12)}.html`, note: "the current version (verify case)" };
     wr(fsk("verify/verified.json"), JSON.stringify({ templates: { [KEY]: { sha256: sha(cur), verified: "2026-10-25", history: [vOld, vCur] } } }, null, 2) + "\n");
@@ -76,7 +76,7 @@ module.exports = function cases27(X) {
 
     /* 5. a version nothing matches: warned on, the splice going on with the versions it has */
     resetHist(); wr(page, old); ({ r, j } = splice("--history-repo", G2));
-    c.push(["a version no commit of the clone matches is warned on, naming it and why, and nothing is written for it", r.status === 0 && j && j.warnings.length === 1 && /recorded version [0-9a-f]{12} \(the old version \(verify case\)\) could not be read or rebuilt: not in verify\/history\/, and no version of claude\/skills\/dashboards\/system\/template\/system\.html in the local clone .* \(1 commit read\) hashes to it/.test(j.warnings[0]) && !fs.existsSync(hf(vOld)), JSON.stringify(j && j.warnings)]);
+    c.push(["a version no commit of the clone matches is warned on, naming it and why, and nothing is written for it", r.status === 0 && j && j.warnings.length === 1 && /recorded version [0-9a-f]{12} \(the old version \(verify case\)\) could not be read or rebuilt: not in verify\/history\/, and no version of claude\/skills\/dashboards\/templates\/state\/system\.html in the local clone .* \(1 commit read\) hashes to it/.test(j.warnings[0]) && !fs.existsSync(hf(vOld)), JSON.stringify(j && j.warnings)]);
     c.push(["the splice goes on three ways from the version it has", /merged three ways/.test(how(j, "style block 1").how || ""), JSON.stringify(how(j, "style block 1"))]);
     const txt = cp.spawnSync(process.execPath, [SP, page, "--template", TPL, "--dry-run", "--history-repo", G2], { encoding: "utf8" });
     c.push(["the plain report prints the warning", /^ {2}WARNING: recorded version [0-9a-f]{12} .*could not be read or rebuilt/m.test(txt.stdout || ""), (txt.stdout || "").split(/\r?\n/).filter(l => /WARNING/.test(l)).join(" | ")]);

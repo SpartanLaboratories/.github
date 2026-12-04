@@ -12,7 +12,7 @@ module.exports = function cases26(X) {
   const { sk, out, targets, dumpDom, inner, chrome, checker, embedJs, checkJs, node, stub, withData } = X;
   const lib = require(sk("plan/scripts/lib.js")), F = require(sk("system/scripts/features.js")), L = require(sk("system/scripts/statelib.js")), dev = require(sk("system/scripts/deviation.js"));
   const tp = name => (targets.find(t => t.name === name) || {}).path;
-  const SYS = tp("system/template/system.html"), SUP = tp("system/template/supersystem.html"), PB = tp("plan/template/dashboard.html"), WB = tp("plan/template/board.html");
+  const SYS = tp("templates/state/system.html"), SUP = tp("templates/state/supersystem.html"), PB = tp("templates/work/dashboard.html"), WB = tp("templates/work/board.html");
   const rd = f => fs.readFileSync(f, "utf8"), wr = (f, t) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, t); return f; };
   const text = h => (h || "").replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
   const run = (js, a) => cp.spawnSync(process.execPath, [js, ...a], { encoding: "utf8" });
@@ -31,7 +31,7 @@ module.exports = function cases26(X) {
     /* the template this run started from lacks this run's features: the probes say so */
     /* a recorded version, from verify/history/ or rebuilt from the mirror's git history (system/scripts/history.js) */
     const hist = n => require(sk("system/scripts/history.js")).readVersion(sk(n), x => /dashboards-skill\/25/.test(x.note || ""), { historyRepo: X.historyRepo });
-    const oldSys = hist("system/template/system.html");
+    const oldSys = hist("templates/state/system.html");
     c.push(["the system template as dashboards-skill/25 left it misses this run's features (tab keys, the as-is header, the legends, the work-board link)", !!oldSys && ["tab-keys", "as-is-header", "guarantees-legend", "context-legend", "workboard-link"].every(id => F.probe(oldSys, "system").some(m => m.id === id)), oldSys ? F.probe(oldSys, "system").map(m => m.id).join(", ") : "no recorded history"]);
     /* check-board.js --auto --no-browser fails a missing feature through a declared divergence; --features-as-notes notes it */
     const lag = wr(path.join(sc, "features", "lag", "index.html"), (oldSys || T.system).replace("<head>", '<head>\n<meta name="template-divergence" content="a declared divergence (verify case)">'));
@@ -39,7 +39,7 @@ module.exports = function cases26(X) {
     c.push(["check-board.js fails FEATURE MISSING through a declared divergence, naming the step", r1.status === 1 && /FEATURE MISSING: the tablist's keys.*\(template since dashboards-skill\/26\)/.test(r1.stdout), (r1.stdout || "").split(/\r?\n/).filter(l => /FEATURE|FAIL|PASS/.test(l)).slice(0, 3).join(" | ")]);
     c.push(["--features-as-notes prints the misses as notes and passes (the data-only path)", r2.status === 0 && /CHECK note: FEATURE MISSING/.test(r2.stdout), (r2.stdout || "").split(/\r?\n/).filter(l => /FEATURE|FAIL|PASS/.test(l)).slice(-2).join(" | ")]);
     /* check.js --auto on an issue board made from the old template fails its missing features */
-    const oldPb = hist("plan/template/dashboard.html"), tree = path.join(sc, "features", "tree"), dir = path.join(tree, "docs", "plans", "38-handshake-empty-name");
+    const oldPb = hist("templates/work/dashboard.html"), tree = path.join(sc, "features", "tree"), dir = path.join(tree, "docs", "plans", "38-handshake-empty-name");
     fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, "plan.json"), EX.replace(/"status": "built"/, "\"status\": \"building\"").replace(/"step": "landed"/, "\"step\": \"implementation\"")); fs.writeFileSync(path.join(dir, "dashboard.html"), oldPb || T["plan-board"]); node(embedJs, dir);
     /* a landed board is kept as it landed: the same board, landed, reports its newer features and does not fail on them (below) */
     const r3 = node(checkJs, dir, "--root", tree, "--auto", "--out", path.join(sc, "features", "out"));
@@ -53,7 +53,7 @@ module.exports = function cases26(X) {
   { const c = [], SP = sk("system/scripts/splice.js"), tree = path.join(sc, "splice"), D = path.join(tree, "docs", "dashboards");
     /* a recorded version, from verify/history/ or rebuilt from the mirror's git history (system/scripts/history.js) */
     const hist = n => require(sk("system/scripts/history.js")).readVersion(sk(n), x => /dashboards-skill\/25/.test(x.note || ""), { historyRepo: X.historyRepo });
-    const old = hist("system/template/system.html") || T.system;
+    const old = hist("templates/state/system.html") || T.system;
     const fill = h => h.replace(/^const REPO=.*$/m, 'const REPO="https://github.com/acme/widgets";').replace('<span class="chip"><span class="ck">platform</span> <b>Kotlin/JVM</b></span>', '<span class="chip"><b>v1.2.3</b></span>');
     const a = wr(path.join(D, "alpha", "index.html"), fill(old)), r = run(SP, [a, "--template", SYS]), after = rd(a);
     const dv = dev.deviation(a);
@@ -69,7 +69,7 @@ module.exports = function cases26(X) {
     const cc = wr(path.join(D, "gamma", "index.html"), conf), rc = run(SP, [cc, "--template", SYS]);
     c.push(["a change that meets the template's own is a conflict: that part left as it was, reported, exit 1", rc.status === 1 && /CONFLICT in style block 1/.test(rc.stdout) && /border-color:var\(--critical\)/.test(rd(cc)), (rc.stdout || "").split(/\r?\n/).filter(l => /CONFLICT|style/.test(l)).join(" | ")]);
     /* an issue board on the previous template: the current template plus its data */
-    const oldPb = hist("plan/template/dashboard.html") || T["plan-board"], pdir = path.join(tree, "docs", "plans", "38-handshake-empty-name");
+    const oldPb = hist("templates/work/dashboard.html") || T["plan-board"], pdir = path.join(tree, "docs", "plans", "38-handshake-empty-name");
     const pb = wr(path.join(pdir, "dashboard.html"), lib.writeBlock(oldPb, "plan", EX)), rp = run(SP, [pb, "--template", PB]);
     c.push(["an issue board on the previous template becomes the current template plus its data", rp.status === 0 && dev.norm(rd(pb)) === dev.norm(lib.writeBlock(T["plan-board"], "plan", EX)), rp.stdout]);
     const md = require(sk("system/scripts/splice.js")), m3 = md.merge3(["a", "b", "c", "d"], ["a", "B", "c", "d"], ["a", "b", "c", "D"]);

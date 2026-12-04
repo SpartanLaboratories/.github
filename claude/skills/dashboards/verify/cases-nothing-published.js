@@ -25,7 +25,7 @@ module.exports = function casesNothingPublished(X) {
   const rd = f => fs.readFileSync(f, "utf8").replace(/\r\n/g, "\n"), js = x => JSON.stringify(x), copy = x => JSON.parse(JSON.stringify(x));
   const wr = (f, t) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, t); return f; };
   const tp = name => (targets.find(t => t.name === name) || {}).path || sk(name);
-  const PT = rd(tp("plan/template/dashboard.html"));
+  const PT = rd(tp("templates/work/dashboard.html"));
   const withData = X.withData || ((html, id, json) => { const m = new RegExp(`<script type="application/json" id="${id}">[\\s\\S]*?</script>`).exec(html); return m ? html.replace(m[0], () => `<script type="application/json" id="${id}">${String(json).replace(/<\//g, "<\\/")}</script>`) : html; });
   const EMBED = sk("plan/scripts/embed.js"), CHECK = sk("plan/scripts/check.js");
   const sc = path.join(out, "nothing-published"); fs.rmSync(sc, { recursive: true, force: true }); fs.mkdirSync(sc, { recursive: true });
@@ -104,7 +104,7 @@ module.exports = function casesNothingPublished(X) {
     c.push(["the Legend says what the mark means where it drew it, on the version Badge or a unit Card's", imp.includes('relMark("nothingPublished")?"; nothing published: the change touches no published artifact, so no version moves":""') && imp.includes('const relMark=k=>(rel&&rel[k]===true)||units.some('), "renderImpact: the impact key"]);
     const words = [box.api.NOTHING_PUBLISHED, "nothing published: the change touches no published artifact, so no version moves"].join(" ");
     c.push(["no grade in the Badge or the Legend", !LR.levelRefs(words).length, words]);
-    const PJ = rd(tp("plan/template/plan.json")), cm = JSON.parse(PJ).impact.$comment;
+    const PJ = rd(tp("templates/work/plan.json")), cm = JSON.parse(PJ).impact.$comment;
     c.push(["plan.json's impact comment names the mark, its source and the unit entries", /release\.nothingPublished: true \(optional\) marks a change that touches no published artifact, as consequences\.md's published-artifacts section records: no version moves \(bump none\), and the release warnings count none of its downstream effects/.test(cm) && cm.includes("A unit entry's release (units[], below) takes either mark") && !LR.levelRefs(cm).length, cm.slice(cm.indexOf("release.bump"), cm.indexOf("release.bump") + 600)]);
   });
 
@@ -151,7 +151,7 @@ if (require.main === module) {
   const SKILL = path.resolve(__dirname, ".."), sk = p => path.join(SKILL, ...p.split("/"));
   const args = process.argv.slice(2), i = args.indexOf("--out"), out = path.resolve(i >= 0 && args[i + 1] ? args[i + 1] : SCR.out);
   const NB = "needs a browser: not run (verify-templates.js --browser runs it)";
-  const targets = ["plan/template/dashboard.html", "plan/template/board.html"].map(name => ({ name, path: sk(name) }));
+  const targets = ["templates/work/dashboard.html", "templates/work/board.html"].map(name => ({ name, path: sk(name) }));
   let bad = 0;
   module.exports({ sk, out, targets, NEEDS_BROWSER: NB }).forEach(([what, cases]) => { const nr = cases.filter(x => x[2] === NB), b = cases.filter(x => !x[1] && !nr.includes(x)); bad += b.length;
     console.log(`${b.length ? "FAILED " : "checked"}  ${what}: ${cases.length - b.length - nr.length}/${cases.length - nr.length} cases${nr.length ? ` · not run without a browser: ${nr.length}` : ""}`); b.forEach(x => console.log(`  ${x[0]}: ${x[2]}`)); });

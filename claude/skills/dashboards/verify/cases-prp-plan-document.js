@@ -70,7 +70,7 @@ module.exports = function casesPrpPlanDocument(X) {
     const T3 = path.join(sc, "embed"), d3 = path.join(T3, "docs", "plans", "38-handshake-empty-name"); fs.cpSync(ex, d3, { recursive: true });
     const exMd = rd(path.join(d3, "plan.md"));
     wr(path.join(d3, "superseded", "plan-2026-10-18.md"), "> Superseded by [plan.md](../plan.md) on 2026-10-19.\n\n" + exMd.replace("Two internal systems change shape;", "Two internal systems change their shape a little;"));
-    wr(path.join(d3, "dashboard.html"), rd(sk("plan/template/dashboard.html")));
+    wr(path.join(d3, "dashboard.html"), rd(sk("templates/work/dashboard.html")));
     const e = require("child_process").spawnSync(process.execPath, [sk("plan/scripts/embed.js"), d3], { encoding: "utf8", windowsHide: true, timeout: 100000 });
     const h3f = path.join(T3, "docs", "plans", ".live", "docs", "38-handshake-empty-name", "plan.html"), h3 = fs.existsSync(h3f) ? rd(h3f) : "";
     c.push(["embed.js writes the example's copy with both forms; the redline marks the one edited sentence", e.status === 0 && /id="pdv-tab-annotated"/.test(h3) && /id="pdv-tab-redline"/.test(h3) && /Two internal systems change <del>their<\/del> shape <del>a little<\/del>; nothing is added/.test(h3) && /<b>1<\/b> edited/.test(h3), `${e.status} ${(e.stdout || "").split(/\r?\n/).filter(l => /copies|FAIL/.test(l)).join(" | ")} ${(h3.match(/Two internal systems change [^.]*/) || [""])[0].slice(0, 120)}`]);

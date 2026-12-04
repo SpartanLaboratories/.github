@@ -36,7 +36,7 @@ module.exports = function casesPrpC4Reach(X) {
   const tp = name => ((X.targets || []).find(t => t.name === name) || {}).path || sk(name);
   const rd = f => fs.readFileSync(f, "utf8").replace(/\r\n/g, "\n"), js = JSON.stringify, groups = [];
   const guard = (title, fn) => { const c = []; try { fn(c); } catch (e) { c.push(["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]); } groups.push([title, c]); };
-  const T = { plan: "plan/template/dashboard.html", work: "plan/template/board.html", org: "plan/template/org-board.html" };
+  const T = { plan: "templates/work/dashboard.html", work: "templates/work/board.html", org: "templates/work/org-board.html" };
   const H = Object.fromEntries(Object.entries(T).map(([k, f]) => [k, rd(tp(f))]));
 
   guard("c4-reach: the shared part, the same text in every template that holds it", c => {

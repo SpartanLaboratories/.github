@@ -37,7 +37,7 @@ module.exports = function casesPrivateNames(X) {
   const PR = require(sk("system/scripts/privaterefs.js"));
   const APPLY = sk("plan/scripts/apply-event.js"), EMBED = sk("plan/scripts/embed.js"), CHECK = sk("plan/scripts/check.js"), FILL = sk("plan/scripts/fill.js"), BOARD = sk("plan/scripts/board.js");
   const AS = sk("system/scripts/apply-state.js"), CB = sk("system/scripts/check-board.js");
-  const PB = tp("plan/template/dashboard.html");
+  const PB = tp("templates/work/dashboard.html");
   const S = new Set(["acme/Support", "acme/VaultKeeper", "acme/hidden-ledger", "acme/hidden-ledger-old"]);
   let n = 0;
 
@@ -166,7 +166,7 @@ module.exports = function casesPrivateNames(X) {
   });
 
   guard("the writers: apply-state.js elides the last amendment's title and refuses a state whose other text names one", c => {
-    const L = require(sk("system/scripts/statelib.js")), SUP = tp("system/template/supersystem.html"), SYS = tp("system/template/system.html");
+    const L = require(sk("system/scripts/statelib.js")), SUP = tp("templates/state/supersystem.html"), SYS = tp("templates/state/system.html");
     const build = extra => { const sup = rd(SUP), sys = rd(SYS), tree = path.join(sc, `state-${++n}`), D = path.join(tree, "docs", "dashboards"), A = path.join(D, "system-alpha");
       const stamp = { ref: "main", sha: "1111111", date: "2026-10-20" }, stTxt = (slug, version) => L.stateText({ slug, version, asIs: { ...stamp }, lastAmended: { issue: 5, title: "five", sha: "1111111" }, written: { sha: "1111111" } });
       fs.mkdirSync(A, { recursive: true }); fs.mkdirSync(path.join(tree, "docs", "plans", "9-next-part"), { recursive: true }); ["system-alpha", "system-beta"].forEach(d => fs.mkdirSync(path.join(tree, d), { recursive: true }));
@@ -203,8 +203,8 @@ module.exports = function casesPrivateNames(X) {
     c.push(["a board whose issue title still names one fails too (a writer elides it)", r2.status === 1 && fails(r2).some(l => /PRIVATE REPOSITORY: plan\.json .*issueTitle/.test(l)), fails(r2).join(" | ")]);
     const envNone = { ...baseEnv }; delete envNone.DASHBOARDS_PRIVATES; const r3 = ck(clean.dir, envNone);
     c.push(["with the list not to be read, check.js fails, saying why", r3.status === 1 && fails(r3).some(l => /PRIVATE REPOSITORIES UNREAD: .*verification reads no live GitHub/.test(l)), fails(r3).join(" | ")]);
-    const page = (name, extra) => { const f = path.join(sc, `sb-${++n}`, "index.html"); wr(f, extra ? rd(tp("system/template/system.html")).replace("<footer>", `<p>${extra}</p>
-<footer>`) : rd(tp("system/template/system.html"))); return f; };
+    const page = (name, extra) => { const f = path.join(sc, `sb-${++n}`, "index.html"); wr(f, extra ? rd(tp("templates/state/system.html")).replace("<footer>", `<p>${extra}</p>
+<footer>`) : rd(tp("templates/state/system.html"))); return f; };
     const cb = f => run(CB, [f, "--auto", "--no-browser"]);
     const b0 = cb(page("clean")), b1 = cb(page("bad", "Its client code is shared with acme/VaultKeeper.")), b2 = cb(page("word", "Questions go to GitHub Support."));
     c.push(["check-board.js passes the template, naming none", !/PRIVATE REPOSITOR/.test(b0.stdout) || /private repositories: none named/.test(b0.stdout), b0.stdout.split(/\r?\n/).filter(l => /private|PRIVATE/.test(l)).join(" | ")]);
@@ -247,7 +247,7 @@ module.exports = function casesPrivateNames(X) {
     const seen = { n: 0 }, ob = PR.elideAll({ repos: [{ detail: "Rehearsed in hidden-ledger.", note: "A well-known step." }] }, S, seen);
     c.push(["the org work board elides it wherever it stands, and leaves a hyphenated word that names none", ob.repos[0].detail === "Rehearsed in …." && ob.repos[0].note === "A well-known step." && seen.n === 1, js(ob)]);
     /* a state board's own text */
-    const page = (extra) => { const f = path.join(sc, `sb-${++n}`, "index.html"); wr(f, rd(tp("system/template/system.html")).replace("<footer>", `<p>${extra}</p>
+    const page = (extra) => { const f = path.join(sc, `sb-${++n}`, "index.html"); wr(f, rd(tp("templates/state/system.html")).replace("<footer>", `<p>${extra}</p>
 <footer>`)); return f; };
     const b1 = run(CB, [page("Its history was rehearsed in hidden-ledger."), "--auto", "--no-browser"]), b2 = run(CB, [page("A well-known, read-only cache."), "--auto", "--no-browser"]);
     const okb1 = b1.status === 1 && /CHECK PRIVATE REPOSITORY: the board names a private repository \(acme\/hidden-ledger\)/.test(b1.stdout), okb2 = b2.status !== null && /PASS \(no browser\)|FAIL/.test(b2.stdout || "") && !/PRIVATE REPOSITORY/.test(b2.stdout);

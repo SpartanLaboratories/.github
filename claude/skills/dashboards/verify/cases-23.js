@@ -10,7 +10,7 @@ module.exports = function cases23(X) {
   const { sk, out, targets, dumpDom, inner, chrome, checker, embedJs, checkJs, node, withData } = X;
   const lib = require(sk("plan/scripts/lib.js")), F = require(sk("system/scripts/features.js")), LR = require(sk("system/scripts/levelrefs.js"));
   const tp = name => (targets.find(t => t.name === name) || {}).path;
-  const PB = tp("plan/template/dashboard.html"), WB = tp("plan/template/board.html");
+  const PB = tp("templates/work/dashboard.html"), WB = tp("templates/work/board.html");
   if (!PB || !WB) return [["the dashboards-skill/23 cases (both plan-set templates under test)", [["both plan-set templates are under test", false, "a repository template set without them skips these groups"]]]];
   const rd = f => fs.readFileSync(f, "utf8"), wr = (f, t) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, t); return f; };
   const J = n => JSON.parse(rd(sk(n))), copy = x => JSON.parse(JSON.stringify(x));
@@ -151,15 +151,15 @@ module.exports = function cases23(X) {
     c.push(["features.js holds this run's three detectors, tagged dashboards-skill/23", JSON.stringify(mine.map(f => f.id).sort()) === JSON.stringify(ids.slice().sort()), mine.map(f => f.id).join(", ")]);
     c.push(["the plan-board template carries each", !F.probe(T.plan, "plan-board").length, F.probe(T.plan, "plan-board").map(F.line).join(" | ")]);
     c.push(["the work-board template carries the one it takes (no grade in its data)", !F.probe(T.work, "work-board").length && F.applicable("work-board").filter(f => f.since === 23).map(f => f.id).join(",") === "level-phrases", F.probe(T.work, "work-board").map(F.line).join(" | ")]);
-    ["system", "supersystem"].forEach(k => { const t = tp(`system/template/${k}.html`); if (t) c.push([`the ${k} template carries the one it takes`, !F.probe(rd(t), k).length && F.applicable(k).filter(f => f.since === 23).map(f => f.id).join(",") === "level-phrases", F.probe(rd(t), k).map(F.line).join(" | ")]); });
+    ["system", "supersystem"].forEach(k => { const t = tp(`templates/state/${k}.html`); if (t) c.push([`the ${k} template carries the one it takes`, !F.probe(rd(t), k).length && F.applicable(k).filter(f => f.since === 23).map(f => f.id).join(",") === "level-phrases", F.probe(rd(t), k).map(F.line).join(" | ")]); });
     /* a recorded version, from verify/history/ or rebuilt from the mirror's git history (system/scripts/history.js) */
     const hist = (n, note) => require(sk("system/scripts/history.js")).readVersion(sk(n), x => new RegExp(note).test(x.note || ""), { historyRepo: X.historyRepo });
-    const oldP = hist("plan/template/dashboard.html", "dashboards-skill/22 left");
+    const oldP = hist("templates/work/dashboard.html", "dashboards-skill/22 left");
     c.push(["the plan-board template as dashboards-skill/22 left it misses the Timeline phases and the section number", !!oldP && ["timeline-phases", "ref-number"].every(id => F.probe(oldP, "plan-board").some(m => m.id === id)), oldP ? F.probe(oldP, "plan-board").map(m => m.id).join(", ") : "no recorded history"]);
     const withLevel = withData(T.plan, "plan", JSON.stringify({ ...copy(LIVE), wip: { ...copy(LIVE).wip, detail: "Code review PASS: diff inside grade 3." } }, null, 2));
     const m = F.probe(withLevel, "plan-board").find(x => x.id === "level-phrases");
     c.push(["a board whose data names \"inside grade 3\" misses no grade in its data, with the hit named", !!m && /"grade 3"/.test(m.why), m ? F.line(m) : "not reported"]);
-    const sys = tp("system/template/system.html");
+    const sys = tp("templates/state/system.html");
     if (sys) { const h = rd(sys).replace(/(<script type="application\/json" id="state">)([\s\S]*?)(<\/script>)/, (x, a, b, z) => { let s; try { s = JSON.parse(b); } catch (e) { return x; } s.lastAmended = { ...(s.lastAmended || {}), issue: 9, title: "a grade-3 re-pass" }; return a + "\n" + JSON.stringify(s) + "\n" + z; });
       /* dashboards-skill/28: lastAmended.title quotes the issue's title, which the probe leaves out (a sizing there is the issue's
          defect, flagged by check-board.js); the same words in any other field of the state still miss the feature */

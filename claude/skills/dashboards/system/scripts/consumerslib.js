@@ -25,7 +25,7 @@
 //             (the relationship's words, quoted) }; a relationship from inside the entry's own element is no reach
 //   artifact  its module's published artifact: { module, coordinates (group:artifact from the build files at the commit), version, unreleased,
 //             visibility (its own or its nearest system ancestor's) }, or null where the module publishes nothing
-//   org       each checkout of the organization's repositories on this machine (plan/template/org-board.repositories.json, the repository
+//   org       each checkout of the organization's repositories on this machine (templates/work/org-board.repositories.json, the repository
 //             itself left out), read at its own default branch as last fetched (origin/HEAD, else main or master) with git only, never a
 //             working tree's state: { repo, sha, found }; found lists where it reaches the system: { how: "dependency", file, line, coordinates,
 //             text } a build file naming the artifact's coordinates (or the repository's own older artifact, only beside an import);
@@ -92,7 +92,7 @@ function checkoutsFolder(root) {
   return path.dirname(main);
 }
 function readConfig(file) {
-  const f = file || process.env.DASHBOARDS_REPOSITORIES || path.join(SKILL, "plan", "template", "org-board.repositories.json");
+  const f = file || process.env.DASHBOARDS_REPOSITORIES || path.join(SKILL, "templates", "work", "org-board.repositories.json");
   const c = JSON.parse(fs.readFileSync(f, "utf8"));
   return c;
 }

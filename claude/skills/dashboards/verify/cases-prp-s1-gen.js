@@ -152,7 +152,7 @@ module.exports = function casesPrpS1Gen(X) {
     "tools/src/main/kotlin/org/acme/tools/Tool.kt": "package org.acme.tools\n\nclass Tool\n",
   };
   const regBase = () => {
-    const r = JSON.parse(rd(sk("system/template/systems.json")));
+    const r = JSON.parse(rd(sk("templates/state/systems.json")));
     r.repo = "acme/stand-in"; r.systems.find(x => x.kind === "repo").referenceSite = "https://reference.example.org/stand-in/";
     const by = s => r.systems.find(x => x.slug === s);
     by("system-alpha").paths = ["system-alpha/"]; by("system-alpha").published = "1.2.0";
@@ -230,9 +230,9 @@ module.exports = function casesPrpS1Gen(X) {
     const reg = regBase();
     wr(path.join(dash, "systems.json"), JSON.stringify(reg, null, 2) + "\n");
     const st = { slug: "system-alpha", version: "x.y.z", asIs: { ref: "main", sha: "sha", date: "YYYY-MM-DD" }, lastAmended: { issue: 0, sha: "sha" }, written: { sha: "sha" } };
-    wr(alphaBoard, L.embedInto(L.norm(rd(tp("system/template/system.html"))), "state", L.stateText(st)));
+    wr(alphaBoard, L.embedInto(L.norm(rd(tp("templates/state/system.html"))), "state", L.stateText(st)));
     const rs = { slug: "repo", version: null, asIs: { ref: "main", sha: "sha", date: "YYYY-MM-DD" }, lastAmended: { issue: 1, sha: "sha" }, written: { sha: "sha" } };
-    wr(repoBoard, L.embedInto(L.embedInto(L.norm(rd(tp("system/template/supersystem.html"))), "state", L.stateText(rs)), "systems", JSON.stringify(reg, null, 2)));
+    wr(repoBoard, L.embedInto(L.embedInto(L.norm(rd(tp("templates/state/supersystem.html"))), "state", L.stateText(rs)), "systems", JSON.stringify(reg, null, 2)));
     const s1 = ap("first", { sha: sha1 });
     const A = fs.existsSync(path.join(dash, "system-alpha", "state.json")) ? stOf(alphaBoard) : {}, RS = fs.existsSync(path.join(dash, "state.json")) ? stOf(repoBoard) : {};
     c.push(["applied (exit 0), the check passing on every board written", s1.a.status === 0 && s1.S.result === "ok" && /^pass/.test(s1.S.check || ""), js([s1.a.status, s1.S.result, s1.S.check, s1.S.error, s1.S.notes])]);
@@ -318,7 +318,7 @@ if (require.main === module) {
   process.env.DASHBOARDS_VERIFY = "1"; process.env.DASHBOARDS_PRIVATES = process.env.DASHBOARDS_PRIVATES || path.join(__dirname, "fixtures", "private-repositories.json");
   const SKILL = path.resolve(__dirname, ".."), sk = p => path.join(SKILL, ...p.split("/"));
   const args = process.argv.slice(2), i = args.indexOf("--out"), out = path.resolve(i >= 0 && args[i + 1] ? args[i + 1] : SCR.out);
-  const targets = ["system/template/system.html", "system/template/supersystem.html"].map(name => ({ name, path: sk(name) }));
+  const targets = ["templates/state/system.html", "templates/state/supersystem.html"].map(name => ({ name, path: sk(name) }));
   let bad = 0;
   module.exports({ sk, out, targets }).forEach(([what, cases]) => { const b = cases.filter(x => !x[1]); bad += b.length;
     console.log(`${b.length ? "FAILED " : "checked"}  ${what}: ${cases.length - b.length}/${cases.length} cases`); b.forEach(x => console.log(`  ${x[0]}: ${x[2]}`)); });

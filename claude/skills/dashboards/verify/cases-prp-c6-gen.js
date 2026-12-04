@@ -40,7 +40,7 @@ module.exports = function casesC6Gen(X) {
   const commit = (dir, msg) => { git(dir, "add", "-A"); git(dir, "commit", "-q", "-m", msg); return (git(dir, "rev-parse", "HEAD").stdout || "").trim(); };
   const fetched = dir => { git(dir, "update-ref", "refs/remotes/origin/master", "HEAD"); git(dir, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/master"); };
   let ready = null;
-  const SUP = rd(tp("system/template/supersystem.html")), SYS = rd(tp("system/template/system.html"));
+  const SUP = rd(tp("templates/state/supersystem.html")), SYS = rd(tp("templates/state/system.html"));
   function lay() {
     if (ready) return ready;
     if (git(sc, "init", "-q", "-b", "master", MAIN).status !== 0) throw new Error("git init failed: git is needed for these cases");
@@ -162,7 +162,7 @@ module.exports = function casesC6Gen(X) {
     c.push(["the contract's two examples are in their forms", C.problems(ex).length === 0 && C.problems(rex).length === 0, js([C.problems(ex), C.problems(rex)])]);
     const patch = fs.existsSync(sk("verify/fixtures/prp-patches/c6-gen.json")) ? JSON.parse(rd(sk("verify/fixtures/prp-patches/c6-gen.json"))) : { set: [] };
     const pv = f => (patch.set.find(x => x.file + (x.block ? "#" + x.block : "") === f) || {}).value;
-    c.push(["the fixture patch: the system template's sample (its state block and state.json alike) and the repository sample's form, each in its form", patch.set.length === 3 && patch.set.every(x => x.path === "consumers" && C.problems(x.value).length === 0) && js(pv("system/template/system.html#state")) === js(pv("system/template/state.json")) && Array.isArray((pv("system/template/supersystem.html#state") || {}).systems), js(patch.set.map(x => [x.file, C.problems(x.value)]))]);
+    c.push(["the fixture patch: the system template's sample (its state block and state.json alike) and the repository sample's form, each in its form", patch.set.length === 3 && patch.set.every(x => x.path === "consumers" && C.problems(x.value).length === 0) && js(pv("templates/state/system.html#state")) === js(pv("templates/state/state.json")) && Array.isArray((pv("templates/state/supersystem.html#state") || {}).systems), js(patch.set.map(x => [x.file, C.problems(x.value)]))]);
     const bad = (what, f, base) => { const b = JSON.parse(js(base || ex)); f(b); return [what, C.problems(b).length > 0, js(C.problems(b))]; };
     c.push(bad("scanned left out", b => { delete b.scanned; }));
     c.push(bad("more public names with no checkout than repositories with none", b => { b.scanned.noCheckout = 0; }));
@@ -238,7 +238,7 @@ if (require.main === module) {
   process.env.DASHBOARDS_VERIFY = "1"; process.env.DASHBOARDS_PRIVATES = process.env.DASHBOARDS_PRIVATES || path.join(__dirname, "fixtures", "private-repositories.json");
   const SKILL = path.resolve(__dirname, ".."), sk = p => path.join(SKILL, ...p.split("/"));
   const args = process.argv.slice(2), i = args.indexOf("--out"), out = path.resolve(i >= 0 && args[i + 1] ? args[i + 1] : SCR.out);
-  const targets = ["system/template/system.html", "system/template/supersystem.html"].map(name => ({ name, path: sk(name) }));
+  const targets = ["templates/state/system.html", "templates/state/supersystem.html"].map(name => ({ name, path: sk(name) }));
   let bad = 0;
   module.exports({ sk, out, targets }).forEach(([what, cases]) => { const b = cases.filter(x => !x[1]); bad += b.length;
     console.log(`${b.length ? "FAILED " : "checked"}  ${what}: ${cases.length - b.length}/${cases.length} cases`); b.forEach(x => console.log(`  ${x[0]}: ${x[2]}`)); });

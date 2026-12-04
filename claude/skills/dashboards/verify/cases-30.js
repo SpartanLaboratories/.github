@@ -13,7 +13,7 @@ module.exports = function cases30(X) {
   const { sk, out, targets, dumpDom, inner, withData } = X;
   const lib = require(sk("plan/scripts/lib.js")), F = require(sk("system/scripts/features.js"));
   const tp = name => (targets.find(t => t.name === name) || {}).path;
-  const PB = tp("plan/template/dashboard.html"), WB = tp("plan/template/board.html");
+  const PB = tp("templates/work/dashboard.html"), WB = tp("templates/work/board.html");
   if (!PB || !WB) return [["the dashboards-skill/30 cases (both plan-set templates under test)", [["both plan-set templates are under test", false, "a repository template set without them skips these groups"]]]];
   const rd = f => fs.readFileSync(f, "utf8"), wr = (f, t) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, t); return f; };
   const J = n => JSON.parse(rd(sk(n))), copy = x => JSON.parse(JSON.stringify(x)), js = x => JSON.stringify(x);

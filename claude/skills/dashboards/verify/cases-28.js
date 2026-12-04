@@ -15,7 +15,7 @@ module.exports = function cases28(X) {
   const { sk, out, targets, dumpDom, inner, checker, embedJs, checkJs, node, stub, withData } = X;
   const lib = require(sk("plan/scripts/lib.js")), F = require(sk("system/scripts/features.js")), LR = require(sk("system/scripts/levelrefs.js"));
   const tp = name => (targets.find(t => t.name === name) || {}).path;
-  const PB = tp("plan/template/dashboard.html"), WB = tp("plan/template/board.html"), SYS = tp("system/template/system.html"), SUP = tp("system/template/supersystem.html");
+  const PB = tp("templates/work/dashboard.html"), WB = tp("templates/work/board.html"), SYS = tp("templates/state/system.html"), SUP = tp("templates/state/supersystem.html");
   if (!PB || !WB || !SYS || !SUP) return [["the dashboards-skill/28 cases (every template under test)", [["every template is under test", false, "a repository template set without all four skips these groups"]]]];
   const rd = f => fs.readFileSync(f, "utf8"), wr = (f, t) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, t); return f; };
   const J = n => JSON.parse(rd(sk(n))), copy = x => JSON.parse(JSON.stringify(x));

@@ -4,7 +4,7 @@
 // The root, where it writes, is the organization's page checkout (OrganizationPage) or a worktree of it, --root else the current directory. --checkouts names the folder that holds the
 // repositories' checkouts, and is needed where the root has none of them beside it (a worktree under another folder); by default they are the root's sibling folders. One command:
 // run it after every landing in a repository on the board. It reads each repository's work-board data (its docs/plans/.live/board.json where it exists, else its committed docs/plans/board.json) and
-// writes, from that one reading, the two forms of the board, each the template plan/template/org-board.html plus its board.json embedded verbatim:
+// writes, from that one reading, the two forms of the board, each the template templates/work/org-board.html plus its board.json embedded verbatim:
 //   docs/plans/org-work-board/{board.json,index.html}          the committed snapshot, regenerated at every landing in a repository on the board; "not live · snapshot"; no sidecar.
 //   docs/plans/.live/org-work-board/{board.json,index.html,index.js}   the live view of this machine, git-ignored (docs/plans/.live/, the checkout's .git/info/exclude, the line
 //                                                              added if it is missing); opened from disk it re-reads each sibling checkout's live data as it changes
@@ -34,12 +34,12 @@ function init() {
   SNAP_DIR = path.join(root, "docs", "plans", "org-work-board"); LIVE_DIR = path.join(root, "docs", "plans", ".live", "org-work-board");
   named = lib.opt(args, "checkouts", null); SIBLINGS = named ? path.resolve(named) : path.dirname(root);
   if (named && !fs.statSync(SIBLINGS, { throwIfNoEntry: false })?.isDirectory()) { console.error(`--checkouts: ${SIBLINGS} is not a folder`); process.exit(2); }
-  CONFIG = lib.opt(args, "config", path.resolve(__dirname, "..", "template", "org-board.repositories.json"));
+  CONFIG = lib.opt(args, "config", path.resolve(__dirname, "..", "..", "templates", "work", "org-board.repositories.json"));
 }
 /* where the live view finds the checkouts, relative to it (a file URL across drives), only when they are not the root's siblings: never in the committed data */
 const siblingsHref = () => { if (!named || path.relative(path.dirname(root), SIBLINGS) === "") return null; const rel = path.relative(LIVE_DIR, SIBLINGS);
   return (path.isAbsolute(rel) ? require("url").pathToFileURL(SIBLINGS).href : rel.split(path.sep).join("/")).replace(/\/?$/, "/"); };
-const TEMPLATE = path.resolve(__dirname, "..", "template", "org-board.html");
+const TEMPLATE = path.resolve(__dirname, "..", "..", "templates", "work", "org-board.html");
 /* org-work-board/2 adds the Ideas Panel's ideas (plan/RULES.md §10); a /1 file reads alike, with none */
 const SCHEMA = "org-work-board/2";
 /* The organization's ideas file beside the committed board (GUIDANCE.md §13, "The ideas files"), as the Ideas Panel shows it: each

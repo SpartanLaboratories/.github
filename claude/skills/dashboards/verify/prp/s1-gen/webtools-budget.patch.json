@@ -3,7 +3,7 @@
  "owner": "s1-gen",
  "set": [
   {
-   "file": "system/template/system.html",
+   "file": "templates/state/system.html",
    "block": "state",
    "path": "surface",
    "value": {

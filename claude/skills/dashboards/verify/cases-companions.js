@@ -26,7 +26,7 @@ module.exports = function casesCompanions(X) {
   /* the private repositories read from that stand-in, as from GitHub, into a cache of this case's own (system/scripts/privaterefs.js), never the fixture list */
   const env = (() => { const e = { ...process.env, DASHBOARDS_GH: ghStub, DASHBOARDS_NO_BROWSER: "1", DASHBOARDS_PRIVATES_CACHE: path.join(sc, "private-repositories.json") }; delete e.DASHBOARDS_PRIVATES; return e; })();
   const noGitHub = () => ({ ...env, DASHBOARDS_GH: path.join(sc, "no-such-gh.js"), DASHBOARDS_PRIVATES_CACHE: path.join(sc, `no-cache-${Date.now()}-${Math.random().toString(36).slice(2)}.json`) });
-  const cfgOwner = JSON.parse(rd(sk("plan/template/org-board.repositories.json"))).owner, PRIVATE = `${cfgOwner}/secret-vault`;
+  const cfgOwner = JSON.parse(rd(sk("templates/work/org-board.repositories.json"))).owner, PRIVATE = `${cfgOwner}/secret-vault`;
 
   /* ---------- A repository at a commit ---------- */
   const repo = path.join(sc, "widgets"); fs.mkdirSync(repo, { recursive: true });
@@ -323,7 +323,7 @@ module.exports = function casesCompanions(X) {
     const none = { issue: 7, status: "building", wip: {}, ideas: [{ id: 9, kind: "fix", text: "gone", concerns: [] }] };
     c.push(["with no idea naming the issue, the field is left out", !!E.refreshIdeas(none, dir) && none.ideas === undefined, JSON.stringify(none)]);
     c.push(["a fill never writes the ideas: embed.js owns them", require(sk("plan/scripts/fill.js")).OWNED.includes("ideas"), ""]);
-    const tpl = rd(sk("plan/template/dashboard.html"));
+    const tpl = rd(sk("templates/work/dashboard.html"));
     c.push(["the issue board's template draws the Card in its Context only, with the kind as a Tag and its Legend", /const ideas=Array\.isArray\(PLAN\.ideas\)/.test(tpl) && /class="card idea-card"/.test(tpl) && /an idea's kind: /.test(tpl) && /\.tag-kind\{/.test(tpl), ""]);
     /* check.js on a board whose ideas carry what an idea never has */
     const ex = JSON.parse(rd(sk("verify/fixtures/live-issue.plan.json"))), bdir = path.join(sc, "card-check", "docs/plans", ex.folder ? path.basename(ex.folder) : "x");
@@ -333,7 +333,7 @@ module.exports = function casesCompanions(X) {
   });
 
   guard("the Ideas Panel (check.js on org-work-board/2; plan/RULES.md §10)", c => {
-    const lib = require(sk("plan/scripts/lib.js")), tpl = rd(sk("plan/template/org-board.html")), fx = JSON.parse(rd(sk("verify/fixtures/org-work-board.json")));
+    const lib = require(sk("plan/scripts/lib.js")), tpl = rd(sk("templates/work/org-board.html")), fx = JSON.parse(rd(sk("verify/fixtures/org-work-board.json")));
     const put = (name, b) => { const d = path.join(sc, "panel", name, "docs/plans/org-work-board"); wr(path.join(d, "board.json"), js(b)); wr(path.join(d, "index.html"), lib.writeBlock(tpl, "board", js(b))); return d; };
     const okRun = run(CHECK, [put("ok", fx)]);
     c.push(["the fixture, org-work-board/2 with ideas, passes check.js", okRun.status === 0, okRun.stdout.split(/\r?\n/).filter(l => /^FAIL/.test(l)).join(" | ")]);
@@ -349,7 +349,7 @@ module.exports = function casesCompanions(X) {
       wr(path.join(fxDir, "org-board-ideas.html"), lib.writeBlock(tpl, "board", js(fx)));
       const ex = JSON.parse(rd(sk("verify/fixtures/live-issue.plan.json")));
       const withIdeas = { ...ex, ideas: [{ id: 1, kind: "fix", text: "Reject tabs at the handshake rather than after it.", concerns: ["webtools-udp"] }, { id: 4, kind: "exploration", text: "Try a streaming reader for long names.", concerns: [] }] };
-      wr(path.join(fxDir, "issue-board-ideas.html"), lib.writeBlock(rd(sk("plan/template/dashboard.html")), "plan", js(withIdeas)));
+      wr(path.join(fxDir, "issue-board-ideas.html"), lib.writeBlock(rd(sk("templates/work/dashboard.html")), "plan", js(withIdeas)));
       c.push(["--fixture: the browser fixtures are written", fs.existsSync(path.join(fxDir, "org-board-ideas.html")) && fs.existsSync(path.join(fxDir, "issue-board-ideas.html")), fxDir]);
     }
   });
@@ -363,7 +363,7 @@ module.exports = function casesCompanions(X) {
     c.push(["a live view is refused, and so is a board not committed at the commit", live.status === 1 && /never published/.test(live.stderr) && run(PUB, ["--root", repo, "--sha", "HEAD", "--board", "docs/plans/nope/dashboard.html", "--out", outDir], { env }).status === 1, (live.stderr || "").trim()]);
     /* a committed repository work board: board.json and index.html at the commit */
     const wb = { schema: "work-board/1", repo: "acme/widgets", generated: "2026-11-17T00:00:00Z", asOf: "2026-11-17", links: {}, base: "./", systems: [], groups: [], rows: [], roadmap: [], unscheduled: [] };
-    const tplB = rd(sk("plan/template/board.html")), lib = require(sk("plan/scripts/lib.js"));
+    const tplB = rd(sk("templates/work/board.html")), lib = require(sk("plan/scripts/lib.js"));
     const pubRepo = path.join(sc, "pubrepo"); wr(path.join(pubRepo, "docs/plans/board.json"), js(wb)); wr(path.join(pubRepo, "docs/plans/index.html"), lib.writeBlock(tplB, "board", js(wb)));
     wr(path.join(pubRepo, "docs/dashboards/systems.json"), js({ repo: "acme/widgets", systems: [] })); wr(path.join(pubRepo, "src/A.kt"), "class A\n");
     git(sc, "init", "-q", "-b", "main", pubRepo); git(pubRepo, "add", "-A"); git(pubRepo, "commit", "-q", "-m", "fixture");

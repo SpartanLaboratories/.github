@@ -17,7 +17,7 @@ module.exports = function casesPrpS2Rollups(X) {
   const tpl = name => { const t = ((X && X.targets) || []).find(x => x.name === name); return t ? t.path : sk(name); };
   const rd = f => fs.readFileSync(f, "utf8").replace(/\r\n/g, "\n"), js = JSON.stringify, groups = [];
   const guard = (title, fn) => { const c = []; try { fn(c); } catch (e) { c.push(["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]); } groups.push([title, c]); };
-  const SUP = rd(tpl("system/template/supersystem.html"));
+  const SUP = rd(tpl("templates/state/supersystem.html"));
   const slot = (h, id) => { const b = `/* slot ${id} begin */`, e = `/* slot ${id} end */`, i = h.indexOf(b), j = h.indexOf(e); return i < 0 || j < i ? null : h.slice(i + b.length, j); };
   const block = h => { const a = h.indexOf("/* displays:begin"), b = h.indexOf("/* displays:end */"); return h.slice(a, b + "/* displays:end */".length); };
   const FX = f => JSON.parse(rd(sk("verify/prp/s2-rollups/" + f)));

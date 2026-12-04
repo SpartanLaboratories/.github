@@ -1,4 +1,4 @@
-// The cases of the runs landed per repository by ISO week on the org work board (plan/template/org-board.html, slots s43 and s50; its probe in
+// The cases of the runs landed per repository by ISO week on the org work board (templates/work/org-board.html, slots s43 and s50; its probe in
 // system/scripts/features.js, slot s96), run by verify-templates.js (it passes its helpers in), or on its own with no browser:
 // node verify/cases-prp-a5-calendar.js. The template's whole script runs against a stand-in for the DOM, with the board's data embedded as a
 // board would hold it: the Tab of the runs' lanes is added once a run has landed; repositories with work-board data down, the ISO weeks from the
@@ -67,7 +67,7 @@ module.exports = function casesPrpA5Calendar(X) {
   const SKILL = path.resolve(__dirname, ".."), sk = (X && X.sk) || (p => path.join(SKILL, ...p.split("/")));
   const rd = f => fs.readFileSync(sk(f), "utf8").replace(/\r\n/g, "\n"), js = JSON.stringify, groups = [];
   const guard = (title, fn) => { const c = []; try { fn(c); } catch (e) { c.push(["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]); } groups.push([title, c]); };
-  const TPL = rd("plan/template/org-board.html"), FIX = JSON.parse(rd("verify/prp/a5-calendar/org-weeks.json")), STD = JSON.parse(rd("verify/fixtures/org-work-board.json"));
+  const TPL = rd("templates/work/org-board.html"), FIX = JSON.parse(rd("verify/prp/a5-calendar/org-weeks.json")), STD = JSON.parse(rd("verify/fixtures/org-work-board.json"));
   const inline = [...TPL.matchAll(/<script(\s[^>]*)?>([\s\S]*?)<\/script>/g)].filter(m => !/type="application\/json"/.test(m[1] || "")).map(m => m[2]);
   const MAIN = inline.find(s => s.includes("function render(")) || "";
   const body = id => { const m = new RegExp(`/\\* slot ${id} begin \\*/([\\s\\S]*?)/\\* slot ${id} end \\*/`).exec(TPL); return m ? m[1] : null; };

@@ -179,7 +179,7 @@ every board writer, both checkers and the companions' scripts take:
   sweep (`PRIVATE REPOSITORY, KEPT BY A SWEEP`), and fail only one it did not find. Its finder for a sweep is `privaterefs.js` `sweepFind()`,
   `sweepFix()` and `sweepPage()`.
 - **The list.** The private repositories are read from GitHub, `gh repo list` for each organization of
-  `plan/template/org-board.repositories.json`, and cached on this machine only, outside every mirrored path, at
+  `templates/work/org-board.repositories.json`, and cached on this machine only, outside every mirrored path, at
   `~/.claude/cache/dashboards/private-repositories.json`: a reading under six hours old is used as it stands, an older one is read again
   (`org-board.js` writes it back at every generation). Where GitHub cannot be read, an older reading is used and said; with none, every
   writer writes nothing and every check fails (`PRIVATE REPOSITORIES UNREAD`), saying why. The list is never written into the skill, a
@@ -833,7 +833,7 @@ question, its milestone). The rules are layout, not an encoding: they take no co
 so system and status colours keep their meanings, and the Legend does not list them; the narrow
 layout stacks each Row and draws none.
 
-**The look** (the user's decision of 2026-11-20, console/board-look-into-template; `plan/template/dashboard.html`'s own styles): a printed
+**The look** (the user's decision of 2026-11-20, console/board-look-into-template; `templates/work/dashboard.html`'s own styles): a printed
 station timetable. Each Row is read across the four columns on a ruled sheet: a heavy ink rule under the column heads, under the header's
 first line and over its facts, the WIP Panel, the KPI Tiles and the Context; hairline rules between the Rows; no Card round a Cell, no
 connector between a Row's Cells, no shadow, square corners (2 px on a mark or a Chip, none on a sheet). A state is a full tint or a mark,
@@ -842,7 +842,7 @@ waiting on you is tinted yellow; an As built statement's mark stands on its own 
 on the Row's label, and its bar on a Card (As built, Consequences, Tests), where the Legend names it. The Tabs stand on the page's one ink
 band. Barlow Condensed sets the frame (the title, the headings, the labels, figures and dates, the Tabs), Barlow the reading text, a
 monospace only code, the Source view and file paths; both faces are embedded (R-1187 (6. Boards are self-contained) [1187-T4]), with their licence in
-`plan/template/fonts/OFL.txt`. Below 1500 px the board takes the window up to a 1560 px measure. Every feature the template had before
+`templates/fonts/OFL.txt`. Below 1500 px the board takes the window up to a 1560 px measure. Every feature the template had before
 the look is kept as it was (the user's direction of 2026-11-20, console/board-look-keep-new-features): the StepBar keeps its chevrons, the
 stage list, the step Panel's Disclosures and nested steps, the Now Chip, the charging Arrow and every mark keep their form, and take the
 look's faces, rules and tokens only.
@@ -2352,7 +2352,7 @@ has a **Button** (`.tw`, a real button, keyboard-reachable, with `aria-expanded`
 **Every level that owns sub-issues shows its chain's StepBar** in the one place, on the row of its own under its line, a tracking issue with no Row as much as one with a Row, at any depth, so a chain's chevron can be a tracking issue with a chain of its own (the user's direction of 2026-11-08). A chain its tracking board records (`chain.units`) is drawn as recorded; any other is read from the tree, nothing invented: one chevron per sub-issue in landing order, its title inside, its state from its Row, else from the tracker: landed or merged, or closed as completed, is done; at work (`building`, `planning`, `halted`, `escalated`, `complete` or `in-progress`), or a sub-issue with anything done or at work under it, is current; else to come. Cancelled, not planned and duplicate are out of the chain, as they are out of its count, a line with no state on record is left out rather than guessed, and an issue nested only by its folder is no sub-issue. An issue with no sub-issue data at all shows no StepBar. The state Cell of a line with no Row keeps the tracker's word; only a tracking board's `chain` carries the progress summary.
 A level is **open by default while something below it is in flight** (a Row `active`, or `building`, `planning`, `halted`, `escalated`, `complete`, `in-progress` or `next`), shut when nothing is, so a landed chain folds to its one Row and the
 work under way is always in view; the user's choice is kept in the browser (`localStorage`) and survives a live redraw and a reload. The tree's lines and indentation are neutral (a system's colour stays on the Row's edge, a status on its Pill), its Button has its own Legend entry,
-at phone width it indents each Row's Card (the guide lines drop); a long chain indents no more than four steps. The code is one block, the same in `plan/template/board.html` and `org-board.html`, held equal by `verify/cases-org-board.js`.
+at phone width it indents each Row's Card (the guide lines drop); a long chain indents no more than four steps. The code is one block, the same in `templates/work/board.html` and `org-board.html`, held equal by `verify/cases-org-board.js`.
 
 **Its columns** (admin-team/dashboards-skill/30): **Issue** (its number and title, the title the link to its board: there is no
 board or folder column), **State** (the state Pill, the reconciliation Chip, the pull request, the step, and the Row's **branch**
@@ -2828,7 +2828,7 @@ public repository's name, URL and why; and a `board.js` beside it, as it has no 
 
 Folders written before this format keep their Markdown; a run that reopens one adds a board
 beside it rather than converting it. `plan/examples/38-handshake-empty-name/` is the worked
-example, written after the fact. To change the template, edit `plan/template/dashboard.html`,
+example, written after the fact. To change the template, edit `templates/work/dashboard.html`,
 run `verify/verify-templates.js` once (it verifies the template against the example and the
 fixtures in `verify/fixtures/` and records its hash), then copy it over each board and re-embed:
 the data lives in `plan.json`, so nothing is lost, and each re-rendered board is again the
@@ -2862,7 +2862,7 @@ One board for the SpartanLaboratories organization, the **org work board**: how 
 `docs/plans/org-work-board/` in the `OrganizationPage` repository and is committed: `index.html` (its template plus its data, like every
 board, R-1184 (3. A board is a template plus data) [1184-T3]) and `board.json` (its data, `schema: "org-work-board/2"`, raised from `/1` for its Ideas Panel, below; a `/1` file is
 read alike, with no ideas). The committed board has no sidecar. Its generator,
-`plan/scripts/org-board.js`, and its template, `plan/template/org-board.html`, are in this skill.
+`plan/scripts/org-board.js`, and its template, `templates/work/org-board.html`, are in this skill.
 
 **The generator.**
 
@@ -2906,7 +2906,7 @@ refuses one, and the generator elides one as it does elsewhere, below).
 **What is left out.** Every `.github` repository and every archived, reference-only or private repository. A private repository is named
 nowhere on the board. What decides it is the repository's visibility on GitHub, read at every generation: a dependency on one is dropped with it, its name in a public
 repository's text is elided with "…", and stays elided in what the live view draws from a checkout, and the generator writes nothing while its output would still name one. The
-reference-only list lives beside the generator, in this skill (`plan/template/org-board.repositories.json`).
+reference-only list lives beside the generator, in this skill (`templates/work/org-board.repositories.json`).
 
 **The runs' records** (the display build's wave B). Each Row keeps its run's record (`run`, §5, "A run's record") as its repository's
 work-board data holds it, held to the record's own fields, so nothing else rides along: a path never does, since the record holds none. A

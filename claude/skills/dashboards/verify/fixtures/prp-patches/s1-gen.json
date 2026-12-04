@@ -2,7 +2,7 @@
  "owner": "s1-gen",
  "set": [
   {
-   "file": "system/template/system.html",
+   "file": "templates/state/system.html",
    "block": "state",
    "path": "surface",
    "value": {
@@ -322,7 +322,7 @@
    }
   },
   {
-   "file": "system/template/state.json",
+   "file": "templates/state/state.json",
    "path": "surface",
    "value": {
     "computed": {
@@ -641,7 +641,7 @@
    }
   },
   {
-   "file": "system/template/supersystem.html",
+   "file": "templates/state/supersystem.html",
    "block": "state",
    "path": "surface",
    "value": {

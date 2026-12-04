@@ -129,7 +129,7 @@ function apply(copySkill, targetSkill, owner, wave, baseSkill) {
 /* ---------- fixtures ---------- */
 const STANDARD = ["plan/examples/38-handshake-empty-name/plan.json", "verify/fixtures/tracking.plan.json", "verify/fixtures/sub-issue.plan.json", "verify/fixtures/live-issue.plan.json",
   "verify/fixtures/work-board.json", "verify/fixtures/work-board-live.json", "verify/fixtures/org-work-board.json",
-  "system/template/system.html#state", "system/template/supersystem.html#state", "system/template/state.json", "system/template/systems.json", "system/examples/webtools-udp/state.json"];
+  "templates/state/system.html#state", "templates/state/supersystem.html#state", "templates/state/state.json", "templates/state/systems.json", "system/examples/webtools-udp/state.json"];
 const segs = p => String(p).replace(/\[(\d+)\]/g, ".$1").split(".").filter(Boolean);
 function setPath(obj, p, v) { const s = segs(p); let o = obj; for (let i = 0; i < s.length - 1; i++) { const k = s[i], nx = s[i + 1]; if (o[k] == null || typeof o[k] !== "object") o[k] = /^\d+$/.test(nx) ? [] : {}; o = o[k]; } o[s[s.length - 1]] = v; }
 const blockRe = id => new RegExp(`(<script type="application/json" id="${id}">\\r?\\n)([\\s\\S]*?)(</script>)`);
@@ -168,7 +168,7 @@ function fixtures(skill, dry) {
 }
 
 /* ---------- labels ---------- */
-const TEMPLATES = ["plan/template/dashboard.html", "plan/template/board.html", "plan/template/org-board.html", "system/template/system.html", "system/template/supersystem.html"];
+const TEMPLATES = ["templates/work/dashboard.html", "templates/work/board.html", "templates/work/org-board.html", "templates/state/system.html", "templates/state/supersystem.html"];
 const LABELS_RE = /^const TAB_LABELS=(\{.*\});$/m;
 const PLACEHOLDER = /⟦[^⟧]*⟧/;
 const labelsOf = text => { const m = LABELS_RE.exec(text); return m ? JSON.parse(m[1]) : null; };
@@ -195,11 +195,11 @@ function labels(skill, setFile, check) {
 
 /* ---------- render ---------- */
 const SETS = [
-  { name: "plan/template/dashboard.html", block: "plan", fixtures: ["plan/examples/38-handshake-empty-name/plan.json", "verify/fixtures/tracking.plan.json", "verify/fixtures/sub-issue.plan.json", "verify/fixtures/live-issue.plan.json", null] },
-  { name: "plan/template/board.html", block: "board", fixtures: ["verify/fixtures/work-board.json", "verify/fixtures/work-board-live.json", null] },
-  { name: "plan/template/org-board.html", block: "board", fixtures: ["verify/fixtures/org-work-board.json", null] },
-  { name: "system/template/system.html", block: null, fixtures: [null] },
-  { name: "system/template/supersystem.html", block: null, fixtures: [null] },
+  { name: "templates/work/dashboard.html", block: "plan", fixtures: ["plan/examples/38-handshake-empty-name/plan.json", "verify/fixtures/tracking.plan.json", "verify/fixtures/sub-issue.plan.json", "verify/fixtures/live-issue.plan.json", null] },
+  { name: "templates/work/board.html", block: "board", fixtures: ["verify/fixtures/work-board.json", "verify/fixtures/work-board-live.json", null] },
+  { name: "templates/work/org-board.html", block: "board", fixtures: ["verify/fixtures/org-work-board.json", null] },
+  { name: "templates/state/system.html", block: null, fixtures: [null] },
+  { name: "templates/state/supersystem.html", block: null, fixtures: [null] },
 ];
 /* the lines verify-templates.js counts as a rendering's failure */
 const BAD = /FAIL|ERROR|NOT VISIBLE|NO LEGEND|MISSING|WRONG|DEAD|TOO MANY|HORIZONTAL|GRADE REFERENCE|LEVEL REFERENCE|RAW UTC STAMP|PALETTE IN STATUS HUE|IMPACT SHOWS PLANNING|DASHED NOT PLANNED|FOOTER NOT IN ITS FORM|STATE |EMBED DIFFERS|PART UNKNOWN|DSL KEYWORD ID|DSL UNKNOWN ELEMENT|NOT RUN/;
@@ -280,12 +280,12 @@ function selfTest() {
   const ok = (name, cond, detail) => cases.push([name, !!cond, detail || ""]);
   const lay = (root, files) => Object.entries(files).forEach(([rel, text]) => { const f = path.join(root, ...rel.split("/")); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, text); });
   const doc = { schema: "prp-slots/1", jobs: { one: { waves: ["A"], newFiles: ["verify/cases-prp-one.js", "verify/prp/one/**", "verify/fixtures/prp-patches/one.json", "plan/scripts/onelib.js"] }, two: { waves: ["A", "B"], newFiles: ["verify/cases-prp-two.js", "verify/cases-prp-two-a.js", "verify/cases-prp-two-b.js", "verify/prp/two/**", "verify/fixtures/prp-patches/two.json"] } },
-    slots: [{ id: "s01", file: "a.js", kind: "code", owner: "one", wave: "A" }, { id: "s02", file: "a.js", kind: "code", owner: "two", wave: "A" }, { id: "s03", file: "b.html", kind: "markup", owner: "two", wave: "B" }, { id: "s04", file: "plan/template/board.html", kind: "script", owner: "two", wave: "B", hosts: ["slot-s04"], tab: "T-3" }],
-    tabs: { "T-3": { templates: { "plan/template/board.html": ["s04"] } } } };
+    slots: [{ id: "s01", file: "a.js", kind: "code", owner: "one", wave: "A" }, { id: "s02", file: "a.js", kind: "code", owner: "two", wave: "A" }, { id: "s03", file: "b.html", kind: "markup", owner: "two", wave: "B" }, { id: "s04", file: "templates/work/board.html", kind: "script", owner: "two", wave: "B", hosts: ["slot-s04"], tab: "T-3" }],
+    tabs: { "T-3": { templates: { "templates/work/board.html": ["s04"] } } } };
   const A0 = "const x = 1;\n/* slot s01 begin */\n/* slot s01 end */\nconst y = 2;\n  /* slot s02 begin */\n  /* slot s02 end */\n";
   const B0 = "<div><!-- slot s03 begin --><!-- slot s03 end --></div>\n";
   const BOARD0 = "<script>\nconst TAB_LABELS={\"T-3\":\"⟦T-3⟧\",\"T-4\":\"⟦T-4⟧\"};\n/* slot s04 begin */\n/* slot s04 end */\n</script>\n";
-  const base = { "a.js": A0, "b.html": B0, "plan/template/board.html": BOARD0, "verify/slots.json": JSON.stringify(doc), "verify/fixtures/work-board.json": JSON.stringify({ schema: "work-board/1", rows: [{ issue: 1 }] }, null, 2) + "\n" };
+  const base = { "a.js": A0, "b.html": B0, "templates/work/board.html": BOARD0, "verify/slots.json": JSON.stringify(doc), "verify/fixtures/work-board.json": JSON.stringify({ schema: "work-board/1", rows: [{ issue: 1 }] }, null, 2) + "\n" };
   const mkTree = name => { const sk = path.join(T, name, "skills", "dashboards"); lay(sk, base); lay(path.join(T, name, "tools", "finding"), { "lists.js": "// stand-in\n" }); return sk; };
   try {
     const S0 = mkTree("s0"), C1 = mkTree("c1");
@@ -306,7 +306,7 @@ function selfTest() {
     ok("confined: the finding tool is outside every job", confined(S0, C5, "one").problems.some(p => /tools\/finding\/lists\.js/.test(p)));
     /* apply */
     const J = mkTree("join"); const C6 = mkTree("c6");
-    lay(C6, { "a.js": A0.replace("  /* slot s02 begin */\n", "  /* slot s02 begin */\n  two();\n"), "b.html": B0.replace("<!-- slot s03 begin -->", "<!-- slot s03 begin --><p>b</p>"), "plan/template/board.html": BOARD0.replace("/* slot s04 begin */\n", "/* slot s04 begin */\naddDisplay({id:\"x\",host:\"slot-s04\",draw(){}});\n"), "verify/cases-prp-two-a.js": "// a\n", "verify/cases-prp-two-b.js": "// b\n", "verify/prp/two/f.json": "{}\n" });
+    lay(C6, { "a.js": A0.replace("  /* slot s02 begin */\n", "  /* slot s02 begin */\n  two();\n"), "b.html": B0.replace("<!-- slot s03 begin -->", "<!-- slot s03 begin --><p>b</p>"), "templates/work/board.html": BOARD0.replace("/* slot s04 begin */\n", "/* slot s04 begin */\naddDisplay({id:\"x\",host:\"slot-s04\",draw(){}});\n"), "verify/cases-prp-two-a.js": "// a\n", "verify/cases-prp-two-b.js": "// b\n", "verify/prp/two/f.json": "{}\n" });
     const r1 = apply(C1, J, "one", "A", S0);
     ok("apply: a job's slot and new files into the join, after confined", !r1.problems.length && /const mine = 3;/.test(fs.readFileSync(path.join(J, "a.js"), "utf8")) && fs.existsSync(path.join(J, "plan", "scripts", "onelib.js")), JSON.stringify(r1));
     const r2 = apply(C6, J, "two", "A", S0), ja = fs.readFileSync(path.join(J, "a.js"), "utf8");
@@ -318,13 +318,13 @@ function selfTest() {
     const lb = labels(J, null, true);
     ok("labels --check: a placeholder fails", lb.problems.length === 2 && lb.rows.some(x => /T-3 .*drawn by a filled slot/.test(x)), JSON.stringify(lb));
     const lf = path.join(T, "labels.json"); fs.writeFileSync(lf, "{}");
-    ok("labels --set with no decided label: refused while a filled slot draws in the Tab, nothing written", (r => r.problems.length === 1 && !r.wrote.length && /⟦T-3⟧/.test(fs.readFileSync(path.join(J, "plan", "template", "board.html"), "utf8")))(labels(J, lf)));
+    ok("labels --set with no decided label: refused while a filled slot draws in the Tab, nothing written", (r => r.problems.length === 1 && !r.wrote.length && /⟦T-3⟧/.test(fs.readFileSync(path.join(J, "templates", "work", "board.html"), "utf8")))(labels(J, lf)));
     fs.writeFileSync(lf, JSON.stringify({ "T-3": "Record" }));
-    const ls = labels(J, lf), bt = fs.readFileSync(path.join(J, "plan", "template", "board.html"), "utf8");
+    const ls = labels(J, lf), bt = fs.readFileSync(path.join(J, "templates", "work", "board.html"), "utf8");
     ok("labels --set: the decided label written, the other placeholder nulled; then --check passes", !ls.problems.length && /"T-3":"Record"/.test(bt) && /"T-4":null/.test(bt) && !labels(J, null, true).problems.length && !labelProblems(bt).length, JSON.stringify(ls));
     ok("labelProblems: a template's placeholders, for the record", labelProblems(BOARD0).length === 2 && !labelProblems("no block").length);
     /* a Tab whose home is the Timeline Tab (the places block's one setting) needs no label: --set nulls it though its slot is filled */
-    const bf = path.join(J, "plan", "template", "board.html"), bt0 = fs.readFileSync(bf, "utf8");
+    const bf = path.join(J, "templates", "work", "board.html"), bt0 = fs.readFileSync(bf, "utf8");
     fs.writeFileSync(bf, bt0.replace(/"T-3":"Record"/, "\"T-3\":\"⟦T-3⟧\"").replace("const TAB_LABELS=", "const DISPLAY_TABS=[{\"key\":\"T-3\",\"home\":\"timeline\",\"hosts\":[\"slot-s04\"]}];\nconst TAB_LABELS="));
     fs.writeFileSync(lf, "{}"); const lt = labels(J, lf);
     ok("labels --set: a Tab whose home is set to the Timeline Tab needs no label, its placeholder nulled", !lt.problems.length && /"T-3":null/.test(fs.readFileSync(bf, "utf8")), JSON.stringify(lt));

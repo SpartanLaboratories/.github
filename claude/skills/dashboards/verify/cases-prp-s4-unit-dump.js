@@ -27,7 +27,7 @@ module.exports = function casesPrpS4UnitDump(X) {
   const out = X.out || fs.mkdtempSync(path.join(os.tmpdir(), "prp-s4-unit-dump-")), sc = path.join(out, "prp-s4-unit-dump");
   fs.rmSync(sc, { recursive: true, force: true }); fs.mkdirSync(sc, { recursive: true });
   const S = require(sk("verify/slots.js"));
-  const H = rd(tp("plan/template/dashboard.html")), B = S.bodiesOf(H);
+  const H = rd(tp("templates/work/dashboard.html")), B = S.bodiesOf(H);
   const contract = f => JSON.parse(rd(sk("verify/fixtures/prp-contracts/" + f))).example;
   const DUMP = contract("impact.dump.json"), FIG = contract("unit.dump.json");
   const GROW = JSON.parse(rd(sk("verify/prp/s4-unit-dump/tracking-growth.plan.json")));
@@ -243,7 +243,7 @@ if (require.main === module) {
   const SKILL = path.resolve(__dirname, ".."), sk = p => path.join(SKILL, ...p.split("/"));
   const args = process.argv.slice(2), i = args.indexOf("--out"), out = path.resolve(i >= 0 && args[i + 1] ? args[i + 1] : SCR.out);
   let bad = 0;
-  module.exports({ sk, out, targets: [{ name: "plan/template/dashboard.html", path: sk("plan/template/dashboard.html") }] }).forEach(([what, cases]) => { const b = cases.filter(x => !x[1]); bad += b.length;
+  module.exports({ sk, out, targets: [{ name: "templates/work/dashboard.html", path: sk("templates/work/dashboard.html") }] }).forEach(([what, cases]) => { const b = cases.filter(x => !x[1]); bad += b.length;
     console.log(`${b.length ? "FAILED " : "checked"}  ${what}: ${cases.length - b.length}/${cases.length} cases`); b.forEach(x => console.log(`  ${x[0]}: ${x[2]}`)); });
   process.exit(bad ? 1 : 0);
 }

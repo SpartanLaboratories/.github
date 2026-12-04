@@ -15,7 +15,7 @@ module.exports = function cases24(X) {
   const { sk, out, targets, dumpDom, chrome, embedJs, checkJs, node, withData } = X;
   const lib = require(sk("plan/scripts/lib.js")), F = require(sk("system/scripts/features.js"));
   const tp = name => (targets.find(t => t.name === name) || {}).path;
-  const PB = tp("plan/template/dashboard.html");
+  const PB = tp("templates/work/dashboard.html");
   if (!PB) return [["the dashboards-skill/24 cases (the plan-board template under test)", [["the plan-board template is under test", false, "a repository template set without it skips these groups"]]]];
   const rd = f => fs.readFileSync(f, "utf8"), wr = (f, t) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, t); return f; };
   const J = n => JSON.parse(rd(sk(n))), copy = x => JSON.parse(JSON.stringify(x));
@@ -227,7 +227,7 @@ module.exports = function cases24(X) {
     const miss = F.probe(T, "plan-board").filter(m => m.id === "finished-steps");
     c.push(["the plan-board template carries \"finished-steps\"", !miss.length, miss.map(F.line).join(" | ")]);
     /* the recorded version, from verify/history/ or rebuilt from the mirror's git history (system/scripts/history.js) */
-    const old = require(sk("system/scripts/history.js")).readVersion(sk("plan/template/dashboard.html"), x => /dashboards-skill\/23/.test(x.note || ""), { historyRepo: X.historyRepo });
+    const old = require(sk("system/scripts/history.js")).readVersion(sk("templates/work/dashboard.html"), x => /dashboards-skill\/23/.test(x.note || ""), { historyRepo: X.historyRepo });
     c.push(["the template as dashboards-skill/23 left it misses it, named with its step", !!old && F.probe(old, "plan-board").some(m => m.id === "finished-steps" && m.since === "dashboards-skill/24"), old ? F.probe(old, "plan-board").map(m => m.id).join(", ") : "no recorded history"]);
     const f = F.FEATURES.find(x => x.id === "finished-steps");
     c.push(["it fits the issue boards only, with the reason for each type it does not", !!f && JSON.stringify(f.types) === '["plan-board"]' && ["system", "supersystem", "work-board"].every(k => f.notFor && /no progress strip/.test(f.notFor[k])), JSON.stringify(f && f.notFor)]);

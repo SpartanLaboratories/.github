@@ -19,7 +19,7 @@ module.exports = function casesDslKeywordId(X) {
   const wr = (f, t) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, t); return f; };
   const tp = name => ((targets || []).find(t => t.name === name) || {}).path || sk(name);
   const L = require(sk("system/scripts/statelib.js"));
-  const BOARDS = [["the system board template", tp("system/template/system.html")], ["the supersystem and repository state board template", tp("system/template/supersystem.html")], ["the worked example", sk("system/examples/webtools-udp/index.html")]];
+  const BOARDS = [["the system board template", tp("templates/state/system.html")], ["the supersystem and repository state board template", tp("templates/state/supersystem.html")], ["the worked example", sk("system/examples/webtools-udp/index.html")]];
   const sc = path.join(out, "dsl-keyword-id"); fs.rmSync(sc, { recursive: true, force: true }); fs.mkdirSync(sc, { recursive: true });
   const env = { ...process.env, DASHBOARDS_NO_BROWSER: "1", DASHBOARDS_NO_WATCHER: "1", DASHBOARDS_ADMIN_STATE: path.join(sc, "no-state.json") };
   const run = (f, a) => cp.spawnSync(process.execPath, [f, ...a], { encoding: "utf8", env });
@@ -86,7 +86,7 @@ module.exports = function casesDslKeywordId(X) {
   });
 
   guard("check-board.js fails a DSL its C4 views would trip on, without a browser", c => {
-    const checker = sk("system/scripts/check-board.js"), tpl = rd(tp("system/template/system.html"));
+    const checker = sk("system/scripts/check-board.js"), tpl = rd(tp("templates/state/system.html"));
     const board = (name, dsl) => wr(path.join(sc, name, "index.html"), L.embedInto(tpl, "dsl", dsl));
     const r0 = run(checker, [board("clean", L.blockText(tpl, "dsl")), "--auto", "--no-browser"]);
     c.push(["the template's own DSL passes, said in a note", !/DSL (KEYWORD ID|UNKNOWN ELEMENT)/.test(r0.stdout) && /CHECK dsl: \d+ elements, every reference defined/.test(r0.stdout), (r0.stdout || "").split(/\r?\n/).filter(l => /dsl|DSL/.test(l)).join(" | ") || r0.stderr]);

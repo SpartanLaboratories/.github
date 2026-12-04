@@ -2,7 +2,7 @@
  "$comment": "For verify/slots.js render --patch only (not a standard fixture patch): the two state-board templates rendered with a surface in their state block, the budget's on the system board, webtools-http's on the supersystem board.",
  "set": [
   {
-   "file": "system/template/system.html",
+   "file": "templates/state/system.html",
    "block": "state",
    "path": "surface",
    "value": {
@@ -1008,7 +1008,7 @@
    }
   },
   {
-   "file": "system/template/supersystem.html",
+   "file": "templates/state/supersystem.html",
    "block": "state",
    "path": "surface",
    "value": {

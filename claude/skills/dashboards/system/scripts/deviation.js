@@ -19,11 +19,11 @@ const fs = require("fs"), path = require("path"), crypto = require("crypto");
 
 const SKILL = path.resolve(__dirname, "..", "..");
 const TEMPLATES = {
-  "plan-board": { file: "dashboard.html", skill: "plan/template/dashboard.html", repo: "docs/plans/_template", block: "plan" },
-  "work-board": { file: "board.html", skill: "plan/template/board.html", repo: "docs/plans/_template", block: "board" },
-  "org-work-board": { file: "org-board.html", skill: "plan/template/org-board.html", repo: "docs/plans/_template", block: "board" },
-  "system": { file: "system.html", skill: "system/template/system.html", repo: "docs/dashboards/_template" },
-  "supersystem": { file: "supersystem.html", skill: "system/template/supersystem.html", repo: "docs/dashboards/_template" },
+  "plan-board": { file: "dashboard.html", skill: "templates/work/dashboard.html", repo: "docs/plans/_template", block: "plan" },
+  "work-board": { file: "board.html", skill: "templates/work/board.html", repo: "docs/plans/_template", block: "board" },
+  "org-work-board": { file: "org-board.html", skill: "templates/work/org-board.html", repo: "docs/plans/_template", block: "board" },
+  "system": { file: "system.html", skill: "templates/state/system.html", repo: "docs/dashboards/_template" },
+  "supersystem": { file: "supersystem.html", skill: "templates/state/supersystem.html", repo: "docs/dashboards/_template" },
 };
 const norm = s => s.replace(/\r\n/g, "\n");
 const sha = s => crypto.createHash("sha256").update(norm(s)).digest("hex");

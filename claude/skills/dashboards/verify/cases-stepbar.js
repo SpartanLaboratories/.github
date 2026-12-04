@@ -30,7 +30,7 @@ module.exports = function casesStepBar(X) {
   const wr = (f, t) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, t); return f; };
   const tp = name => ((targets || []).find(t => t.name === name) || {}).path || sk(name);
   const F = require(sk("system/scripts/features.js"));
-  const T = { "plan-board": rd(tp("plan/template/dashboard.html")), "work-board": rd(tp("plan/template/board.html")), system: rd(tp("system/template/system.html")), supersystem: rd(tp("system/template/supersystem.html")) };
+  const T = { "plan-board": rd(tp("templates/work/dashboard.html")), "work-board": rd(tp("templates/work/board.html")), system: rd(tp("templates/state/system.html")), supersystem: rd(tp("templates/state/supersystem.html")) };
   const NAME = { "plan-board": "the issue and tracking board template", "work-board": "the repository work board template", system: "the system board template", supersystem: "the supersystem and repository state board template" };
   const sc = path.join(out, "stepbar"); fs.rmSync(sc, { recursive: true, force: true }); fs.mkdirSync(sc, { recursive: true });
   const env = { ...process.env, DASHBOARDS_NO_BROWSER: "1", DASHBOARDS_NO_WATCHER: "1", DASHBOARDS_ADMIN_STATE: path.join(sc, "no-state.json") };
@@ -193,7 +193,7 @@ module.exports = function casesStepBar(X) {
     Object.entries(T).forEach(([k, h]) => {
       const now = F.probe(h, k).filter(m => m.id === "stepbar");
       c.push([`${NAME[k]}: the probe finds it`, !now.length, js(now)]);
-      const file = { "plan-board": "plan/template/dashboard.html", "work-board": "plan/template/board.html", system: "system/template/system.html", supersystem: "system/template/supersystem.html" }[k], rec = V[file] || {};
+      const file = { "plan-board": "templates/work/dashboard.html", "work-board": "templates/work/board.html", system: "templates/state/system.html", supersystem: "templates/state/supersystem.html" }[k], rec = V[file] || {};
       const old = (rec.history || []).slice().reverse().find(v => v.file && fs.existsSync(sk("verify/history/" + v.file)) && !/class="stepbar"|className="stepbar"/.test(rd(sk("verify/history/" + v.file))));
       if (!old) { c.push([`${NAME[k]}: an older recorded version to probe`, false, "none in verify/history/"]); return; }
       const m = F.probe(rd(sk("verify/history/" + old.file)), k).find(x => x.id === "stepbar");
@@ -237,7 +237,7 @@ if (require.main === module) {
   const SKILL = path.resolve(__dirname, ".."), sk = p => path.join(SKILL, ...p.split("/"));
   const a = process.argv.slice(2), oi = a.indexOf("--out"), out = path.resolve(oi >= 0 ? a[oi + 1] : SCR.out);
   const NB = "needs a browser: not run (verify-templates.js --browser runs it)";
-  if (!process.env.DASHBOARDS_TEMPLATES_UNDER_TEST) { const { sha } = require(sk("system/scripts/deviation.js")); process.env.DASHBOARDS_TEMPLATES_UNDER_TEST = JSON.stringify(["plan/template/dashboard.html", "plan/template/board.html", "system/template/system.html", "system/template/supersystem.html"].map(f => sha(fs.readFileSync(sk(f), "utf8")))); }
+  if (!process.env.DASHBOARDS_TEMPLATES_UNDER_TEST) { const { sha } = require(sk("system/scripts/deviation.js")); process.env.DASHBOARDS_TEMPLATES_UNDER_TEST = JSON.stringify(["templates/work/dashboard.html", "templates/work/board.html", "templates/state/system.html", "templates/state/supersystem.html"].map(f => sha(fs.readFileSync(sk(f), "utf8")))); }
   let fails = 0, skipped = 0;
   module.exports({ sk, out, targets: [], NEEDS_BROWSER: NB }).forEach(([title, cases]) => { const nr = cases.filter(x => x[2] === NB), runc = cases.filter(x => !nr.includes(x)), bad = runc.filter(x => !x[1]); fails += bad.length; skipped += nr.length;
     console.log(`${bad.length ? "FAILED  " : "checked "} ${title}: ${runc.length - bad.length}/${runc.length} cases${nr.length ? ` · not run without a browser: ${nr.length}` : ""}`); bad.forEach(x => console.log(`  ${x[0]}: ${x[2]}`)); });

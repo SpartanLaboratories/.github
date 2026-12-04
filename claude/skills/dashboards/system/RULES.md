@@ -33,10 +33,10 @@ This set ships, under `skills/dashboards/system/`:
 
 | Path | What it is |
 |---|---|
-| `template/system.html` | The system board: renderer CSS/JS plus documented placeholders for one system — the six core Tabs with their Legends, the guarantee Cards, the Context Cards. Copy it; never fill it in place. |
-| `template/supersystem.html` | The supersystem / repository state board: the Systems Tab from the registry, the six core Tabs as repository-level scaffolds in per-system colours, the C4 views from the DSL, Guarantees with one Row per system, Context. |
-| `template/systems.json` | The registry's shape, with built and planned examples. |
-| `template/state.json` | A board's state: the stamp, version and last amendment its header draws (§2). |
+| `../templates/state/system.html` | The system board: renderer CSS/JS plus documented placeholders for one system — the six core Tabs with their Legends, the guarantee Cards, the Context Cards. Copy it; never fill it in place. |
+| `../templates/state/supersystem.html` | The supersystem / repository state board: the Systems Tab from the registry, the six core Tabs as repository-level scaffolds in per-system colours, the C4 views from the DSL, Guarantees with one Row per system, Context. |
+| `../templates/state/systems.json` | The registry's shape, with built and planned examples. |
+| `../templates/state/state.json` | A board's state: the stamp, version and last amendment its header draws (§2). |
 | `examples/webtools-udp/` | A complete system board and DSL for WebTools' `webtools-udp` — read it to see every Panel, Legend and guarantee Card filled with real facts. |
 | `scripts/embed.js` | Embeds `workspace.dsl` (block `dsl`), `systems.json` (block `systems`) or `state.json` (block `state`) verbatim into a board; `--check` verifies. |
 | `scripts/apply-state.js` | The data-only path of a state board (§10): restamps the boards a branch touches, marks parts built or planned in the DSL and the registry, re-embeds, checks without a browser; the presenter runs it in its `state-boards` mode. |
@@ -96,7 +96,7 @@ facts.
    board has a side, plus `structure.deps` for the dependency Arrows.
 
 3. **`state.json` — the stamp.** `{slug, version, asIs {ref, sha, date}, lastAmended {issue, title, sha}, written {sha}}`, and `colour: "plain"` on a system under Internal Tooling (R-1182 (1. Colour coding) [1182-T25]; `apply-state.js` writes it from the registry),
-   beside the board and embedded verbatim (`node scripts/embed.js state.json index.html state`; `template/state.json` is its shape).
+   beside the board and embedded verbatim (`node scripts/embed.js state.json index.html state`; `../templates/state/state.json` is its shape).
    The header's version, as-is and "written at" Chips are drawn from it, and the last amendment's note in the Context Panel (the part
    of the board above Context names no issue, R-1186 (5. Context, roadmap, work) [1186-T5]): the presenter writes those facts here and never in the HTML. `asIs` is the commit the board shows (§10); the date
    is a date, or a UTC time the board shows in the viewer's zone. `lastAmended.title` is the issue's title, quoted verbatim (its slug while
@@ -546,7 +546,7 @@ append rather than reorder.
 1. Identify the system from the plan or architecture and the diff; add it to the registry if new.
    When the system is genuinely unclear, stop: `BLOCKED — system unresolved`, with the
    candidates.
-2. Copy `template/system.html` to `docs/dashboards/<slug>/index.html` (or start from the
+2. Copy `../templates/state/system.html` to `docs/dashboards/<slug>/index.html` (or start from the
    repository's `_template/`, or the existing board on an update) and write `workspace.dsl`. An existing board is first brought onto the
    current template with `node scripts/splice.js <board>` (the Document step's state-boards task does it for every state board it touches, and the
    repository state board and the supersystem boards): read its report, settle any conflict it names, fill any new board-filled line it names.
@@ -761,7 +761,7 @@ board shows another commit's surface as this one's and the board says it was not
 notes say so.
 
 **Who reaches it** (the display build's wave S). The organization's repositories are those of
-`plan/template/org-board.repositories.json` (`DASHBOARDS_REPOSITORIES` names another file, as `org-board.js --config` does); their
+`templates/work/org-board.repositories.json` (`DASHBOARDS_REPOSITORIES` names another file, as `org-board.js --config` does); their
 checkouts are the sibling folders of the repository's main checkout (a worktree's main checkout, from git), as `org-board.js` reads them
 (`DASHBOARDS_CHECKOUTS` names another folder, as `org-board.js --checkouts` does). A checkout reaches the system where a build file names
 its artifact's coordinates, where it imports one of the system's public top-level types (its package, or a package one part apart, the

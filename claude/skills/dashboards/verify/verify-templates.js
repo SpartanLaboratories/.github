@@ -170,11 +170,11 @@ const PLAN_FIX = [sk("plan/examples/38-handshake-empty-name/plan.json"), sk("ver
 const BOARD_FIX = [sk("verify/fixtures/work-board.json"), sk("verify/fixtures/work-board-live.json"), null];
 const ORG_FIX = [sk("verify/fixtures/org-work-board.json"), null];
 const SETS = [
-  { name: "plan/template/dashboard.html", file: "dashboard.html", dir: "docs/plans/_template", block: "plan", fixtures: PLAN_FIX },
-  { name: "plan/template/board.html", file: "board.html", dir: "docs/plans/_template", block: "board", fixtures: BOARD_FIX },
-  { name: "plan/template/org-board.html", file: "org-board.html", dir: "docs/plans/_template", block: "board", fixtures: ORG_FIX },
-  { name: "system/template/system.html", file: "system.html", dir: "docs/dashboards/_template", block: null, fixtures: [null] },
-  { name: "system/template/supersystem.html", file: "supersystem.html", dir: "docs/dashboards/_template", block: null, fixtures: [null] },
+  { name: "templates/work/dashboard.html", file: "dashboard.html", dir: "docs/plans/_template", block: "plan", fixtures: PLAN_FIX },
+  { name: "templates/work/board.html", file: "board.html", dir: "docs/plans/_template", block: "board", fixtures: BOARD_FIX },
+  { name: "templates/work/org-board.html", file: "org-board.html", dir: "docs/plans/_template", block: "board", fixtures: ORG_FIX },
+  { name: "templates/state/system.html", file: "system.html", dir: "docs/dashboards/_template", block: null, fixtures: [null] },
+  { name: "templates/state/supersystem.html", file: "supersystem.html", dir: "docs/dashboards/_template", block: null, fixtures: [null] },
 ];
 const root = opt("root", null);
 const targets = SETS.map(s => ({ ...s, path: root ? path.join(path.resolve(root), ...s.dir.split("/"), s.file) : sk(s.name) })).filter(t => fs.existsSync(t.path));
@@ -914,7 +914,7 @@ if (runs()) targets.filter(t => t.block === "plan").forEach(t => {
 if (runs()) targets.filter(t => t.block === "board" && t.file === "board.html").forEach(t => {
   const tpl = fs.readFileSync(t.path, "utf8"), wc = [], repo = path.join(out, "reconciliation-board"); fs.rmSync(repo, { recursive: true, force: true });
   const J = n => JSON.parse(fs.readFileSync(sk(n), "utf8")), copy = x => JSON.parse(JSON.stringify(x));
-  const ex = J("plan/examples/38-handshake-empty-name/plan.json"), trk = J("verify/fixtures/tracking.plan.json"), ptpl = fs.readFileSync(sk("plan/template/dashboard.html"), "utf8");
+  const ex = J("plan/examples/38-handshake-empty-name/plan.json"), trk = J("verify/fixtures/tracking.plan.json"), ptpl = fs.readFileSync(sk("templates/work/dashboard.html"), "utf8");
   const put = (d, issue, slug, f) => { const x = copy(d); Object.assign(x, { issue, slug, folder: `docs/plans/${slug}` }); f(x); const dir = path.join(repo, "docs", "plans", slug); fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(path.join(dir, "plan.json"), JSON.stringify(x, null, 2) + "\n"); fs.writeFileSync(path.join(dir, "dashboard.html"), ptpl); node(embedJs, dir); };
   put(ex, 101, "101-planned", x => { x.status = "building"; x.impact.basis = "plan"; x.impact.changes = []; });
@@ -1089,7 +1089,7 @@ if (runs()) { const fc = [], sc = path.join(out, "footer"); fs.rmSync(sc, { recu
   /* [failed as it should, detail]: the detail keeps the child's exit whenever it did not fail as it should, so a silent end is never "no failure" */
   const checkFails = f => { const r = cp.spawnSync(process.execPath, [checker, f, "--out", sc], { encoding: "utf8" }), ok = r.status === 1 && /FOOTER NOT IN ITS FORM/.test(r.stdout || "");
     return [ok, notRun(r) ? NEEDS_BROWSER : CHILD.withExit((r.stdout || "").split(/\r?\n/).filter(l => /footer|FAIL/.test(l)).join(" | ") || (ok ? "" : "no failure"), r, ok)]; };
-  const ptpl = tp("plan/template/dashboard.html");
+  const ptpl = tp("templates/work/dashboard.html");
   if (ptpl) { const tpl = fs.readFileSync(ptpl, "utf8");
     [["an issue board", J("plan/examples/38-handshake-empty-name/plan.json")], ["a tracking board", J("verify/fixtures/tracking.plan.json")], ["a sub-issue board", J("verify/fixtures/sub-issue.plan.json")]].forEach(([what, d], i) => {
       const dom = dumpDom(put(`plan-${i}.html`, withData(tpl, "plan", JSON.stringify(d, null, 2)))), want = `Corresponds to ${d.folder}/plan.json. ${MD} ${COLS}`;
@@ -1097,15 +1097,15 @@ if (runs()) { const fc = [], sc = path.join(out, "footer"); fs.rmSync(sc, { recu
     const old = tpl.replace(/\$\("#footer"\)\.innerHTML=`Corresponds to [^`]*`;/, () => '$("#footer").innerHTML=`Built from <code>${esc(FOLDER)}/plan.json</code>, embedded verbatim, against the baseline <code>master</code>. Nothing has landed yet. ' + MD + " " + COLS + ' Maintained by the presenter agent.`;');
     const [okP, outP] = checkFails(put("plan-old.html", withData(old, "plan", fs.readFileSync(sk("plan/examples/38-handshake-empty-name/plan.json"), "utf8"))));
     fc.push(["check-board.js fails an issue board whose footer is the old form", old !== tpl && okP, outP || "no failure"]); }
-  const btpl = tp("plan/template/board.html");
+  const btpl = tp("templates/work/board.html");
   if (btpl) { const tpl = fs.readFileSync(btpl, "utf8");
     [["the repository work board", "verify/fixtures/work-board.json", "docs/plans/board.json"], ["the live repository work board", "verify/fixtures/work-board-live.json", "docs/plans/.live/board.json"]].forEach(([what, fx, src], i) => {
       const dom = dumpDom(put(`board-${i}/index.html`, withData(tpl, "board", fs.readFileSync(sk(fx), "utf8")))), want = `Corresponds to ${src}. ${MD}`;
       fc.push([`${what}'s footer reads "${want}"`, dom != null && ftext(dom) === want, dom == null ? "no Chrome or Edge" : ftext(dom)]); }); }
-  [["system/template/system.html", "a system board", `Corresponds to workspace.dsl. ${CODE}`], ["system/template/supersystem.html", "a supersystem or repository state board", `Corresponds to docs/dashboards/systems.json and workspace.dsl. ${CODE}`]].forEach(([name, what, want]) => {
+  [["templates/state/system.html", "a system board", `Corresponds to workspace.dsl. ${CODE}`], ["templates/state/supersystem.html", "a supersystem or repository state board", `Corresponds to docs/dashboards/systems.json and workspace.dsl. ${CODE}`]].forEach(([name, what, want]) => {
     const p = tp(name); if (!p) return; const html = fs.readFileSync(p, "utf8");
     fc.push([`${what}'s footer reads "${want}", its divergence comment kept`, ftext(html) === want && /<footer>[\s\S]*?<!-- (?:fill|presenter): list each divergence/.test(html), ftext(html)]);
-    if (name === "system/template/system.html") {
+    if (name === "templates/state/system.html") {
       const old = html.replace("<footer>Corresponds to <code>workspace.dsl</code>. ", "<footer>Drawn from <code>workspace.dsl</code> and the code at <code>master abc1234</code>. ").replace(`${CODE}<!--`, () => `${CODE} Maintained by the presenter agent.<!--`);
       const [okS, outS] = checkFails(put("system-old/index.html", old));
       fc.push(["check-board.js fails a system board whose footer is the old form", old !== html && okS, outS || "no failure"]); } });
@@ -1132,7 +1132,7 @@ if (runs()) { const dc = [], sc = path.join(out, "dashed-and-counts"); fs.rmSync
   const probe = sels => `<script>window.addEventListener("load",()=>setTimeout(()=>{const b=document.createElement("button");b.className="linkbtn";document.body.append(b);document.body.dataset.borders=${JSON.stringify(sels)}.map(s=>s+"="+[...document.querySelectorAll(s)].map(e=>getComputedStyle(e).borderTopStyle).join(",")).join("|");},700));</script>`;
   const borders = dom => Object.fromEntries(((dom || "").match(/data-borders="([^"]*)"/) || ["", ""])[1].split("|").filter(Boolean).map(x => { const i = x.lastIndexOf("="); return [x.slice(0, i).replace(/&gt;/g, ">"), x.slice(i + 1).split(",").filter(Boolean)]; }));
   const solid = xs => !!xs && xs.length > 0 && xs.every(s => s === "solid");
-  const ptpl = tp("plan/template/dashboard.html");
+  const ptpl = tp("templates/work/dashboard.html");
   if (ptpl) { const tpl = fs.readFileSync(ptpl, "utf8"), ex = J("plan/examples/38-handshake-empty-name/plan.json"), trk = J("verify/fixtures/tracking.plan.json");
     const render = (name, d) => dumpDom(put(name + ".html", withData(tpl, "plan", JSON.stringify(d, null, 2)).replace("</body>", probe([".cell.verdict .kick .kind", ".cell.verdict.leave .kick .kind", "#design-key .kind", ".chip.model"]) + "</body>")));
     const tile = dom => (text(inner(dom, '<div class="kpis" id="kpis">', "div").replace(/<div class="tracer-lab[^"]*"[^>]*>[\s\S]*?<\/div>/g, "").replace(/<div class="legend">[\s\S]*?<\/div>/g, "")).match(/As built (.*?) (QA passes|Timeline)/) || ["", "no As built tile"])[1];
@@ -1151,7 +1151,7 @@ if (runs()) { const dc = [], sc = path.join(out, "dashed-and-counts"); fs.rmSync
       pend[pend.length - 1].asBuilt = { state: "dropped", summary: "Verification case.", reason: "Verification case." };
       const units = tk.rows.filter(r => r.unit), tn = units.filter(r => LANDED.includes(st(r))).length, tm = units.filter(r => !["dropped", "deferred"].includes(st(r))).length, dT = render("tracking-dropped", tk), tt = tile(dT);
       dc.push([`a tracking board with a unit dropped reads "${tn} / ${tm} units landed", as its chain chip counts`, tt.startsWith(`${tn} / ${tm} units landed`) && /1 dropped/.test(tt) && new RegExp(`${tn} of ${tm} landed`).test(text(dT)), tt]); } }
-  const btpl = tp("plan/template/board.html");
+  const btpl = tp("templates/work/board.html");
   if (btpl) { const tpl = fs.readFileSync(btpl, "utf8"), b = J("verify/fixtures/work-board.json");
     const un = copy(b); un.groups.push({ key: "other", issue: null, title: "Other runs, oldest first", board: null });
     un.rows.push({ issue: 71, title: "Verification case: a planning record only", state: "OPEN", created: "2026-10-01", parent: null, waitsOn: [], blocks: [], board: null, folder: null, branch: null, system: null, unassigned: true, step: null, detail: "", qa: [], qaMax: null, status: "no-board", landed: null, reconciliation: null, active: false, systemName: "no system", group: "other", order: 0 });
@@ -1169,7 +1169,7 @@ if (runs()) { const dc = [], sc = path.join(out, "dashed-and-counts"); fs.rmSync
     const bad1 = copy(un); bad1.rows[bad1.rows.length - 1].unassigned = "yes"; const c2 = chk(bad1);
     const bad2 = copy(un); bad2.unscheduled[0].system = "gradle-build"; const c3 = chk(bad2);
     dc.push(["check.js fails an \"unassigned\" that is not true, and one beside a system", c2.status === 1 && /rows\[\d+\]\.unassigned must be true/.test(c2.stdout) && c3.status === 1 && /unscheduled\[0\]\.unassigned must be true/.test(c3.stdout), `${lines(c2, /^FAIL/)} || ${lines(c3, /^FAIL/)}`]); }
-  ["system/template/system.html", "system/template/supersystem.html"].forEach(name => { const p = tp(name); if (!p) return;
+  ["templates/state/system.html", "templates/state/supersystem.html"].forEach(name => { const p = tp(name); if (!p) return;
     const d = dumpDom(put(path.basename(name, ".html") + "/index.html", fs.readFileSync(p, "utf8").replace("</body>", probe([".chip.model", ".linkbtn"]) + "</body>")));
     if (d == null) { dc.push([`the rendered ${name} (no browser found: set CHROME)`, false, "no Chrome or Edge"]); return; }
     const bs = borders(d); dc.push([`${name}: the model chip and the inspector's link button are solid`, solid(bs[".chip.model"]) && solid(bs[".linkbtn"]), JSON.stringify(bs)]); });
@@ -1194,7 +1194,7 @@ if (runs()) { const xc = [], sc = path.join(out, "decisions-16"); fs.rmSync(sc, 
   const pageCheck = (file, ...a) => cp.spawnSync(process.execPath, [checker, file, "--out", sc, ...a], { encoding: "utf8" });
   const lib = require(path.join(SKILL, "plan", "scripts", "lib.js"));
   /* 1. dashed means only planned or pending */
-  ["system/template/system.html", "system/template/supersystem.html"].forEach(name => { const p = tp(name); if (!p) return; const base = path.basename(name, ".html"), tpl = fs.readFileSync(p, "utf8");
+  ["templates/state/system.html", "templates/state/supersystem.html"].forEach(name => { const p = tp(name); if (!p) return; const base = path.basename(name, ".html"), tpl = fs.readFileSync(p, "utf8");
     if (!chrome) { xc.push([`${name}: the dash scan (no browser found: set CHROME)`, false, "no Chrome or Edge"]); return; }
     const ok = pageCheck(put(base + "-solid/index.html", tpl));
     xc.push([`${name}: lifelines, returns and C4 frames are solid; every dash marks something planned, on every tab and C4 view`, ok.status === 0 && /CHECK dashes: every dashed element is planned or pending/.test(ok.stdout), lines(ok, /CHECK dashes|FAIL/)]);
@@ -1211,11 +1211,11 @@ if (runs()) { const xc = [], sc = path.join(out, "decisions-16"); fs.rmSync(sc, 
     const kd = dumpDom(put(base + "-c4key/index.html", tpl.replace("</body>", kp + "</body>"))), keys = ((kd || "").match(/data-c4keys="([^"]*)"/) || ["", ""])[1];
     xc.push([`${name}: each C4 view's legend names the frame, the planned arrow and the Planned swatch exactly where the view draws them`, keys !== "" && keys.split(",").every(x => x === "111"), keys || "no views read"]);
     xc.push([`${name}: a workspace.dsl style dashing a tag other than Planned fails, without a browser too`, dsl !== tpl && r3.status === 1 && /CHECK dsl: DASHED NOT PLANNED: workspace\.dsl styles element "Internal"/.test(r3.stdout), lines(r3, /CHECK dsl|FAIL/)]); });
-  if (chrome) [["plan/template/dashboard.html", "plan", "plan/examples/38-handshake-empty-name/plan.json"], ["plan/template/dashboard.html", "plan", "verify/fixtures/tracking.plan.json"], ["plan/template/board.html", "board", "verify/fixtures/work-board.json"]].forEach(([name, block, fx]) => { const p = tp(name); if (!p) return;
+  if (chrome) [["templates/work/dashboard.html", "plan", "plan/examples/38-handshake-empty-name/plan.json"], ["templates/work/dashboard.html", "plan", "verify/fixtures/tracking.plan.json"], ["templates/work/board.html", "board", "verify/fixtures/work-board.json"]].forEach(([name, block, fx]) => { const p = tp(name); if (!p) return;
     const r = pageCheck(put(`dash-${path.basename(fx, ".json")}/index.html`, withData(fs.readFileSync(p, "utf8"), block, fs.readFileSync(sk(fx), "utf8"))));
     xc.push([`${name} with ${path.basename(fx)}: every dash is planned or pending`, /CHECK dashes: every dashed element is planned or pending/.test(r.stdout), lines(r, /CHECK dashes/)]); });
   /* 2. rows left for later */
-  const ptpl = tp("plan/template/dashboard.html");
+  const ptpl = tp("templates/work/dashboard.html");
   if (ptpl) { const tpl = fs.readFileSync(ptpl, "utf8"), ex = J("plan/examples/38-handshake-empty-name/plan.json"), trk = J("verify/fixtures/tracking.plan.json"), st = r => (r.asBuilt || {}).state || "pending";
     const tile = d => (text(inner(d, '<div class="kpis" id="kpis">', "div").replace(/<div class="tracer-lab[^"]*"[^>]*>[\s\S]*?<\/div>/g, "")).match(/As built (.*?) (QA passes|Timeline)/) || ["", "no As built tile"])[1];
     const render = (name, d) => dumpDom(put(name + ".html", withData(tpl, "plan", JSON.stringify(d, null, 2))));
@@ -1244,7 +1244,7 @@ if (runs()) { const xc = [], sc = path.join(out, "decisions-16"); fs.rmSync(sc, 
   cases.forEach(([what, got, status, branch, n]) => xc.push([`boardlessState(): ${what}`, got.status === status && got.tracker.branch === branch && ((got.tracker.pr || {}).number || null) === n, JSON.stringify(got)]));
   const N = lib.namesIssue;
   xc.push(["namesIssue(): issue-62, 62-slug, fix/62, add-issue-62 name #62; after-62, v62, 1.62, 620-x and g1 do not", ["feat/issue-62-http-core", "62-http", "fix/62", "add-issue-62"].every(b => N(b, 62)) && !["docs/dashboards-after-62", "v62", "release-1.62", "620-x"].some(b => N(b, 62)) && N("feature/3-g1-build-skeleton", 3) && !N("feature/3-g1-build-skeleton", 1), "names"]);
-  const btpl = tp("plan/template/board.html");
+  const btpl = tp("templates/work/board.html");
   if (btpl) { const tpl = fs.readFileSync(btpl, "utf8"), wb = J("verify/fixtures/work-board.json"), dir = path.join(sc, "tree", "docs", "plans");
     const chk = d => { fs.rmSync(path.join(sc, "tree"), { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true }); (d.rows || []).filter(r => r.board).forEach(r => stub(path.join(dir, path.dirname(r.board))));
       fs.writeFileSync(path.join(dir, "board.json"), JSON.stringify(d, null, 2) + "\n"); fs.writeFileSync(path.join(dir, "index.html"), tpl); node(embedJs, dir); return node(checkJs, dir, "--root", path.join(sc, "tree")); };
@@ -1285,7 +1285,7 @@ if (runs()) { const lc = [], sc = path.join(out, "decisions-17"); fs.rmSync(sc, 
   const J = n => JSON.parse(fs.readFileSync(sk(n), "utf8")), copy = x => JSON.parse(JSON.stringify(x)), tp = name => (targets.find(t => t.name === name) || {}).path;
   const text = h => (h || "").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&#39;|&apos;/g, "'").replace(/\s+/g, " ").trim();
   const lib = require(path.join(SKILL, "plan", "scripts", "lib.js"));
-  const ptpl = tp("plan/template/dashboard.html"), btpl = tp("plan/template/board.html"), PT = ptpl ? fs.readFileSync(ptpl, "utf8") : "", BT = btpl ? fs.readFileSync(btpl, "utf8") : "";
+  const ptpl = tp("templates/work/dashboard.html"), btpl = tp("templates/work/board.html"), PT = ptpl ? fs.readFileSync(ptpl, "utf8") : "", BT = btpl ? fs.readFileSync(btpl, "utf8") : "";
   const LIVE = J("verify/fixtures/live-issue.plan.json"), ids = LIVE.rows.map(r => r.id);
   /* the variants of the live fixture, one per step the panel breaks down */
   const at = (f) => { const d = copy(LIVE); f(d, d.wip); return d; };
@@ -1418,7 +1418,7 @@ if (runs()) { const lc = [], sc = path.join(out, "decisions-17"); fs.rmSync(sc, 
      role=switch, its knob at the palette shown and aria-checked while night) */
   if (chrome) {
     const probe = `<script>window.addEventListener("load",()=>setTimeout(()=>{ const b=document.getElementById("theme"), r=document.documentElement; const st=()=>b.getAttribute("role")+":"+b.getAttribute("aria-checked")+(b.querySelector(".switch-track .switch-knob")?"":"(no knob)"); const before=(r.dataset.theme||"none")+"/"+(b?st():"no switch"); if(b) b.click(); const after=r.dataset.theme+"/"+localStorage.getItem("dashboards-theme")+"/"+st(); if(b) b.click(); document.body.dataset.theme=[before,after,r.dataset.theme+"/"+localStorage.getItem("dashboards-theme")].join("|"); },500));</script>`;
-    const pages = [["an issue board", ptpl, "plan", "plan/examples/38-handshake-empty-name/plan.json"], ["a tracking board", ptpl, "plan", "verify/fixtures/tracking.plan.json"], ["the repository work board", btpl, "board", "verify/fixtures/work-board.json"], ["a system board", tp("system/template/system.html"), null, null], ["a supersystem or repository state board", tp("system/template/supersystem.html"), null, null]];
+    const pages = [["an issue board", ptpl, "plan", "plan/examples/38-handshake-empty-name/plan.json"], ["a tracking board", ptpl, "plan", "verify/fixtures/tracking.plan.json"], ["the repository work board", btpl, "board", "verify/fixtures/work-board.json"], ["a system board", tp("templates/state/system.html"), null, null], ["a supersystem or repository state board", tp("templates/state/supersystem.html"), null, null]];
     pages.forEach(([what, tpath, block, fx], i) => { if (!tpath) return; const html = fs.readFileSync(tpath, "utf8"), f = path.join(sc, "theme-" + i, block === "board" ? "index.html" : block ? "dashboard.html" : "index.html");
       fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, (block ? withData(html, block, fs.readFileSync(sk(fx), "utf8")) : html).replace("</body>", probe + "</body>"));
       const d = dumpDom(f), got = ((d || "").match(/data-theme="([^"]*)"/g) || []).map(x => x.slice(12, -1)).pop() || "";
@@ -1445,7 +1445,7 @@ if (runs()) { const yc = [], sc = path.join(out, "decisions-18"); fs.rmSync(sc, 
   const J = n => JSON.parse(fs.readFileSync(sk(n), "utf8")), copy = x => JSON.parse(JSON.stringify(x)), tp = name => (targets.find(t => t.name === name) || {}).path;
   const text = h => (h || "").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&#39;|&apos;/g, "'").replace(/\s+/g, " ").trim();
   const lib = require(path.join(SKILL, "plan", "scripts", "lib.js"));
-  const ptpl = tp("plan/template/dashboard.html"), btpl = tp("plan/template/board.html"), PT = ptpl ? fs.readFileSync(ptpl, "utf8") : "", BT = btpl ? fs.readFileSync(btpl, "utf8") : "";
+  const ptpl = tp("templates/work/dashboard.html"), btpl = tp("templates/work/board.html"), PT = ptpl ? fs.readFileSync(ptpl, "utf8") : "", BT = btpl ? fs.readFileSync(btpl, "utf8") : "";
   const LIVE = J("verify/fixtures/live-issue.plan.json"), EX = J("plan/examples/38-handshake-empty-name/plan.json"), TRK = J("verify/fixtures/tracking.plan.json"), ids = LIVE.rows.map(r => r.id);
   const tree = path.join(sc, "tree");
   /* check.js on a board written into a scratch repository (embed.js first, as at every event) */
@@ -1565,7 +1565,7 @@ if (runs()) { const yc = [], sc = path.join(out, "decisions-18"); fs.rmSync(sc, 
    - timing: one event, live repository work board included, well under five seconds. */
 if (runs()) { const ac = [], sc = path.join(out, "apply-event"); fs.rmSync(sc, { recursive: true, force: true }); fs.mkdirSync(sc, { recursive: true });
   const J = n => JSON.parse(fs.readFileSync(sk(n), "utf8")), copy = x => JSON.parse(JSON.stringify(x));
-  const ptpl = (targets.find(t => t.name === "plan/template/dashboard.html") || {}).path, PT = ptpl ? fs.readFileSync(ptpl, "utf8") : null;
+  const ptpl = (targets.find(t => t.name === "templates/work/dashboard.html") || {}).path, PT = ptpl ? fs.readFileSync(ptpl, "utf8") : null;
   const apply = sk("plan/scripts/apply-event.js"), tree = path.join(sc, "tree"), plans = path.join(tree, "docs", "plans");
   const ISSUE = "docs/plans/70-live-verification", TRACK = "docs/plans/55-http-client-stack", SUB = TRACK + "/62-http-core";
   const at = k => `2026-10-25T${String(10 + Math.floor(k / 60)).padStart(2, "0")}:${String(k % 60).padStart(2, "0")}:00Z`;
@@ -1724,7 +1724,7 @@ if (runs()) { const kc = [], sc = path.join(out, "decisions-19"); fs.rmSync(sc, 
   const J = n => JSON.parse(fs.readFileSync(sk(n), "utf8")), copy = x => JSON.parse(JSON.stringify(x)), tp = name => (targets.find(t => t.name === name) || {}).path;
   const text = h => (h || "").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
   const lib = require(path.join(SKILL, "plan", "scripts", "lib.js")), { levelRefs } = require(path.join(SKILL, "system", "scripts", "levelrefs.js"));
-  const ptpl = tp("plan/template/dashboard.html"), btpl = tp("plan/template/board.html"), PT = ptpl ? fs.readFileSync(ptpl, "utf8") : "", BT = btpl ? fs.readFileSync(btpl, "utf8") : "";
+  const ptpl = tp("templates/work/dashboard.html"), btpl = tp("templates/work/board.html"), PT = ptpl ? fs.readFileSync(ptpl, "utf8") : "", BT = btpl ? fs.readFileSync(btpl, "utf8") : "";
   const EXD = sk("plan/examples/38-handshake-empty-name"), EX = J("plan/examples/38-handshake-empty-name/plan.json"), LIVE = J("verify/fixtures/live-issue.plan.json"), SUB = J("verify/fixtures/sub-issue.plan.json"), TRK = J("verify/fixtures/tracking.plan.json");
   const render = (name, d, hash, size) => { const dir = path.join(sc, name); fs.mkdirSync(dir, { recursive: true }); const f = path.join(dir, "dashboard.html");
     fs.writeFileSync(f, withData(PT, "plan", JSON.stringify(d, null, 2))); fs.writeFileSync(path.join(dir, "plan.js"), lib.sidecarText("plan", JSON.stringify(d, null, 2))); return dumpDom(f, hash || "", size); };
@@ -1854,7 +1854,7 @@ if (runs()) { const kc = [], sc = path.join(out, "decisions-19"); fs.rmSync(sc, 
         kc.push(["D: a roadmap item and a waits-on entry closed as a duplicate say so", /<small>closed · duplicate<\/small>/.test(dW) && /#86<\/a> (?:<span class="dep-pill"[^>]*>[\s\S]*?<\/span><\/span>)?<small>closed · duplicate<\/small>/.test(row(80)), text(row(80)).slice(0, 160)]);
         const r = cp.spawnSync(process.execPath, [checker, f, "--out", path.dirname(f)], { encoding: "utf8" }); kc.push(["D: that work board passes check-board.js", r.status === 0, lines(r, /FAIL|ERROR|DASHED|NO LEGEND/)]); } }
     /* G. the template plan.json's comment on the implementation glow */
-    { const t = J("plan/template/plan.json"); kc.push(["G: the template plan.json says an implementation stage with no rows glows the As built column, drawn as one glow on the column", /an implementation stage that touches no rows/.test(t.wip.$comment) && /drawn as one glow on the column itself/.test(t.wip.$comment) && Array.isArray(t.rows[0].verdict.statements) && Array.isArray(t.rows[0].asBuilt.statements), "template"]); }
+    { const t = J("templates/work/plan.json"); kc.push(["G: the template plan.json says an implementation stage with no rows glows the As built column, drawn as one glow on the column", /an implementation stage that touches no rows/.test(t.wip.$comment) && /drawn as one glow on the column itself/.test(t.wip.$comment) && Array.isArray(t.rows[0].verdict.statements) && Array.isArray(t.rows[0].asBuilt.statements), "template"]); }
     /* the real qa-pass event the fast path refused (WebTools #62, pass 1) */
     { kc.push(["levelrefs.js: a test level qualified by a word or two (\"L1 per-type gating\") is not a grade, nor any longer is \"L3\" alone (the transition's end, L12)", !levelRefs("L1 per-type gating").length && !levelRefs("L2 value-type component").length && !levelRefs("an L3 change").length, "rule"]);
       const req = J("verify/fixtures/qa-pass-62.request.json"), qdir = path.join(sc, "qtree"), folder = "docs/plans/70-live-verification", bdir = path.join(qdir, ...folder.split("/"));
@@ -1942,7 +1942,7 @@ if (runs()) { const hc = [], sc = path.join(out, "decisions-21"); fs.rmSync(sc, 
   const halves = (R, intro) => { if (!R || !R.header || !R["header .chips"]) return false; const mid = (R.header[0] + R.header[2]) / 2, ch = R["header .chips"];
     return intro.every(s => R[s] && R[s][2] <= mid + 1) && ch[0] >= mid - 1 && ch[1] < R["header>h1"][3] && R.chips.every(b => b[0] >= mid - 1); };
   const stacked = (R, last) => !!R && !!R["header .chips"] && !!R[last] && R["header .chips"][1] >= R[last][3] - 1 && R["header .chips"][0] - R.header[0] < 2;
-  const PT = fs.readFileSync(tp("plan/template/dashboard.html") || sk("plan/template/dashboard.html"), "utf8"), BT = fs.readFileSync(tp("plan/template/board.html") || sk("plan/template/board.html"), "utf8");
+  const PT = fs.readFileSync(tp("templates/work/dashboard.html") || sk("templates/work/dashboard.html"), "utf8"), BT = fs.readFileSync(tp("templates/work/board.html") || sk("templates/work/board.html"), "utf8");
   const LIVE = J("verify/fixtures/live-issue.plan.json"), TRK = J("verify/fixtures/tracking.plan.json"), WB = J("verify/fixtures/work-board.json");
   const plan = (name, d) => put(name, withData(PT, "plan", JSON.stringify(d, null, 2)), ["plan.js", "plan", JSON.stringify(d, null, 2)]);
   if (!chrome) hc.push(["the rendered pages (no browser found: set CHROME)", false, "no Chrome or Edge"]);
@@ -1994,7 +1994,7 @@ if (runs()) { const hc = [], sc = path.join(out, "decisions-21"); fs.rmSync(sc, 
     const tW = chipsW.match(/<span class="chip[^"]*">/g) || [];
     hc.push(["B: the repository work board's tags are labelled, its generated time and commit one tag", tW.length > 0 && tW.length === (chipsW.match(/<span class="chip[^"]*"><span class="ck">/g) || []).length && /<span class="ck">generated<\/span> <b>[\s\S]*?<\/b> · from <b>master abc1234<\/b>/.test(chipsW), text(chipsW)]);
     /* A, B: the system and supersystem templates, and the system example (made from the system template, its header in the tag form) */
-    [["system/template/system.html", "the system template"], ["system/template/supersystem.html", "the supersystem template"], ["system/examples/webtools-udp/index.html", "the system example"]].forEach(([n, what], i) => {
+    [["templates/state/system.html", "the system template"], ["templates/state/supersystem.html", "the supersystem template"], ["system/examples/webtools-udp/index.html", "the system example"]].forEach(([n, what], i) => {
       const p = n.includes("template") ? tp(n) : (root ? null : sk(n)); if (!p) return;
       const f = put("system-" + i, fs.readFileSync(p, "utf8")), d = wide(f), R = rects(d), N = rects(narrow(f)), ch = inner(d, '<div class="chips">', "div");
       hc.push([`A: ${what}'s header in two halves, the theme switch top right, stacked under 940 px`, halves(R, ["header>h1", "header .function"]) && !!R["#theme"] && R["#theme"][3] <= R["header .chips"][1] + 1 && stacked(N, "header .function"), JSON.stringify(R && [R["header .chips"], R["#theme"]])]);
@@ -2025,7 +2025,7 @@ if (runs()) { const hc = [], sc = path.join(out, "decisions-21"); fs.rmSync(sc, 
      reference that names nothing, and needing --auto;
    - timing: one request well under five seconds. */
 if (runs()) { const vc = [], sc = path.join(out, "apply-state"); fs.rmSync(sc, { recursive: true, force: true }); fs.mkdirSync(sc, { recursive: true });
-  const tp = name => (targets.find(t => t.name === name) || {}).path, SYS = tp("system/template/system.html"), SUP = tp("system/template/supersystem.html");
+  const tp = name => (targets.find(t => t.name === name) || {}).path, SYS = tp("templates/state/system.html"), SUP = tp("templates/state/supersystem.html");
   if (!SYS || !SUP) vc.push(["both system templates are under test", !root, "a repository template set without both system templates skips this group"]);
   else try {
     const L = require(path.join(SKILL, "system", "scripts", "statelib.js")), AS = path.join(SKILL, "system", "scripts", "apply-state.js");
