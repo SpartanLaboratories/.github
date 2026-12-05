@@ -1810,3 +1810,18 @@ A lane worker gives its full report to the desk on standard input when it record
 - **Encounters:**
   - 2026-12-05, between about 12:08Z and 12:40Z: while the lane workers were paused, every job the Coordinator ran as a one-off and recorded with `desk.js report` (among them an Archivist job logging a question and the Direction manager's job fixing the desk) had only its hand-back filed, not its full report. Counted once, as one encounter for that stretch, at the Coordinator's word. As the Coordinator gave it, with the ledger showing both jobs recorded done in that stretch (the first marked `oneOff`), read by the Archivist; which other jobs lost a report and what each report file holds not checked by the Archivist.
   - 2026-12-05, about 12:50Z: the Direction manager's prep job `admin-team/prep/q722-q730`, run as a one-off and recorded done at 12:52:44Z, lost its full report, which held both evaluation inputs (for q-722 and q-730); the Coordinator had the member write the inputs to scratch files and copied them into the team's confidence inputs, the old inputs kept beside them. As the Coordinator gave it, with the ledger's done line for the job (its note naming this entry) read by the Archivist; the member's transcript and the inputs' contents not checked by the Archivist.
+
+## A private repository is named in digits and hyphens alone, which the board finder takes as a private name while every other number-like name is a plain word
+
+```json
+{"id":"p99","count":0,"last":null}
+```
+
+A private repository named in digits and hyphens alone, a name like a date (`2024-11`). The board finder's hyphen form, decided by the user as a lower-case name with hyphens being found on a board as the CamelCase names are, takes letters and digits in two or more parts, so as built it finds such a name too. The Communication Clarity Officer's sharpened rule makes every other number-like name (digits alone, digits with dots or underscores) a plain word, and left this one to the user, as built until then. The user, asked at the console, had it filed here rather than decided: no private repository has, or has had, such a name. Read by the Archivist: the finder's hyphen pattern as built, and the user's answer and Jev's evaluation in the team's ledger; not checked by the Archivist: the private repositories' names on GitHub live.
+
+- **Proposed resolution:** none decided; until it is met, the finder stays as built (such a name found). The options as the question put them:
+  - (a) A plain word, like the other number-like names. Recommended by the Communication Clarity Officer.
+  - (b) Found, as built. The option Jev's evaluation chose.
+- **Predicted:** the Communication Clarity Officer, in its sharpening of the private-name forms, 2026-11-23; put to the user at the console by the admin team, and filed here at the user's word, 2026-12-05.
+- **Encounters:**
+  - None yet.
