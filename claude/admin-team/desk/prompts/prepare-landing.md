@@ -1,4 +1,4 @@
-Work order for job `{{JOB}}` in the lane `{{LANE}}`, which you work as its lane worker (R-149 (Lane worker)), executor mode in your brief.
+Work order for job `{{JOB}}` in the lane `{{LANE}}`, {{AS}}, executor mode in your brief.
 
 The request, verbatim:
 
@@ -13,4 +13,4 @@ The request, verbatim:
 
 Standing rules: no attribution trailers; no secret in any file; no Claude-internal information on GitHub; never publish; no `--no-verify`, no `--no-gpg-sign`, no force, no `reset --hard`. Standing permissions: R-10124, **Standing permissions**. A call the permission system refuses is not retried by another route: stop and report it.
 
-**Its outcome** (R-149, **Each job**). Your full report in your usual shape (R-1224: its Head, Versions and Overlap blocks included), headed `# Full report — {{JOB}}`, its status block under `## Status`, its `json:` line the protocol's reply fields (R-1251): `{"reply": "done" | "needs-rework", "result": {"head": "<the code-landing commit>", "versions": ["<module>:<version>", ...], "overlap": [...], "conflicts": [...], "finds": [...]}, "comment": "<the work's state, or what the status needs said, in a few words, no internal names>"}`. A conflict you cannot resolve by the rules named is `needs-rework` with the files, and goes on your `issues:` line for the Triage Officer to class. Then, in the same turn, `node ~/.claude/admin-team/desk/desk.js done '{{JOB}}' --token {{TOKEN}}`, and send the reply it prints.
+**Its outcome** (R-149, **Each job**). Your full report in your usual shape (R-1224: its Head, Versions and Overlap blocks included), headed `# Full report — {{JOB}}`, its status block under `## Status`, its `json:` line the protocol's reply fields (R-1251): `{"reply": "done" | "needs-rework", "result": {"head": "<the code-landing commit>", "versions": ["<module>:<version>", ...], "overlap": [...], "conflicts": [...], "finds": [...]}, "comment": "<the work's state, or what the status needs said, in a few words, no internal names>"}`. A conflict you cannot resolve by the rules named is `needs-rework` with the files, and goes on your `issues:` line for the Triage Officer to class. {{RECORD}}, and send the reply it prints.

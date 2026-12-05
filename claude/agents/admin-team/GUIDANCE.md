@@ -439,10 +439,12 @@ this brief's row for the action.
 {"name":"Member reports","code":"G-A-AT-DK-7","id":10180}
 
 A member's job ends with a status block, its full report kept apart
-(R-147 (Status block) [147-T1]). A lane worker's job is recorded by its worker
-(`desk.js done`); a job that holds no lane, when its member hands back, by
-you: `desk.js report <agent id> --job <job>`. Either files the full report
-from the member's transcript under `~/.claude/admin-team/reports/`, indexes
+(R-147 (Status block) [147-T1]). A lane worker's job is recorded by its worker,
+which gives its full report to `desk.js done` on standard input; a job that
+holds no lane, when its member hands back, by you:
+`desk.js report <agent id> --job <job>`, which reads the member's
+transcript. Either files the full report under
+`~/.claude/admin-team/reports/`, indexes
 the block in `~/.claude/admin-team/reports.jsonl`, records the outcome and
 prints the reply. Read the full report only for what its block names: a
 question with its options, a diff to show the user, a finding, what a member

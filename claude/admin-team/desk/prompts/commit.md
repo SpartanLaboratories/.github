@@ -1,4 +1,4 @@
-Work order for job `{{JOB}}` in the lane `{{LANE}}`, which you work as its lane worker (R-149 (Lane worker)), executor mode in your brief.
+Work order for job `{{JOB}}` in the lane `{{LANE}}`, {{AS}}, executor mode in your brief.
 
 The request, verbatim:
 
@@ -17,4 +17,4 @@ The request, verbatim:
 
 Standing rules: no attribution trailers; no secret in any file; no Claude-internal information on GitHub; never publish; no `--no-verify`, no `--no-gpg-sign`, no force, no `reset --hard`. Standing permissions: R-10124, **Standing permissions**. Nothing here needs a gate. A call the permission system refuses is not retried by another route: stop and report it.
 
-**Its outcome** (R-149, **Each job**). Your full report in your usual shape (R-1224), headed `# Full report — {{JOB}}`, its status block under `## Status`, its `json:` line the protocol's reply fields (R-1251): `{"reply": "done" | "needs-rework", "result": {"commits": [...], "head": "<sha>", "pushed": true | false, "scan": "<finds or 0>", "finds": [{"file", "line", "text", "sayInstead"}]}, "comment": "<the work's state, or what the status needs said, in a few words, no internal names>"}`. Then, in the same turn, `node ~/.claude/admin-team/desk/desk.js done '{{JOB}}' --token {{TOKEN}}`, and send the reply it prints.
+**Its outcome** (R-149, **Each job**). Your full report in your usual shape (R-1224), headed `# Full report — {{JOB}}`, its status block under `## Status`, its `json:` line the protocol's reply fields (R-1251): `{"reply": "done" | "needs-rework", "result": {"commits": [...], "head": "<sha>", "pushed": true | false, "scan": "<finds or 0>", "finds": [{"file", "line", "text", "sayInstead"}]}, "comment": "<the work's state, or what the status needs said, in a few words, no internal names>"}`. {{RECORD}}, and send the reply it prints.

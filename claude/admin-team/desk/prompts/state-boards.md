@@ -1,4 +1,4 @@
-Work order for job `{{JOB}}` in the lane `{{LANE}}`, which you work as its lane worker (R-149 (Lane worker)), in your **state-boards** mode.
+Work order for job `{{JOB}}` in the lane `{{LANE}}`, {{AS}}, in your **state-boards** mode.
 
 The request, verbatim:
 
@@ -10,4 +10,4 @@ The request, verbatim:
 
 Write nothing outside the worktree's board paths and the main checkout's `docs/plans/.live/`. A call the permission system refuses is not retried by another route: stop and report it.
 
-**Its outcome** (R-149, **Each job**). Your full report in your usual shape (R-1181), headed `# Full report — {{JOB}}`, its status block under `## Status`, its `json:` line `{"reply": "done" | "stopped", "result": {"paths": [...], "stamp": "<branch> @ <sha>", "checks": "<result>", "issueDefects": [...], "skillFixes": [...]}, "comment": "<the work's state, in a few words>"}`. Then, in the same turn, `node ~/.claude/admin-team/desk/desk.js done '{{JOB}}' --token {{TOKEN}}`, and send the reply it prints.
+**Its outcome** (R-149, **Each job**). Your full report in your usual shape (R-1181), headed `# Full report — {{JOB}}`, its status block under `## Status`, its `json:` line `{"reply": "done" | "stopped", "result": {"paths": [...], "stamp": "<branch> @ <sha>", "checks": "<result>", "issueDefects": [...], "skillFixes": [...]}, "comment": "<the work's state, in a few words>"}`. {{RECORD}}, and send the reply it prints.

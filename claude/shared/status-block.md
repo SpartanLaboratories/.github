@@ -30,14 +30,14 @@ your full report holds; a field you have no value for is left out, never guessed
 {"name":"The full report","code":"G-P-SB-F","id":1314}
 
 Your full report is the report your own brief's report section shapes, whole, with nothing left
-out because the block is short. Write it as your turn's text, headed `# Full report — <job id>`;
-that text reaches no one directly, and the desk files it from your transcript into
-`~/.claude/admin-team/reports/`. Write it to no file yourself.
+out because the block is short, headed `# Full report — <job id>`. It reaches no one directly:
+the desk files it into `~/.claude/admin-team/reports/`. Write it to no file yourself.
 
 - **A job in a lane you work** (R-149 (Lane worker) [149-T11]): the report ends with the job's block under a
-  line `## Status`, and `desk.js done` in the same turn records it.
-- **A job that holds no lane**, spawned for it alone: your hand-back, the one message your caller
-  receives, is the block, made in the same turn as the report.
+  line `## Status`, and you give it to `desk.js done` on standard input, which records it.
+- **A job that holds no lane**, spawned for it alone: write the report as your turn's text, and
+  the desk files it from your transcript; your hand-back, the one message your caller receives,
+  is the block, made in the same turn as the report.
 
 ## What the block never carries
 {"name":"What the block never carries","code":"G-P-SB-N","id":1315}

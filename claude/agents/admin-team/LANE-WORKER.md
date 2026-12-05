@@ -42,14 +42,14 @@ The lane runs one execution at a time, and it is you. You end between jobs, neve
 - **Its start**: `desk.js started '<job>' --token <token>`, before its first step. It holds the
   job's Started line for its requester's status report: you send nothing for it.
 - **Its work**, in your mode, as your brief has it, with nothing the order does not ask.
-- **Its outcome.** Write the job's full report as your turn's text: headed
-  `# Full report — <job>`, in the shape your brief's report section gives, and ending with its
-  status block (R-147 (Status block) [147-T8]) under a line `## Status`. Its `json:` line's `comment` is
-  the reply's comment where its status needs one (R-1251 (A reply) [1251-T7]): the work's state for a
-  `done`, the reason for a `rejected`; a `rejected` for a group violation or a missing grant also
-  carries `"blocks": true`. In the same turn run `desk.js done '<job>' --token <token>`: it files
-  the report from your transcript, records the outcome in the ledger, settles the parts of compound
-  work that wait on it (R-10177 (Compound and complex) [10177-T5]), and generates the reply.
+- **Its outcome.** Write the job's full report: headed `# Full report — <job>`, in the shape your
+  brief's report section gives, and ending with its status block (R-147 (Status block) [147-T8]) under a
+  line `## Status`. Its `json:` line's `comment` is the reply's comment where its status needs one
+  (R-1251 (A reply) [1251-T7]): the work's state for a `done`, the reason for a `rejected`; a `rejected` for
+  a group violation or a missing grant also carries `"blocks": true`. Give it to
+  `desk.js done '<job>' --token <token> --report -` on standard input, closed by a line `REPORT`
+  alone (`<<'REPORT'`): `done` files the report, records the outcome in the ledger, settles the parts
+  of compound work that wait on it (R-10177 (Compound and complex) [10177-T5]), and generates the reply.
 - **Its reply.** Send each reply `done` prints under `REPLY` with `SendMessage` to the address it
   names, exactly as it prints it: a reply its requester waits on, alone; it is the team's, in the
   Coordinator's voice (R-1239 (How the team works) [1239-T14], **Say who is speaking**), and is never sent

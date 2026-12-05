@@ -25,7 +25,8 @@
 //   node desk.js intake                       intake alone (turn runs it)
 //   node desk.js started <token|job> --agent <id>   records the agent started for a lane worker (or a one-off job)
 //   node desk.js report <agentId> --job <id>  a one-off job's hand-back (no lane): files, indexes, records, prints reply
-//   node desk.js prompt <request id>          a one-off job's prompt, from desk/prompts/<action>.md
+//   node desk.js prompt <request id>          a one-off job's prompt, from desk/prompts/<action>.md: its work order carries
+//                                             the one-off steps (no lane, no token; recorded by report from its hand-back)
 //   node desk.js reply <request id> --state <s> [--comment c] [--result json] [--reason r] [--waiting-on w] [--blocks]
 //                                             records a state of a request the Coordinator works itself (a status, a
 //                                             cancel, a policies-checkout, a needs-user it tells) and prints its reply
@@ -35,7 +36,7 @@
 //   node desk.js claim --lane <l> --token <t>     claims the lane (prints OK, DUPLICATE or UNKNOWN)
 //   node desk.js next --lane <l> --token <t>      NEXT with the job's work order, NOT-READY, OTHER <member>, ROTATE or EMPTY
 //   node desk.js started <job> --token <t>        records the job started by the lane's worker (its Started line HELD)
-//   node desk.js done <job> --token <t>           files the job's full report from the worker's transcript, records the
+//   node desk.js done <job> --token <t> --report -   files the job's full report, given on standard input, records the
 //                                                 outcome, settles the parts that wait on it, queues by its recipe a
 //                                                 follow-up not yet queued and for the Triage Officer one its json
 //                                                 line's followUp names, prints its reply (REPLY, to send at once, or
@@ -683,7 +684,7 @@ function buildFillPrompt(x, D, token) {
   const reqs = x.requests.map(id => D.req[id]).filter(Boolean);
   const tpl = fs.readFileSync(path.join(DESK_SRC, 'prompts', 'fill.md'), 'utf8');
   const q0 = reqs[0] && reqs[0].request || {};
-  const text = tpl.replace(/\{\{JOB\}\}/g, x.job).replace(/\{\{TOKEN\}\}/g, token || '?').replace(/\{\{LANE\}\}/g, 'board-fill:' + x.board).replace(/\{\{BOARD\}\}/g, x.board).replace(/\{\{WORKTREE\}\}/g, q0.worktree || q0.repo || '?').replace(/\{\{MAIN\}\}/g, q0.repo || '?')
+  const text = steps(tpl, x.job, token, false).replace(/\{\{JOB\}\}/g, x.job).replace(/\{\{TOKEN\}\}/g, token || '?').replace(/\{\{LANE\}\}/g, 'board-fill:' + x.board).replace(/\{\{BOARD\}\}/g, x.board).replace(/\{\{WORKTREE\}\}/g, q0.worktree || q0.repo || '?').replace(/\{\{MAIN\}\}/g, q0.repo || '?')
     .replace(/\{\{FOLDER\}\}/g, q0.folder || '?').replace(/\{\{BRANCH\}\}/g, q0.branch || '?')
     .replace(/\{\{EVENTS\}\}/g, reqs.map(r => '```json\n' + JSON.stringify(r.request) + '\n```\nFast path: ' + JSON.stringify(r.result || {})).join('\n\n'));
   return writePrompt(x.job, text);
@@ -703,13 +704,27 @@ function templateFor(r) {
   if (r.lane === CONFIG.unroutedTo) return path.join(DESK_SRC, 'prompts', 'classify.md');
   return path.join(DESK_SRC, 'prompts', '_default.md');
 }
-function order(r, D, token) {
+// The steps that differ by who works the job (R-149 (Lane worker), Each job): a lane worker's order (desk.js next) has it
+// give its full report to `done` on standard input; a one-off's (desk.js prompt) holds no lane and no token, and its
+// hand-back is recorded by the Coordinator with `report`. {{AS}} is the order's first words on it, {{RECORD}} the step
+// that ends it: for a one-off, the rest of that paragraph, a lane worker's alone, goes with it.
+const DESK_CMD = 'node ~/.claude/admin-team/desk/desk.js';
+function steps(text, job, token, oneOff) {
+  if (oneOff) return text
+    .replace(/\{\{AS\}\}/g, () => 'which the Coordinator runs as a one-off: you hold no lane and no token, and run no `desk.js claim`, `next`, `started`, `done` or `worker-done`')
+    .replace(/ --token \{\{TOKEN\}\}/g, '')
+    .replace(/\{\{RECORD\}\}[^\n]*/g, () => `Then end: your hand-back is its status block (R-147 (Status block), **A job that holds no lane**). The Coordinator records the job from it (\`desk.js report <your agent id> --job '${job}'\`) and sends its reply.`);
+  return text
+    .replace(/\{\{AS\}\}/g, () => 'which you work as its lane worker (R-149 (Lane worker))')
+    .replace(/\{\{RECORD\}\}/g, () => `Then give the report to the desk on standard input, closing it with a line \`REPORT\` alone: \`${DESK_CMD} done '${job}' --token ${token || '?'} --report - <<'REPORT'\``);
+}
+function order(r, D, token, oneOff) {
   const q = r.request || {}; const job = r.id + '#' + (r.attempt || 1);
   const parent = r.parent && D.req[r.parent] || null;
   // a post-merge job reads the land's outcome and the release consideration's, where one ran
   const siblings = parent ? Object.values(D.req).filter(x => x.parent === r.parent && x.id !== r.id && x.state === 'done') : [];
   const parentResult = parent ? '```json\n' + JSON.stringify({ [parent.id]: parent.result || null, ...Object.fromEntries(siblings.map(x => [x.id, x.result || null])) }, null, 1) + '\n```' : '(none)';
-  let text = fs.readFileSync(templateFor(r), 'utf8');
+  let text = steps(fs.readFileSync(templateFor(r), 'utf8'), job, token, oneOff);
   const val = { JOB: job, JOB_ID: r.id, TOKEN: token || '?', LANE: r.lane, REQUEST: '```json\n' + JSON.stringify(q, null, 1) + '\n```',
     WORKTREE: q.worktree || q.repo || '?', MAIN: q.repo || '?', GITHUB: q.github || '?', ISSUE: q.issue == null ? '?' : q.issue, FOLDER: q.folder || '?',
     PASSES: passesFor(q, D), BRIEF: r.brief ? '**The Coordinator\'s brief for it:**\n\n' + r.brief : '', PARENT: r.parent || '?', PARENT_RESULT: parentResult, FOR: q.for || '?' };
@@ -719,10 +734,11 @@ function order(r, D, token) {
   if (ho && ho.by !== token) text = `**The lane's handoff** (R-149 (Lane worker), **A lane's handoff**). The worker before you ended in the middle of ${ho.cluster ? 'the work `' + ho.cluster + '`' : 'its work'} and left its handoff: read \`${ho.file}\` first, and carry its work on with this job. The desk empties it when this job is recorded.\n\n` + text;
   return writePrompt(job, text);
 }
-// A job that holds no lane (an assess, a prep) is spawned once by the Coordinator: its prompt the same way.
+// A job that holds no lane (an assess, a prep), or one queued in a lane that the Coordinator runs as a one-off, is
+// spawned once by the Coordinator: its prompt the same way, its order with the one-off steps.
 function prompt(id) {
   const D = derive(readLedger()); const r = D.req[id]; if (!r || !r.request) die('no request ' + id + ' in the ledger');
-  say(order(r, D, null));
+  say(order(r, D, null, true));
 }
 // The internal-names passes the user granted that still hold for this request: on its branch until the branch lands,
 // or on this one mirror-sync request (R-10122). Recorded as user-decision events carrying `pass`.
@@ -1117,15 +1133,14 @@ function lanesWanting(D, but) {
   }
   return out;
 }
-// A job's end, by its worker: the full report and its block read from the worker's own transcript (written as its
-// turn's text before this call, R-149), filed, recorded, the follow-ups queued, the reply printed or held.
+// A job's end, by its worker: the full report and its block given on standard input (R-149, Each job), filed, recorded,
+// the follow-ups queued, the reply printed or held.
 function done(job, token) {
   const D0 = derive(readLedger());
   const w = D0.workers[token]; if (!w) die('no worker ' + token);
-  const file = opts['agent-file'] ? path.resolve(opts['agent-file']) : (w.agent ? subagentFile(w.agent) : null);
-  if (!file || !fs.existsSync(file)) die('no transcript for the worker ' + token + (w.agent ? ' (agent ' + w.agent + ')' : ': its agent id was never recorded (desk.js started <token> --agent <id>)'));
-  const { full } = readTranscript(file, job);
-  if (!full) die('no "# Full report — ' + job + '" in your transcript: write it as your turn\'s text, its status block under "## Status", then run done in the same turn');
+  if (opts.report !== '-') die(`give the job's full report on standard input: desk.js done '${job}' --token ${token} --report - <<'REPORT', then the report, then a line REPORT alone`);
+  const full = fs.readFileSync(0, 'utf8').replace(/\r\n/g, '\n').trim();
+  if (!/^#\s*Full report\b/.test(full) || !full.split('\n')[0].includes(job)) die('the report on standard input does not begin "# Full report — ' + job + '"');
   const st = full.split(/\n##\s*Status\s*\n/)[1];
   if (!st) die('the full report for ' + job + ' has no "## Status" block at its end');
   const lines = st.trim().split('\n').map(x => x.replace(/^```\w*$/, '')).filter(x => x.trim()).slice(0, CONFIG.statusLines);
@@ -1371,12 +1386,17 @@ function turn() {
   const fl = fillsTurn(false);
   withLock(() => {
     const D = derive(readLedger());
-    // a worker whose agent finished without ending (its task notification is this turn's input): ended, its started
-    // job left for you, and its lane started again below when work waits in it
+    // a worker whose agent finished without ending, or without claiming its lane (its task notification is this turn's
+    // input): ended, its started job left for you, and its lane started again below when work waits in it
     for (const w of D.live) {
-      if (w.state !== 'claimed' || !w.agent) continue;
+      if (!w.agent) continue;
       let m = {}; try { m = JSON.parse(fs.readFileSync(subagentFile(w.agent).replace(/\.jsonl$/, '.meta.json'), 'utf8')); } catch (e) { /* none */ }
       if (!m.finished) continue;
+      if (w.state !== 'claimed') {
+        emit({ event: 'worker-ended', lane: w.lane, token: w.token, why: 'its agent finished without claiming the lane' });
+        forYou.push(`${w.lane}: its worker (agent ${w.agent}) finished without claiming the lane: ended, and the lane is named again when work waits in it`);
+        continue;
+      }
       emit({ event: 'worker-ended', lane: w.lane, token: w.token, why: 'its agent finished without ending' });
       const r = D.running[w.lane]; if (r && r.token === w.token) forYou.push(`${r.id}: started by the worker of ${w.lane}, which ended without recording it: read its transcript (agent ${w.agent}) and record it`);
     }
@@ -1398,8 +1418,10 @@ function turn() {
   say(`intake: ${n.board} board, ${n.queued} queued for lane workers, ${n.compound + n.unique} waiting in ${CONFIG.unroutedTo} for the Triage Officer to place (${n.compound} compound at the start, ${n.unique} no rule routes), ${n.priority} priority flags for it, ${n.coordinator} for you, ${n.rejected} rejected, ${n.repeat} repeats`);
   printOut(fl);
 }
+// A lane worker's prompt: its lane and token, the rule it follows read first, the desk by its full path, its first command.
+const workerPrompt = (lane, token) => `You are the lane worker of the lane '${lane}', token ${token} (R-149 (Lane worker)). First read ~/.claude/agents/admin-team/LANE-WORKER.md and follow it. The desk is ~/.claude/admin-team/desk/desk.js: run it by that full path. Your first command: ${DESK_CMD} claim --lane '${lane}' --token ${token}`;
 function printOut(extra) {
-  for (const s of starts) say(`START ${s.member} for lane ${s.lane} token ${s.token} → Agent ${s.member}, background, prompt: "Lane worker (R-149 (Lane worker)): lane ${s.lane}, token ${s.token}." Then: desk.js started ${s.token} --agent <its id>`);
+  for (const s of starts) say(`START ${s.member} for lane ${s.lane} token ${s.token} → Agent ${s.member}, background, prompt: "${workerPrompt(s.lane, s.token)}" Then: desk.js started ${s.token} --agent <its id>`);
   for (const l of extra || []) say(l);
   for (const x of forYou) say('FOR YOU ' + x);
   for (const x of notes) say('note ' + x);
