@@ -1793,3 +1793,19 @@ A member runs one of the team's own scripts read only, such as the Archivist's q
 - **Predicted:** the admin team, on meeting it, 2026-12-02.
 - **Encounters:**
   - 2026-12-02, about 17:50Z: in an Archivist job rechecking the head question of the question log, the job's first call of the question script, a `cd` joined to the run and its output piped through `head`, was refused by the auto mode classifier as destructive or unwanted; nothing ran. The job sent the same script again with an absolute path and no pipe, which ran, and finished its recheck (the question holds, on its first check). No harm: the call was read only and nothing was written by it. One job, one encounter. As the team's ledger records it (the job's done line, whose refused field holds the member's report, and the Coordinator's encounter line, which gives the reason), read by the Archivist; the call's exact wording, the classifier's stated reason and the job's prompt not re-checked by the Archivist.
+
+## A job the Coordinator runs as a one-off, not by a lane worker, loses its full report
+
+```json
+{"id":"p98","count":1,"last":"2026-12-05"}
+```
+
+A lane worker gives its full report to the desk on standard input when it records its job (`desk.js done … --report -`), and the desk files it. A job the Coordinator runs as a one-off has no such step: `desk.js report` reads the member's transcript for the full report, and in this harness a subagent's transcript holds no assistant text before its hand-back, only thinking and tool calls, so only the hand-back is filed. A member whose hand-back is its status block alone has only the block filed; one whose hand-back is the whole report has it filed whole, its first lines standing as the status. As the Coordinator gave it, it was seen on 2026-12-05, in the one-off jobs run while the lane workers were paused, and left as an open choice by the Direction manager's job fixing the desk; the user, asked at the console, had it filed here rather than decided. Read by the Archivist: the desk's header says `report` reads a member's transcript for the last full report and its hand-back; not checked by the Archivist: which jobs lost a report on that day, and what the transcripts held.
+
+- **Proposed resolution:** none decided. The options as the question put them:
+  - (a) The member gives its full report on standard input to a new desk command that files it under the job, before its hand-back; its hand-back is the status block alone, which the Coordinator records with `desk.js report --job`. Recommended by the Direction manager, and the option Jev's evaluation chose.
+  - (b) The member's hand-back is the whole report, the full report followed by the status block; `desk.js report` files it from the hand-back, as it does today, the whole report then reaching the Coordinator.
+  - (c) Only the status block is kept for a one-off job; its full report is not filed.
+- **Predicted:** the Direction manager, in its job fixing the desk, put to the user at the console and filed here at the user's word, 2026-12-05.
+- **Encounters:**
+  - 2026-12-05, between about 12:08Z and 12:40Z: while the lane workers were paused, every job the Coordinator ran as a one-off and recorded with `desk.js report` (among them an Archivist job logging a question and the Direction manager's job fixing the desk) had only its hand-back filed, not its full report. Counted once, as one encounter for that stretch, at the Coordinator's word. As the Coordinator gave it, with the ledger showing both jobs recorded done in that stretch (the first marked `oneOff`), read by the Archivist; which other jobs lost a report and what each report file holds not checked by the Archivist.
