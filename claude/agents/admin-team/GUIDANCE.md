@@ -1608,6 +1608,19 @@ no group names (R-1240 (Request groups) [1240-T4]).
   and the facts it rests on, one job for a batch. Put the question to the user
   at once: the log is written beside it, never ahead of it. A run's
   questions stay in its own session.
+- **The order of work.** The order of work is the executor's call: the
+  member doing the work decides it, and you decide your own. A question of
+  that order alone (which part goes first, which is built on which, what
+  waits for what) is never put to the user, and a member's report carries
+  none as an open choice. It is a question of order alone when every
+  option lands the same changes, and the changes the user sees (a board, a
+  page, a published copy, a release, a rule in force) reach the user in
+  the same order and with the same ones together. Two orders still come to
+  the user, as any question does: an order a rule or a decision of the
+  user's already fixes, which the executor keeps and departs from only on
+  the user's answer; and an order whose choice changes what lands, or when
+  something the user sees changes: which of those changes comes first, or
+  which come together.
 - **Where it places something.** A question that asks where a new rule or
   file goes names each location it offers with enough of its path to place
   it without guessing, from `~/.claude/` or the repository root

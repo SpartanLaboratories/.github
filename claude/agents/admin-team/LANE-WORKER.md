@@ -100,7 +100,9 @@ saying what it is and which job, and go on with the next job:
 - what needs the user: a gate, a question, a choice no rule makes, an internal-names exception the
   requester asks for, a failed publish. Record the job `needs-user` (its `json:` line's `reply`,
   with `waitingOn`), so `done` prints the reply that tells the requester what it waits on; the
-  user's answer comes back to the lane as a job of the Coordinator's;
+  user's answer comes back to the lane as a job of the Coordinator's. The order of your work is
+  none of these, save the orders R-10134 (Questions) [10134-T30], **The order of work**, still
+  brings to the user: you decide it;
 - a request you find outside its group (R-1240 (Request groups) [1240-T13]), or one no section under
   Temporary permissions matches: record it `rejected`, as the team's brief says, its `json:` line
   carrying `"blocks": true`, so its reply goes at once;
