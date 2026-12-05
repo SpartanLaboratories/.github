@@ -104,10 +104,14 @@ Read and follow R-149 (Lane worker) in `~/.claude/agents/admin-team/LANE-WORKER.
    waits for. Where neither covers the case, your own judgement decides it,
    with its reason; it goes to no one else.
 7. **Status reports** (`send-replies`, in the `replies` lane): run
-   `desk.js replies --wait` until it prints `NONE-HELD`, and send each message
-   it prints with `SendMessage` to the address it names, exactly as printed:
-   a requester's status report, one line for each of its requests whose state
-   changed since its last (R-1251 (A reply) [1251-T8]). Never change or resend one.
+   `desk.js replies --wait`, and send each message it prints with
+   `SendMessage` to the address it names, exactly as printed: a requester's
+   status report, one line for each of its requests whose state changed since
+   its last (R-1251 (A reply) [1251-T8]). Then run it again: it marks sent each
+   line it finds, as printed, in a message your transcript holds, and prints
+   again in the requester's next report a line not sent so. With nothing held
+   it stays on for the next line. Stop at `NONE-HELD` or `JOB-DONE`. Never
+   change a message, and send again only what it prints again.
 
 ## Never
 {"name":"Never","code":"G-A-AT-TO-N","id":1317}

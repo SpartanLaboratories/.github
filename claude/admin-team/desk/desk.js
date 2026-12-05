@@ -15,7 +15,8 @@
 // complex)). Every
 // reply is generated here, from the ledger, as one JSON line per request (R-1251 (A reply)): a reply its requester
 // waits on is printed to send at once, alone; every other line is held for the requester's status report, which the
-// Triage Officer sends when the requester's minute ends. Every write to the ledger, lanes.json and state.json it makes
+// Triage Officer sends when the requester's minute ends, a line marked sent only once it is found, as printed, in a
+// message its sender's transcript holds. Every write to the ledger, lanes.json and state.json it makes
 // is under one lock, so the Coordinator, the lane workers and the Triage Officer never write over each other. The
 // ledger stays the truth: the queues, the workers, the fills and the held reply lines are read from it at every call;
 // the desk's cursor file is a cache that can be lost.
@@ -24,9 +25,11 @@
 //   node desk.js turn                         the turn's first call: restart check, intake, held fills, lanes to start
 //   node desk.js intake                       intake alone (turn runs it)
 //   node desk.js started <token|job> --agent <id>   records the agent started for a lane worker (or a one-off job)
-//   node desk.js report <agentId> --job <id>  a one-off job's hand-back (no lane): files, indexes, records, prints reply
+//   node desk.js report <agentId> --job <id>  a one-off job's hand-back (no lane): files the full report its member gave
+//                                             with full-report, indexes the block its hand-back carries, records, prints reply
 //   node desk.js prompt <request id>          a one-off job's prompt, from desk/prompts/<action>.md: its work order carries
-//                                             the one-off steps (no lane, no token; recorded by report from its hand-back)
+//                                             the one-off steps (no lane, no token; its full report given with full-report,
+//                                             recorded by report from its hand-back)
 //   node desk.js reply <request id> --state <s> [--comment c] [--result json] [--reason r] [--waiting-on w] [--blocks]
 //                                             records a state of a request the Coordinator works itself (a status, a
 //                                             cancel, a policies-checkout, a needs-user it tells) and prints its reply
@@ -47,6 +50,9 @@
 //   node desk.js wait <job> [--timeout s]         waits for a hand-back (and every job it was routed to) or another job
 //   node desk.js handoff --lane <l> --token <t> --file <f>   records the lane's handoff a worker wrote before it ends
 //   node desk.js worker-done --lane <l> --token <t>   ends the worker (prints END, or MORE when work arrived)
+// A one-off job's member (a job that holds no lane, R-147 (Status block)):
+//   node desk.js full-report <job> --report -     keeps the job's full report, given on standard input before the
+//                                                 hand-back, for report to file when the Coordinator records the job
 // The Triage Officer's commands (R-148 (Triage Officer)), beside enqueue:
 //   node desk.js place <request id> [--skip key,...] [--token t]   places a request waiting in its lane whose parts the
 //                                                 settings fix: the request under its own id in the lane its row gives,
@@ -56,7 +62,10 @@
 //                                                 places any other request waiting in its lane, under its own id, in the
 //                                                 lane and after the jobs given (the parts it waits for queued first)
 //   node desk.js priority <request id> --grant | --decline [--why <w>]   decides a request's priority flag
-//   node desk.js replies [--wait]                 the status reports whose requester's minute has ended, one message each
+//   node desk.js replies [--wait]                 first marks sent each held line its sender's transcript shows sent as
+//                                                 printed; then prints the status reports whose requester's minute has
+//                                                 ended, one message each, a line not sent as printed among them again;
+//                                                 with --wait waits for the next, and stays on while lines keep coming
 //   node desk.js reply <request id> --state <s> [...]   a reply of a complex job's own, as the Coordinator's above
 // Anyone's:
 //   node desk.js enqueue --lane <l> --action <a> [--member m] [--job id] [--after job,...] [--reads job] [--ahead]
@@ -116,8 +125,11 @@ const SKILL = path.join(CLAUDE, 'skills', 'dashboards');
 const APPLY_EVENT = path.join(SKILL, 'plan', 'scripts', 'apply-event.js');
 const CONFIG = JSON.parse(fs.readFileSync(path.join(DESK_SRC, 'config.json'), 'utf8'));
 const LEDGER_READ = require(path.join(DESK_SRC, 'ledger.js'));
-// Tests only: DESK_COOLDOWN shortens the requester's minute before its status report, in seconds.
+// Tests only: DESK_COOLDOWN shortens the requester's minute before its status report, DESK_LINGER the time the replies
+// worker stays on with nothing held, and DESK_JOB_SECONDS the time a send-replies job runs, each in seconds.
 if (process.env.DESK_COOLDOWN) CONFIG.replies.cooldownSeconds = Number(process.env.DESK_COOLDOWN);
+if (process.env.DESK_LINGER) CONFIG.replies.lingerSeconds = Number(process.env.DESK_LINGER);
+if (process.env.DESK_JOB_SECONDS) CONFIG.replies.jobMinutes = Number(process.env.DESK_JOB_SECONDS) / 60;
 
 const nowIso = () => new Date().toISOString().replace(/\.\d+Z$/, 'Z');
 const iso = ms => new Date(ms).toISOString().replace(/\.\d+Z$/, 'Z');
@@ -125,6 +137,10 @@ const safe = s => String(s).replace(/[^A-Za-z0-9._-]+/g, '_').slice(0, 120);
 const say = (...l) => console.log(...l);
 let lockHeld = false;
 const die = (m, code = 2) => { console.log('STOP ' + m); if (lockHeld) try { fs.unlinkSync(LOCK); } catch (e) { /* gone */ } process.exit(code); };
+// A reader that stops reading early (`| head`) cuts the output, never the work: what the call writes it finishes, and
+// the lock is let go whatever ends the process.
+process.stdout.on('error', e => { if (e.code !== 'EPIPE') throw e; });
+process.on('exit', () => { if (lockHeld) try { fs.unlinkSync(LOCK); } catch (e) { /* gone */ } });
 
 // ---------------------------------------------------------------------------------------------------------------
 // The lock: one writer at a time across the Coordinator, the lane workers and the Triage Officer
@@ -183,7 +199,11 @@ function flush() {
 // What the ledger says now: the requests, the queues per lane, the workers, the fills, the held reply lines and the lanes'
 // handoffs.
 function derive(L) {
-  const req = {}, workers = {}, fills = {}, lands = {}, lastBySender = {}, lastSent = {}, held = {}, since = {}, lastLine = {}, handoffs = {};
+  const req = {}, workers = {}, fills = {}, fillJobs = {}, lands = {}, lastBySender = {}, lastSent = {}, held = {}, since = {}, lastLine = {}, handoffs = {}, printed = {};
+  let lastReplyAt = null;
+  // a fill: the board's latest (fills, the one an event folds into), and every fill by its job (fillJobs), so a fill still
+  // running when the next one for its board is queued is found by its job when its worker records it
+  const fillOf = j => (j.job && fillJobs[j.job]) || fills[j.board];
   for (const j of L) {
     const kind = j.event || j.type;
     let st;
@@ -219,14 +239,14 @@ function derive(L) {
     if (kind === 'worker-claimed' && workers[j.token]) Object.assign(workers[j.token], { state: 'claimed', at: j.ts });
     if (kind === 'worker-agent' && workers[j.token]) workers[j.token].agent = j.agent;
     if (kind === 'worker-ended' && workers[j.token]) Object.assign(workers[j.token], { state: 'ended', at: j.ts, why: j.why });
-    if (kind === 'fill-queued') fills[j.board] = { board: j.board, state: 'queued', job: j.job, requests: [...(j.requests || [])], reasons: j.reasons || [], github: j.github, issue: j.issue, at: j.ts };
+    if (kind === 'fill-queued') { fills[j.board] = { board: j.board, state: 'queued', job: j.job, requests: [...(j.requests || [])], reasons: j.reasons || [], github: j.github, issue: j.issue, at: j.ts }; if (j.job) fillJobs[j.job] = fills[j.board]; }
     if (kind === 'fill-folded' && fills[j.board]) fills[j.board].requests.push(j.request);
-    if (kind === 'fill-held') fills[j.board] = { board: j.board, state: 'held', job: j.job, requests: [...(j.requests || [])], cause: j.cause, template: j.template, github: j.github, issue: j.issue, at: j.ts };
+    if (kind === 'fill-held') { fills[j.board] = { board: j.board, state: 'held', job: j.job, requests: [...(j.requests || [])], cause: j.cause, template: j.template, github: j.github, issue: j.issue, at: j.ts }; if (j.job) fillJobs[j.job] = fills[j.board]; }
     if (kind === 'fill-held-folded' && fills[j.board]) fills[j.board].requests.push(j.request);
-    if (kind === 'fill-released' && fills[j.board]) Object.assign(fills[j.board], { state: 'queued', at: j.ts });
-    if (kind === 'fill-started' && fills[j.board]) Object.assign(fills[j.board], { state: 'running', agent: j.agent, token: j.token, at: j.ts });
+    if (kind === 'fill-released' && fillOf(j)) Object.assign(fillOf(j), { state: 'queued', at: j.ts });
+    if (kind === 'fill-started' && fillOf(j)) Object.assign(fillOf(j), { state: 'running', agent: j.agent, token: j.token, at: j.ts });
     if (kind === 'fill-started' && j.token && workers[j.token]) workers[j.token].worked = (workers[j.token].worked || 0) + 1;
-    if (kind === 'fill-ended' && fills[j.board]) Object.assign(fills[j.board], { state: 'ended', at: j.ts });
+    if (kind === 'fill-ended' && fillOf(j)) Object.assign(fillOf(j), { state: 'ended', at: j.ts });
     if (kind === 'fill-event-held') (fills[j.board] = fills[j.board] || { board: j.board, requests: [] }).heldEvents = [...((fills[j.board] || {}).heldEvents || []), j.request];
     // the priority flag, the Triage Officer's decision on it (R-10178)
     if (kind === 'priority-granted' && req[j.request]) req[j.request].ahead = true;
@@ -240,13 +260,19 @@ function derive(L) {
       if (wasEmpty) since[j.to] = j.ts;
       hs.push({ key: j.key, id: j.request, to: j.to, name: j.name, line: j.line, at: j.ts });
       if (j.line) lastLine[j.request] = j.line;
+      lastReplyAt = j.ts;
     }
+    // a status report printed: its lines stay held until they are found sent (reply-sent); how often, and when last, each
+    // line was printed
+    if (kind === 'reply-printed') { for (const k of j.keys || []) printed[k] = { n: ((printed[k] || {}).n || 0) + 1, at: j.ts }; lastReplyAt = j.ts; }
     if (kind === 'reply-sent') {
       const gone = new Set([...(j.ids || []), ...(j.drops || [])]);
       held[j.to] = (held[j.to] || []).filter(h => !gone.has(h.key));
-      if (!held[j.to].length) delete since[j.to];
+      // after a report, the requester's minute runs from the first line still held: one held after the report was
+      // printed, or one that did not arrive as printed
+      if (!held[j.to].length) delete since[j.to]; else if (j.kind === 'status-report') since[j.to] = held[j.to].map(h => h.at).sort()[0];
       if (j.line && j.line.id) lastLine[j.line.id] = j.line;
-      lastSent[j.to] = j.ts;
+      lastSent[j.to] = j.ts; lastReplyAt = j.ts;
     }
     // a lane's handoff (R-149, A lane's handoff): written by the worker that ended, taken by the next one's first job
     if (kind === 'lane-handoff') handoffs[j.lane] = { lane: j.lane, file: j.file, cluster: j.cluster, by: j.token, at: j.ts };
@@ -264,7 +290,7 @@ function derive(L) {
   const running = {};
   for (const r of Object.values(req)) if (r.state === 'started' && r.lane) running[r.lane] = r;
   const live = Object.values(workers).filter(w => w.state !== 'ended');
-  return { req, queues, running, workers, live, fills, lands, lastBySender, lastSent, held, since, lastLine, handoffs, TERMINAL, olderOpen, malformed: malformed.slice() };
+  return { req, queues, running, workers, live, fills, fillJobs, lands, lastBySender, lastSent, held, since, lastLine, printed, lastReplyAt, handoffs, TERMINAL, olderOpen, malformed: malformed.slice() };
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -664,6 +690,8 @@ function fakeApply(q) { try { return JSON.parse(fs.readFileSync(process.env.DESK
 // ---------------------------------------------------------------------------------------------------------------
 // Fills
 // ---------------------------------------------------------------------------------------------------------------
+// Every fill not ended, by its job: the board's latest, and one still running that a later fill of its board follows.
+const openFills = D => [...new Set([...Object.values(D.fillJobs), ...Object.values(D.fills)])].filter(x => x.state && x.state !== 'ended');
 function templateVerified(rel) {
   if (!rel) return false;
   try { const dev = require(path.join(SKILL, 'system', 'scripts', 'deviation.js')); return !!dev.verified(path.join(SKILL, rel)).ok; } catch (e) { return false; }
@@ -671,8 +699,8 @@ function templateVerified(rel) {
 function fillsTurn(print) {
   return withLock(() => {
     const D = derive(readLedger());
-    const all = Object.values(D.fills).filter(x => x.state && x.state !== 'ended');
-    for (const x of all) if (x.state === 'held' && x.template && templateVerified(x.template)) { emit({ event: 'fill-released', board: x.board, why: `${x.template} verified` }); x.state = 'queued'; }
+    const all = openFills(D);
+    for (const x of all) if (x.state === 'held' && x.template && templateVerified(x.template)) { emit({ event: 'fill-released', board: x.board, job: x.job, why: `${x.template} verified` }); x.state = 'queued'; }
     flush();
     // A queued fill starts as the worker of its board's fill lane (nameStarts), at most maxFills at once.
     const lines = [];
@@ -705,15 +733,16 @@ function templateFor(r) {
   return path.join(DESK_SRC, 'prompts', '_default.md');
 }
 // The steps that differ by who works the job (R-149 (Lane worker), Each job): a lane worker's order (desk.js next) has it
-// give its full report to `done` on standard input; a one-off's (desk.js prompt) holds no lane and no token, and its
-// hand-back is recorded by the Coordinator with `report`. {{AS}} is the order's first words on it, {{RECORD}} the step
-// that ends it: for a one-off, the rest of that paragraph, a lane worker's alone, goes with it.
+// give its full report to `done` on standard input; a one-off's (desk.js prompt) holds no lane and no token: it gives its
+// full report to `full-report` on standard input, and its hand-back, the block, is recorded by the Coordinator with
+// `report`. {{AS}} is the order's first words on it, {{RECORD}} the step that ends it: for a one-off, the rest of that
+// paragraph, a lane worker's alone, goes with it.
 const DESK_CMD = 'node ~/.claude/admin-team/desk/desk.js';
 function steps(text, job, token, oneOff) {
   if (oneOff) return text
     .replace(/\{\{AS\}\}/g, () => 'which the Coordinator runs as a one-off: you hold no lane and no token, and run no `desk.js claim`, `next`, `started`, `done` or `worker-done`')
     .replace(/ --token \{\{TOKEN\}\}/g, '')
-    .replace(/\{\{RECORD\}\}[^\n]*/g, () => `Then end: your hand-back is its status block (R-147 (Status block), **A job that holds no lane**). The Coordinator records the job from it (\`desk.js report <your agent id> --job '${job}'\`) and sends its reply.`);
+    .replace(/\{\{RECORD\}\}[^\n]*/g, () => `Then give the report to the desk on standard input, closing it with a line \`REPORT\` alone: \`${DESK_CMD} full-report '${job}' --report - <<'REPORT'\`. Then end: your hand-back is its status block alone (R-147 (Status block), **A job that holds no lane**). The Coordinator records the job from it (\`desk.js report <your agent id> --job '${job}'\`), which files the report you gave, and sends its reply.`);
   return text
     .replace(/\{\{AS\}\}/g, () => 'which you work as its lane worker (R-149 (Lane worker))')
     .replace(/\{\{RECORD\}\}/g, () => `Then give the report to the desk on standard input, closing it with a line \`REPORT\` alone: \`${DESK_CMD} done '${job}' --token ${token || '?'} --report - <<'REPORT'\``);
@@ -754,6 +783,25 @@ function passesFor(q, D) {
 function subagentFile(agent) {
   const t = transcriptPath(); return path.join(t.replace(/\.jsonl$/, ''), 'subagents', 'agent-' + agent + '.jsonl');
 }
+// A job's full report on standard input (done, full-report): headed `# Full report — <job>`, its status block under
+// `## Status` at its end. Returns the report and the block's lines.
+function reportFromStdin(job) {
+  const full = fs.readFileSync(0, 'utf8').replace(/\r\n/g, '\n').trim();
+  if (!/^#\s*Full report\b/.test(full) || !full.split('\n')[0].includes(job)) die('the report on standard input does not begin "# Full report — ' + job + '"');
+  const st = full.split(/\n##\s*Status\s*\n/)[1];
+  if (!st) die('the full report for ' + job + ' has no "## Status" block at its end');
+  return { full, lines: st.trim().split('\n').map(x => x.replace(/^```\w*$/, '')).filter(x => x.trim()).slice(0, CONFIG.statusLines) };
+}
+// A one-off job's full report, given by its member before its hand-back (a member's transcript holds no text before its
+// hand-back, so report cannot read it there), kept until `report` files it.
+const givenFile = job => path.join(WORK, 'given', safe(job) + '.md');
+function fullReport(job) {
+  if (!job || opts.report !== '-') die(`give the job's full report on standard input: desk.js full-report '<job>' --report - <<'REPORT', then the report, then a line REPORT alone`);
+  const { full } = reportFromStdin(job);
+  const f = givenFile(job);
+  if (DRY) say('(dry) would keep ' + f); else { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, full + '\n'); }
+  say(`GIVEN ${job}: the Coordinator's report files it when it records the job; now end, your hand-back its status block alone`);
+}
 // Reads a member's transcript: the last full report it wrote for a job (or any, with no job), and its hand-back.
 function readTranscript(file, job) {
   let status = null, full = null;
@@ -785,11 +833,12 @@ function recordOutcome(job, lines, full, data, agent, member, token, context) {
   const idx = { ts: nowIso(), job, agent, member, status: lines.slice(0, CONFIG.statusLines).join('\n'), data, full: full ? out : null };
   if (DRY) say('(dry) would index ' + JSON.stringify(idx).slice(0, 300)); else fs.appendFileSync(REPORTS_INDEX, JSON.stringify(idx) + '\n');
   const D = derive(readLedger());
-  const fill = Object.values(D.fills).find(x => x.job === job);
+  // a fill, found by its job: the board's latest, or one a later fill of its board follows
+  const fill = D.fillJobs[job] || D.fillJobs[String(job).replace(/#\d+$/, '')] || null;
   if (fill) {
-    emit({ event: 'fill-ended', board: fill.board, job, agent, token, result: data || { status: lines[0] } });
+    emit({ event: 'fill-ended', board: fill.board, job: fill.job, agent, token, result: data || { status: lines[0] } });
     for (const id of fill.requests) {
-      const r = D.req[id]; if (!r) continue;
+      const r = D.req[id]; if (!r || D.TERMINAL.has(r.state)) continue;   // one recorded already (by the Coordinator's reply)
       emit({ type: 'state', id, attempt: r.attempt, state: 'done', lane: 'board-fill:' + fill.board, agent: 'presenter', result: { filledBy: job } });
       queueReply(r.replyTo, r.from, reply(r.request, 'done', { lane: 'board-fill:' + fill.board, position: 0, result: Object.assign({ filled: true, committed: false }, data && data.result || {}) }, `the board is filled${data && data.left && data.left !== 'none' ? '; left off: ' + String(data.left).slice(0, 160) : ''}`));
     }
@@ -804,8 +853,13 @@ function recordOutcome(job, lines, full, data, agent, member, token, context) {
   // the lane's handoff, read by this worker's first job, is taken and emptied (R-149, A lane's handoff)
   const ho = D.handoffs[r.lane];
   if (ho && token && ho.by !== token) { emit({ event: 'lane-handoff-taken', lane: r.lane, token, job }); if (!DRY) try { fs.writeFileSync(ho.file, ''); } catch (e) { /* gone */ } }
-  // a send-replies job that ends with replies still held leaves the next one queued
-  if (r.action === 'send-replies') { const D2 = derive(readLedger().concat(pending)); if (Object.values(D2.held).some(h => h.length)) ensureSendReplies(D2); }
+  // a send-replies job marks sent what its worker sent as printed; one that ends with replies still held, or while a
+  // run's lines keep coming (the worker's quiet time not yet over), leaves the next one queued
+  if (r.action === 'send-replies') {
+    confirmSent(derive(readLedger().concat(pending))).forEach(l => notes.push(l));
+    const D2 = derive(readLedger().concat(pending)); const quiet = Date.now() - Date.parse(D2.lastReplyAt || 0);
+    if (Object.values(D2.held).some(h => h.length) || quiet < 1000 * (CONFIG.replies.lingerSeconds || 0)) ensureSendReplies(D2);
+  }
   laneSet(r.lane, `${shortRepo(r.request && r.request.github)}${r.request && r.request.issue ? ' #' + r.request.issue : ''}: ${r.action} ${kind}`, kind === 'done' ? 'done' : kind === 'needs-user' ? 'waiting on you' : kind, null, `${shortRepo(r.request && r.request.github)}${r.request && r.request.issue ? ' #' + r.request.issue : ''}:`);
   // the parts of compound work that read this job's outcome, the recipe's edge cases, a follow-up for the Triage Officer
   const parts = settleParts(r, kind, data, D);
@@ -1014,17 +1068,24 @@ function enqueueOne(spec, D) {
 }
 const needed = new Set();
 
-// A one-off job's hand-back (a job that holds no lane): the Coordinator runs it when the member hands back.
+// A one-off job's hand-back (a job that holds no lane): the Coordinator runs it when the member hands back. The full
+// report is the one the member gave with full-report; with none given, one its transcript holds, or a hand-back longer
+// than a block.
 function report(agent, job) {
+  if (!job) die('report <agent id> --job <job>');
   const file = opts['agent-file'] ? path.resolve(opts['agent-file']) : subagentFile(agent);
   if (!fs.existsSync(file)) die('no transcript for agent ' + agent + ' at ' + file);
   let meta = {}; try { meta = JSON.parse(fs.readFileSync(file.replace(/\.jsonl$/, '.meta.json'), 'utf8')); } catch (e) { /* none */ }
   let { status, full } = readTranscript(file, null);
   if (status == null) die('agent ' + agent + ' has made no hand-back yet');
+  let given = null; try { given = fs.readFileSync(givenFile(job), 'utf8').trim() || null; } catch (e) { /* none given */ }
+  if (given) full = given;
   const lines = status.split('\n');
   if (!full && lines.length > CONFIG.statusLines + 2) { full = status; notes.push(`agent ${agent} gave its whole report as its hand-back: filed as the full report; its first lines stand as the status`); }
+  if (!full) notes.push(`${job}: no full report given (desk.js full-report) and none in agent ${agent}'s transcript: its hand-back is filed as its report`);
   let out;
   withLock(() => { out = recordOutcome(job, lines, full, parseBlock(lines), agent, meta.agentType || null, null); flush(); lanesSave(); });
+  if (given && !DRY) try { fs.unlinkSync(givenFile(job)); } catch (e) { /* gone */ }
   say(lines.slice(0, CONFIG.statusLines).join('\n'));
   say('full: ' + out);
 }
@@ -1068,8 +1129,10 @@ const handoffFile = lane => path.join(TEAM, 'work', 'handoffs', safe(lane) + '.m
 // then writes the lane's handoff before it ends.
 function nextFor(D, lane, w) {
   if (lane.startsWith('board-fill:')) {
-    const x = D.fills[lane.slice('board-fill:'.length)];
-    if (x && x.state === 'running') return { kind: 'RUNNING', text: x.job + ' (finish it first)' };
+    const board = lane.slice('board-fill:'.length), x = D.fills[board];
+    // a fill of the board still running under a live worker, whether or not a later one is queued behind it
+    const run = Object.values(D.fillJobs).find(f => f.board === board && f.state === 'running' && D.workers[f.token] && D.workers[f.token].state !== 'ended');
+    if (run) return { kind: 'RUNNING', text: run.job + ' (finish it first)' };
     if (!x || x.state !== 'queued') return { kind: x && x.state === 'held' ? 'NOT-READY' : 'EMPTY', text: x && x.state === 'held' ? 'the fill is held until ' + x.cause : '' };
     if ((w.worked || 0) >= CONFIG.rotateAfter) return { kind: 'ROTATE', text: `after ${w.worked} jobs: end; a fresh worker takes the lane` };
     return { kind: 'NEXT', fill: x };
@@ -1081,6 +1144,9 @@ function nextFor(D, lane, w) {
   const ho = (CONFIG.handoff || {})[lane];
   const cont = !!(ho && r && r.cluster && lastCluster(D, w.token) === r.cluster);
   if (ho && w.ctx != null && w.ctx >= ho.atTokens) return { kind: 'ROTATE', handoff: cont, text: `your context is ${w.ctx} tokens, past the lane's ${ho.atTokens}` + (cont ? `, and the next job continues ${r.cluster}: HANDOFF first (R-149, A lane's handoff): write ${handoffFile(lane)}, run desk.js handoff --lane ${lane} --token ${w.token} --file ${handoffFile(lane)}, then worker-done` : ': end; a fresh worker takes the lane') };
+  // a lane whose worker stays on (the replies lane) ends it at its context cap too
+  const cap = (CONFIG.rotateAtTokens || {})[lane];
+  if (cap && w.ctx != null && w.ctx >= cap) return { kind: 'ROTATE', text: `your context is ${w.ctx} tokens, past the lane's ${cap}: end; a fresh worker takes the lane` };
   if ((w.worked || 0) >= CONFIG.rotateAfter && !cont) return { kind: 'ROTATE', text: `after ${w.worked} jobs: end; a fresh worker takes the lane` };
   if (!r) return { kind: 'NOT-READY', text: q.map(x => x.id + (x.after ? ' after ' + x.after.join(',') : '')).join(', ') };
   const m = memberOf(lane, r);
@@ -1139,11 +1205,7 @@ function done(job, token) {
   const D0 = derive(readLedger());
   const w = D0.workers[token]; if (!w) die('no worker ' + token);
   if (opts.report !== '-') die(`give the job's full report on standard input: desk.js done '${job}' --token ${token} --report - <<'REPORT', then the report, then a line REPORT alone`);
-  const full = fs.readFileSync(0, 'utf8').replace(/\r\n/g, '\n').trim();
-  if (!/^#\s*Full report\b/.test(full) || !full.split('\n')[0].includes(job)) die('the report on standard input does not begin "# Full report — ' + job + '"');
-  const st = full.split(/\n##\s*Status\s*\n/)[1];
-  if (!st) die('the full report for ' + job + ' has no "## Status" block at its end');
-  const lines = st.trim().split('\n').map(x => x.replace(/^```\w*$/, '')).filter(x => x.trim()).slice(0, CONFIG.statusLines);
+  const { full, lines } = reportFromStdin(job);
   // a Triage Officer's classing or placing job ends done only once the request it places is placed, or answered
   const jr = D0.req[job.replace(/#\d+$/, '')]; const fr = jr && jr.request && jr.request.for ? D0.req[jr.request.for] : null;
   const blk = parseBlock(lines);
@@ -1298,31 +1360,120 @@ function priority(id) {
     say((opts.grant ? 'GRANTED ' : 'DECLINED ') + id + (opts.grant ? ': it goes ahead of ' + r.lane + '\'s queue' : ': it keeps its place in ' + r.lane));
   });
 }
-// The status reports whose requester's minute has ended, one message per requester, recorded sent as they are printed:
-// the Triage Officer sends each as printed (R-1251). With --wait it waits, in calls under 180 seconds, for the next.
+// The transcripts that may hold a status report sent: each replies-lane worker's, live or ended since the oldest line
+// held (an agent not recorded found by its token in its prompt); in tests, --agent-file.
+function senderFiles(D) {
+  if (opts['agent-file']) return [path.resolve(opts['agent-file'])];
+  if (!opts.transcript && !teamRecord()) return [];
+  const dir = path.dirname(subagentFile('x'));
+  const oldest = Math.min(...Object.values(D.held).flat().map(h => Date.parse(h.at)).filter(n => n === n), Date.now());
+  const out = [];
+  for (const w of Object.values(D.workers)) {
+    if (w.lane !== CONFIG.replies.lane || (w.state === 'ended' && Date.parse(w.at) < oldest)) continue;
+    if (w.agent && fs.existsSync(subagentFile(w.agent))) { out.push(subagentFile(w.agent)); continue; }
+    try {
+      for (const n of fs.readdirSync(dir)) {
+        if (!n.endsWith('.jsonl')) continue;
+        const f = path.join(dir, n); if (fs.statSync(f).mtimeMs < Date.parse(w.at) - 600000) continue;
+        const fd = fs.openSync(f, 'r'); const buf = Buffer.alloc(32768); const k = fs.readSync(fd, buf, 0, buf.length, 0); fs.closeSync(fd);
+        if (buf.slice(0, k).toString('utf8').includes(w.token)) { out.push(f); break; }
+      }
+    } catch (e) { /* no subagents folder */ }
+  }
+  return [...new Set(out)];
+}
+// The messages a transcript shows sent: each SendMessage call, its address, its text and its time, but one whose result
+// is an error.
+function sentMessages(files) {
+  const calls = {}, failed = new Set();
+  for (const f of files) {
+    let text; try { text = fs.readFileSync(f, 'utf8'); } catch (e) { continue; }
+    for (const l of text.split('\n')) {
+      if (!l.includes('SendMessage') && !l.includes('tool_result')) continue;
+      let o; try { o = JSON.parse(l); } catch (e) { continue; }
+      const c = o.message && o.message.content; if (!Array.isArray(c)) continue;
+      for (const b of c) {
+        if (o.type === 'assistant' && b.type === 'tool_use' && b.name === 'SendMessage' && b.input && typeof b.input.message === 'string') calls[b.id] = { to: b.input.to, at: Date.parse(o.timestamp) || 0, text: b.input.message };
+        if (o.type === 'user' && b.type === 'tool_result' && (b.is_error || /"success"\s*:\s*false/.test(JSON.stringify(b.content || '')))) failed.add(b.tool_use_id);
+      }
+    }
+  }
+  return Object.entries(calls).filter(([id]) => !failed.has(id)).map(([, m]) => m);
+}
+// A reply line as the reader parses it, so a line sent as printed matches whatever its spacing.
+const canon = s => { try { return JSON.stringify(JSON.parse(s)); } catch (e) { return String(s).trim(); } };
+const linesSent = text => { const out = []; const re = /```jsonl?\s*\n([\s\S]*?)\n```/g; let m; while ((m = re.exec(text))) for (const l of m[1].split('\n')) if (l.trim()) out.push(canon(l)); return out; };
+// Marks sent each printed status line a sender's transcript shows sent as printed (R-1251): found in a message to its
+// requester sent after the line was held. A line printed and not found stays held, and goes in the requester's next
+// report: one whose report was sent without it as printed (DRIFT), and one whose report was not sent (UNSENT). With no
+// sender's transcript to read, the lines printed are marked sent unconfirmed, and the Coordinator told.
+function confirmSent(D) {
+  const said = [];
+  const due = Object.entries(D.held).map(([to, hs]) => [to, hs.filter(h => D.printed[h.key])]).filter(([, hs]) => hs.length);
+  if (!due.length) return said;
+  const files = senderFiles(D);
+  if (!files.length) {
+    for (const [to, hs] of due) emit({ event: 'reply-sent', to, name: hs[0].name, kind: 'status-report', ids: hs.map(h => h.key), n: hs.length, by: 'triage-officer', confirmed: false });
+    emit({ event: 'for-coordinator', from: 'desk.js replies', text: 'no transcript of the replies lane\'s worker found: the status lines printed are marked sent unconfirmed (record each worker\'s agent: desk.js started <token> --agent <id>)' });
+    said.push('UNCONFIRMED no transcript of the replies lane\'s worker found: the lines printed are marked sent unconfirmed');
+    return said;
+  }
+  const msgs = sentMessages(files);
+  for (const [to, hs] of due) {
+    const mine = msgs.filter(m => m.to === to).map(m => Object.assign({ lines: new Set(linesSent(m.text)) }, m));
+    const ok = [], drift = [], unsent = [];
+    for (const h of hs) {
+      const want = canon(JSON.stringify(h.line));
+      if (mine.some(m => m.at >= Date.parse(h.at) - 1000 && m.lines.has(want))) ok.push(h);
+      else if (mine.some(m => m.at >= Date.parse(D.printed[h.key].at) - 1000)) drift.push(h);
+      else unsent.push(h);
+    }
+    if (ok.length) emit({ event: 'reply-sent', to, name: hs[0].name, kind: 'status-report', ids: ok.map(h => h.key), n: ok.length, by: 'triage-officer', confirmed: true });
+    if (drift.length) { emit({ event: 'reply-drift', to, keys: drift.map(h => h.key), requests: drift.map(h => h.id) }); said.push(`DRIFT → ${to}: ${drift.length} line${drift.length > 1 ? 's' : ''} not sent as printed (${drift.map(h => h.id).join(', ')}): printed again in its next report`); }
+    if (unsent.length) said.push(`UNSENT → ${to}: ${unsent.length} line${unsent.length > 1 ? 's' : ''} printed and not sent (${unsent.map(h => h.id).join(', ')}): printed again in its next report`);
+    if (ok.length) said.push(`CONFIRMED → ${to}: ${ok.length} line${ok.length > 1 ? 's' : ''} sent as printed`);
+  }
+  return said;
+}
+// The status reports whose requester's minute has ended, one message per requester (R-1251), the Triage Officer sending
+// each as printed. Each call first marks sent what was sent as printed (confirmSent); a printed line stays held until
+// then. With --wait it waits, in calls under 180 seconds, for the next report due; with nothing held it stays on for the
+// worker's quiet time (lingerSeconds) in case a run's next line comes, so one worker serves a run's minutes; and it ends
+// a send-replies job that has run jobMinutes, the next queued while lines keep coming.
 function repliesDue() {
-  const until = Date.now() + 1000 * parseInt(opts.timeout || CONFIG.waitSeconds, 10); const cool = CONFIG.replies.cooldownSeconds * 1000;
+  const R = CONFIG.replies;
+  const until = Date.now() + 1000 * parseInt(opts.timeout || CONFIG.waitSeconds, 10); const cool = R.cooldownSeconds * 1000;
+  const linger = 1000 * (R.lingerSeconds || 0), jobMs = 60000 * (R.jobMinutes || 0);
+  let confirmed = false;
   for (;;) {
-    let printed = 0, rest = 0, nextAt = Infinity;
+    let printed = 0, rest = 0, nextAt = Infinity, quiet = 0, jobAge = 0;
     withLock(() => {
-      const D = derive(readLedger()); const now = Date.now();
+      let D = derive(readLedger());
+      if (!confirmed) { confirmed = true; confirmSent(D).forEach(l => say(l)); flush(); D = derive(readLedger()); }
+      const now = Date.now();
       for (const [to, hs] of Object.entries(D.held)) {
         if (!hs.length) continue;
         const dueAt = Date.parse(D.since[to] || hs[0].at) + cool;
         if (dueAt > now) { rest++; nextAt = Math.min(nextAt, dueAt); continue; }
         const lines = hs.map(h => h.line).filter(Boolean);
-        emit({ event: 'reply-sent', to, name: hs[0].name, kind: 'status-report', ids: hs.map(h => h.key), n: lines.length, by: 'triage-officer' });
+        emit({ event: 'reply-printed', to, name: hs[0].name, keys: hs.map(h => h.key), n: lines.length });
+        const often = hs.filter(h => D.printed[h.key] && D.printed[h.key].n + 1 === (R.maxPrints || 3));
+        if (often.length) emit({ event: 'for-coordinator', from: 'desk.js replies', text: `status line(s) for ${often.map(h => h.id).join(', ')} to ${to} printed ${R.maxPrints || 3} times and not yet found sent as printed: check the replies worker` });
         printed++;
         say(`SEND ${printed} → ${to} (${hs[0].name}): a status report of ${lines.length} request${lines.length > 1 ? 's' : ''}`);
         say(renderReport(lines));
       }
       flush();
+      quiet = now - (Date.parse(D.lastReplyAt) || 0);
+      const job = D.running[R.lane]; jobAge = job ? now - Date.parse(job.at) : 0;
     });
-    if (printed) { say(rest ? `MORE-HELD ${rest} requester(s): run replies --wait again` : 'NONE-HELD'); return; }
-    if (!rest) { say('NONE-HELD'); return; }
-    if (!opts.wait) { say(`NOTHING-DUE the next in ${Math.ceil((nextAt - Date.now()) / 1000)} s`); return; }
-    if (Date.now() >= until) { say('STILL held: run replies --wait again'); return; }
-    sleepMs(Math.max(200, Math.min(nextAt, until) - Date.now()));
+    if (printed) { say('AGAIN send each message above with SendMessage, exactly as printed, then run replies --wait again: it marks sent what you sent as printed and prints again any line that was not'); return; }
+    if (!opts.wait) { say(rest ? `NOTHING-DUE the next in ${Math.ceil((nextAt - Date.now()) / 1000)} s` : 'NONE-HELD'); return; }
+    if (jobMs && jobAge >= jobMs) { say(`JOB-DONE this send-replies job has run ${Math.round(jobAge / 60000)} minutes: record it done; the desk queues the next while lines keep coming`); return; }
+    if (!rest && quiet >= linger) { say(`NONE-HELD nothing held, and nothing new for ${Math.round(quiet / 1000)} s: stop`); return; }
+    if (Date.now() >= until) { say(rest ? 'STILL held: run replies --wait again' : 'STILL staying on, nothing held: run replies --wait again'); return; }
+    // wake for the next report due, the end of the quiet time, or a new line, looked for every ten seconds
+    sleepMs(Math.max(200, Math.min(rest ? nextAt : Date.now() + linger - quiet, until, Date.now() + 10000) - Date.now()));
   }
 }
 // A state of a request the Coordinator works itself (a status, a cancel, a policies-checkout, a needs-user it tells the
@@ -1398,7 +1549,12 @@ function turn() {
         continue;
       }
       emit({ event: 'worker-ended', lane: w.lane, token: w.token, why: 'its agent finished without ending' });
-      const r = D.running[w.lane]; if (r && r.token === w.token) forYou.push(`${r.id}: started by the worker of ${w.lane}, which ended without recording it: read its transcript (agent ${w.agent}) and record it`);
+      const r = D.running[w.lane];
+      // a send-replies job left running is queued again, cut off: its lines stay held until found sent, and the next
+      // worker sends what is still held
+      if (r && r.token === w.token && r.action === 'send-replies') emit({ type: 'state', id: r.id, attempt: r.attempt, state: 'queued', lane: r.lane, cutOff: true, why: 'its worker ended without recording it' });
+      else if (r && r.token === w.token) forYou.push(`${r.id}: started by the worker of ${w.lane}, which ended without recording it: read its transcript (agent ${w.agent}) and record it`);
+      for (const x of openFills(D)) if (x.state === 'running' && x.token === w.token) forYou.push(`${x.job}: the fill of ${x.board}, started by the worker of ${w.lane}, which ended without recording it: read its transcript (agent ${w.agent}) and record it (desk.js report ${w.agent} --job '${x.job}')`);
     }
     // what workers left for you since your last desk call (R-149, What goes to the Coordinator, reaches you by message)
     const cf = path.join(WORK, 'cursor-for.json'); let since = ''; try { since = JSON.parse(fs.readFileSync(cf, 'utf8')).ts || ''; } catch (e) { /* first */ }
@@ -1438,7 +1594,14 @@ function startup() {
     const D = derive(readLedger());
     for (const w of D.live) emit({ event: 'worker-ended', lane: w.lane, token: w.token, why: 'the session ended (cut off)' });
     for (const r of Object.values(D.running)) if (r.token) emit({ type: 'state', id: r.id, attempt: r.attempt, state: 'queued', lane: r.lane, cutOff: true, why: 'cut off by the session end' });
-    for (const x of Object.values(D.fills)) if (x.state === 'running') emit({ event: 'fill-released', board: x.board, why: 'its fill was cut off by the session end: queued again' });
+    // a running fill queued again; one a later fill of its board follows ends, its events folded into that one
+    for (const x of openFills(D)) {
+      if (x.state !== 'running') continue;
+      const last = D.fills[x.board];
+      if (last === x) { emit({ event: 'fill-released', board: x.board, job: x.job, why: 'its fill was cut off by the session end: queued again' }); continue; }
+      for (const id of x.requests) if (D.req[id] && !D.TERMINAL.has(D.req[id].state)) emit({ event: last.state === 'held' ? 'fill-held-folded' : 'fill-folded', board: x.board, request: id });
+      emit({ event: 'fill-ended', board: x.board, job: x.job, why: `cut off by the session end: its events folded into ${last.job}` });
+    }
     flush();
   });
   nameStarts();
@@ -1515,7 +1678,7 @@ function state() {
   const s = Object.assign({}, base, { ts: nowIso(),
     desk: { queues: Object.fromEntries(Object.entries(D.queues).map(([k, v]) => [k, v.map(r => ({ id: r.id, attempt: r.attempt, action: r.action, arrived: r.arrived, waitingOn: r.waitingOn || undefined }))])),
       waiting: Object.values(D.req).filter(r => r.classing && !r.placed && !D.TERMINAL.has(r.state)).map(r => ({ id: r.id, attempt: r.attempt, action: r.action, state: r.state, rowLane: r.rowLane, by: r.classing })),
-      workers: D.live, fills: Object.values(D.fills).filter(x => x.state && x.state !== 'ended'),
+      workers: D.live, fills: openFills(D),
       olderOpen: D.olderOpen.length, malformedLines: D.malformed } });
   withLock(() => writeWhole(STATE, JSON.stringify(s, null, 1) + '\n'));
   say('state.json: ' + Object.keys(s.desk.queues).length + ' lanes with a queue, ' + s.desk.workers.length + ' workers, ' + s.desk.fills.length + ' fills open, ' + D.olderOpen.length + ' older open requests, ' + D.malformed.length + ' malformed ledger lines skipped');
@@ -1538,6 +1701,7 @@ try {
   else if (cmd === 'intake') { const n = intake(); say(JSON.stringify(n)); printOut(); }
   else if (cmd === 'started') started(pos[1], opts.agent);
   else if (cmd === 'report') { report(pos[1], opts.job); printOut(); }
+  else if (cmd === 'full-report') fullReport(pos[1]);
   else if (cmd === 'prompt') prompt(pos[1]);
   else if (cmd === 'done') done(pos[1], opts.token);
   else if (cmd === 'wait') waitFor(pos[1]);
@@ -1560,5 +1724,5 @@ try {
   else if (cmd === 'fills') fillsTurn(true).forEach(l => say(l));
   else if (cmd === 'find') find(pos[1]);
   else if (cmd === 'startup') startup();
-  else die('commands: turn, intake, started, report, prompt, reply, claim, next, done, handback, wait, handoff, worker-done, priority, parts, replies, enqueue, raise, lane, append, state, open, fills, find, startup, watch');
+  else die('commands: turn, intake, started, report, full-report, prompt, reply, claim, next, done, handback, wait, handoff, worker-done, priority, parts, replies, enqueue, raise, lane, append, state, open, fills, find, startup, watch');
 } catch (e) { console.log('FAILED ' + (e && e.stack || e)); process.exit(1); }

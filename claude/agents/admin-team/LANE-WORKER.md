@@ -21,7 +21,8 @@ Your prompt names the lane and a token.
    its reply address and its work order; or why there is none for you: `NOT-READY` (every queued
    job waits, on its readiness or on a job it comes after), `OTHER <member>` (the job at the
    lane's head is another member's), `ROTATE` (you have worked the eight jobs one worker takes,
-   or, in a lane with a handoff, your context has passed the lane's threshold), or `EMPTY`.
+   or, in a lane whose settings give a context threshold, a lane with a handoff or the `replies`
+   lane, your context has passed it), or `EMPTY`.
 3. On `NEXT`, work the job (**Each job**), then go back to step 2.
 4. On anything else, `desk.js worker-done --lane <lane> --token <token>`. `END` ends you: make
    your hand-back (**Your hand-back**). `MORE` means work came in meanwhile: go back to step 2.

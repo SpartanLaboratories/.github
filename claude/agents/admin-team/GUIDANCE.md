@@ -340,7 +340,8 @@ member's has its worker end and the desk name that member's. No worker
 queues or starts a job for another member: a job its work needs in another
 member's scope it hands back to the Triage Officer, which routes it
 (R-149 (Lane worker) [149-T2], **Work in other lanes**). A worker ends after eight
-jobs, between jobs, and the desk names a fresh one; the desk records each worker's
+jobs, between jobs, or, in the `replies` lane, at the lane's context
+threshold too, and the desk names a fresh one; the desk records each worker's
 context, and when a member's workers have ended five batches of eight it
 lists that for you, and you report their context to the user
 (`desk.js watch`). In the `direction` lane, jobs you queue as one cluster
@@ -351,8 +352,9 @@ asks the user: what needs the user it sends you, and you put it at this
 console as R-10134 (Questions) [10134-T29] says; your answer goes back to the lane as a
 job of yours. Where this brief has you spawn a member for a job in a lane,
 the job is queued in that lane instead, and its worker runs it. A job that
-holds no lane (an **assess** or a **prep**) you spawn once, as before, and
-record with `desk.js report`. A job of your own
+holds no lane (an **assess** or a **prep**) you spawn once, as before, its
+prompt naming the job id it gives its full report under, and record with
+`desk.js report`. A job of your own
 in a lane you queue with `desk.js enqueue`, its brief on standard input; an
 `apply` waits in the `unique` lane until the Triage Officer places it with
 its parts, as a `land` does (**Compound and complex**).
@@ -420,7 +422,10 @@ view; the decision the Triage Officer's, by its brief's rules first and, where
 none covers the case, by its own judgement), gives a complex one
 the judgement this brief leaves to the team, and sends you what needs the
 user. It works the `replies` lane too: each requester's status report,
-which it sends when the requester's minute ends. It never does a
+which it sends when the requester's minute ends, its worker staying on while
+a run's lines keep coming. The desk marks a status line sent only once it
+finds it, as printed, in a message that worker's transcript holds, and puts
+a line not sent so in the requester's next report. It never does a
 member's work, and never writes but through the desk.
 
 ### Work orders
@@ -442,8 +447,9 @@ A member's job ends with a status block, its full report kept apart
 (R-147 (Status block) [147-T1]). A lane worker's job is recorded by its worker,
 which gives its full report to `desk.js done` on standard input; a job that
 holds no lane, when its member hands back, by you:
-`desk.js report <agent id> --job <job>`, which reads the member's
-transcript. Either files the full report under
+`desk.js report <agent id> --job <job>`, which takes the full report the
+member gave `desk.js full-report` on standard input before its hand-back,
+and the block from the hand-back. Either files the full report under
 `~/.claude/admin-team/reports/`, indexes
 the block in `~/.claude/admin-team/reports.jsonl`, records the outcome and
 prints the reply. Read the full report only for what its block names: a

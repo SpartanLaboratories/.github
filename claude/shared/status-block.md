@@ -35,9 +35,10 @@ the desk files it into `~/.claude/admin-team/reports/`. Write it to no file your
 
 - **A job in a lane you work** (R-149 (Lane worker) [149-T11]): the report ends with the job's block under a
   line `## Status`, and you give it to `desk.js done` on standard input, which records it.
-- **A job that holds no lane**, spawned for it alone: write the report as your turn's text, and
-  the desk files it from your transcript; your hand-back, the one message your caller receives,
-  is the block, made in the same turn as the report.
+- **A job that holds no lane**, spawned for it alone: the report ends with the job's block under
+  a line `## Status`, and you give it to `desk.js full-report '<job id>'` on standard input,
+  before you hand back; your hand-back, the one message your caller receives, is the block alone,
+  and the desk files the report when the Coordinator records the job.
 
 ## What the block never carries
 {"name":"What the block never carries","code":"G-P-SB-N","id":1315}

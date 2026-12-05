@@ -116,6 +116,9 @@
       "atTokens": 250000
     }
   },
+  "rotateAtTokens": {
+    "replies": 100000
+  },
   "wantedStaleMinutes": 10,
   "waitSeconds": 150,
   "compound": {
@@ -226,6 +229,9 @@
   "replies": {
     "lane": "replies",
     "cooldownSeconds": 60,
+    "lingerSeconds": 600,
+    "jobMinutes": 20,
+    "maxPrints": 3,
     "atOnce": [
       "needs-user",
       "needs-rework",
