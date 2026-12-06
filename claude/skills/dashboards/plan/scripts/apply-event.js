@@ -22,9 +22,11 @@
 //              replacement named on the arrival line with its reason. --at, when given, still wins
 //              (plan/RULES.md §4, "The event's time")
 // --view       the live view only (the land's landing and merge, the post-merge refresh's landed, plan/RULES.md §4, "The live view of a
-//              landing"): every board it would write in place (the issue's, its parent tracking board) is written as its view copy under the
-//              main checkout's git-ignored docs/plans/.live/view/<folder under docs/plans>/ instead, and read from that copy where one is
-//              fresher than the tracked board (lib.js viewOf()); no tracked file is written. The worktree may be the run's, before the merge
+//              landing"; and a run's board event that arrives after its issue's land is done, which the desk runs with --view and
+//              --worktree the main checkout, never onto the tracked board): every board it would write in place (the issue's, its parent
+//              tracking board) is written as its view copy under the main checkout's git-ignored docs/plans/.live/view/<folder under
+//              docs/plans>/ instead, and read from that copy where one is fresher than the tracked board (lib.js viewOf()); no tracked file
+//              is written. The worktree may be the run's, before the merge
 //              (--main the checkout; the copy's <base> names the worktree's folder) or the main checkout, after it. A land step raised again is
 //              a duplicate; one older than the board's last event is refused. The live repository work board then opens the copies
 // --no-live    leave the live repository work board alone; --no-gh builds it from the boards alone (board.js --no-gh)
