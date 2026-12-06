@@ -17,10 +17,18 @@ const now = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
 const { events, malformed } = LEDGER_READ.read(path.join(team, 'ledger.jsonl'));
 const TERMINAL = LEDGER_READ.TERMINAL;
 const req = {}, grades = {}, corr = {}, wt = {}, published = [], usage = {};
+// a setup-branch request's grade (the protocol's grade field), keyed <github>#<issue>, waiting for its request's done
+// state; github is the request's, or else its lane, which a setup-branch keys by its github
+const branchGrades = {};
 const n = events.length + malformed.length, bad = malformed.length;
 for (const j of events) {
   const kind = j.event || j.type;
   let st;
+  const sq = j.request || {};
+  if ((sq.action || sq.mode || j.action) === 'setup-branch' && (LEDGER_READ.isRequest(j) || j.request)) {
+    const gh = j.github || sq.github || (/^[^/\s#]+\/[^/\s#]+$/.test(j.lane || '') ? j.lane : null), issue = sq.issue != null ? sq.issue : j.issue, grade = sq.grade != null ? sq.grade : j.grade;
+    if (gh && issue != null && grade != null) branchGrades[j.id] = { key: gh + '#' + issue, grade }; else delete branchGrades[j.id];
+  }
   if (LEDGER_READ.isRequest(j)) {
     // a request line, in either form: with no state of its own, a request is received
     const r = req[j.id] = req[j.id] || { id: j.id };
@@ -35,6 +43,7 @@ for (const j of events) {
   }
   if (kind === 'levels-recorded' && j.github && j.levels) for (const [k, v] of Object.entries(j.levels)) grades[j.github + '#' + k] = v;
   if (kind === 'grades-recorded' && j.grades) Object.assign(grades, j.grades);
+  if ((LEDGER_READ.isRequest(j) ? j.state : st) === 'done' && branchGrades[j.id]) grades[branchGrades[j.id].key] = branchGrades[j.id].grade;
   if (kind === 'corrections-pending' && j.github) corr[j.github] = { pending: j.items || [], since: j.ts };
   if (kind === 'corrections-seeded' && j.github && corr[j.github]) { corr[j.github].seededOnto = j.onto || null; corr[j.github].seededAt = j.ts; }
   if (kind === 'corrections-committed' && j.github && corr[j.github] && corr[j.github].since < j.ts && !(corr[j.github].since >= j.ts)) { /* a commit of earlier corrections: keep the newer pending set */ if (corr[j.github].seededAt && corr[j.github].seededAt < j.ts) delete corr[j.github]; }
