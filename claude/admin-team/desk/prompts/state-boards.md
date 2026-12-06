@@ -8,6 +8,6 @@ The request, verbatim:
 
 **What the job is.** The `state-boards` row of the team's brief (R-1242, its table) and your own rules for the mode: the changed systems' state boards as built, the supersystem and repository state boards, `systems.json`, the README pointer, the template splice, the tracking board re-embed and the repository work board, all stamped with `system/scripts/apply-state.js` as-is at the request's `branch` @ `head`. The worktree is `{{WORKTREE}}`. Commit nothing.
 
-Write nothing outside the worktree's board paths and the main checkout's `docs/plans/.live/`. A call the permission system refuses is not retried by another route: stop and report it.
+Write nothing outside the worktree's board paths, its README's dashboard pointer and the main checkout's `docs/plans/.live/`. A call the permission system refuses is not retried by another route: stop and report it.
 
 **Its outcome** (R-149, **Each job**). Your full report in your usual shape (R-1181), headed `# Full report — {{JOB}}`, its status block under `## Status`, its `json:` line `{"reply": "done" | "stopped", "result": {"paths": [...], "stamp": "<branch> @ <sha>", "checks": "<result>", "issueDefects": [...], "skillFixes": [...]}, "comment": "<the work's state, in a few words>"}`. {{RECORD}}, and send the reply it prints.
