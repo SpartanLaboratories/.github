@@ -5,7 +5,7 @@ The landing's outcome, and its release consideration's where one ran:
 {{PARENT_RESULT}}
 
 In order (R-10123 (Landing), **Post-merge landed view**), the main checkout `{{MAIN}}` at the merge commit as `--worktree` and `--main`:
-1. Raise `landed` (`desk.js raise landed --github {{GITHUB}} --issue {{ISSUE}} --folder {{FOLDER}} --worktree {{MAIN}} --main {{MAIN}} --view --why '{{JOB}}'`), or, for a grade-1 unit of a tracking issue, `unit-landed` with the facts the brief gives (`tracking`, `unit`, `merge`, `pr`, `mergedAt`).
+1. Raise `landed` with the merge's facts from the landing's outcome (`desk.js raise landed --github {{GITHUB}} --issue {{ISSUE}} --folder {{FOLDER}} --facts '{{LANDED_FACTS}}' --worktree {{MAIN}} --main {{MAIN}} --view --why '{{JOB}}'`), or, for a grade-1 unit of a tracking issue, `unit-landed` with the facts the brief gives (`tracking`, `unit`, `merge`, `pr`, `mergedAt`).
 2. On `enrich: yes` or a failure: the presenter's **post-merge-refresh** is another member's job: hand it back to the Triage Officer (`desk.js handback '{{JOB}}' --token {{TOKEN}} --member presenter --action post-merge-refresh --lane presenter:{{GITHUB}} --github {{GITHUB}} --issue {{ISSUE}} --brief -`, what the raise printed on stdin) and wait for it (`desk.js wait '<the hand-back>'`); it does not hold this lane, but `reseed` waits for it.
 3. Record `corrections-pending` (`desk.js append`), as the brief says: the issue board's `landed` state with this merge commit, the parent tracking board's unit landed and next up, and the repository work board.
 4. Raise `reseed` (`desk.js raise reseed --github {{GITHUB}} --worktree {{MAIN}} --main {{MAIN}} --why '{{JOB}}'`).

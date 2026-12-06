@@ -747,6 +747,13 @@ function steps(text, job, token, oneOff) {
     .replace(/\{\{AS\}\}/g, () => 'which you work as its lane worker (R-149 (Lane worker))')
     .replace(/\{\{RECORD\}\}/g, () => `Then give the report to the desk on standard input, closing it with a line \`REPORT\` alone: \`${DESK_CMD} done '${job}' --token ${token || '?'} --report - <<'REPORT'\``);
 }
+// The board folder a request names: its `folder`, or the folder of its plan document (a run's `land` carries `plan`).
+const folderOf = q => (q ? q.folder || (q.plan ? path.posix.dirname(String(q.plan).split(path.sep).join('/')) : null) : null);
+// The facts `landed` takes from the landing's outcome (R-10123 (Landing), Post-merge landed view).
+const landedFacts = res => {
+  res = res || {}; const pr = res.pr && typeof res.pr === 'object' ? res.pr.number : res.pr;
+  return Object.fromEntries(Object.entries({ merge: res.merge, pr, mergedAt: res.mergedAt, into: res.into }).filter(([, v]) => v != null));
+};
 function order(r, D, token, oneOff) {
   const q = r.request || {}; const job = r.id + '#' + (r.attempt || 1);
   const parent = r.parent && D.req[r.parent] || null;
@@ -755,8 +762,9 @@ function order(r, D, token, oneOff) {
   const parentResult = parent ? '```json\n' + JSON.stringify({ [parent.id]: parent.result || null, ...Object.fromEntries(siblings.map(x => [x.id, x.result || null])) }, null, 1) + '\n```' : '(none)';
   let text = steps(fs.readFileSync(templateFor(r), 'utf8'), job, token, oneOff);
   const val = { JOB: job, JOB_ID: r.id, TOKEN: token || '?', LANE: r.lane, REQUEST: '```json\n' + JSON.stringify(q, null, 1) + '\n```',
-    WORKTREE: q.worktree || q.repo || '?', MAIN: q.repo || '?', GITHUB: q.github || '?', ISSUE: q.issue == null ? '?' : q.issue, FOLDER: q.folder || '?',
-    PASSES: passesFor(q, D), BRIEF: r.brief ? '**The Coordinator\'s brief for it:**\n\n' + r.brief : '', PARENT: r.parent || '?', PARENT_RESULT: parentResult, FOR: q.for || '?' };
+    WORKTREE: q.worktree || q.repo || '?', MAIN: q.repo || '?', GITHUB: q.github || '?', ISSUE: q.issue == null ? '?' : q.issue, FOLDER: folderOf(q) || folderOf(parent && parent.request) || '?',
+    PASSES: passesFor(q, D), BRIEF: r.brief ? '**The Coordinator\'s brief for it:**\n\n' + r.brief : '', PARENT: r.parent || '?', PARENT_RESULT: parentResult, FOR: q.for || '?',
+    LANDED_FACTS: JSON.stringify(landedFacts(parent && parent.result)) };
   text = text.replace(/\{\{([A-Z_]+)\}\}/g, (m, k) => (k in val ? String(val[k]) : m));
   if (r.cutOff) text = '**This job was cut off** by a session end (R-1248 (Startup)): first check what it left behind, then finish it.\n\n' + text;
   const ho = D.handoffs[r.lane];
@@ -891,7 +899,7 @@ function partSpec(root, p, item, data) {
   }
   const id = `admin-team/${safe(p.action)}/${safe(root.id).slice(-60)}-a${root.attempt || 1}${item ? '-' + safe(item).slice(-24) : ''}`;
   return { id, lane: p.lane.replace('{lane}', root.lane).replace('{github}', q.github || ''), action: p.action, member: p.member, ahead: !!p.ahead,
-    holdLane: !!p.holdLane, parent: root.id, request: Object.assign({ github: q.github, issue: q.issue, folder: q.folder, repo: q.repo, worktree: q.repo, item }, own),
+    holdLane: !!p.holdLane, parent: root.id, request: Object.assign({ github: q.github, issue: q.issue, folder: folderOf(q), repo: q.repo, worktree: q.repo, item }, own),
     part: { partKey: p.key, fill: Object.keys(fill).length ? fill : undefined, carriesReply: p.carriesReply || undefined, replaceQueued: p.replaceQueued || undefined } };
 }
 // The request fields a part's `fill` reads from the outcome it waited for.
