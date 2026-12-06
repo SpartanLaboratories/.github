@@ -198,17 +198,25 @@ function flush() {
 
 // What the ledger says now: the requests, the queues per lane, the workers, the fills, the held reply lines and the lanes'
 // handoffs.
+const ADDRESS = /^(uds|bridge):/;
 function derive(L) {
   const req = {}, workers = {}, fills = {}, fillJobs = {}, lands = {}, lastBySender = {}, lastSent = {}, held = {}, since = {}, lastLine = {}, handoffs = {}, printed = {};
+  // a requester's address: the latest a line from its session came from (a session that restarts comes back on a new one)
+  const addrOf = {}, sessOf = {};
   let lastReplyAt = null;
   // a fill: the board's latest (fills, the one an event folds into), and every fill by its job (fillJobs), so a fill still
   // running when the next one for its board is queued is found by its job when its worker records it
   const fillOf = j => (j.job && fillJobs[j.job]) || fills[j.board];
   for (const j of L) {
     const kind = j.event || j.type;
+    if (j.fromSession && ADDRESS.test(String(j.replyTo || ''))) { addrOf[j.fromSession] = j.replyTo; sessOf[j.replyTo] = j.fromSession; }
     let st;
     if (LEDGER_READ.isRequest(j)) {
       const r = req[j.id] = req[j.id] || { id: j.id };
+      // a later attempt of the same id is new work: the earlier attempt's placing, its order and its outcome do not carry
+      // over (its parts carry the attempt in their ids, and ended with it)
+      if (r.attempt != null && j.attempt != null && j.attempt > r.attempt)
+        Object.assign(r, { placed: false, member: undefined, after: undefined, ahead: undefined, holdLane: undefined, result: undefined, token: null, cutOff: false, waitingOn: null });
       Object.assign(r, { attempt: j.attempt, lane: j.lane || r.lane, from: j.from || (j.request && j.request.from), fromSession: j.fromSession || r.fromSession,
         replyTo: j.replyTo || r.replyTo, arrived: j.arrived || r.arrived || j.ts, request: j.request || r.request, state: j.state || r.state || 'received', at: j.ts,
         member: j.member || r.member, after: j.after || r.after, ahead: j.ahead || r.ahead, brief: j.brief || r.brief, parent: j.parent || r.parent,
@@ -239,7 +247,7 @@ function derive(L) {
     if (kind === 'worker-claimed' && workers[j.token]) Object.assign(workers[j.token], { state: 'claimed', at: j.ts });
     if (kind === 'worker-agent' && workers[j.token]) workers[j.token].agent = j.agent;
     if (kind === 'worker-ended' && workers[j.token]) Object.assign(workers[j.token], { state: 'ended', at: j.ts, why: j.why });
-    if (kind === 'fill-queued') { fills[j.board] = { board: j.board, state: 'queued', job: j.job, requests: [...(j.requests || [])], reasons: j.reasons || [], github: j.github, issue: j.issue, at: j.ts }; if (j.job) fillJobs[j.job] = fills[j.board]; }
+    if (kind === 'fill-queued') { fills[j.board] = { board: j.board, state: 'queued', job: j.job, requests: [...(j.requests || [])], reasons: j.reasons || [], github: j.github, issue: j.issue, view: j.view, at: j.ts }; if (j.job) fillJobs[j.job] = fills[j.board]; }
     if (kind === 'fill-folded' && fills[j.board]) fills[j.board].requests.push(j.request);
     if (kind === 'fill-held') { fills[j.board] = { board: j.board, state: 'held', job: j.job, requests: [...(j.requests || [])], cause: j.cause, template: j.template, github: j.github, issue: j.issue, at: j.ts }; if (j.job) fillJobs[j.job] = fills[j.board]; }
     if (kind === 'fill-held-folded' && fills[j.board]) fills[j.board].requests.push(j.request);
@@ -267,7 +275,8 @@ function derive(L) {
     if (kind === 'reply-printed') { for (const k of j.keys || []) printed[k] = { n: ((printed[k] || {}).n || 0) + 1, at: j.ts }; lastReplyAt = j.ts; }
     if (kind === 'reply-sent') {
       const gone = new Set([...(j.ids || []), ...(j.drops || [])]);
-      held[j.to] = (held[j.to] || []).filter(h => !gone.has(h.key));
+      for (const t of Object.keys(held)) held[t] = held[t].filter(h => !gone.has(h.key));
+      held[j.to] = held[j.to] || [];
       // after a report, the requester's minute runs from the first line still held: one held after the report was
       // printed, or one that did not arrive as printed
       if (!held[j.to].length) delete since[j.to]; else if (j.kind === 'status-report') since[j.to] = held[j.to].map(h => h.at).sort()[0];
@@ -290,7 +299,17 @@ function derive(L) {
   const running = {};
   for (const r of Object.values(req)) if (r.state === 'started' && r.lane) running[r.lane] = r;
   const live = Object.values(workers).filter(w => w.state !== 'ended');
-  return { req, queues, running, workers, live, fills, fillJobs, lands, lastBySender, lastSent, held, since, lastLine, printed, lastReplyAt, handoffs, TERMINAL, olderOpen, malformed: malformed.slice() };
+  // the lines held for an address its session has left go to the session's latest address: one line per request, its latest
+  const addressNow = to => (sessOf[to] && addrOf[sessOf[to]]) || to;
+  for (const to of Object.keys(held)) {
+    const now = addressNow(to); if (now === to) continue;
+    const byId = {};
+    for (const h of (held[now] || []).concat(held[to].map(h => Object.assign({}, h, { to: now })))) if (!byId[h.id] || String(h.at) > String(byId[h.id].at)) byId[h.id] = h;
+    held[now] = Object.values(byId);
+    if (since[to] && (!since[now] || since[to] < since[now])) since[now] = since[to];
+    delete held[to]; delete since[to];
+  }
+  return { req, queues, running, workers, live, fills, fillJobs, lands, lastBySender, lastSent, held, since, lastLine, printed, lastReplyAt, handoffs, TERMINAL, olderOpen, malformed: malformed.slice(), addressNow };
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -363,7 +382,9 @@ function laneOf(q) {
   if (q.action === 'state-boards' || q.action === 'dashboards-refresh' || q.action === 'idea') return 'presenter:' + q.github;
   if (q.action === 'mirror-sync') return 'mirror';
   if (q.action === 'log-hook') return 'archive-hooks';
-  return q.target && q.target !== q.github ? q.target : (q.github || 'none');
+  // a target names a repository, perhaps with an issue (owner/repo#n): its lane is the repository's
+  const target = q.target ? String(q.target).replace(/#\d+$/, '') : null;
+  return target && target !== q.github ? target : (q.github || 'none');
 }
 // The member whose worker works a job: the one its request names, the one the action belongs to, or the lane's.
 function memberOf(lane, r) {
@@ -383,9 +404,13 @@ const newToken = lane => 'w-' + Date.now().toString(36) + Math.random().toString
 // (R-10121, one writer per repository).
 const PUB = () => CONFIG.publishingLane;
 const DONE = new Set(['done', 'replied', 'skipped']);
+// A job another comes after, as it may be named: its request id, that id with its attempt suffix (#n), or a fill's job.
+const jobOf = (D, a) => D.req[a] || (/#\d+$/.test(a) ? D.req[String(a).replace(/#\d+$/, '')] : null) || null;
+const afterIds = (D, list, what) => list.map(a => { if (D.fillJobs[a]) return a; const x = jobOf(D, a); if (!x) die(`no job ${a} for ${what} to come after: queue it first`); return x.id; });
 function settledFor(D, r, a) {
-  const x = D.req[a]; if (!x) return false;
-  return DONE.has(x.state) || (D.TERMINAL.has(x.state) && r.fromJob !== a);
+  const f = D.fillJobs[a]; if (f) return f.state === 'ended';
+  const x = jobOf(D, a); if (!x) return false;
+  return DONE.has(x.state) || (D.TERMINAL.has(x.state) && r.fromJob !== x.id);
 }
 function readyOf(D, q, lane) {
   const L = lane || (q[0] && q[0].lane);
@@ -443,6 +468,7 @@ function settleReplies() {
     let heldAny = false;
     for (const x of replies.splice(0)) {
       if (!x.to) continue;
+      x.to = D.addressNow(x.to);   // the requester's latest address, where its session came back on a new one
       if (urgent(x)) {
         const drops = (D.held[x.to] || []).concat(heldNow[x.to] || []).filter(h => h.id === x.id).map(h => h.key);
         emit({ event: 'reply-sent', to: x.to, name: x.name, kind: 'at-once', ids: [replyKey(x.id)], drops: drops.length ? drops : undefined, line: x.line, by: 'desk' });
@@ -509,8 +535,18 @@ function intake() {
         }
         forYou.push(`${f.fromName}: a message with no request (${p.why || 'no id or action'}): "${p.summary}"`); n.coordinator++; continue;
       }
-      if (L.some(j => j.type === 'request' && j.msgId === f.msgId)) continue;   // taken in already
+      if (L.some(j => (j.type === 'request' || j.event === 'request-retransmitted') && j.msgId === f.msgId)) continue;   // taken in already
       const seen = D.req[q.id];
+      // a retransmit: a higher attempt from the same session while the recorded attempt is still open (neither ended nor
+      // needs-rework) is the same work sent again, after the team's restart or the run's: a repeat, never a second classing
+      if (seen && q.attempt > seen.attempt && !D.TERMINAL.has(seen.state) && !(seen.fromSession && f.fromSession && seen.fromSession !== f.fromSession)) {
+        emit({ event: 'request-retransmitted', id: q.id, attempt: q.attempt, recorded: seen.attempt, state: seen.state, msgId: f.msgId, fromSession: f.fromSession, replyTo: f.replyTo });
+        const last = D.lastLine[q.id];
+        if (last && f.replyTo) queueReply(f.replyTo, f.fromName, { kind: last.reply, action: q.action, id: q.id, line: Object.assign({}, last, { repeat: true, at: nowMs() }) }, true);
+        else forYou.push(`${q.id} (attempt ${q.attempt}): a retransmit of attempt ${seen.attempt}, still ${seen.state}: taken as a repeat, with no reply recorded yet`);
+        n.repeat++;
+        continue;
+      }
       if (seen && seen.attempt === q.attempt) {
         if (seen.fromSession && f.fromSession && seen.fromSession !== f.fromSession) {
           const pre = String(q.id).replace(/\/[^/]*$/, ''); let max = 0;
@@ -623,7 +659,10 @@ function boardEvent(q, f, base, D) {
     notes.push(`${q.id}: implementation-stage held while ${board}'s fill runs; raised again when it reports`);
     return;
   }
-  const r = runFastPath(q, arrivedOf(base));
+  // a run's event after its landing (the land done) goes to the live view in the main checkout, never to the tracked
+  // board, which changes only at a landing (R-10123 (Landing), Post-merge landed view)
+  const view = !!(land && DONE.has(land.state));
+  const r = runFastPath(q, arrivedOf(base), view);
   if (r.exit === 3 || r.refused) {
     emit({ type: 'state', id: q.id, attempt: q.attempt, state: 'rejected', lane, reason: r.refused || 'refused (exit 3)' });
     queueReply(f.replyTo, f.fromName, reply(q, 'rejected', { lane, reason: String(r.refused || 'refused').slice(0, 400) }, String(r.refused || 'the board script refused it').slice(0, 160)));
@@ -662,7 +701,7 @@ function boardEvent(q, f, base, D) {
     return;
   }
   if (cur && (cur.state === 'queued' || cur.state === 'held')) emit({ event: cur.state === 'held' ? 'fill-held-folded' : 'fill-folded', board, request: q.id });
-  else emit({ event: 'fill-queued', board, job: 'admin-team/presenter/fill-' + safe(board) + '-' + Date.now().toString(36), requests: [q.id], reasons: fillable, github: q.github, issue: q.issue });
+  else emit({ event: 'fill-queued', board, job: 'admin-team/presenter/fill-' + safe(board) + '-' + Date.now().toString(36), requests: [q.id], reasons: fillable, github: q.github, issue: q.issue, view: view || undefined });
   if (cur && cur.state === 'held') emit({ event: 'fill-released', board, why: 'a reason a fill can act on arrived' });
   queueReply(f.replyTo, f.fromName, reply(q, 'progress', { lane, result: { applied: (r.applied || []).slice(0, 6), enrich: 'yes', why: fillable.slice(0, 3) } }, 'applied; a fill follows for what the documents decide'));
   laneSet('board-fill:' + board, `${shortRepo(q.github)} #${q.issue}: fill queued (${fillable.length} reason${fillable.length > 1 ? 's' : ''})`, 'queued', null, `${shortRepo(q.github)} #${q.issue}:`);
@@ -672,13 +711,14 @@ function hasLeftRows(D, board) {
   for (const r of Object.values(D.req)) if (r.request && r.request.event === 'plan-accepted' && `${r.request.github}#${r.request.issue}` === board && r.result && r.result.verdictsLeft && r.result.verdictsLeft.length) return true;
   return false;
 }
-function runFastPath(q, arrived) {
-  if (opts['no-apply']) { notes.push(`(no-apply) would run apply-event.js for ${q.id} with --arrived ${arrived}`); return Object.assign({ exit: 0, enrich: 'no', applied: ['(not run)'] }, fakeApply(q)); }
+function runFastPath(q, arrived, view) {
+  if (opts['no-apply']) { notes.push(`(no-apply) would run apply-event.js for ${q.id} with --arrived ${arrived}${view ? ' --view in ' + (q.repo || q.worktree) : ''}`); return Object.assign({ exit: 0, enrich: 'no', applied: ['(not run)'] }, fakeApply(q)); }
   fs.mkdirSync(path.join(WORK, 'events'), { recursive: true });
   const ev = path.join(WORK, 'events', safe(q.id) + '-' + q.attempt + '.json');
   fs.writeFileSync(ev, JSON.stringify(q) + '\n');
-  const args = [APPLY_EVENT, '--event', ev, '--worktree', q.worktree || q.repo, '--repo', q.github, '--arrived', arrived, '--json'];
+  const args = [APPLY_EVENT, '--event', ev, '--worktree', view ? q.repo || q.worktree : q.worktree || q.repo, '--repo', q.github, '--arrived', arrived, '--json'];
   if (q.repo) args.push('--main', q.repo);
+  if (view) args.push('--view');
   const r = cp.spawnSync('node', args, { encoding: 'utf8', timeout: 115000, maxBuffer: 64 * 1024 * 1024 });
   const lastJson = String(r.stdout || '').trim().split('\n').reverse().find(l => l.startsWith('{'));
   let j = {}; try { j = JSON.parse(lastJson); } catch (e) { /* no summary */ }
@@ -715,7 +755,8 @@ function buildFillPrompt(x, D, token) {
   const text = steps(tpl, x.job, token, false).replace(/\{\{JOB\}\}/g, x.job).replace(/\{\{TOKEN\}\}/g, token || '?').replace(/\{\{LANE\}\}/g, 'board-fill:' + x.board).replace(/\{\{BOARD\}\}/g, x.board).replace(/\{\{WORKTREE\}\}/g, q0.worktree || q0.repo || '?').replace(/\{\{MAIN\}\}/g, q0.repo || '?')
     .replace(/\{\{FOLDER\}\}/g, q0.folder || '?').replace(/\{\{BRANCH\}\}/g, q0.branch || '?')
     .replace(/\{\{EVENTS\}\}/g, reqs.map(r => '```json\n' + JSON.stringify(r.request) + '\n```\nFast path: ' + JSON.stringify(r.result || {})).join('\n\n'));
-  return writePrompt(x.job, text);
+  // the board has landed: the fast path wrote its view copy, and the fill works there too (R-10123, Post-merge landed view)
+  return writePrompt(x.job, x.view ? `**The board has landed.** Fill its view copy under \`${q0.repo || '?'}/docs/plans/.live/view/\` (apply-event.js --view), never the tracked board.\n\n` + text : text);
 }
 function writePrompt(job, text) {
   const dir = path.join(WORK, 'prompts'); const p = path.join(dir, safe(job) + '.md');
@@ -747,12 +788,35 @@ function steps(text, job, token, oneOff) {
     .replace(/\{\{AS\}\}/g, () => 'which you work as its lane worker (R-149 (Lane worker))')
     .replace(/\{\{RECORD\}\}/g, () => `Then give the report to the desk on standard input, closing it with a line \`REPORT\` alone: \`${DESK_CMD} done '${job}' --token ${token || '?'} --report - <<'REPORT'\``);
 }
-// The board folder a request names: its `folder`, or the folder of its plan document (a run's `land` carries `plan`).
-const folderOf = q => (q ? q.folder || (q.plan ? path.posix.dirname(String(q.plan).split(path.sep).join('/')) : null) : null);
+// The board folder a request names: its `folder`, or the folder of its plan document (a run's `land` carries `plan`),
+// or of the plan document among its paths (a document-landing commit's carry the board).
+const PLAN_DOC = /^(docs\/plans\/(?:[^/]+\/)*[^/]+)\/plan\.(?:json|md)$/;
+const folderOf = q => {
+  if (!q) return null; if (q.folder) return q.folder;
+  if (q.plan) return path.posix.dirname(String(q.plan).split(path.sep).join('/'));
+  for (const p of [].concat(q.paths || [], q.docs || [])) { const m = String(p).replace(/\\/g, '/').match(PLAN_DOC); if (m) return m[1]; }
+  return null;
+};
+// The issue's board folder found in its worktree, where no request names it: the one folder under docs/plans named
+// <issue>-<slug> that holds a plan.json (the view copies under .live left out); none or several, nothing.
+function folderFound(q) {
+  const root = q && (q.worktree || q.repo); if (!root || q.issue == null) return null;
+  const base = path.join(root, 'docs', 'plans'), hits = [], name = new RegExp('^' + Number(q.issue) + '-');
+  const walk = (dir, rel, depth) => {
+    let es = []; try { es = fs.readdirSync(dir, { withFileTypes: true }); } catch (e) { return; }
+    for (const e of es) if (e.isDirectory() && !e.name.startsWith('.')) {
+      const r = rel ? rel + '/' + e.name : e.name;
+      if (name.test(e.name) && fs.existsSync(path.join(dir, e.name, 'plan.json'))) hits.push('docs/plans/' + r);
+      if (depth < 4) walk(path.join(dir, e.name), r, depth + 1);
+    }
+  };
+  walk(base, '', 1);
+  return hits.length === 1 ? hits[0] : null;
+}
 // The facts `landed` takes from the landing's outcome (R-10123 (Landing), Post-merge landed view).
 const landedFacts = res => {
   res = res || {}; const pr = res.pr && typeof res.pr === 'object' ? res.pr.number : res.pr;
-  return Object.fromEntries(Object.entries({ merge: res.merge, pr, mergedAt: res.mergedAt, into: res.into }).filter(([, v]) => v != null));
+  return Object.fromEntries(Object.entries({ merge: res.merge, pr, mergedAt: res.mergedAt }).filter(([, v]) => v != null));
 };
 function order(r, D, token, oneOff) {
   const q = r.request || {}; const job = r.id + '#' + (r.attempt || 1);
@@ -762,7 +826,7 @@ function order(r, D, token, oneOff) {
   const parentResult = parent ? '```json\n' + JSON.stringify({ [parent.id]: parent.result || null, ...Object.fromEntries(siblings.map(x => [x.id, x.result || null])) }, null, 1) + '\n```' : '(none)';
   let text = steps(fs.readFileSync(templateFor(r), 'utf8'), job, token, oneOff);
   const val = { JOB: job, JOB_ID: r.id, TOKEN: token || '?', LANE: r.lane, REQUEST: '```json\n' + JSON.stringify(q, null, 1) + '\n```',
-    WORKTREE: q.worktree || q.repo || '?', MAIN: q.repo || '?', GITHUB: q.github || '?', ISSUE: q.issue == null ? '?' : q.issue, FOLDER: folderOf(q) || folderOf(parent && parent.request) || '?',
+    WORKTREE: q.worktree || q.repo || '?', MAIN: q.repo || '?', GITHUB: q.github || '?', ISSUE: q.issue == null ? '?' : q.issue, FOLDER: folderOf(q) || folderOf(parent && parent.request) || folderFound(q) || '?',
     PASSES: passesFor(q, D), BRIEF: r.brief ? '**The Coordinator\'s brief for it:**\n\n' + r.brief : '', PARENT: r.parent || '?', PARENT_RESULT: parentResult, FOR: q.for || '?',
     LANDED_FACTS: JSON.stringify(landedFacts(parent && parent.result)) };
   text = text.replace(/\{\{([A-Z_]+)\}\}/g, (m, k) => (k in val ? String(val[k]) : m));
@@ -1005,8 +1069,7 @@ function placeCmd(id) {
     if (!list) {
       const lane = arg('lane'), member = arg('member');
       if (!lane || !member) die(`${id} (${root.action}): the settings fix no parts for it; give --lane and --member, and --after the jobs it waits for, queued first (R-10177)`);
-      const after = arg('after') ? arg('after').split(',') : [];
-      for (const a of after) if (!D.req[a]) die(`no job ${a} to place ${id} after: queue it first`);
+      const after = afterIds(D, arg('after') ? arg('after').split(',') : [], id);
       placeRoot(lane, member, after, !!opts.ahead);
     } else {
       if (arg('lane') || arg('member') || arg('after')) die(`${id} (${root.action}): its lane is its row's (R-10121) and its parts' order its settings'; give only --skip`);
@@ -1333,7 +1396,7 @@ function enqueue() {
   withLock(() => {
     const D = derive(readLedger());
     if (D.req[id]) die('the id ' + id + ' is taken');
-    const after = opts.after && opts.after !== true ? String(opts.after).split(',') : [];
+    const after = afterIds(D, opts.after && opts.after !== true ? String(opts.after).split(',') : [], id);
     // the job whose outcome it reads: it comes after it, and is cancelled if it does not complete (R-10177)
     const reads = opts.reads && opts.reads !== true ? String(opts.reads) : null;
     if (reads) { if (!D.req[reads]) die('no job ' + reads + ' for it to read'); if (!after.includes(reads)) after.push(reads); }
