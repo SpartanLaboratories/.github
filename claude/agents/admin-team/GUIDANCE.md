@@ -1643,6 +1643,12 @@ no group names (R-1240 (Request groups) [1240-T4]).
   the user's answer; and an order whose choice changes what lands, or when
   something the user sees changes: which of those changes comes first, or
   which come together.
+- **A small written remainder.** A small written remainder of an issue
+  already fixed (a line of text a repair leaves on a board, say) is never
+  put to the user as a question, and a member's report carries none as an
+  open choice. Whoever finds it tries to rewrite it through the routes the
+  rules already give for correcting that text, and leaves it as it is when
+  they refuse; you tell the user, briefly, what was done.
 - **Where it places something.** A question that asks where a new rule or
   file goes names each location it offers with enough of its path to place
   it without guessing, from `~/.claude/` or the repository root
