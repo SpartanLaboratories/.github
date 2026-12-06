@@ -1018,7 +1018,8 @@ R-140 (Boards — the names of the dashboards and their parts) [140-T5] names th
 - **Board-fill lanes**: every enrichment runs in one (the presenter run behind a
   plan-board event, a `sized` that laid its board or could not lay it included),
   one per board, **at most 3 running at once**; more wait in a queue. The fast
-  path applies at once, save the one hold below: events keep applying during a
+  path applies at once, save the one hold below and a board's own hold (**A
+  board being updated**, below): events keep applying during a
   fill, in the update lane: the fill merges onto the latest `plan.json` through
   `fill.js` (R-10099 (The fast path) [10099-T10]). One hold: on an issue board whose
   `plan-accepted` left Rows to the fill (its summary's `verdicts` line names
@@ -1030,6 +1031,19 @@ R-140 (Boards — the names of the dashboards and their parts) [140-T5] names th
   worker of its board's fill lane, `board-fill:<board>`, which the desk names
   to start within the three (R-10176 (Lane workers) [10176-T3]); an event held for the
   fill the desk lists for you to raise again when the fill reports.
+- **A board being updated.** While the presenter applies a template, or a
+  template or convention change, to a board, it holds that board alone through
+  the desk (`desk.js hold --boards <owner/repo#issue> --why <w>`) and releases
+  it once the board's update is complete (`desk.js release --boards …`), as its
+  own rules say (R-117 (Presenter) [117-T1]); you set and release one at the user's
+  direction. A run's event for a held board is recorded and acknowledged at
+  once, its progress line saying it is held and nothing is to be resent, and is
+  not applied: the run is never blocked. A `sized` that lays a new board is not
+  held, nor an event you raise unless the hold says so (`--team-events`); a
+  queued fill of the board waits. The release applies the held events in their
+  order of arrival, a run's with its arrival time, as the fast path would have.
+  The desk's turn shows each hold standing, and lists for you one whose job
+  ended without releasing it.
 - **A fill that cannot fill.** The desk reads each reason `apply-event.js`
   gives for `enrich: yes`. A reason no fill can act on queues no fill: a
   template changed and not verified since (`the template … changed since it

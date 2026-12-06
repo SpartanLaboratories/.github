@@ -3,8 +3,9 @@
 //
 // What it does. It takes the cross-session messages that reached the team's session from the session's own
 // transcript, so no request is ever retyped; writes each to the ledger with its arrival time; runs the board fast path
-// for a run's board events; queues every other request in its lane for the lane's worker; names the lanes whose work
-// waits with no worker, for the Coordinator to start; builds each job's work order; files each job's full report,
+// for a run's board events, or holds them while their board is held and applies them on its release; queues every
+// other request in its lane for the lane's worker; names the lanes whose work waits with no worker, for the
+// Coordinator to start; builds each job's work order; files each job's full report,
 // records its outcome, settles the parts of compound work that wait on it, and generates its reply; writes the lanes
 // pane. Work whose follow-ups the rules fix (a land, an apply: its settings' compound.atStart), and a request no rule
 // routes, waits in the Triage Officer's lane under its own id until the Triage Officer places it (desk.js place): the
@@ -67,6 +68,20 @@
 //                                                 ended, one message each, a line not sent as printed among them again;
 //                                                 with --wait waits for the next, and stays on while lines keep coming
 //   node desk.js reply <request id> --state <s> [...]   a reply of a complex job's own, as the Coordinator's above
+// The board hold (R-10127 (Board lanes)): the presenter's, on the board it applies a template to, or the Coordinator's:
+//   node desk.js hold --boards <owner/repo#n,...> --why <w> [--team-events] [--token t | --job id]
+//                                             holds each board, one hold per board, recorded with the job that set it (a
+//                                             lane worker's started job, by its token, or the job given): a run's
+//                                             plan-board event for it is recorded and acknowledged, its progress line
+//                                             held for the run's status report, and not applied, but a sized that lays
+//                                             a new board; with --team-events, an event the team raises too; a queued
+//                                             fill of it waits
+//   node desk.js release --boards <owner/repo#n,...> | --all
+//                                             releases each and applies its held events in their order of arrival, as
+//                                             intake and raise would have (a run's with --arrived its arrival time, the
+//                                             team's at the time it was raised)
+//   node desk.js holds                        the holds standing, each with its events held; one whose job ended
+//                                             without releasing it is named (the turn lists it for the Coordinator)
 // Anyone's:
 //   node desk.js enqueue --lane <l> --action <a> [--member m] [--job id] [--after job,...] [--reads job] [--ahead]
 //                        [--github g] [--issue n] [--folder f] [--worktree w] [--main m] [--parent job] [--cluster c]
@@ -89,7 +104,8 @@
 //
 // Options for every command: --team <dir> (default ~/.claude/admin-team), --transcript <file> (default the team's
 // session's own, found from its live record in ~/.claude/sessions/), --dry (writes nothing; prints what it would),
-// --no-apply (intake runs no fast path; for tests), --agent-file <file> (a member's transcript, for tests).
+// --no-apply (intake, raise and release run no apply-event.js; for tests), --agent-file <file> (a member's transcript,
+// for tests).
 //
 // What it never does: it sends no message (a script cannot; the Coordinator, a lane worker or the Triage Officer sends
 // the replies it prints, as printed), composes no reply's wording but from the request and its recorded state, spawns
@@ -206,6 +222,7 @@ function derive(L) {
   // a requester's address: the latest a line from its session came from (a session that restarts comes back on a new one)
   const addrOf = {}, sessOf = {};
   let lastReplyAt = null;
+  const holds = {}, heldOn = {}, heldDone = new Set();
   // a fill: the board's latest (fills, the one an event folds into), and every fill by its job (fillJobs), so a fill still
   // running when the next one for its board is queued is found by its job when its worker records it
   const fillOf = j => (j.job && fillJobs[j.job]) || fills[j.board];
@@ -288,6 +305,18 @@ function derive(L) {
     // a lane's handoff (R-149, A lane's handoff): written by the worker that ended, taken by the next one's first job
     if (kind === 'lane-handoff') handoffs[j.lane] = { lane: j.lane, file: j.file, cluster: j.cluster, by: j.token, at: j.ts };
     if (kind === 'lane-handoff-taken') delete handoffs[j.lane];
+    // the board holds (R-10127, Board lanes): one per board, while it stands; the events held for each board, a run's by
+    // its request (released by a line naming it) and one the team raised by its key (applied by a line naming it)
+    if (kind === 'board-hold') holds[j.board] = { board: j.board, why: j.why, teamEvents: !!j.teamEvents, by: j.by, job: j.job || null, token: j.token || null, at: j.ts };
+    if (kind === 'board-hold-released') delete holds[j.board];
+    if (kind === 'board-event-held') (heldOn[j.board] = heldOn[j.board] || []).push({ kind: 'request', id: j.request, at: j.arrived || j.ts });
+    if (j.type === 'board-event' && j.held && j.key) (heldOn[`${j.github}#${j.issue}`] = heldOn[`${j.github}#${j.issue}`] || []).push({ kind: 'raise', key: j.key, line: j, at: j.raisedAt || j.ts });
+    if (j.type === 'board-event' && j.applies) heldDone.add(j.applies);
+    if (kind === 'board-event-released') heldDone.add(j.request);
+  }
+  for (const b of Object.keys(heldOn)) {
+    heldOn[b] = heldOn[b].filter(x => x.kind === 'raise' ? !heldDone.has(x.key) : (!heldDone.has(x.id) && req[x.id] && req[x.id].state === 'queued'));
+    if (!heldOn[b].length) delete heldOn[b];
   }
   const TERMINAL = LEDGER_READ.TERMINAL;
   // the open requests whose latest line is older than the settings' ledger.olderOpenDays (state-rebuild.js counts the
@@ -311,7 +340,7 @@ function derive(L) {
     if (since[to] && (!since[now] || since[to] < since[now])) since[now] = since[to];
     delete held[to]; delete since[to];
   }
-  return { req, queues, running, workers, live, fills, fillJobs, lands, lastBySender, lastSent, held, since, lastLine, printed, lastReplyAt, handoffs, TERMINAL, olderOpen, malformed: malformed.slice(), addressNow };
+  return { req, queues, running, workers, live, fills, fillJobs, lands, lastBySender, lastSent, held, since, lastLine, printed, lastReplyAt, handoffs, holds, heldOn, TERMINAL, olderOpen, malformed: malformed.slice(), addressNow };
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -642,18 +671,53 @@ function boardEvent(q, f, base, D) {
     queueReply(f.replyTo, f.fromName, reply(q, 'rejected', { lane, reason: `${q.event} is raised by the team itself (the plan-board row of the team's brief)` }, 'the team raises this event itself'));
     return;
   }
-  const land = D.lands[board];
-  if (land && land.state === 'started') {
-    emit({ type: 'state', id: q.id, attempt: q.attempt, state: 'done', lane, result: { applied: false, recorded: true, why: 'its board\'s landing is running: recorded, not applied' } });
-    queueReply(f.replyTo, f.fromName, reply(q, 'done', { lane, position: 0, result: { applied: false, recorded: true } }, 'recorded, not applied: the board is landing'));
-    return;
-  }
+  if (landing(q, f, D)) return;
   const pre = String(q.id).replace(/\/[^/]*$/, ''), last = D.lastBySender[pre];
   if (q.restarted || (last && f.fromSession && last.fromSession && last.fromSession !== f.fromSession)) {
     emit({ type: 'state', id: q.id, attempt: q.attempt, state: 'queued', lane, waitingOn: 'run-restarted, raised by the Coordinator first' });
     forYou.push(`${q.id}: ${q.restarted ? 'carries restarted' : 'comes from a new session'} (last request ${last ? last.id + ' at ' + last.arrived : 'none'}): raise run-restarted (R-10127, "A run not running"), then this event; it waits in board-update`);
     return;
   }
+  // its board held (R-10127, Board lanes): recorded and acknowledged, not applied; applied in its order on the release.
+  // The run is never blocked: its progress line is held for its status report, and it resends nothing.
+  const hold = D.holds[board];
+  if (hold && !laysNewBoard(q, D)) {
+    emit({ type: 'state', id: q.id, attempt: q.attempt, state: 'queued', lane, waitingOn: `the board hold on ${board} (${hold.why}): applied in its order on its release` });
+    emit({ event: 'board-event-held', board, request: q.id, arrived: base.arrived });
+    queueReply(f.replyTo, f.fromName, reply(q, 'progress', { lane, result: { held: true, applied: false } }, 'received and held: the board is being updated; it is applied in its order once the update is complete; go on, nothing to resend'));
+    holdRow(board, D, 1);
+    return;
+  }
+  applyBoardEvent(q, f, base, D);
+}
+// A run's event on a board whose landing is running: recorded, not applied.
+function landing(q, f, D) {
+  const lane = 'board-update', land = D.lands[`${q.github}#${q.issue}`];
+  if (!(land && land.state === 'started')) return false;
+  emit({ type: 'state', id: q.id, attempt: q.attempt, state: 'done', lane, result: { applied: false, recorded: true, why: 'its board\'s landing is running: recorded, not applied' } });
+  queueReply(f.replyTo, f.fromName, reply(q, 'done', { lane, position: 0, result: { applied: false, recorded: true } }, 'recorded, not applied: the board is landing'));
+  return true;
+}
+// A sized that lays a new board, which no hold holds (A new board opens at once): one whose folder holds no plan.json
+// in its worktree; with no worktree to look in, one whose board has no earlier event in the ledger.
+function laysNewBoard(q, D) {
+  if (q.event !== 'sized') return false;
+  const root = q.worktree || q.repo, folder = folderOf(q);
+  if (root && folder) return !fs.existsSync(path.join(root, folder, 'plan.json'));
+  if (root && fs.existsSync(path.join(root, 'docs', 'plans'))) return !folderFound(q);
+  return !Object.values(D.req).some(r => r.id !== q.id && r.request && r.request.action === 'plan-board' && r.request.github === q.github && r.request.issue === q.issue);
+}
+// The lanes pane's row for a board's hold: its events held, and why it is held.
+function holdRow(board, D, more) {
+  const h = D.holds[board], n = (D.heldOn[board] || []).length + (more || 0);
+  const [g, i] = String(board).split('#');
+  laneSet('board-update', `${shortRepo(g)} #${i}: held, ${n} event${n === 1 ? '' : 's'} waiting`, 'held', h ? h.why : null, `${shortRepo(g)} #${i}:`);
+}
+// The fast path proper, and the fill hold: what intake does with a run's event its rules let through, and what the
+// release of a board hold does with each event held.
+function applyBoardEvent(q, f, base, D) {
+  const lane = 'board-update', board = `${q.github}#${q.issue}`;
+  const land = D.lands[board];
   const fill = D.fills[board];
   if (q.event === 'implementation-stage' && fill && fill.state === 'running' && hasLeftRows(D, board)) {
     emit({ type: 'state', id: q.id, attempt: q.attempt, state: 'queued', lane, waitingOn: 'the board\'s fill (Rows left at plan-accepted)' });
@@ -1207,6 +1271,8 @@ function nextFor(D, lane, w) {
     const run = Object.values(D.fillJobs).find(f => f.board === board && f.state === 'running' && D.workers[f.token] && D.workers[f.token].state !== 'ended');
     if (run) return { kind: 'RUNNING', text: run.job + ' (finish it first)' };
     if (!x || x.state !== 'queued') return { kind: x && x.state === 'held' ? 'NOT-READY' : 'EMPTY', text: x && x.state === 'held' ? 'the fill is held until ' + x.cause : '' };
+    // a fill of a held board waits for its release, as the board's events do
+    if (D.holds[board]) return { kind: 'NOT-READY', text: `the board is held (${D.holds[board].why}): the fill waits for its release` };
     if ((w.worked || 0) >= CONFIG.rotateAfter) return { kind: 'ROTATE', text: `after ${w.worked} jobs: end; a fresh worker takes the lane` };
     return { kind: 'NEXT', fill: x };
   }
@@ -1382,7 +1448,7 @@ function nameStarts() {
     const open = Object.values(D.fills).filter(x => x.state && x.state !== 'ended');
     let room = CONFIG.maxFills - open.filter(x => x.state === 'running' || D.live.some(w => w.lane === 'board-fill:' + x.board)).length;
     for (const x of open.sort((a, b) => String(a.at).localeCompare(String(b.at)))) {
-      if (x.state !== 'queued' || room <= 0) continue;
+      if (x.state !== 'queued' || room <= 0 || D.holds[x.board]) continue;
       const lane = 'board-fill:' + x.board;
       if (idle(lane)) { room--; want(lane, 'presenter'); }
     }
@@ -1608,8 +1674,11 @@ function turn() {
   say(restartCheck());
   const n = intake();
   const fl = fillsTurn(false);
+  let holdsNow = [];
   withLock(() => {
     const D = derive(readLedger());
+    // the board holds standing, shown at every turn; one whose job ended without releasing it is yours
+    const hl = holdLines(D); holdsNow = hl.lines; hl.stale.forEach(x => forYou.push(x));
     // a worker whose agent finished without ending, or without claiming its lane (its task notification is this turn's
     // input): ended, its started job left for you, and its lane started again below when work waits in it
     for (const w of D.live) {
@@ -1645,7 +1714,7 @@ function turn() {
   settleReplies();
   nameStarts();
   say(`intake: ${n.board} board, ${n.queued} queued for lane workers, ${n.compound + n.unique} waiting in ${CONFIG.unroutedTo} for the Triage Officer to place (${n.compound} compound at the start, ${n.unique} no rule routes), ${n.priority} priority flags for it, ${n.coordinator} for you, ${n.rejected} rejected, ${n.repeat} repeats`);
-  printOut(fl);
+  printOut(fl.concat(holdsNow));
 }
 // A lane worker's prompt: its lane and token, the rule it follows read first, the desk by its full path, its first command.
 const workerPrompt = (lane, token) => `You are the lane worker of the lane '${lane}', token ${token} (R-149 (Lane worker)). First read ~/.claude/agents/admin-team/LANE-WORKER.md and follow it. The desk is ~/.claude/admin-team/desk/desk.js: run it by that full path. Your first command: ${DESK_CMD} claim --lane '${lane}' --token ${token}`;
@@ -1716,17 +1785,134 @@ function raise(event) {
   fs.mkdirSync(path.join(WORK, 'events'), { recursive: true });
   const ev = path.join(WORK, 'events', 'team-' + safe(opts.github) + '-' + (opts.issue || 'x') + '-' + event + '-' + Date.now().toString(36) + '.json');
   if (!DRY) fs.writeFileSync(ev, JSON.stringify(q) + '\n');
-  const args = [APPLY_EVENT, '--event', ev, '--worktree', opts.worktree, '--repo', opts.github, '--json'];
-  if (opts.main) args.push('--main', opts.main); if (opts.view) args.push('--view'); if (opts.at) args.push('--at', opts.at);
-  if (DRY) { say('(dry) would run node ' + args.join(' ')); return; }
-  const r = cp.spawnSync('node', args, { encoding: 'utf8', timeout: 115000, maxBuffer: 64 * 1024 * 1024 });
+  const spec = { ev, worktree: opts.worktree, github: opts.github, main: opts.main || null, view: !!opts.view, at: opts.at || null };
+  if (DRY) { say('(dry) would run node ' + raiseArgs(spec).join(' ')); return; }
+  // its board held by a hold that takes the team's events too: recorded, applied at the time it was raised on the release
+  const board = `${opts.github}#${q.issue}`;
+  let held = null;
+  withLock(() => {
+    const D = derive(readLedger()); const h = q.issue != null && D.holds[board];
+    if (!h || !h.teamEvents) return;
+    held = { type: 'board-event', github: opts.github, issue: q.issue, event, facts: q.facts, view: !!opts.view, by: 'the team', why: opts.why || null, held: true,
+      key: 'raise-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), raisedAt: opts.at || nowIso(), spec: Object.assign({}, spec, { at: opts.at || nowIso() }), result: `held: the board hold on ${board} (${h.why})` };
+    emit(held); holdRow(board, D, 1); flush(); lanesSave();
+  });
+  if (held) { say(`HELD ${event} on ${board}: ${held.result.replace(/^held: /, '')} takes the team's events; it is applied at ${held.raisedAt} on the release`); return; }
+  const { status, j, result } = runRaise(spec, q);
+  withLock(() => { emit({ type: 'board-event', github: opts.github, issue: q.issue, event, facts: q.facts, view: !!opts.view, by: 'the team', why: opts.why || null, result }); flush(); });
+  notes.splice(0).forEach(l => say('note ' + l));
+  say(result); if (j.enrich === 'yes' && Array.isArray(j.why)) say('why: ' + j.why.join(' | ').slice(0, 600));
+  if (Array.isArray(j.defects) && j.defects.length) say('issue defects: ' + j.defects.join(' | '));
+  process.exitCode = status || 0;
+}
+const raiseArgs = s => {
+  const args = [APPLY_EVENT, '--event', s.ev, '--worktree', s.worktree, '--repo', s.github, '--json'];
+  if (s.main) args.push('--main', s.main); if (s.view) args.push('--view'); if (s.at) args.push('--at', s.at);
+  return args;
+};
+// A team-raised event run through apply-event.js: its exit status, its summary and the result line the ledger records.
+function runRaise(spec, q) {
+  if (opts['no-apply']) { notes.push(`(no-apply) would run apply-event.js for the team's ${q.event} on ${spec.github}#${q.issue}${spec.at ? ' with --at ' + spec.at : ''}`); return { status: 0, j: { enrich: 'no' }, result: 'apply-event: ok enrich: no check: (not run)' }; }
+  const r = cp.spawnSync('node', raiseArgs(spec), { encoding: 'utf8', timeout: 115000, maxBuffer: 64 * 1024 * 1024 });
   const lastJson = String(r.stdout || '').trim().split('\n').reverse().find(l => l.startsWith('{'));
   let j = {}; try { j = JSON.parse(lastJson); } catch (e) { /* no summary */ }
   const result = r.status === 0 ? `apply-event: ok enrich: ${j.enrich || '?'} check: ${j.check || '?'}` : r.status === 3 ? 'refused: ' + String(j.refused || '').slice(0, 300) : 'failed (exit ' + r.status + '): ' + String(r.stderr || '').slice(0, 300);
-  withLock(() => { emit({ type: 'board-event', github: opts.github, issue: q.issue, event, facts: q.facts, view: !!opts.view, by: 'the team', why: opts.why || null, result }); flush(); });
-  say(result); if (j.enrich === 'yes' && Array.isArray(j.why)) say('why: ' + j.why.join(' | ').slice(0, 600));
-  if (Array.isArray(j.defects) && j.defects.length) say('issue defects: ' + j.defects.join(' | '));
-  process.exitCode = r.status || 0;
+  return { status: r.status, j, result };
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// The board hold (R-10127 (Board lanes)): set by the presenter on the board it applies a template to, or by the
+// Coordinator; released when the board's update is complete, its held events then applied in their order of arrival
+// ---------------------------------------------------------------------------------------------------------------
+const BOARD = /^[^/#\s]+\/[^/#\s]+#\d+$/;
+const boardsOpt = () => (opts.boards && opts.boards !== true ? String(opts.boards).split(',').map(s => s.trim()).filter(Boolean) : []);
+function holdCmd() {
+  const boards = boardsOpt(), why = opts.why && opts.why !== true ? String(opts.why) : null;
+  if (!boards.length || !why) die('hold --boards <owner/repo#n,...> --why <w> [--team-events] [--token t | --job id]');
+  for (const b of boards) if (!BOARD.test(b)) die(`${b}: a board is named owner/repo#issue`);
+  const said = [];
+  withLock(() => {
+    const D = derive(readLedger());
+    // who holds it: a lane worker's started job (its token), a job named, or the Coordinator
+    let by = 'coordinator', job = null, token = null;
+    if (opts.token && opts.token !== true) {
+      const w = D.workers[opts.token]; if (!w || w.state !== 'claimed') die('token ' + opts.token + ' holds no lane');
+      const run = D.running[w.lane] && D.running[w.lane].token === opts.token ? D.running[w.lane].id : (openFills(D).find(x => x.state === 'running' && x.token === opts.token) || {}).job;
+      if (!run) die(`token ${opts.token} has no job started: record it started first (desk.js started)`);
+      by = w.member || 'lane worker'; job = run; token = opts.token;
+    } else if (opts.job && opts.job !== true) {
+      const r = jobOf(D, String(opts.job)); if (!r) die('no job ' + opts.job);
+      by = memberOf(r.lane, r) || 'coordinator'; job = r.id;
+    }
+    for (const b of boards) {
+      const h = D.holds[b];
+      if (h) { said.push(`ALREADY ${b} is held since ${h.at} by ${h.by}${h.job ? ' (' + h.job + ')' : ''}: ${h.why}; nothing written for it`); continue; }
+      emit({ event: 'board-hold', board: b, why, teamEvents: opts['team-events'] ? true : undefined, by, job: job || undefined, token: token || undefined });
+      D.holds[b] = { board: b, why };
+      holdRow(b, D, 0);
+      said.push(`HOLD ${b}: its run events are acknowledged and held, not applied${opts['team-events'] ? ', and the team\'s too' : ''}; release it with desk.js release --boards ${b} once its update is complete`);
+    }
+    flush(); lanesSave();
+  });
+  said.forEach(l => say(l));
+}
+// The release: each board's hold ended, then its held events applied in their order of arrival, as intake would have
+// applied a run's (the landing check, the fast path, the fill hold, fill queuing and folding, its reply) with --arrived
+// its arrival time, and as raise would have applied the team's, at the time it was raised. A board no hold stands on
+// that still has events held (a release cut off) has them applied the same way.
+function releaseCmd() {
+  const all = !!opts.all; const boards = boardsOpt();
+  if (!all && !boards.length) die('release --boards <owner/repo#n,...> | --all');
+  const said = [];
+  withLock(() => {
+    let D = derive(readLedger());
+    const list = all ? [...new Set([...Object.keys(D.holds), ...Object.keys(D.heldOn)])] : boards;
+    if (!list.length) { said.push('NONE no board is held'); return; }
+    for (const b of list) {
+      const h = D.holds[b], items = (D.heldOn[b] || []).slice().sort((x, y) => String(x.at).localeCompare(String(y.at)));
+      if (!h && !items.length) { said.push(`NOT-HELD ${b}: no hold stands on it and no event of it is held`); continue; }
+      if (h) emit({ event: 'board-hold-released', board: b, by: opts.token && opts.token !== true ? opts.token : 'coordinator', held: items.length });
+      flush(); D = derive(readLedger());
+      let applied = 0;
+      for (const x of items) {
+        if (x.kind === 'request') {
+          const r = D.req[x.id]; if (!r || r.state !== 'queued') continue;
+          emit({ event: 'board-event-released', board: b, request: x.id });
+          const f = { replyTo: r.replyTo, fromName: r.from, fromSession: r.fromSession };
+          if (!landing(r.request, f, D)) applyBoardEvent(r.request, f, { arrived: r.arrived }, D);
+        } else {
+          const l = x.line; const { result } = runRaise(l.spec, { event: l.event, issue: l.issue });
+          emit({ type: 'board-event', github: l.github, issue: l.issue, event: l.event, facts: l.facts, view: l.view, by: 'the team', why: l.why || null, applies: l.key, raisedAt: l.raisedAt, result });
+        }
+        applied++;
+        flush(); D = derive(readLedger());
+      }
+      const [g, i] = b.split('#');
+      laneSet('board-update', `${shortRepo(g)} #${i}: released, ${applied} held event${applied === 1 ? '' : 's'} applied`, 'done', null, `${shortRepo(g)} #${i}:`);
+      said.push(`RELEASED ${b}${h ? '' : ' (no hold stood)'}: ${applied} held event${applied === 1 ? '' : 's'} applied in their order of arrival`);
+    }
+    flush(); lanesSave();
+  });
+  said.forEach(l => say(l));
+  printOut();
+}
+// The holds standing, and the ones whose job ended without releasing them (the turn lists those for the Coordinator).
+function holdLines(D) {
+  const lines = [], stale = [];
+  for (const h of Object.values(D.holds)) {
+    const n = (D.heldOn[h.board] || []).length;
+    lines.push(`HOLD ${h.board} since ${h.at} by ${h.by}${h.job ? ' (' + h.job + ')' : ''}: ${h.why}; ${n} event${n === 1 ? '' : 's'} held`);
+    const w = h.token && D.workers[h.token], r = h.job && (D.req[h.job] || D.fillJobs[h.job]);
+    const ended = (w && w.state === 'ended') ? `its worker ended (${w.why || 'ended'})` : (r && (D.TERMINAL.has(r.state) || r.state === 'ended')) ? `its job ended ${r.state}` : null;
+    if (ended) stale.push(`${h.board}: held by ${h.job || h.token}, and ${ended} without releasing it: release it (desk.js release --boards ${h.board}) once its update is complete, or have the update finished first`);
+  }
+  for (const b of Object.keys(D.heldOn)) if (!D.holds[b]) stale.push(`${b}: ${D.heldOn[b].length} event(s) still held with no hold standing (a release cut off): desk.js release --boards ${b} applies them`);
+  return { lines, stale };
+}
+function holdsCmd() {
+  const { lines, stale } = holdLines(derive(readLedger()));
+  lines.forEach(l => say(l)); stale.forEach(l => say('STALE ' + l));
+  if (!lines.length && !stale.length) say('NONE no board is held');
 }
 function lane() {
   if (!opts.lane || !opts.job || !opts.state) die('lane --lane <l> --job <text> --state <running|queued|done|waiting on you> [--detail <d>] [--match <prefix>]');
@@ -1752,9 +1938,10 @@ function state() {
     desk: { queues: Object.fromEntries(Object.entries(D.queues).map(([k, v]) => [k, v.map(r => ({ id: r.id, attempt: r.attempt, action: r.action, arrived: r.arrived, waitingOn: r.waitingOn || undefined }))])),
       waiting: Object.values(D.req).filter(r => r.classing && !r.placed && !D.TERMINAL.has(r.state)).map(r => ({ id: r.id, attempt: r.attempt, action: r.action, state: r.state, rowLane: r.rowLane, by: r.classing })),
       workers: D.live, fills: openFills(D),
+      holds: Object.values(D.holds).map(h => Object.assign({}, h, { held: (D.heldOn[h.board] || []).map(x => x.id || x.key) })),
       olderOpen: D.olderOpen.length, malformedLines: D.malformed } });
   withLock(() => writeWhole(STATE, JSON.stringify(s, null, 1) + '\n'));
-  say('state.json: ' + Object.keys(s.desk.queues).length + ' lanes with a queue, ' + s.desk.workers.length + ' workers, ' + s.desk.fills.length + ' fills open, ' + D.olderOpen.length + ' older open requests, ' + D.malformed.length + ' malformed ledger lines skipped');
+  say('state.json: ' + Object.keys(s.desk.queues).length + ' lanes with a queue, ' + s.desk.workers.length + ' workers, ' + s.desk.fills.length + ' fills open, ' + s.desk.holds.length + ' boards held, ' + D.olderOpen.length + ' older open requests, ' + D.malformed.length + ' malformed ledger lines skipped');
   const theirs = base.olderOpenRequests && base.olderOpenRequests.count;
   if (theirs != null && theirs !== D.olderOpen.length) say('note state-rebuild.js counts ' + theirs + ' older open requests, the desk ' + D.olderOpen.length + ': they read the ledger differently');
 }
@@ -1797,5 +1984,8 @@ try {
   else if (cmd === 'fills') fillsTurn(true).forEach(l => say(l));
   else if (cmd === 'find') find(pos[1]);
   else if (cmd === 'startup') startup();
-  else die('commands: turn, intake, started, report, full-report, prompt, reply, claim, next, done, handback, wait, handoff, worker-done, priority, parts, replies, enqueue, raise, lane, append, state, open, fills, find, startup, watch');
+  else if (cmd === 'hold') holdCmd();
+  else if (cmd === 'release') releaseCmd();
+  else if (cmd === 'holds') holdsCmd();
+  else die('commands: turn, intake, started, report, full-report, prompt, reply, claim, next, done, handback, wait, handoff, worker-done, priority, parts, replies, enqueue, raise, lane, append, state, open, fills, find, startup, watch, hold, release, holds');
 } catch (e) { console.log('FAILED ' + (e && e.stack || e)); process.exit(1); }
