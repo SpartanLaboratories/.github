@@ -5,11 +5,15 @@ const LV = require("./levels.js");
 /* the qa passes by name, "Quality Review N" (passnames.js) */
 const PN = require("./passnames.js");
 
-/* The repository root: --root <dir>, else the current directory. It must hold docs/ (a plan set lives under docs/plans/). */
-function repoRoot(args) {
+/* The repository root: --root <dir>, else the current directory. It must hold docs/ (a plan set lives under docs/plans/); with o.make (new.js, which
+   lays a board), a repository's root with no docs/ yet (one holding only a README) has docs/plans/ made instead, the root known by its .git. */
+function repoRoot(args, o) {
   const i = args.indexOf("--root");
   const root = path.resolve(i >= 0 && args[i + 1] ? args[i + 1] : process.cwd());
-  if (!fs.existsSync(path.join(root, "docs"))) throw new Error(`${root} has no docs/ folder: run from the repository root or pass --root <repo>`);
+  if (!fs.existsSync(path.join(root, "docs"))) {
+    if (!(o && o.make && fs.existsSync(path.join(root, ".git")))) throw new Error(`${root} has no docs/ folder: run from the repository root or pass --root <repo>`);
+    fs.mkdirSync(path.join(root, "docs", "plans"), { recursive: true });
+  }
   return root;
 }
 /* Every write of a board's files goes through a temporary file and a rename, so a reader (a board's live re-load, board.js, a fill, an event) never

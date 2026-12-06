@@ -2654,14 +2654,23 @@ async function main() {
   MAIN = path.resolve(opt("main") || REPO_PATH || req.repo || ROOT);
   if (VIEWING && !fs.existsSync(path.join(MAIN, "docs", "plans"))) refuse(`--view: the main checkout ${MAIN} has no docs/plans/`);
   if (VIEWING && !require("./mdcopy.js").liveWritable(MAIN)) refuse(`--view: docs/plans/.live/ is not git-ignored in ${MAIN} (add it to the main checkout's .git/info/exclude): no view copy written`);
-  if (!fs.existsSync(path.join(ROOT, "docs"))) refuse(`the worktree ${ROOT} has no docs/ folder`);
+  /* a repository's first board: a sized with no board in a worktree with no docs/ (one holding only a README: SpartanLabsBuildFramework #1) makes
+     docs/plans/ below, never refused; every other event, and a sized with --view, needs the folder */
+  const FIRST_BOARD = ev === "sized" && !VIEWING;
+  if (FIRST_BOARD && !(fs.existsSync(ROOT) && fs.statSync(ROOT).isDirectory())) refuse(`the worktree ${ROOT} is not a folder`);
+  if (!FIRST_BOARD && !fs.existsSync(path.join(ROOT, "docs"))) refuse(`the worktree ${ROOT} has no docs/ folder`);
   /* a late update's time is its arrival (--arrived), else the time it is applied: it moves wip.updated alone, never back */
   const at = ev === "late-update" ? ARRIVED : opt("at") || facts.at || req.at || null;
   if (at && isNaN(Date.parse(at))) refuse(`the event's time ${JSON.stringify(at)} is not an ISO time`);
   const now = (at ? new Date(at) : new Date()).toISOString().replace(/\.\d+Z$/, "Z");
   const planFile = path.join(DIR, "plan.json");
+  /* the first board's docs/ and docs/plans/, made before the lock (which lives in docs/plans/.live/) and removed at exit where they are still empty, so a
+     failure leaves nothing (after the lock's own release, whose exit handler is registered first) and a board laid keeps them */
+  const madeDocs = [], unmakeDocs = () => madeDocs.slice().reverse().forEach(d => { try { fs.rmdirSync(d); } catch (e) { /* holds the board */ } });
+  if (FIRST_BOARD) for (const d of [path.join(ROOT, "docs"), path.join(ROOT, "docs", "plans")]) if (!fs.existsSync(d)) { fs.mkdirSync(d); madeDocs.push(d); }
   /* the boards' short lock, held for this run (lib.js lockTree()): a fill behind this event merges onto what it writes, and waits at most this run's second or two; with --view the view copies' tree too */
-  try { lib.lockTree(ROOT, `apply-event.js ${ev}`); if (VIEWING && path.resolve(MAIN) !== path.resolve(ROOT)) lib.lockTree(MAIN, `apply-event.js ${ev} --view`); } catch (e) { refuse(e.message); }
+  try { lib.lockTree(ROOT, `apply-event.js ${ev}`); if (VIEWING && path.resolve(MAIN) !== path.resolve(ROOT)) lib.lockTree(MAIN, `apply-event.js ${ev} --view`); } catch (e) { unmakeDocs(); refuse(e.message); }
+  if (madeDocs.length) { process.on("exit", unmakeDocs); S.applied.push(`${madeDocs.map(d => path.relative(ROOT, d).split(path.sep).join("/") + "/").join(" and ")} made: the repository's first board`); }
   /* a sized on a folder with no board lays the foundation first (plan/RULES.md §4, "The foundation"), after the seed, so it reads its parent's
      unit row as the previous landing left it, and the event then starts it in place; a failure on the way leaves it to a fill */
   let laid = null, seededFirst = [];

@@ -27,8 +27,8 @@ module.exports = function casesFoundation(X) {
     { slug: "widgets", name: "Widgets", kind: "repo", parent: null, status: "built", function: "The repository.", paths: ["."], board: "index.html", dsl: "workspace.dsl" },
     { slug: "cache", name: "the cache", kind: "system", parent: "widgets", status: "built", function: "Keep the answers a caller asked for.", paths: ["cache/"], board: null, dsl: null }] };
   let n = 0;
-  /* a fresh tree: docs/plans, the registry, a git repository unless asked otherwise; optionally a tracking board around the folder */
-  const tree = (o = {}) => { const root = path.join(sc, `t-${++n}`); fs.mkdirSync(path.join(root, "docs", "plans"), { recursive: true });
+  /* a fresh tree: docs/plans, the registry, a git repository unless asked otherwise (docs: false, a repository holding only a README); optionally a tracking board around the folder */
+  const tree = (o = {}) => { const root = path.join(sc, `t-${++n}`); fs.mkdirSync(o.docs === false ? root : path.join(root, "docs", "plans"), { recursive: true });
     if (o.registry !== false) wr(path.join(root, "docs", "dashboards", "systems.json"), js(REG));
     if (o.git !== false) { git(root, "init", "-q", "-b", "main"); wr(path.join(root, "README.md"), "x\n"); git(root, "add", "-A"); git(root, "-c", "user.email=x@x", "-c", "user.name=x", "commit", "-q", "-m", "base"); wr(path.join(root, ".git", "info", "exclude"), "docs/plans/.live/\n"); }
     return root; };
@@ -70,6 +70,42 @@ module.exports = function casesFoundation(X) {
     const fix = lay(tree(), "docs/plans/95-widget-thing", { step: "research", baseline: "abc1234", function: "The caller's own sentence on what this run does.", title: "a grade-3 change to the widget" });
     c.push(["a function the event gives is taken, with no stand-in recorded", fix.p.function === "The caller's own sentence on what this run does." && fix.p.foundation.function === undefined, js([fix.p.function, fix.p.foundation])]);
     c.push(["…and a grade in facts.title is reworded, never written", fix.a.status === 0 && fix.p.title === "a change to the widget", js([fix.a.status, fix.p.title, fix.S.error, fix.S.check])]);
+  });
+
+  guard("a repository's first board: a sized in a repository holding only a README makes docs/plans/ and lays the board (SpartanLabsBuildFramework #1)", c => {
+    const root = tree({ docs: false, registry: false }), folder = "docs/plans/1-build-framework";
+    c.push(["the tree holds no docs/ before the event", !fs.existsSync(path.join(root, "docs")) && fs.existsSync(path.join(root, "README.md")), js(fs.readdirSync(root))]);
+    const L = lay(root, folder, { step: "interview", baseline: "abc1234" });
+    c.push(["exit 0, result ok, laid named, never refused for the missing docs/", L.a.status === 0 && L.S.result === "ok" && L.S.laid === folder, js([L.a.status, L.S.result, L.S.laid, L.S.error, L.S.refused])]);
+    c.push(["…the summary says docs/ and docs/plans/ were made", (L.S.applied || []).some(a => /^docs\/ and docs\/plans\/ made: the repository's first board$/.test(a)), js(L.S.applied)]);
+    c.push(["every board file written: plan.json, dashboard.html, plan.js", ["plan.json", "dashboard.html", "plan.js"].every(f => fs.existsSync(path.join(root, ...folder.split("/"), f))), "files"]);
+    const P = L.p || { wip: {} };
+    c.push(["the board laid at the event's step, no systems, with no registry", P.wip.step === "interview" && js(P.systems) === "[]" && P.repo === "acme/widgets", js([P.wip.step, P.systems, P.repo])]);
+    const ck = run(CHECK, [path.join(root, ...folder.split("/"))]);
+    c.push(["check.js passes it", ck.status === 0, (ck.stdout || "").split(/\r?\n/).filter(l => /FAIL/.test(l)).join(" | ").slice(0, 300)]);
+    const lb = path.join(root, "docs", "plans", ".live", "board.json");
+    c.push(["the live repository work board regenerated, showing the run", fs.existsSync(lb) && (JSON.parse(rd(lb)).rows || []).some(r => r.issue === 1), js(L.S.live)]);
+    c.push(["the boards' lock released", !fs.existsSync(path.join(root, "docs", "plans", ".live", ".boards.lock")), "lock"]);
+    const was = rd(L.f), again = lay(root, folder, { step: "interview", baseline: "abc1234" });
+    c.push(["raised again: a duplicate, nothing written, nothing said of docs/", again.a.status === 0 && again.S.result === "duplicate" && rd(L.f) === was && !(again.S.applied || []).some(a => /first board/.test(a)), js([again.S.result, again.S.applied])]);
+    /* docs/ there, docs/plans/ not: only docs/plans/ is made */
+    const D = tree({ docs: false, registry: false }); wr(path.join(D, "docs", "guide.md"), "# Guide\n");
+    const LD = lay(D, "docs/plans/2-a-case", { step: "plan", baseline: "abc1234" });
+    c.push(["with docs/ and no docs/plans/: laid, and only docs/plans/ said made", LD.a.status === 0 && LD.S.result === "ok" && (LD.S.applied || []).some(a => /^docs\/plans\/ made: the repository's first board$/.test(a)), js([LD.a.status, LD.S.result, LD.S.error, LD.S.applied])]);
+    /* a failure leaves nothing: no docs/ made and left behind */
+    const F = tree({ docs: false, registry: false, git: false }); wr(path.join(F, "README.md"), "x\n"); const before = snap(F);
+    const LF = lay(F, "docs/plans/3-a-case", { step: "plan" });
+    c.push(["a sized that fails (no baseline the event or the tree tells) exits 1, naming new.js", LF.a.status === 1 && LF.S.result === "failed" && /baseline/.test(LF.S.error || "") && LF.S.enrich === "yes" && (LF.S.why || []).some(w => /new\.js \.\.\. --at 2026-11-03T02:17:16Z/.test(w)), js([LF.a.status, LF.S.result, LF.S.error, LF.S.why])]);
+    c.push(["…and leaves the tree as it was: no docs/ left behind", same(before, snap(F)) && !fs.existsSync(path.join(F, "docs")), js(Object.keys(snap(F)).map(k => path.relative(F, k)))]);
+    /* every other event still needs docs/ */
+    const O = tree({ docs: false, registry: false }), rq = wr(path.join(sc, `req-${n}-other.json`), js({ v: 1, action: "plan-board", github: "acme/widgets", event: "researched", folder: "docs/plans/4-a-case", facts: {} }));
+    const oa = run(APPLY, ["--event", rq, "--worktree", O, "--no-gh", "--at", "2026-11-03T02:17:16Z", "--json"]), OS = parse(oa);
+    c.push(["another event in a tree with no docs/ is refused, nothing made", oa.status !== 0 && /has no docs\/ folder/.test(OS.error || OS.refused || "") && !fs.existsSync(path.join(O, "docs")), js([oa.status, OS.result, OS.error, OS.refused])]);
+    /* new.js, the fallback, in a repository holding only a README */
+    const N = tree({ docs: false, registry: false }), na = run(NEW, ["5", "first-board", "--root", N, "--repo", "acme/widgets", "--baseline", "abc1234", "--step", "plan", "--title", "First board", "--function", "Lay the repository's first board.", "--at", "2026-11-03T02:17:16Z"]);
+    c.push(["new.js --root on a repository holding only a README makes docs/plans/ and lays the board", na.status === 0 && fs.existsSync(path.join(N, "docs", "plans", "5-first-board", "plan.json")), js([na.status, (na.stderr || na.stdout || "").slice(0, 300)])]);
+    const nx = path.join(sc, `not-a-repo-${n}`); fs.mkdirSync(nx, { recursive: true }); const nb = run(NEW, ["6", "nowhere", "--root", nx]);
+    c.push(["…but refuses a folder that is no repository's root, nothing made", nb.status === 2 && /has no docs\/ folder/.test(nb.stderr || "") && !fs.existsSync(path.join(nx, "docs")), js([nb.status, (nb.stderr || "").slice(0, 200)])]);
   });
 
   guard("the foundation's facts from the tracker, the parent's unit row and the registry, each from the first that tells it", c => {

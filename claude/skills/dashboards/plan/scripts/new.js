@@ -9,7 +9,7 @@
 // --step none lays the board not started: no step, no run's start, no event, no visit, nothing glowing (lib.js foundationPlan() with no step). It is
 // how a tracking board is laid after its units' runs started, its own planning steps not recorded; each unit's start is then recorded at its own
 // time by the team's backfill-start, in the order the units started (plan/RULES.md §4, the backfill-start row).
-// The repository root is --root, else the current directory. Systems take their names and colour slots from
+// The repository root is --root, else the current directory; a repository root with no docs/ yet has docs/plans/ made. Systems take their names and colour slots from
 // docs/dashboards/systems.json. Refuses to overwrite. Anything not given stays a <placeholder> that check.js refuses.
 // With --parent, the new board links its parent's board (parent.board, set by embed.js only when the parent folder holds one), and
 // embed.js re-embeds the tracking board in the parent folder, which links its unit to the new board (plan/RULES.md §1) and, once
@@ -29,7 +29,7 @@ if (!issue || !slug || !/^[a-z0-9][a-z0-9-]*$/.test(slug)) {
   console.error("usage: node new.js <issue> <slug> [--root <repo>] [--parent <folder>] [--fix-of <issue>] [--kind issue|tracking] [--grade n] [--title ...] [--issue-title ...] [--function ...] [--baseline <sha>] [--date YYYY-MM-DD] [--branch <name>] [--systems a,b] [--step <step>] [--repo owner/name]");
   process.exit(2);
 }
-let root; try { root = repoRoot(args); } catch (e) { console.error(e.message); process.exit(2); }
+let root; try { root = repoRoot(args, { make: true }); } catch (e) { console.error(e.message); process.exit(2); }
 const tpl = path.resolve(__dirname, "..", "..", "templates", "work");
 const name = slug.startsWith(issue + "-") ? slug : `${issue}-${slug}`;
 const parent = opt(args, "parent", "");
