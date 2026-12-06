@@ -75,6 +75,37 @@ module.exports = function casesFindingsLine(X) {
     ev2("qa-pass", "2026-10-26T10:00:00Z", { qa: { pass: 1, verdict: "running" } });
     const q2 = ev2("qa-pass", "2026-10-26T11:00:00Z", { qa: { pass: 1, verdict: "CHANGES REQUESTED", findings: { test: 2, code: 3 }, code: 4, severity: { minor: 6, other: 0 }, route: "on-the-spot" } });
     c.push(["nested counts (facts.qa.findings) are kept by kind too, a flat count winning", q2.a.status === 0 && js(q2.p.wip.qa[0].findings) === js({ test: 2, code: 4 }), js([q2.S.error, q2.p.wip.qa[0].findings])]);
+    /* a level deeper, as GeneralTools #25 sent them: facts.qa.findings {byKind, bySeverity}, the rows as facts.qa.rows, the report as facts.qa.report */
+    const T3 = tree("fast-bykind", building()), ev3 = evIn(T3);
+    ev3("implementation-stage", "2026-10-26T09:00:00Z", { stages: [{ id: "S2", state: "done" }] });
+    ev3("qa-pass", "2026-10-26T10:00:00Z", { qa: { pass: 1, verdict: "running" } });
+    const q3 = ev3("qa-pass", "2026-10-26T11:00:00Z", { step: "qa", qa: { pass: 1, verdict: "CHANGES REQUESTED", findings: { byKind: { test: 5, code: 0 }, bySeverity: { minor: 1, other: 4 } }, route: "re-plan-then-remediation", rows: ["routing", "tests"], report: "build/reports/tests/index.html" } });
+    const p3 = q3.p.wip.qa[0] || {};
+    c.push(["facts.qa.findings {byKind, bySeverity}: the counts by kind and by severity kept, the findings line written", q3.a.status === 0 && js(p3.findings) === js({ test: 5, code: 0 }) && js(p3.severity) === js({ minor: 1, other: 4 }) && last(q3.p).label === "Quality Review 1: changes requested, 5 findings (1 minor, 4 other; 5 test)", js([q3.S.error, p3.findings, p3.severity, last(q3.p).label])]);
+    c.push(["facts.qa.rows: the rows the findings touch glow, not the whole As built column", js(q3.p.wip.current) === js(["routing.built", "tests.built"]) && !js(q3.S.why || q3.S.enrich || "").includes("not known from the facts"), js([q3.p.wip.current, q3.S.enrich])]);
+    /* the same verdict sent again with the counts flat and no report (GeneralTools #25's second attempt). After a later event: a duplicate,
+       nothing taken back, the differing counts named in the warnings. With nothing since: applied at the verdict's time, the record corrected in place */
+    const resend = { step: "qa", qa: { pass: 1, verdict: "CHANGES REQUESTED", test: 5, code: 0, severity: { minor: 1, other: 4 }, route: "re-plan-then-remediation" }, rows: ["routing"], detail: "The resent verdict.", tests: { ran: [{ class: "AResentTest", module: "core", passed: 8, failed: 0, skipped: 0 }] } };
+    const T4 = tree("fast-resent-after", building()), ev4 = evIn(T4);
+    ev4("implementation-stage", "2026-10-26T09:00:00Z", { stages: [{ id: "S2", state: "done" }] });
+    ev4("qa-pass", "2026-10-26T10:00:00Z", { qa: { pass: 1, verdict: "running" } });
+    ev4("qa-pass", "2026-10-26T11:00:00Z", { qa: { pass: 1, verdict: "changes-requested", route: "re-plan-then-remediation", report: "build/reports/tests/index.html" } });
+    const mid = ev4("implementation-stage", "2026-10-26T11:30:00Z", { remediation: { pass: 1, steps: [{ name: "Revise the plan", state: "current" }, { name: "Fix the tests", state: "todo" }] }, detail: "Revising the plan." });
+    const after = ev4("qa-pass", "2026-10-26T11:45:00Z", resend);
+    c.push(["a returned verdict resent after a later event: a duplicate, the board as the later event left it", after.a.status === 0 && after.S.result === "duplicate" && js(after.p) === js(mid.p), js([after.S.result, after.S.applied, after.p.wip.detail, after.p.wip.qa])]);
+    c.push(["…its counts other than the record's named in the warnings (QA VERDICT RESENT)", (after.S.warnings || []).some(x => /^QA VERDICT RESENT: Quality Review 1's changes-requested was sent again with counts by kind, severities other than/.test(x)), js(after.S.warnings)]);
+    const T5 = tree("fast-resent-next", building()), ev5 = evIn(T5);
+    ev5("implementation-stage", "2026-10-26T09:00:00Z", { stages: [{ id: "S2", state: "done" }] });
+    ev5("qa-pass", "2026-10-26T10:00:00Z", { qa: { pass: 1, verdict: "running" } });
+    const first = ev5("qa-pass", "2026-10-26T11:00:00Z", { qa: { pass: 1, verdict: "changes-requested", route: "re-plan-then-remediation", report: "build/reports/tests/index.html" } });
+    const n0 = (first.p.trail || []).length, f0 = first.p.wip.qa[0] || {};
+    const again = ev5("qa-pass", "2026-10-26T11:45:00Z", resend);
+    const a5 = again.p.wip.qa[0] || {}, labels = (again.p.trail || []).map(x => x.label).filter(l => /^Quality Review 1: changes requested/.test(l));
+    c.push(["resent with nothing since: applied at the verdict's time, keeping its report, taking its counts", again.a.status === 0 && again.S.result !== "duplicate" && again.p.wip.qa.length === 1 && a5.at === "2026-10-26T11:00:00Z" && a5.at === f0.at && a5.report === f0.report && !!a5.report && js(a5.findings) === js({ test: 5, code: 0 }) && js(a5.severity) === js({ minor: 1, other: 4 }) && (again.p.wip.event || {}).at === "2026-10-26T11:00:00Z", js([again.S.result, again.S.error, a5, again.p.wip.event])]);
+    c.push(["…its trail entry reworded where it stands, never a second one", js(labels) === js(["Quality Review 1: changes requested, 5 findings (1 minor, 4 other; 5 test)"]) && (again.p.trail || []).length === n0, js([labels, n0, (again.p.trail || []).length])]);
+    c.push(["…the re-pass it opened keeps its start, the glow the rows it names", (again.p.wip.plan || {}).since === "2026-10-26T11:00:00Z" && js(again.p.wip.current) === js(["routing.built"]), js([again.p.wip.plan, again.p.wip.current])]);
+    const twice = ev5("qa-pass", "2026-10-26T11:50:00Z", resend);
+    c.push(["…and sent once more the same, a duplicate", twice.a.status === 0 && twice.S.result === "duplicate" && js(twice.p) === js(again.p), js([twice.S.result, twice.S.applied])]);
     const ck = run(CHECK, [T.dir]);
     c.push(["the board holds no older wording, and check.js finds none (no BOARD WORDING)", !old(q.p).length && !/BOARD WORDING/.test(ck.stdout + ck.stderr), js(old(q.p))]);
   });

@@ -236,6 +236,21 @@ const ID = /^[a-z0-9][a-z0-9-]*$/, STEPS = ["sizing", "interview", "research", "
 /* the remediation routes (plan/RULES.md §5, "Quality Reviews"): their ids name no role (dashboards-skill/33); a request (or a board) that carries the
    older ids, each named for a role, is read through routeId() and written with the new ones */
 const ROUTES = ["on-the-spot", "remediation", "re-plan-then-remediation"], SSTATES = ["done", "current", "todo"];
+/* a qa pass's counts by kind and by severity from facts.qa: flat (facts.qa {doc, test, code, severity}, the protocol's form), else nested as
+   facts.qa.findings {documentation|doc, test, code}, which a run may send (KotlinBottools #23, Quality Review 1: its nested counts had been
+   dropped, the findings line left with no kinds), else a level deeper as facts.qa.findings {byKind, bySeverity} (GeneralTools #25, Quality
+   Review 1: both had been dropped, the pass recorded with no counts). The first count of a kind wins, a flat one first, so a facts.qa.doc
+   naming the report leaves a nested documentation count standing; the severities from facts.qa.severity, else bySeverity. */
+function qaCounts(Q) {
+  const obj = x => x && typeof x === "object" && !Array.isArray(x) ? x : null, pick = (...v) => v.find(n => Number.isInteger(n) && n >= 0);
+  const QF = obj(Q && Q.findings) || {}, QK = obj(QF.byKind) || {}, QS = obj(Q && Q.severity) || obj(QF.bySeverity) || obj(QF.severity) || {};
+  const findings = {}, severity = {};
+  [["documentation", pick(Q.documentation, Q.doc, QF.documentation, QF.doc, QK.documentation, QK.doc)], ["test", pick(Q.test, QF.test, QK.test)], ["code", pick(Q.code, QF.code, QK.code)]].forEach(([k, n]) => { if (n != null) findings[k] = n; });
+  Object.keys(QS).forEach(k => { if (Number.isInteger(QS[k]) && QS[k] >= 0) severity[k] = QS[k]; });
+  return { findings, severity };
+}
+/* a qa verdict's neutral word (facts.qa.verdict, as a run writes it): approved, changes-requested, running, else null */
+const qaVerdict = x => { const v = String(x || "").toLowerCase(); return /^(approved?|pass(ed)?|ok)$/.test(v) ? "approved" : /change|fail|reject|request/.test(v) ? "changes-requested" : /running/.test(v) ? "running" : null; };
 const ROUTE_OLD = { "rookie-dev": "remediation", "planner-then-rookie-dev": "re-plan-then-remediation" };
 const routeId = r => (typeof r === "string" && ROUTE_OLD[r]) || r;
 /* a step named in the run's own words (board/timeline-waits): "implement", the pipeline's name of its implementation step. Any
@@ -363,7 +378,9 @@ function applyEvent(orig, ev, facts, req, now) {
   const stageIdOf = v => { const t = typeof v === "string" ? v.trim() : ""; return t && (w.stages || []).some(x => x && x.id === t) ? t : null; };
   let reportedStage = null, testStages = null;
   const builtCells = list => [...new Set((list || []).map(String).filter(id => ids.has(id)))].map(id => id + ".built");
-  const factRows = () => Array.isArray(facts.rows) ? facts.rows.filter(x => typeof x === "string") : null;
+  /* the rows the facts name: facts.rows, the protocol's form, else facts.qa.rows, nested with the pass that found them, as a run may send them
+     (GeneralTools #25, Quality Review 1: its rows had been dropped, the whole As built column left glowing) */
+  const factRows = () => { const r = Array.isArray(facts.rows) ? facts.rows : facts.qa && Array.isArray(facts.qa.rows) ? facts.qa.rows : null; return r ? r.filter(x => typeof x === "string") : null; };
   /* wip.current for a step, by the step-to-column map (plan/RULES.md §3; lib.js GLOW_MAP) */
   const glow = step => {
     const m = lib.GLOW_MAP[step]; if (!m) return w.current || [];
@@ -983,14 +1000,10 @@ function applyEvent(orig, ev, facts, req, now) {
     case "qa-pass": {
       const Q = facts.qa;
       if (!Q || !Number.isInteger(Q.pass) || Q.pass < 1) refuse("qa-pass carries no facts.qa {pass, verdict, …}");
-      const v = String(Q.verdict || "").toLowerCase();
-      const verdict = /^(approved?|pass(ed)?|ok)$/.test(v) ? "approved" : /change|fail|reject|request/.test(v) ? "changes-requested" : /running/.test(v) ? "running" : null;
+      const verdict = qaVerdict(Q.verdict);
       if (!verdict) refuse(`facts.qa.verdict ${JSON.stringify(Q.verdict)} is not approved, changes-requested or running`);
-      /* the counts by kind: flat (facts.qa {doc, test, code}, the protocol's form), else nested as facts.qa.findings {documentation|doc, test, code}, which a run
-         may send; a flat count wins (KotlinBottools #23, Quality Review 1: its nested counts had been dropped, the findings line left with no kinds) */
-      const QF = Q.findings && typeof Q.findings === "object" && !Array.isArray(Q.findings) ? Q.findings : {}, pick = (...v) => v.find(n => n != null);
-      const findings = {}; [["documentation", pick(Q.documentation, Q.doc, QF.documentation, QF.doc)], ["test", pick(Q.test, QF.test)], ["code", pick(Q.code, QF.code)]].forEach(([k, n]) => { if (Number.isInteger(n) && n >= 0) findings[k] = n; });
-      const severity = {}; if (Q.severity && typeof Q.severity === "object") Object.keys(Q.severity).forEach(k => { if (Number.isInteger(Q.severity[k]) && Q.severity[k] >= 0) severity[k] = Q.severity[k]; });
+      const obj = x => x && typeof x === "object" && !Array.isArray(x) ? x : null;
+      const { findings, severity } = qaCounts(Q);
       const route = routeId(Q.route || (facts.remediation || {}).route || null);
       if (route && !ROUTES.includes(route)) refuse(`facts.qa.route ${JSON.stringify(route)} is not one of ${ROUTES.join(", ")}`);
       testsDue = verdict !== "running";
@@ -1014,6 +1027,19 @@ function applyEvent(orig, ev, facts, req, now) {
          the mark and says nothing new. */
       if (verdict !== "running" && !had) { entry.startUnrecorded = true; WARNINGS.push(`QA START NOT RECORDED: ${lib.passName(Q.pass)}'s verdict came with no qa-pass verdict "running" before it, so the pass's start is not on the record: its qa visit has no start of its own`); }
       else if (verdict !== "running" && had.startUnrecorded) entry.startUnrecorded = true;
+      /* the same returned verdict sent again for a pass that holds it (a run resending its event: GeneralTools #25 resent Quality Review 1
+         with its counts in the protocol's form) corrects that record in place, never a second return: the pass keeps the time and the day it
+         was recorded at, its report and copy where the resend names none, its counts and severities where the resend carries none; its trail
+         entry is reworded where it stands, a re-pass it opened keeps its start, and a board gone past the verdict's step stays where it is */
+      const resent = verdict !== "running" && !!had && had.verdict === verdict;
+      const wordsOf = p => `${lib.passName(Q.pass)}: ${verdict === "changes-requested" ? "changes requested" : verdict}${(c => c ? ", " + c : "")(lib.findingsWords(p.findings, p.severity))}`;
+      if (resent) {
+        if (lib.isTime(had.at)) entry.at = had.at; if (had.date) entry.date = had.date;
+        if (!Object.keys(findings).length && obj(had.findings)) Object.assign(findings, had.findings);
+        if (!Object.keys(severity).length && obj(had.severity)) { Object.assign(severity, had.severity); entry.severity = severity; }
+        if (!rep0 && typeof had.report === "string") { entry.report = had.report; if (had.reportCopy) entry.reportCopy = had.reportCopy; }
+        if (verdict === "changes-requested" && !route && had.route) entry.route = had.route;
+      }
       if (rep0) { const rp = openRefLocal(rep0.trim().replace(/\\/g, "/")).replace(/^\.\//, "");
         if (!/^`/.test(rp)) { entry.report = rp; const cp0 = had && had.report === rp && had.reportCopy ? had.reportCopy : openCopyFor(rp, `${lib.passName(Q.pass)} test report`, plan.folder); if (cp0) entry.reportCopy = cp0; } }
       if (k < 0) w.qa.push(entry); else w.qa[k] = { ...(w.qa[k] && w.qa[k].note && !entry.note ? { note: w.qa[k].note } : {}), ...entry };
@@ -1029,19 +1055,20 @@ function applyEvent(orig, ev, facts, req, now) {
         if (w.remediation) applied.push("wip.remediation cleared"); w.remediation = null;
         /* the Document step follows an approving pass (dashboards-skill/35); a board on the older line goes to its landing */
         const after = Array.isArray(w.steps) && w.steps.length && !w.steps.includes("document") ? "landing" : "document";
-        const step = after0 && STEPS.includes(after0) ? after0 : after; setStep(step); setGlow(step);
+        const step = after0 && STEPS.includes(after0) ? after0 : after; if (!resent || w.step === step) { setStep(step); setGlow(step); }
         if (anyFinding) enrich.push("qa-pass: the approving pass's findings detail comes from the qa report");
         detail = detail || `${lib.passName(Q.pass)} approved; ${step === "document" ? "the Document step follows" : "the landing follows"}.`;
         if (plan.parent) parentOp = { kind: "complete" };
       } else if (verdict === "changes-requested") {
         setRemediation(w, { pass: Q.pass, ...(facts.remediation || {}), route }, applied, enrich, txt, { now });
-        if (route === "re-plan-then-remediation") { w.plan = { state: "re-pass", from: "qa", pass: Q.pass, since: now }; applied.push(`wip.plan re-pass after qa pass ${Q.pass}`); }
-        const step = after0 && STEPS.includes(after0) ? after0 : "remediation"; setStep(step); setGlow(step);
+        if (route === "re-plan-then-remediation" && !(resent && w.plan && w.plan.from === "qa" && w.plan.pass === Q.pass)) { w.plan = { state: "re-pass", from: "qa", pass: Q.pass, since: now }; applied.push(`wip.plan re-pass after qa pass ${Q.pass}`); }
+        const step = after0 && STEPS.includes(after0) ? after0 : "remediation"; if (!resent || w.step === step) { setStep(step); setGlow(step); }
         enrich.push("qa-pass: the findings detail (the rows they touch, the pass's note) comes from the qa report");
         detail = detail || `${lib.passName(Q.pass)}: changes requested${counts ? ", " + counts : ""}${route ? "; " + ROUTE_WORDS[route] : ""}.`;
       } else { setStep("qa"); setGlow("qa"); detail = detail || `${lib.passName(Q.pass)} running.`; }
       note = note || `${lib.passName(Q.pass)}: ${verdict}`;
       trail = { column: "built", label: `${lib.passName(Q.pass)}: ${verdict === "changes-requested" ? "changes requested" : verdict}${counts ? ", " + counts : ""}` };
+      if (resent) trail.replaces = wordsOf(had);
       break;
     }
     case "escalated": {
@@ -1352,7 +1379,11 @@ function applyEvent(orig, ev, facts, req, now) {
   if (trail) {
     const t = { date: today, column: trail.column, label: trail.label, ...(trail.ref ? { ref: trail.ref } : {}) };
     plan.trail = Array.isArray(plan.trail) ? plan.trail : [];
-    if (!plan.trail.some(x => x && x.date === t.date && x.column === t.column && x.label === t.label && (x.ref || null) === (t.ref || null))) { plan.trail.push(t); applied.push("trail +1"); }
+    /* an entry an event sent again rewords (trail.replaces, a resent qa verdict): the last entry with the words it recorded takes the new
+       words where it stands, on its own day; with none found, the entry is added as any other */
+    const was = trail.replaces ? [...plan.trail].reverse().find(x => x && x.column === t.column && x.label === trail.replaces) : null;
+    if (was) { if (was.label !== t.label && !plan.trail.some(x => x && x !== was && x.column === t.column && x.label === t.label)) { was.label = t.label; applied.push("trail entry reworded in place"); } }
+    else if (!plan.trail.some(x => x && x.date === t.date && x.column === t.column && x.label === t.label && (x.ref || null) === (t.ref || null))) { plan.trail.push(t); applied.push("trail +1"); }
   }
   /* a resolved open point is kept in the trail (plan/RULES.md §3, wip.open) */
   resolved.forEach(o => { const t = { date: today, column: "built", label: `Open point resolved: ${o.text}`, ...(o.ref ? { ref: o.ref } : {}) };
@@ -2680,6 +2711,22 @@ async function main() {
   if (ev === "backfill-start" && Number.isInteger(facts.unit) && lib.isTime(facts.at)) {
     if ((((orig.notes || {}).corrections) || []).some(x => x && x.backfill && x.backfill.unit === facts.unit && Date.parse(x.backfill.at) === Date.parse(facts.at))) { S.result = "duplicate"; S.applied.push(`#${facts.unit}'s start at ${retimeStamp(facts.at)} is backfilled already: nothing written`); return; }
   }
+  /* a returned qa verdict sent again for a pass that holds it (plan/RULES.md §4, the qa-pass row): with an event recorded since, it is a
+     duplicate, so a resend never takes the board back past what came after it (GeneralTools #25: Quality Review 1's verdict, resent after a
+     Resolution report, had been applied again, its time, detail, glow and tests taken back); facts it carries that the record does not hold
+     are named in the warnings, for the team. With nothing since, it applies at the verdict's recorded time, correcting that record in place. */
+  let resentAt = null;
+  if (ev === "qa-pass" && facts.qa && Number.isInteger(facts.qa.pass)) {
+    const vq = qaVerdict(facts.qa.verdict), had = vq && vq !== "running" ? ((orig.wip || {}).qa || []).find(x => x && x.pass === facts.qa.pass && x.verdict === vq) : null, E0 = (orig.wip || {}).event || {};
+    if (had && !(E0.name === "qa-pass" && lib.isTime(had.at) && E0.at === had.at)) {
+      S.result = "duplicate"; S.applied.push(`${lib.passName(facts.qa.pass)} ${vq} is already recorded${had.at ? " at " + had.at : ""}, with events since: nothing written`);
+      const C = qaCounts(facts.qa), same = (a, b) => JSON.stringify(Object.entries(a || {}).sort()) === JSON.stringify(Object.entries(b || {}).sort());
+      const differs = [...(Object.keys(C.findings).length && !same(C.findings, had.findings) ? ["counts by kind"] : []), ...(Object.keys(C.severity).length && !same(C.severity, had.severity) ? ["severities"] : [])];
+      if (differs.length) S.warnings.push(`QA VERDICT RESENT: ${lib.passName(facts.qa.pass)}'s ${vq} was sent again with ${differs.join(", ")} other than the record holds; the record is kept as it stands`);
+      return;
+    }
+    if (had && lib.isTime(had.at)) resentAt = had.at;
+  }
   /* the same event twice changes nothing: applied again at its own recorded time, it gives the board it left */
   const last = (orig.wip || {}).event;
   if (!["run-restarted", "retime", "reword"].includes(ev) && last && last.name === ev && last.at) {
@@ -2691,7 +2738,7 @@ async function main() {
   /* seeding at sized (plan/RULES.md §4, "Seeding at sized"; dashboards-skill/35): a run sized in a worktree branched after a
      landing starts from the landed state the main checkout's live view shows, so the branch carries it from its first commit */
   const seeded = laid ? seededFirst : ev === "sized" && !VIEWING ? seedFromView(now) : [];
-  const R = ev === "backfill-start" ? backfillStart(orig, facts, now, DIR) : applyEvent(orig, ev, facts, req, now);
+  const R = ev === "backfill-start" ? backfillStart(orig, facts, now, DIR) : applyEvent(orig, ev, facts, req, resentAt || now);
   /* a step-complete that names what the board does not hold writes nothing (a warning, not a refusal); one already recorded keeps its first time */
   /* a plan-stage naming the stage already open writes nothing either, and says so (plan/RULES.md §3, "The stage already open") */
   if (R.nothing) { S.result = "nothing"; S.live = "untouched"; S.check = "nothing to check"; S.applied.push(...(ev === "plan-stage" ? R.applied : []), "nothing written"); return; }
