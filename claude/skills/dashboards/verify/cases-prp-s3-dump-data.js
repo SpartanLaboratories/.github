@@ -196,6 +196,8 @@ module.exports = function casesPrpS3DumpData(X) {
     nm.impact.api.push({ surface: "`CallBudget.acquire()`, `BudgetEvent<T>` and `Permit`", change: "added", tier: null, summary: "Verification case." });
     const un3 = DC.problems(nm).warn.find(x => /TYPES UNNAMED/.test(x)) || "";
     c.push(["a type named in a code span, as a member's owner or with type arguments, counts as named", /^DUMP TYPES UNNAMED: 16 of the 19/.test(un3) && !/\bCallBudget\b|\bBudgetEvent\b|\bPermit\b/.test(un3.replace(/^[^(]*\(/, "")), un3]);
+    const at = [...DC.namedTypes([{ surface: "`@SupportedExtension`" }])];
+    c.push(["an annotation class named as it is used, `@Name`, counts as named by its class name", at.includes("SupportedExtension"), js(at)]);
     const none = DC.problems(JSON.parse(rd(sk("verify/prp/s3-dump-data/no-dump.plan.json"))));
     c.push(["no ABI dump in this repository: said as ok, nothing warned", !none.fail.length && !none.warn.length && none.ok.some(x => /no ABI dump in this repository/.test(x)), js(none)]);
     const bad = [

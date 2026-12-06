@@ -96,13 +96,15 @@ function embedOne(dir, opts) {
         added: { classes: sum(d => len(d.classes && d.classes.added)), members: sum(d => nat(d.members && d.members.added)) },
         removed: { classes: sum(d => len(d.classes && d.classes.removed)), members: sum(d => len(d.members && d.members.removed)) } };
     };
-    data.rows.forEach(r => {
+    /* a view copy reads each unit's figure from the unit's fresh view copy (lib.js viewedFolder()), as check.js reads it: the dump is recorded at the landing, in the copy */
+    setViewLinks(src !== dir, src !== dir ? L.viewParts(dir).root : null);
+    try { data.rows.forEach(r => {
       if (!r || !r.unit || !Number.isInteger(r.unit.issue)) return;
       const want = figure(L.subIssuePlan(src, r.unit)), have = r.unit.dump == null ? null : r.unit.dump;
       if (JSON.stringify(have) === JSON.stringify(want)) return;
       if (want) { r.unit.dump = want; linked.push(`#${r.unit.issue}: dump figure mirrored from its board (${want.dumps ? (want.changed ? `classes ${want.classes[0]} → ${want.classes[1]}` : "the dumps did not change") : "no ABI dump"}, merge ${want.merge.slice(0, 7)})`); }
       else if ("dump" in r.unit && !closed) { delete r.unit.dump; linked.push(`#${r.unit.issue}: dump figure mirror cleared (no board of its own in this tree, or it records no dump figure)`); }
-    });
+    }); } finally { setViewLinks(false); }
   }
   /* slot s103 end */
   } catch (e) { slotErrors.push(e.message); }

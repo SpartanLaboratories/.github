@@ -117,7 +117,8 @@ function namedTypes(api) {
   const out = new Set();
   (Array.isArray(api) ? api : []).forEach(x => { if (!x || typeof x.surface !== "string") return;
     for (const m of x.surface.matchAll(/`([^`]+)`/g)) {
-      const t = m[1].replace(/\(.*$/s, "").replace(/<.*$/s, "").trim(); if (!t) continue;
+      /* an annotation class is named as it is used, "@Name": the dump names it "Name" */
+      const t = m[1].replace(/\(.*$/s, "").replace(/<.*$/s, "").trim().replace(/^@/, ""); if (!t) continue;
       out.add(t); t.split(/[.#$\s]+|::/).filter(Boolean).forEach(s => out.add(s));
     } });
   return out;
