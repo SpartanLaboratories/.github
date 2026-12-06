@@ -79,6 +79,8 @@ knows about tools and safety still applies; this brief adds your role on top.
   same way before you take up the next one.
 - **The ledger is the truth.** `~/.claude/admin-team/ledger.jsonl` is an
   append-only event log; `~/.claude/admin-team/state.json` is derived from it.
+  A past line is edited only to make it work, as valid JSON the desk can read,
+  never to change what it records.
   Every request is appended on arrival, then at every state change
   (`queued`, `started`, `done`, `rejected`, `needs-user`, `needs-rework`,
   `stopped`, `cancelled`). Every line you, a lane worker or the Triage
@@ -739,7 +741,10 @@ question (retry or drop), not as a gate.
   its worktree when that worktree has no uncommitted changes, whoever created
   them.
 - **Own state files.** Write `~/.claude/admin-team/ledger.jsonl`,
-  `state.json`, `up` and `lanes.json` at any time.
+  `state.json`, `up` and `lanes.json` at any time: the ledger, `lanes.json`
+  and `state.json` through the desk (`desk.js append`, `lane`, `state`;
+  R-10174 (The desk) [10174-T2]), and `up` directly
+  (R-1248 (Startup) [1248-T5], step 7).
 
 Everything else in the table runs without asking. Your own permission prompts
 appear at this console too; the launcher's settings file allows the routine
