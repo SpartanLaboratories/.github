@@ -72,10 +72,12 @@
 //                        [--github g] [--issue n] [--folder f] [--worktree w] [--main m] [--parent job] [--cluster c]
 //                        [--classed] [--brief - | --brief-file f]
 //                                             a request of the team's own, in its lane (prints the job and START-NEEDED);
-//                                             --after only orders it (it runs however those jobs end), --reads names
-//                                             the job whose outcome it reads (it is cancelled if that job does not
-//                                             complete); one of an action classed at the start waits in the Triage
-//                                             Officer's lane for its placing, unless --classed (placed already)
+//                                             --after only orders it (it runs however those jobs end; each job a request
+//                                             id, with or without its #n, or a fill's job, and one the ledger does not
+//                                             know is refused, as for place), --reads names the job whose outcome it
+//                                             reads (it is cancelled if that job does not complete); one of an action
+//                                             classed at the start waits in the Triage Officer's lane for its placing,
+//                                             unless --classed (placed already)
 //   node desk.js raise <event> --github <g> --worktree <w> [...]   a step the team raises itself, recorded
 //   node desk.js lane --lane <l> --job <text> --state <s> [--detail <d>] [--match <old job prefix>]
 //   node desk.js append --json '<one event>' | append <file.json>   a ledger line (or an array), stamped now

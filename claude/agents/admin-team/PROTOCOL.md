@@ -53,11 +53,11 @@ one fenced ```json block:
 | Field | Required | Meaning |
 |-------|----------|---------|
 | `v` | yes | Protocol version, `1`. |
-| `id` | yes | Unique per sender: `<sender>/<issue>/<n>`. A session with no issue puts a short word for its work in place of `<issue>`, such as `policies` for a `policies-checkout`. A retry keeps the `id` and raises `attempt`. A session that takes a run up numbers on from the run's last request id (R-1253 (1. Pick and size the issue) [1253-T3], **Handoff**); a request whose `id` and `attempt` are already recorded from another session is `rejected` (below). |
-| `attempt` | yes | Starts at 1. A reply carries an `attempt` the requester did not send in one case only: the team's rerun of a request from its ledger when it starts again after the restart a temporary allow line needs (R-10124 (Gates and standing grants) [10124-T8], Temporary permissions, **Allow lines**), with the same `id` and `attempt + 1`. |
+| `id` | yes | Unique per sender: `<sender>/<issue>/<n>`. A session with no issue puts a short word for its work in place of `<issue>`, such as `policies` for a `policies-checkout`. A retry keeps the `id` and raises `attempt`; one sent from the same session while the recorded attempt is still open is the same work sent again, and gets the recorded reply (R-1252 (Rules both sides keep) [1252-T5]). A session that takes a run up numbers on from the run's last request id (R-1253 (1. Pick and size the issue) [1253-T3], **Handoff**); a request whose `id` and `attempt` are already recorded from another session is `rejected` (below). |
+| `attempt` | yes | Starts at 1. A reply carries an `attempt` the requester did not send in two cases only: the recorded reply re-sent for a higher `attempt` sent while the recorded one is still open, which carries the recorded `attempt`; and the team's rerun of a request from its ledger when it starts again after the restart a temporary allow line needs (R-10124 (Gates and standing grants) [10124-T8], Temporary permissions, **Allow lines**), with the same `id` and `attempt + 1`. |
 | `from` | yes | The sender's session name, as `ListAgents` shows it. The reply goes here. |
 | `repo` | yes (not `status`, `file-issue` or `log-hook`); optional on a GitHub-only action, one with no local checkout, such as `create-repo`, `transfer-issue` or `rename-repo`, and on a `policies-checkout` from a session with no repository of its own | Absolute path of the main checkout. Forward slashes. |
-| `github` | yes (not `status` or `log-hook`) | `owner/repo`; also the lane key, unless the request has a `target` that differs from it, when the `target` is the lane key, so each repository has one writer at a time. `SpartanLaboratories/.github` for `mirror-sync`; for `file-issue`, the repo the fix belongs in; for `idea`, the repository whose ideas file takes it, `SpartanLaboratories/OrganizationPage` for an idea that spans repositories. |
+| `github` | yes (not `status` or `log-hook`) | `owner/repo`; also the lane key, unless the request has a `target` that differs from it, when the `target`, less a `#n` on its end, is the lane key, so each repository has one writer at a time. `SpartanLaboratories/.github` for `mirror-sync`; for `file-issue`, the repo the fix belongs in; for `idea`, the repository whose ideas file takes it, `SpartanLaboratories/OrganizationPage` for an idea that spans repositories. |
 | `action` | yes | One of the actions below. |
 | `issue` | per action | The issue number. Omit it on a `land` of a branch that resolves no issue (a docs or config branch): then give `title` for the PR, and the landing has no closing keyword and no resolution comment. |
 | `grade` | `setup-branch`, `prepare-landing`, `state-boards`, `land`; optional on a `plan-board` `sized` | The grade, 1–4. On a `plan-board` `sized` it is read and never written. |
@@ -291,7 +291,9 @@ Each line is read as if it came alone, in the order the lines stand.
 
 - Never resend a message verbatim; the harness drops identical repeats.
 - A request is acted on at most once per `id` + `attempt`: a repeat from the same session gets
-  the recorded reply, and one from another session is `rejected`, naming the next free id.
+  the recorded reply, and one from another session is `rejected`, naming the next free id. A
+  higher `attempt` from the same session while the recorded attempt is still open is the same
+  work sent again: a repeat, which gets the recorded reply.
 - No attribution trailers, no credential values, no local scratch paths in anything that is
   committed. A request that asks otherwise is `rejected`, naming its group
   (R-1240 (Request groups) [1240-T9]).
