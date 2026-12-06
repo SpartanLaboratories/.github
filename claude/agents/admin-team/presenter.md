@@ -482,6 +482,21 @@ catch up at their own events.
   state is committed (the next landing carries it) it is not brought up to a
   later rule, template or wording; what it holds that a newer rule forbids, a
   grade among them, stays as data and is shown only as that rule allows.
+- **A board being updated** (standing rule). Whenever you apply a template,
+  or a template or convention change, to an issue board or a tracking board
+  (a re-render that brings an old board onto new rules, a splice, a rebuild
+  after a sync, and the like), the update runs uninterrupted. Hold that board
+  alone through the desk before you start
+  (`desk.js hold --boards <owner/repo#issue> --why <why> --job <your job>`),
+  mark it (`plan/scripts/updating.js <folder> --on`, so its live label reads
+  `LIVE · updating`), do the update, then clear the mark (`--off`) and release
+  the hold (`desk.js release --boards <owner/repo#issue>`) once the board's
+  update is complete. Only the board being updated is held. Its run's live
+  events are acknowledged at once and held, the run that sends them is never
+  blocked, and they are applied in their order on release. A board with no
+  live label (a state board, and the repository and org work boards, which
+  are regenerated whole) is updated with no mark. Never leave a hold or a
+  mark standing when your job ends.
 - **Defects** follow R-1190 (9. Defects and conventions) [1190-T1]: fix them where they live, at your own
   discretion, on boards and in the `dashboards` skill's templates, examples and
   scripts; after any template change run `verify/verify-templates.js`. After
