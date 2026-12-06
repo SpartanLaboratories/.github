@@ -139,7 +139,7 @@ The permission system raises the denial.
 ## An encountered issue is not in this tracker
 
 ```json
-{"id":"p9","count":50,"last":"2026-12-05"}
+{"id":"p9","count":52,"last":"2026-12-06"}
 ```
 
 - **Proposed resolution:** add it as a new entry with count 1, then prompt the
@@ -358,6 +358,16 @@ The permission system raises the denial.
     prepare-landing entry about git's own refusal of a sync, the land's merge entry about the merge call); added as
     "A post-merge move of a main checkout the run worked in, off its branch, is refused by the auto mode classifier
     over the generated board files it restores".
+  - 2026-12-06, between 16:00Z and 16:12Z: a land's executor deleted the remote topic branch after GitHub refused the merge for
+    required checks still running, which closed the pull request, a case no entry holds (the forced-delete entry is
+    about a local branch deleted after a squash merge that went through; the land's merge entry about the classifier
+    denying the merge call); added as "A land's executor deletes the remote branch after the merge is refused for
+    required checks still running, which closes the pull request".
+  - 2026-12-06, between 16:02Z and 16:13Z: in a Direction manager's propose job, a shell edit of a test script with
+    `sed` was refused by the harness's built-in safety check over `rm -rf` in the text being edited, not a removal
+    being run, a case no entry holds (the scratch-files entry is about a removal the member ran, appended to another
+    command); added as "A shell edit of a file is refused by the harness's built-in safety check over a removal in the
+    text being edited".
 
 ## A count changes in this mirrored file
 
@@ -1844,3 +1854,29 @@ A run works in its repository's main checkout itself, never in a worktree alloca
 - **Predicted:** the admin team, on meeting it, 2026-12-05.
 - **Encounters:**
   - 2026-12-05, about 17:19Z: KotlinBottools #3's land, after pull request 61 merged (`24d579d`, 17:18:50Z): the main checkout was still on the run's branch, `feat/issue-3-build-skeleton`, with six generated board files modified in it, the `dashboard.html`, `plan.js` and `plan.json` of #3's issue board and of the #1 tracking board. `git checkout main` was refused by git over them; the executor's one call to copy them aside, restore them to `HEAD`, check out `main`, pull with `--ff-only` and delete the branch with `git branch -D` was refused by the auto mode classifier as destructive or unwanted. Nothing ran and nothing was discarded; the executor tried no other route, and the post-merge step went to the user, waiting on leave to move the checkout onto `main`. The Coordinator sent the executor the route above and put it to the user at the console. As the land's report and the team's ledger record it (the land's done line, the post-merge job's needs-user line), read by the Archivist; that the board files were written by the halt and resume events, and the Coordinator's route, as the Coordinator gave them, not checked by the Archivist.
+
+## A land's executor deletes the remote branch after the merge is refused for required checks still running, which closes the pull request
+
+```json
+{"id":"p101","count":1,"last":"2026-12-06"}
+```
+
+A land's executor asks GitHub to merge a pull request while the repository's required checks are still running, and GitHub refuses the merge. The executor's commands that follow the merge in its land, the branch cleanup among them, run on regardless, and its deletion of the remote topic branch closes the pull request. The executor then has to recreate the branch at its head, push it, reopen the pull request and wait for the checks before it can merge. It is not "A land's executor merges by another method than the repository's, and force-deletes the branch the squash leaves unmerged, within its grant but without the plain delete's check", which is about a local branch deleted after a merge that went through; nor "A land's merge, under no grant, is denied by the auto mode classifier", which is a refusal of the merge call by the permission system, not by GitHub.
+
+- **Proposed resolution:** the executor deletes a branch only after the merge is confirmed (the pull request shows merged), and on a merge refused for pending required checks it waits for them (`gh pr checks --watch`) rather than going on with the cleanup.
+- **Predicted:** the admin team, on meeting it, 2026-12-06.
+- **Encounters:**
+  - 2026-12-06, between 16:00Z and 16:12Z: the land of a docs branch in KotlinBottools, `docs/record-build-skeleton-landing`, pull request #62, opened at 16:00:30Z. The first `gh pr merge 62 --merge` was refused while the four required checks ran; the executor's next commands ran on and deleted the remote branch, which closed #62. It recreated the branch at `f5262e7`, pushed it, reopened #62, waited for all four checks to pass and merged (merge commit `400f9d2`, 16:11:53Z); the branch was then deleted locally and on the remote, and `main` checked out and pulled, clean at `400f9d2`. Nothing was lost. As the land's own report records it, read by the Archivist; the time of the refused merge and that the pull request was closed by the delete, as the report gives them, not checked on GitHub by the Archivist.
+
+## A shell edit of a file is refused by the harness's built-in safety check over a removal in the text being edited
+
+```json
+{"id":"p102","count":1,"last":"2026-12-06"}
+```
+
+A member edits a file from the shell, with `sed`, where the text it puts in or matches holds a removal (`rm -rf` with a variable), part of the file's own content, not a command the call runs. The harness's built-in safety check reads the removal in the call's text and refuses the whole call before anything in it runs. The member makes the same edit with the Edit tool, a file edit the check does not read so, and its work goes on; nothing is deleted. It is not "A member's removal of its own scratch files, appended to another command, is stopped by the harness's built-in safety check", where the removal is one the member runs; nor any of the auto mode classifier's entries, the refusal being the harness's own check. Not checked by the Archivist: the check's own wording, and whether the variable in the removal drew it.
+
+- **Proposed resolution:** none decided. The practice at the first encounter: a member edits a file whose text holds a removal with the Edit tool, not from the shell, and does not retry the shell edit by another route.
+- **Predicted:** the admin team, on meeting it, 2026-12-06.
+- **Encounters:**
+  - 2026-12-06, between 16:02Z and 16:13Z: the Direction manager's propose job `admin-team/direction/propose-mxc0jl9w`, drafting the desk's gap fixes on copies in its scratchpad: one Bash call that edited the gap test script `test/run-gaps-test.sh` with `sed` was refused by the built-in safety check because the `sed` text contained `rm -rf "$T"`; it was not a removal. The script's two removals were then rewritten as `rm -rf "${T:?}"` with the Edit tool, and nothing was deleted by another route. As the job's own report gives it, read by the Archivist, the span from the job's started and done lines in the team's ledger; the time of the refused call within it not checked.
