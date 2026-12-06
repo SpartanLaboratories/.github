@@ -139,7 +139,7 @@ The permission system raises the denial.
 ## An encountered issue is not in this tracker
 
 ```json
-{"id":"p9","count":49,"last":"2026-12-02"}
+{"id":"p9","count":50,"last":"2026-12-05"}
 ```
 
 - **Proposed resolution:** add it as a new entry with count 1, then prompt the
@@ -351,6 +351,13 @@ The permission system raises the denial.
     standing allow line covers, and no allow line names this script; the other classifier entries are about other
     actions or other reasons); added as "A read-only run of the team's own script, sent with a change of folder and a
     pipe, is refused by the auto mode classifier as destructive".
+  - 2026-12-05, about 17:19Z: after a land's merge, the executor's step moving a repository's main checkout off the
+    run's branch onto the default branch, restoring six modified generated board files to `HEAD` on the way, was
+    refused by the auto mode classifier as destructive or unwanted, a case no entry holds (the mirror-sync entry is
+    about a cleanup in the standing checkout of the organization repository after a misplaced sync, the
+    prepare-landing entry about git's own refusal of a sync, the land's merge entry about the merge call); added as
+    "A post-merge move of a main checkout the run worked in, off its branch, is refused by the auto mode classifier
+    over the generated board files it restores".
 
 ## A count changes in this mirrored file
 
@@ -1822,3 +1829,16 @@ A private repository named in digits and hyphens alone, a name like a date (`202
 - **Predicted:** the Communication Clarity Officer, in its sharpening of the private-name forms, 2026-11-23; put to the user at the console by the admin team, and filed here at the user's word, 2026-12-05.
 - **Encounters:**
   - None yet.
+
+## A post-merge move of a main checkout the run worked in, off its branch, is refused by the auto mode classifier over the generated board files it restores
+
+```json
+{"id":"p100","count":1,"last":"2026-12-05"}
+```
+
+A run works in its repository's main checkout itself, never in a worktree allocated for it, so after its land's merge the post-merge step has to bring that checkout off the run's branch onto the default branch. The board events the team raises after the run's document-landing commit (its halt and resume among them) write generated board files into that checkout, which are left modified there, and git refuses `git checkout main` over them. The executor's step to clear them, a copy of the files aside, their restore to `HEAD`, the checkout, a fast-forward pull and a forced delete of the merged branch, sent as one call, is refused by the session's auto mode classifier as destructive or unwanted before anything runs. The land's work order assumes a worktree to remove, which such a run does not have. It is not "A mirror-sync's executor writes in the standing checkout, and its cleanup there is refused as destructive", which is about files a mirror-sync misplaced in the organization repository's standing checkout; nor "A prepare-landing sync is refused by an uncommitted implementation-stage stamp", whose refusal is git's at a sync and whose resolution has the executor restore generated board files there; nor "A land's merge, under no grant, is denied by the auto mode classifier", which is about the merge call. Not checked: what in the call drew the refusal (the restore, the forced delete, or the steps together in one call).
+
+- **Proposed resolution:** none decided. The Coordinator's route at the first encounter, without the refused action: check that the merge's tree equals the branch head's tree; then fast-forward the local default branch's ref from the remote (`git fetch origin main:main`), `git checkout main` with the modified board files carried over as they are, and the plain `git branch -d` on the merged branch. Contributing, for the user to weigh: a run working in the main checkout rather than a worktree of its own, and the land's work order assuming a worktree to remove.
+- **Predicted:** the admin team, on meeting it, 2026-12-05.
+- **Encounters:**
+  - 2026-12-05, about 17:19Z: KotlinBottools #3's land, after pull request 61 merged (`24d579d`, 17:18:50Z): the main checkout was still on the run's branch, `feat/issue-3-build-skeleton`, with six generated board files modified in it, the `dashboard.html`, `plan.js` and `plan.json` of #3's issue board and of the #1 tracking board. `git checkout main` was refused by git over them; the executor's one call to copy them aside, restore them to `HEAD`, check out `main`, pull with `--ff-only` and delete the branch with `git branch -D` was refused by the auto mode classifier as destructive or unwanted. Nothing ran and nothing was discarded; the executor tried no other route, and the post-merge step went to the user, waiting on leave to move the checkout onto `main`. The Coordinator sent the executor the route above and put it to the user at the console. As the land's report and the team's ledger record it (the land's done line, the post-merge job's needs-user line), read by the Archivist; that the board files were written by the halt and resume events, and the Coordinator's route, as the Coordinator gave them, not checked by the Archivist.
