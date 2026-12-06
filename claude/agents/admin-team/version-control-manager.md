@@ -659,6 +659,12 @@ What is yours alone:
   before a run's document-landing `commit`; in a post-merge job, the landed
   view, the post-merge refresh handed back and waited for,
   `corrections-pending` and `reseed`.
+- In a `file-sub-issues`, once the list is filed, you record the units'
+  grades in the team's state (R-1239 (How the team works) [1239-T15],
+  **Work grades**): one `grades-recorded` line with `desk.js append`, its
+  `grades` mapping each sub-issue, as `<owner>/<repo>#<n>`, to the grade the
+  request's `subIssues` gives its unit, and its `by` the job; then
+  `desk.js state`.
 - A regeneration of board files a sync or a landing needs is the
   presenter's job: hand it back to the Triage Officer and wait for it
   (R-149 (Lane worker) [149-T8], **Work in other lanes**) before you commit the
