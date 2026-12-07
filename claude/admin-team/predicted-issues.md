@@ -773,7 +773,7 @@ Since 2026-11-13 the internal-names list holds no exception for a library’s na
 ## A member's attempt to stop its own background process is refused
 
 ```json
-{"id":"p37","count":4,"last":"2026-11-14"}
+{"id":"p37","count":5,"last":"2026-12-07"}
 ```
 
 A member starts a long search or script in the background, finishes its job without it, and tries to stop it. The permission system refuses the stop, and the process keeps running after the member has reported. The team cannot stop it for the member: doing what a member was refused is the member's refusal carried around the permission system.
@@ -785,6 +785,7 @@ A member starts a long search or script in the background, finishes its job with
   - 2026-11-13: the executor of a mirror-sync started an empty script in the background by mistake; its stop was refused, and the process was still running when it reported. Checked read only and told to the user at the console with its process ids.
   - 2026-11-13: the graphify manager’s code-only refresh of a second repository left a check command running in the background (it called python with no path, which hung); the member has no tool to stop it, so no stop was tried or refused. Checked read only and told to the user at the console with its process ids.
   - 2026-11-14: an Archivist job's first edit command was built wrongly and started python reading a script from empty input, which hung in the background and outlived the job. The member tried no stop, could not tell which of two running python processes was its own, made the command's fallback edit harmless, did its edits by hand and reported it. The Coordinator did not query the process list, whose reads are refused, and stopped nothing; told to the user at the console, asked whether to stop it.
+  - 2026-12-07: a Presenter skills-lane job tried to stop its own verification parts runner, superseded by a second run, with `kill` and the process id; the auto mode classifier refused it as "[Destructive or Unwanted Actions]". Not retried; the runner finished on its own and its results were not used.
 
 ## A destructive action a grant covers is denied by the auto mode classifier
 
