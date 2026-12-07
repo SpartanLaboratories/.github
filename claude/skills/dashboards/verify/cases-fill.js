@@ -247,6 +247,17 @@ const reader = async () => { while (!stop) { for (const f of ["plan.json"]) { tr
     const before = rd(path.join(B.dir, "plan.json")), g = fill(B, { wip: { stages: [{ id: "S1", rows: ["a"] }, { id: "S2", rows: ["b"] }] } });
     c.push(["the same fill again writes no snapshot", g.a.status === 0 && !(g.S.merged || []).some(x => /^wip\.history/.test(x)) && js(JSON.parse(rd(path.join(B.dir, "plan.json"))).wip.history) === js(JSON.parse(before).wip.history), js(g.S.merged)]);
   });
+  guard("milestones merge by column and label: a fill that adds one keeps the others (SpartanLabsBuildFramework #1's fill)", c => {
+    const { mergeFill } = require(FILL), m = (column, label, note) => ({ column, label, date: "2026-12-06", ...(note ? { note } : {}) });
+    const board = { kind: "issue", status: "planned", rows: [], milestones: [m("gap", "Research"), m("gap", "Follow-up research"), m("considered", "Architecture")] };
+    const add = mergeFill(board, { milestones: [m("verdict", "Plan accepted")] }).plan.milestones;
+    c.push(["a new milestone is appended, the three others kept", js(add.map(x => [x.column, x.label])) === js([["gap", "Research"], ["gap", "Follow-up research"], ["considered", "Architecture"], ["verdict", "Plan accepted"]]), js(add)]);
+    const upd = mergeFill(board, { milestones: [m("gap", "Follow-up research", "two questions")] }).plan.milestones;
+    c.push(["a named milestone takes the fill's fields; its column's other milestone stays", upd.length === 3 && upd[1].note === "two questions" && upd[0].note === undefined, js(upd)]);
+    const rm = mergeFill(board, { milestones: [{ column: "gap", label: "Follow-up research", $remove: true }, m("gap", "Second research")] }).plan.milestones;
+    c.push(["a label changes by removing the old milestone and naming the new", js(rm.map(x => x.label)) === js(["Research", "Architecture", "Second research"]) && !rm.some(x => "$remove" in x), js(rm)]);
+    c.push(["an empty list adds nothing; null clears the list", mergeFill(board, { milestones: [] }).plan.milestones.length === 3 && mergeFill(board, { milestones: null }).plan.milestones === null, "milestones"]);
+  });
   return groups;
 };
 

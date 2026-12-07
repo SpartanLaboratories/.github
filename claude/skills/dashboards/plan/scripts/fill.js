@@ -18,7 +18,9 @@
 //   updates that entry, which takes the module, as the events' merge (testslib.js mergeTests()) does, so a board whose older entries carry no module
 //   grows no second entry of the class; with that entry held twice, or taken by another entry of the fill, it is appended as its own.
 //   impact.units merges by unit; impact.changes and a unit entry's changes merge by what each names (unit, entry, what, none), so a concurrent entry is kept: an
-//   item the fill does not name stays, { ..., "$remove": true } removes one, and an empty list there adds nothing (null clears the list).
+//   item the fill does not name stays, { ..., "$remove": true } removes one, and an empty list there adds nothing (null clears the list). milestones merge
+//   alike, by column and label: a milestone the fill names takes its fields, a new one is appended, one not named stays; a label is changed by removing
+//   the old milestone ({ column, label, "$remove": true }) and naming the new.
 //   Any other list and any other value replaces what is there. null clears a field.
 //   Left alone, whatever the fill says, on a row: asBuilt.state unless the fill's is an outcome (the events derive pending, in-progress and partially-built; a
 //   complete or landed unit stays so), and unit.issue, unit.board, unit.folder and unit.live once set (the filing and embed.js write them). One exception, plan/RULES.md §2,
@@ -121,7 +123,9 @@ function withoutNames(v, at, skip, notes) {
 /* A change's identity: a difference names its unit and the entry it changed and says what changed; "no change" is one per unit. A list a fill composed earlier
    may not hold an entry written meanwhile, so these lists are never replaced whole. */
 const changeKey = c => JSON.stringify([c.unit == null ? null : c.unit, c.entry == null ? null : c.entry, c.what == null ? null : c.what, c.none === true]);
-const KEPT_LISTS = { "impact.units": x => x.unit, "impact.changes": changeKey, "impact.units[].changes": changeKey };
+/* A milestone's identity: its column and its label (a column may hold more than one: a re-research, a second plan), so a fill that adds one keeps the others */
+const milestoneKey = m => JSON.stringify([m.column == null ? null : m.column, m.label == null ? null : m.label]);
+const KEPT_LISTS = { "impact.units": x => x.unit, "impact.changes": changeKey, "impact.units[].changes": changeKey, milestones: x => (x.column != null && x.label != null ? milestoneKey(x) : null) };
 /* The test lists, on the board and in a row's unit.tests (a row merges from its own root, so its lists read unit.tests.<list>) */
 const TEST_AT = new Set(TEST_LISTS.flatMap(k => [`tests.${k}`, `unit.tests.${k}`]));
 const hasClass = e => typeof e.class === "string" && !!e.class;
