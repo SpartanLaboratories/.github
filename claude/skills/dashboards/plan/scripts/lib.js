@@ -1019,7 +1019,8 @@ function outageSteps(pre, post, O, ev) {
    run's start (plan.sized), the visits it ended and started (wip.history, wip.since), the snapshots' event stamps, the waits it bounds, the
    questions it stamped, the Tests Tab's results, the foundation. retimePlan() moves every one of those that holds the old time to the new one,
    and on a day change its trail entry's date; nothing else. It refuses, changing nothing, where the record does not hold the old time, where
-   another event is named at that same time (their stamps cannot be told apart), where the old time is a bound of a stretch when the run was
+   another event is named at that same time (their stamps cannot be told apart) or two research questions hold it and the retime names
+   neither (o.question, which then moves that question's stamps alone), where the old time is a bound of a stretch when the run was
    not running (those bounds are that event's own facts), and where the new time crosses any other recorded time (a visit's or a wait's bound,
    a stretch's, another event's, a question's, the merge's) or, on a day change, a trail entry's date: a retime corrects a time, it never
    reorders the record. The bounds are strict: the new time may meet a neighbour's, never pass it. `parentOf` (a sub-issue's number) applies
@@ -1082,14 +1083,24 @@ function retimePlan(plan, o) {
   const where = o.parentOf ? `the tracking board #${plan.issue}: ` : "";
   const bound = times.find(x => x.fixed && /^wip\.outages\[/.test(x.path) && atOf(x) === f);
   if (bound) return { refused: `${where}${o.from} is also a bound of a stretch when the run was not running (${bound.path}), which is that stretch's own fact: the event's time cannot be told from it` };
-  const moved = times.filter(x => !x.fixed && atOf(x) === f);
+  /* research questions stamped at one time (two research-returned events that arrived together): o.question, a question's id, tells its
+     stamps apart from the others', in wip.questions and in the visits' snapshots alike; the times the questions share with no one of them
+     (the board's last event, its update, a visit's bound) stay. Without it, two questions holding the old time are refused (.github#20) */
+  const qKey = o.event === "research-started" ? "started" : o.event === "research-returned" ? "returned" : null;
+  const qOf = x => qKey && x.key === qKey && /(?:^|\.)questions\[\d+\]\.(?:started|returned)$/.test(x.path) && isObj(x.obj) && typeof x.obj.question === "string" ? x.obj.question : null;
+  const atF = times.filter(x => !x.fixed && atOf(x) === f), qAtF = [...new Set(atF.map(qOf).filter(Boolean))];
+  const Q = o.question == null ? null : String(o.question).trim();
+  if (Q != null && !qKey) return { refused: `${where}a research question is named (${Q}), but ${o.event} stamps none: only a retime of research-started or research-returned names one` };
+  if (Q != null && !o.parentOf && !qAtF.includes(Q)) return { refused: `${where}the record holds no ${o.event} of the research question ${Q} at ${o.from}${qAtF.length ? `: the questions stamped then are ${qAtF.join(", ")}` : ""}` };
+  if (Q == null && !o.parentOf && qAtF.length > 1) return { refused: `${where}${qAtF.length} research questions hold their ${qKey === "started" ? "start" : "return"} at ${o.from} (${qAtF.join(", ")}): their stamps cannot be told apart; name the one this retime corrects (facts.question)` };
+  const moved = Q != null ? atF.filter(x => qOf(x) === Q) : atF;
   if (!o.parentOf && o.event === "sized" && isTime(plan.sized) && T(plan.sized) !== f) return { refused: `the record holds the sizing at ${plan.sized} (sized), not at ${o.from}` };
-  const others = named.filter(x => T(x.at) === f && x.name !== o.event && x.name !== "run-restarted");
+  const others = Q != null ? [] : named.filter(x => T(x.at) === f && x.name !== o.event && x.name !== "run-restarted");
   if (others.length) return { refused: `${where}${others[0].name} is recorded at the same time, ${o.from} (${others[0].where}): the two events' stamps cannot be told apart` };
   if (!o.parentOf) {
     const mine = named.filter(x => x.name === o.event), seen = [...new Set(mine.map(x => x.at))];
     if (!moved.length) return { refused: `the record holds no time ${o.from}${seen.length ? `: ${o.event} is recorded at ${seen.join(", ")}` : ""}` };
-    lines.push(mine.some(x => T(x.at) === f) ? `${o.event} at ${o.from} confirmed by ${mine.filter(x => T(x.at) === f).map(x => x.where).join(", ")}` : `${o.from} found in the record, which names no event there (${o.event} as the request says)`);
+    lines.push(Q != null ? `${o.event} of ${Q} at ${o.from} confirmed by ${moved.map(x => x.path).join(", ")}` : mine.some(x => T(x.at) === f) ? `${o.event} at ${o.from} confirmed by ${mine.filter(x => T(x.at) === f).map(x => x.where).join(", ")}` : `${o.from} found in the record, which names no event there (${o.event} as the request says)`);
   }
   if (!moved.length) return { lines, moved: [], words };
   const cross = times.filter(x => !moved.includes(x) && atOf(x) > lo && atOf(x) < hi).sort((a, b) => f < t ? atOf(a) - atOf(b) : atOf(b) - atOf(a))[0];
@@ -1116,7 +1127,7 @@ function retimePlan(plan, o) {
   if (P.includes("sized")) words.push("the run's start");
   if (steps.length) words.push(`the visit${steps.length === 1 ? "" : "s"} it bounds (${steps.join(", ")})`);
   if (P.some(p => /^wip\.waits\[/.test(p))) words.push("a wait on you");
-  if (P.some(p => /^wip\.(?:history\.[\w-]+\[\d+\]\.)?(?:questions|asked|interview)\[/.test(p))) words.push("the questions' times");
+  if (P.some(p => /^wip\.(?:history\.[\w-]+\[\d+\]\.)?(?:questions|asked|interview)\[/.test(p))) words.push(Q != null ? `the time of the question ${Q}` : "the questions' times");
   if (P.some(p => /^wip\.(?:history\.[\w-]+\[\d+\]\.)?qa\[/.test(p))) words.push("the review's time");
   if (P.some(p => /^tests\./.test(p))) words.push("the tests' results");
   if (trailAt >= 0) words.push("its trail entry");

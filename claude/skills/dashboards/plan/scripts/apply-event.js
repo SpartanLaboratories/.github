@@ -663,6 +663,11 @@ function applyEvent(orig, ev, facts, req, now) {
     }
     case "researched": {
       const q = qs(), none = q.filter(x => x.findings == null);
+      /* a later round (follow-up questions researched and verified after the research was verified once: SpartanLabsBuildFramework #1, the
+         same day) is worded for its round, "Research verified again", naming the questions it completes, so its trail entry is never taken
+         for the first one's; a resend (the board's last event is a researched already) keeps the first wording, which the same-day check holds */
+      const round = q.filter(x => x.findings != null && x.state !== "complete").map(x => x.question).filter(x => typeof x === "string" && x);
+      const again = !(lib.isObj(w.event) && w.event.name === "researched") && (Array.isArray(plan.trail) ? plan.trail : []).some(x => x && x.column === "gap" && /^(?:Research verified|Nothing to research)\b/.test(String(x.label || "")));
       /* nothing to research (plan/RULES.md §4, the researched row): a researched that names no
          documents, on a board that records no research question, says the run decided there was nothing to research. The board moves on at the
          event's time and records that, never a research that left no record: wip.research.nothing, its own detail and trail entry, and no
@@ -694,8 +699,9 @@ function applyEvent(orig, ev, facts, req, now) {
       if (step === "architecture") openArch();
       setGlow(step);
       if (!nothing) enrich.push("researched: the Gap column and its milestone come from research/README.md and the findings");
-      detail = detail || (nothing ? `Nothing to research; ${STEP_WORDS[step]} next.` : `Research verified; ${STEP_WORDS[step]} next.`);
-      trail = nothing ? { column: "gap", label: `Nothing to research; ${STEP_WORDS[step]} next` } : { column: "gap", label: `Research verified; ${STEP_WORDS[step]} next`, ref: docRef("research/README.md") };
+      const verified = again && !nothing ? `Research verified again${round.length ? `: ${round.map(x => `\`${x}\``).join(", ")}` : ""}` : "Research verified";
+      detail = detail || (nothing ? `Nothing to research; ${STEP_WORDS[step]} next.` : `${verified}; ${STEP_WORDS[step]} next.`);
+      trail = nothing ? { column: "gap", label: `Nothing to research; ${STEP_WORDS[step]} next` } : { column: "gap", label: `${verified}; ${STEP_WORDS[step]} next`, ref: docRef("research/README.md") };
       break;
     }
     case "architecture-signed-off": {
@@ -1285,7 +1291,8 @@ function applyEvent(orig, ev, facts, req, now) {
       break;
     }
     /* One event's recorded time corrected (team-raised; plan/RULES.md §4, the retime row): facts.event, the event
-       retimed, facts.from, the time the record holds for it, facts.to, the time it should hold, facts.reason, in plain words. Every place the
+       retimed, facts.from, the time the record holds for it, facts.to, the time it should hold, facts.reason, in plain words, and facts.question, optional, the research question whose stamps alone it
+       moves where two questions hold one time. Every place the
        record holds the old time moves to the new one (lib.js retimePlan()), and one notes.corrections entry says so (plan/RULES.md §2: a
        factual error is corrected in place under notes.corrections). It is refused, nothing written, where the record does not hold the old
        time, where the new one would cross a neighbouring bound, or where another event is named at the same time. It writes no wip.event,
@@ -1302,6 +1309,9 @@ function applyEvent(orig, ev, facts, req, now) {
       if (from === to) refuse(`retime: facts.from and facts.to are the same time, ${to}: nothing to correct`);
       if (Date.parse(to) > Date.parse(now)) refuse(`retime: facts.to ${to} is after the retime's own time ${now}: a time is never recorded ahead of the record`);
       if (typeof facts.reason !== "string" || !facts.reason.trim()) refuse("retime carries no facts.reason (why the recorded time is wrong, in plain words)");
+      /* facts.question, optional: the research question whose start or return it corrects, by its id, where two questions hold one time */
+      if (facts.question != null && (typeof facts.question !== "string" || !facts.question.trim())) refuse(`retime: facts.question names a research question by its id, or is left out (got ${JSON.stringify(facts.question)})`);
+      const Q = facts.question != null ? facts.question.trim() : null;
       /* a run's own retime (raised, as every run's event, with --arrived): only
          for its own events (never the team's records, lib.js TEAM_RECORDS), only until its land is sent, and within two bounds:
          its facts.to a clock reading to the second, as `date -u +%FT%TZ` writes it,
@@ -1314,7 +1324,7 @@ function applyEvent(orig, ev, facts, req, now) {
         if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(String(facts.to).trim())) refuse(`retime: facts.to ${JSON.stringify(facts.to)} is no clock reading to the second in UTC, as \`date -u +%FT%TZ\` writes one: a run's retime sends the time it read`);
         if (Date.parse(to) > Date.parse(from) + ARRIVAL_TOLERANCE_S * 1000) refuse(`retime: facts.to ${to} is later than ${E}'s arrival can have been (its recorded time ${from} plus ${ARRIVAL_TOLERANCE_S / 60} min): an event happens before it is sent`);
       }
-      const r = lib.retimePlan(plan, { event: E, from, to });
+      const r = lib.retimePlan(plan, { event: E, from, to, question: Q });
       if (r.refused) refuse(`retime: ${r.refused}`);
       applied.push(...r.lines);
       const reason = txt(facts.reason, "reason");
@@ -1323,11 +1333,11 @@ function applyEvent(orig, ev, facts, req, now) {
       const head = `${lib.retimeWords(E, tracking)} was recorded at ${clock(from)}${reason ? `: ${reason.replace(/[\s.;:,]+$/, "")}` : ""}. It is recorded at ${to.slice(0, 10) === from.slice(0, 10) ? `${to.slice(11, 19)} UTC` : clock(to)}`;
       plan.notes = plan.notes && typeof plan.notes === "object" && !Array.isArray(plan.notes) ? plan.notes : {};
       plan.notes.corrections = Array.isArray(plan.notes.corrections) ? plan.notes.corrections : [];
-      const entry = { what: lib.retimeWhat(head, r.words), when: today, retime: { event: E, from, to } };
+      const entry = { what: lib.retimeWhat(head, r.words), when: today, retime: { event: E, from, to, ...(Q != null ? { question: Q } : {}) } };
       plan.notes.corrections.push(entry);
       applied.push("notes.corrections +1");
       /* the sub-issue's tracking board takes the same move in main(), which may add its words to this entry */
-      if (plan.parent) parentOp = { kind: "retime", event: E, from, to, head, words: r.words, entry: plan.notes.corrections.length - 1 };
+      if (plan.parent) parentOp = { kind: "retime", event: E, from, to, question: Q, head, words: r.words, entry: plan.notes.corrections.length - 1 };
       detail = w.detail || null;
       note = null; /* no event note and no wip.event (below): the correction is said once, in its notes.corrections entry */
       break;
@@ -3008,8 +3018,8 @@ async function main() {
   if (ev === "run-restarted" && lib.hasOutage(orig.wip, facts.since, facts.ended)) { S.result = "duplicate"; S.applied.push(`${facts.since} → ${facts.ended} is already recorded: nothing written`); return; }
   /* a retime is known by its correction's entry: raised again, whatever events came since, it changes nothing */
   if (ev === "retime" && lib.isTime(facts.from) && lib.isTime(facts.to)) {
-    const k = { event: typeof facts.event === "string" ? facts.event.trim() : facts.event, from: retimeStamp(facts.from), to: retimeStamp(facts.to) };
-    if ((((orig.notes || {}).corrections) || []).some(x => x && x.retime && x.retime.event === k.event && x.retime.from === k.from && x.retime.to === k.to)) { S.result = "duplicate"; S.applied.push(`${k.event} ${k.from} → ${k.to} is already corrected: nothing written`); return; }
+    const k = { event: typeof facts.event === "string" ? facts.event.trim() : facts.event, from: retimeStamp(facts.from), to: retimeStamp(facts.to), question: typeof facts.question === "string" && facts.question.trim() ? facts.question.trim() : null };
+    if ((((orig.notes || {}).corrections) || []).some(x => x && x.retime && x.retime.event === k.event && x.retime.from === k.from && x.retime.to === k.to && (x.retime.question || null) === k.question)) { S.result = "duplicate"; S.applied.push(`${k.event} ${k.from} → ${k.to} is already corrected: nothing written`); return; }
   }
   /* a reword is known by its correction's entry (its event, its recorded time and the digests of its two passages): raised again, a duplicate */
   if (ev === "reword" && typeof facts.event === "string" && lib.isTime(facts.recordedAt) && typeof facts.from === "string" && typeof facts.to === "string") {
@@ -3064,7 +3074,7 @@ async function main() {
     const up0 = lib.parentFolder(DIR, R.plan);
     if (up0 && fs.existsSync(path.join(up0, "dashboard.html"))) {
       let pp; try { pp = JSON.parse(fs.readFileSync(viewRead(up0), "utf8")); } catch (e) { refuse(`the parent tracking board's plan.json does not parse: ${e.message}`); }
-      const O = R.parentOp, P = lib.retimePlan(pp, { event: O.event, from: O.from, to: O.to, parentOf: R.plan.issue });
+      const O = R.parentOp, P = lib.retimePlan(pp, { event: O.event, from: O.from, to: O.to, question: O.question, parentOf: R.plan.issue });
       if (P.refused) refuse(`retime: ${P.refused}`);
       if (P.moved.length) { const W = pp.wip = pp.wip || {}; if (!(lib.isTime(W.updated) && Date.parse(W.updated) > Date.parse(now))) W.updated = now;
         R.plan.notes.corrections[O.entry].what = lib.retimeWhat(O.head, [...O.words, `#${pp.issue}'s record of it`]); }

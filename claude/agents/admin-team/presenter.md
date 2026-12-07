@@ -523,7 +523,8 @@ catch up at their own events.
   timing error on a board, through the routes R-19 (Issue boards — the ruleset) [19-T6] gives, each
   leaving the trace they require: an event's recorded time through `retime`,
   which the team raises at your word (give it the event, the time the record
-  holds, the time it should hold and the reason), a Document task's time
+  holds, the time it should hold and the reason, and, where two research
+  questions hold that time, the id of the one it corrects), a Document task's time
   through a fill's `wip.document`, an open point's resolved time through the
   fill's `wip.open`. A run may also send `retime` itself for its own events,
   until its `land` is sent. Where the rules give no route for a correction, say

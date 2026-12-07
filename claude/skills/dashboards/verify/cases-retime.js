@@ -175,6 +175,32 @@ module.exports = function casesRetime(X) {
     c.push(["check.js passes both copies", ck.every(x => x.status === 0), ck.map(x => (x.stdout || "").split(/\r?\n/).filter(l => /^FAIL/.test(l)).join(" | ").slice(0, 200)).join(" || ")]);
   });
 
+  guard("apply-event.js retime of two research questions stamped at one time: refused unless facts.question names one, whose stamps alone then move", c => {
+    /* two research-returned events that arrived together, their recorded times both the arrival (.github#20) */
+    const plan = running(), q = (id, returned) => ({ question: id, rows: [], findings: `research/${id}.md`, state: "complete", started: "2026-11-01T18:00:00Z", returned });
+    plan.wip.questions = [q("q-a", "2026-11-01T20:00:00Z"), q("q-b", "2026-11-01T20:00:00Z")];
+    plan.wip.history.plan[0].questions = [q("q-a", "2026-11-01T20:00:00Z"), q("q-b", "2026-11-01T20:00:00Z")];
+    const B = lay("two-questions", plan), f0 = (["q-a", "q-b"].forEach(id => wr(path.join(B.dir, "research", `${id}.md`), `# ${id}\n`)), files(B)), RQ = (to, question) => ({ ...R("research-returned", "2026-11-01T20:00:00Z", to, "both returns were stamped with their arrival"), ...(question !== undefined ? { question } : {}) });
+    const returned = (p, id) => [p.wip.questions, p.wip.history.plan[0].questions].map(l => (l.find(x => x.question === id) || {}).returned);
+    const no = (name, facts, re) => { const r = apply(B, plan, "retime", facts, "2026-11-03T00:00:00Z");
+      c.push([name, r.a.status === 3 && r.S.result === "refused" && re.test(r.S.refused || "") && files(B) === f0, js([r.a.status, r.S.result, r.S.refused])]); };
+    no("named no question: refused, naming both, nothing written", RQ("2026-11-01T19:30:00Z"), /2 research questions hold their return at 2026-11-01T20:00:00Z \(q-a, q-b\).*facts\.question/);
+    no("a question not stamped at that time: refused", RQ("2026-11-01T19:30:00Z", "q-c"), /no research-returned of the research question q-c at 2026-11-01T20:00:00Z: the questions stamped then are q-a, q-b/);
+    no("a question named on an event that stamps none: refused", { ...R("sized", "2026-11-01T17:10:00Z", "2026-11-01T17:20:00Z"), question: "q-a" }, /only a retime of research-started or research-returned names one/);
+    no("a question that is no id: refused", RQ("2026-11-01T19:30:00Z", 7), /facts\.question names a research question by its id/);
+    const r = apply(B, plan, "retime", RQ("2026-11-01T19:30:00Z", "q-a"), "2026-11-03T00:00:00Z"), e = (r.p.notes.corrections || []).slice(-1)[0] || {};
+    c.push(["q-a named: applied, enrich no", r.a.status === 0 && r.S.result === "ok" && r.S.enrich === "no", js([r.S.result, r.S.enrich, r.S.error, r.S.refused])]);
+    c.push(["q-a's return moves, in wip.questions and in the visit's snapshot; q-b's stays", js(returned(r.p, "q-a")) === js(["2026-11-01T19:30:00Z", "2026-11-01T19:30:00Z"]) && js(returned(r.p, "q-b")) === js(["2026-11-01T20:00:00Z", "2026-11-01T20:00:00Z"]), js([returned(r.p, "q-a"), returned(r.p, "q-b")])]);
+    c.push(["its one entry names the question", js(e.retime) === js({ event: "research-returned", from: "2026-11-01T20:00:00Z", to: "2026-11-01T19:30:00Z", question: "q-a" }) && /the time of the question q-a/.test(e.what || ""), js(e)]);
+    const again = apply(B, r.p, "retime", RQ("2026-11-01T19:30:00Z", "q-a"), "2026-11-03T00:05:00Z");
+    c.push(["raised again: a duplicate", again.a.status === 0 && again.S.result === "duplicate", js([again.S.result, again.S.error])]);
+    const r2 = apply(B, r.p, "retime", RQ("2026-11-01T19:45:00Z", "q-b"), "2026-11-03T00:10:00Z");
+    c.push(["q-b then takes its own time: each question holds its own", r2.a.status === 0 && r2.S.result === "ok" && js(returned(r2.p, "q-a")) === js(["2026-11-01T19:30:00Z", "2026-11-01T19:30:00Z"]) && js(returned(r2.p, "q-b")) === js(["2026-11-01T19:45:00Z", "2026-11-01T19:45:00Z"]), js([r2.S.result, r2.S.refused, returned(r2.p, "q-b")])]);
+    const one = running(); one.wip.questions = [q("q-a", "2026-11-01T20:00:00Z")];
+    const B1 = lay("one-question", one); wr(path.join(B1.dir, "research", "q-a.md"), "# q-a\n"); const r3 = apply(B1, one, "retime", RQ("2026-11-01T19:30:00Z"), "2026-11-03T00:00:00Z");
+    c.push(["one question at that time, none named: applied as before", r3.a.status === 0 && r3.S.result === "ok" && r3.p.wip.questions[0].returned === "2026-11-01T19:30:00Z", js([r3.S.result, r3.S.refused])]);
+  });
+
   return groups;
 };
 
