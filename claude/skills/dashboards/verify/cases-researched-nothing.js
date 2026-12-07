@@ -202,6 +202,24 @@ module.exports = function casesResearchedNothing(X) {
     const f = run(sk("plan/scripts/fill.js"), [path.join(r, ...F.split("/")), "--fields", fields, "--json"], { env }), p = JSON.parse(rd(at(r, F)));
     c.push(["the fill merges, the row pending", f.status === 0 && js((p.rows[0] || {}).asBuilt) === js({ state: "pending" }), js([f.status, (f.stdout || f.stderr || "").slice(0, 300), (p.rows[0] || {}).asBuilt])]);
   });
+
+  guard("A2. a second round of research verified the same day is worded for its round; a resend adds nothing", c => {
+    const r = root0(), F = "docs/plans/95-follow-up"; feature(r, F); const dir = path.join(r, ...F.split("/"));
+    const one = (q, t) => { ev(r, F, "research-started", { researching: [{ question: q, rows: ["opt"] }] }, T(t));
+      wr(path.join(dir, "research", `${q}.md`), `# ${q}\n\nFindings.\n`);
+      ev(r, F, "research-returned", { returned: { question: q, findings: `${F}/research/${q}.md` } }, T(t + 1)); };
+    wr(path.join(dir, "research", "README.md"), "# Research\n\nSummary.\n");
+    one("q-first", 2); const E1 = ev(r, F, "researched", { step: "plan", documents: [`${F}/research/README.md`] }, T(4));
+    one("q-later", 5); const E2 = ev(r, F, "researched", { step: "plan", documents: [`${F}/research/README.md`] }, T(7));
+    const gap = p => ((p || {}).trail || []).filter(x => x.column === "gap" && /^Research verified/.test(x.label || "")).map(x => x.label);
+    c.push(["the first round: \"Research verified\"", E1.a.status === 0 && js(gap(E1.p)) === js(["Research verified; the plan next"]), js([E1.S.result, E1.S.error, gap(E1.p)])]);
+    c.push(["the second round, the same day: its own entry, \"Research verified again\" naming the question it completes", E2.a.status === 0 && js(gap(E2.p)) === js(["Research verified; the plan next", "Research verified again: `q-later`; the plan next"]), js([E2.S.result, E2.S.error, E2.S.refused, gap(E2.p)])]);
+    c.push(["…and the detail says so", /^Research verified again: `q-later`; the plan next\.$/.test((E2.p.wip || {}).detail || ""), (E2.p.wip || {}).detail]);
+    const E3 = ev(r, F, "researched", { step: "plan", documents: [`${F}/research/README.md`] }, T(8));
+    c.push(["the same researched sent again: no entry added", E3.a.status === 0 && js(gap(E3.p)) === js(gap(E2.p)), js([E3.S.result, gap(E3.p)])]);
+    const ck = run(CHECK, [dir], { env });
+    c.push(["check.js passes the board", ck.status === 0, (ck.stdout || "").split(/\r?\n/).filter(l => /^FAIL/.test(l)).join(" | ").slice(0, 400)]);
+  });
   return groups;
 };
 
