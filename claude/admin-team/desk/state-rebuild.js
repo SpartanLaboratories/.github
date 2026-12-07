@@ -16,7 +16,7 @@ const team = teamAt > 0 && process.argv[teamAt + 1] ? path.resolve(process.argv[
 const now = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
 const { events, malformed } = LEDGER_READ.read(path.join(team, 'ledger.jsonl'));
 const TERMINAL = LEDGER_READ.TERMINAL;
-const req = {}, grades = {}, corr = {}, wt = {}, published = [], usage = {};
+const req = {}, grades = {}, corr = {}, wt = {}, published = [], usage = {}, boards = {}, pages = {};
 // a setup-branch request's grade (the protocol's grade field), keyed <github>#<issue>, waiting for its request's done
 // state; github is the request's, or else its lane, which a setup-branch keys by its github
 const branchGrades = {};
@@ -50,6 +50,9 @@ for (const j of events) {
   if (kind === 'worktree-allocated' && j.path) wt[j.path] = { github: j.github, branch: j.branch, since: j.ts, for: j.for || null };
   if (kind === 'worktree-removed' && j.path) delete wt[j.path];
   if (kind === 'published') published.push({ ts: j.ts, namespace: j.namespace, coordinates: j.coordinates || null });
+  if (kind === 'whiteboard-created' && j.github && j.scope && j.url) (boards[j.github] = boards[j.github] || {})[j.scope] = j.url;
+  if (kind === 'whiteboard-deleted' && j.github && j.scope && boards[j.github]) delete boards[j.github][j.scope];
+  if (kind === 'board-published' && j.github && j.path && j.url) (pages[j.github] = pages[j.github] || {})[j.path] = j.url;
   if (kind === 'publish-usage' && j.namespace) usage[j.namespace] = { month: j.month, count: j.count };
 }
 const cutoff = LEDGER_READ.olderCutoff();
@@ -86,8 +89,8 @@ const state = {
   publisher: pub,
   hooks: { total: hooks.length, open: openHooks, unanswered, byPriority, queue: hooks.filter(h => h && h.queue && (h.status === 'open' || h.status === 'decided')).sort((a, b) => String(a.queue).localeCompare(String(b.queue), undefined, { numeric: true })).map(h => h.queue + ': ' + h.id) },
   waitingOnUser: waiting,
-  whiteboards: old.whiteboards || {},
-  published: old.published || {},
+  whiteboards: boards,
+  published: pages,
   runningSession: sess,
   holds: { 'hook-85': 'no whiteboards, ideas or publish job is queued, and an idea request is rejected as not live yet (the user\'s hold)' },
   onResume: old.onResume || null
