@@ -233,11 +233,12 @@ function generateRepo(o, sha, ctx) {
     if (!n) return; n.concerns = i.concerns || []; notes.push(n); if (i.source && i.source.element) sources[n.id] = { scope: i.source.scope, element: i.source.element }; });
   return layOut({ o, sha, ctx, title, stamp: `as-is at ${branch} @ ${sha}`, branch, main, neighbours: [...neighbours.values()], notes, els, parts, planned, sources, scopeOf: kind, inScope });
 }
-/* a neighbour (a person, another system, a sibling container): one white block, made once */
+/* a neighbour (a person, another system, a sibling container): one white block, made once; a planned or archived one takes that look,
+   as it does where it is a part (GUIDANCE.md §13, "The looks") */
 function neighbourOf(model, id, map, ctx) {
   const el = model.elements.find(e => e.id === id); if (!el) return null;
   const gid = W.genId(`el.${el.id}`);
-  if (!map.has(gid)) { const n = partLeaf(gid, el.name, el.type === "person" ? "person" : el.tags.includes("External") ? "outside the repository" : "", "neighbour", ctx, el.id); if (!n) return null; map.set(gid, n); }
+  if (!map.has(gid)) { const n = partLeaf(gid, el.name, el.type === "person" ? "person" : el.tags.includes("External") ? "outside the repository" : "", lookOf(el) || "neighbour", ctx, el.id); if (!n) return null; map.set(gid, n); }
   return gid;
 }
 

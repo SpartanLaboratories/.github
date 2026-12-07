@@ -68,12 +68,14 @@ module.exports = function casesCompanions(X) {
                 cache = component "Cache" "A cache." "proposed" "Planned"
             }
             render = container "render" "Draws." "Kotlin"
+            export = container "export" "Writes widgets out." "Kotlin" "Planned"
         }
         dev -> repo.parser.reader "Calls"
         repo.parser.reader -> repo.parser.lexer "Uses"
         repo.parser.reader -> repo.parser.cache "Will use" "" "Planned"
         repo.render -> repo.parser.reader "Reads from"
         dev -> repo.render "Draws with"
+        repo.export -> repo.parser.reader "Will read from" "" "Planned"
     }
 }
 `;
@@ -150,6 +152,8 @@ module.exports = function casesCompanions(X) {
     c.push(["the system is a section holding its parts from its own DSL, each blue", sec && sec.data.type === "container" && reader && reader.data.color === "blue" && reader.parent === "gen-sys.parser", JSON.stringify([sec && sec.data, reader && reader.data]).slice(0, 300)]);
     c.push(["a planned part is hollow, its text opening \"planned · \", never in a colour of its own", cache && cache.data.hollow === true && /^planned · Cache/.test(cache.data.text) && cache.data.color === "white", JSON.stringify(cache && cache.data)]);
     c.push(["its neighbours are white blocks: the person and the sibling container it works with", ["gen-el.dev", "gen-el.repo.render"].every(id => byId(g, id) && byId(g, id).data.color === "white"), ""]);
+    const exp = byId(g, "gen-el.repo.export"), built = byId(g, "gen-el.repo.render");
+    c.push(["a planned neighbour is hollow, its text opening \"planned · \", and a built one is not", exp && exp.data.hollow === true && /^planned · export/.test(exp.data.text) && exp.data.color === "white" && built && !built.data.hollow, JSON.stringify([exp && exp.data, built && built.data]).slice(0, 300)]);
     const arrows = (g.elements || []).filter(e => e.data.type === "arrow"), pair = (a, b) => arrows.find(x => x.data.from === a && x.data.to === b);
     c.push(["the relationships that touch the system are drawn, and one that does not is not", pair("gen-el.dev", "gen-el.repo.parser.reader") && pair("gen-el.repo.parser.reader", "gen-el.repo.parser.lexer") && pair("gen-el.repo.render", "gen-el.repo.parser.reader") && !pair("gen-el.dev", "gen-el.repo.render"), arrows.map(a => `${a.data.from}>${a.data.to}`).join(" ")]);
     c.push(["a planned relationship is a dashed arrow, and only an arrow is dashed", (pair("gen-el.repo.parser.reader", "gen-el.repo.parser.cache") || { data: {} }).data.dash === true && (g.elements || []).every(e => !e.data.dash || e.data.type === "arrow"), ""]);
