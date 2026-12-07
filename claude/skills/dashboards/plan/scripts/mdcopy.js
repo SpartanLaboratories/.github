@@ -10,9 +10,12 @@
 // relative link to the file itself; it carries the boards' light and dark palettes and the theme switch. docs/plans/.live/docs/index.js
 // lists the copies on disk ((window.DASHBOARDS_LIVE||{}).docs, repository-relative .md paths): a board, the repository work board and a copy load it
 // and open the copy when one exists, else the .md. The copies are a cache of this machine, never committed: they are written only where
-// docs/plans/.live/ is git-ignored (the main checkout's .git/info/exclude, shared by every worktree) or outside a git work tree.
+// docs/plans/.live/ is git-ignored (the main checkout's .git/info/exclude, shared by every worktree) or outside a git work tree. No copy names a
+// private repository: each document is elided of their names (system/scripts/privaterefs.js) before it is drawn, and with no list of them to be
+// read no copy is written.
 "use strict";
 const fs = require("fs"), path = require("path"), cp = require("child_process");
+const PR = require(path.resolve(__dirname, "..", "..", "system", "scripts", "privaterefs.js"));
 
 const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 /* GitHub's heading anchors (github-slugger), as lib.js mdHeadings() computes them */
@@ -183,16 +186,21 @@ function linkedDocs(plan, dir) {
 }
 
 /* Render the given repository-relative Markdown files of a tree into its .live/docs/, then rewrite the index. opts.repo names the
-   repository in the copies' bar. Returns { wrote, skipped }: skipped is the reason nothing was written (the folder is not git-ignored). */
+   repository in the copies' bar. Returns { wrote, skipped }: skipped is the reason nothing was written (the folder is not git-ignored, or no list of private repositories can be read). */
 function copyDocs(root, rels, opts) {
   opts = opts || {};
   if (!rels.length) return { wrote: [], skipped: null };
   if (!liveWritable(root)) return { wrote: [], skipped: "docs/plans/.live/ is not git-ignored in this checkout (add it to the main checkout's .git/info/exclude): no rendered copies written" };
+  /* no copy names a private repository (plan/RULES.md §1, "Private repositories"): each document, its title and its path are elided as a
+     board's quotations are, before anything is drawn, so the plain copy and the plan's forms alike; with no list to be had, no copy is written */
+  let privates; try { privates = PR.privatesOf(); }
+  catch (e) { return { wrote: [], skipped: `no list of private repositories could be read (${String(e.message || e).split(/\r?\n/)[0]}): no rendered copies written, and a board opens the Markdown itself` }; }
+  const el = s => PR.elidePrivate(s, privates).text;
   const base = path.join(root, "docs", "plans", ".live", "docs"), wrote = [];
   const all = new Set([...rels, ...indexed(root)]);
   rels.forEach(rel => {
     const src = path.join(root, ...rel.split("/")), out = path.join(base, ...copyRel(rel).split("/"));
-    let md; try { md = fs.readFileSync(src, "utf8"); } catch (e) { return; }
+    let md; try { md = el(fs.readFileSync(src, "utf8")); } catch (e) { return; }
     /* a link from the copy: to another copy where there is one (the same relative path, .md become .html), else to the file itself */
     const link = u => {
       if (!u || /^[a-z][a-z0-9+.-]*:/i.test(u) || u.startsWith("#") || u.startsWith("/")) return u;
@@ -202,7 +210,7 @@ function copyDocs(root, rels, opts) {
       return posix(path.relative(path.dirname(out), target)) + (m[1] ? "" : "") + m[2];
     };
     const title = ((/^#\s+(.+)$/m.exec(md) || [])[1] || path.basename(rel)).replace(/[`*_]/g, "");
-    let html = page(title, rel, opts.repo, render(md, link));
+    let html = page(title, el(rel), opts.repo, render(md, link));
     /* the display build's copies (verify/slots.json): a failure keeps the plain copy */
     { const plain = html;
     try {

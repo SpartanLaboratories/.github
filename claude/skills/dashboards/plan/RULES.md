@@ -82,7 +82,10 @@ each link to another copy rewritten to it and every other relative link to the f
 theme Switch. `docs/plans/.live/docs/index.js` lists the copies on disk; a board (and the repository work board) loads it and opens a document's copy
 when there is one, else the `.md`, and a "(§n)" reference opens the copy at that section. `board.js --live` renders them for every board
 of every tree it reads. The copies are a cache of this machine: written only where `docs/plans/.live/` is git-ignored (the main checkout's
-`.git/info/exclude`, shared by its worktrees) or outside a git work tree, outside `apply-event.js`'s atomic set, never committed. The board
+`.git/info/exclude`, shared by its worktrees) or outside a git work tree, outside `apply-event.js`'s atomic set, never committed. No copy
+names a private repository: each document, its title and its path are elided of their names before anything is drawn (below, "Private
+repositories"), the plain copy and the plan document views alike, and with no list of them to be read no copy is written and a board opens
+the `.md` itself. The board
 server (SpartanLaboratories/.github#1) will render the Markdown on the fly over localhost instead.
 
 **The plan document views.** The copy of an issue board's `plan.md` in the local live view (never a tracking board's, whose decision
@@ -107,7 +110,7 @@ under it. A form with nothing to show is left out: the annotated plan until a st
 version exists; with neither the copy stays plain. The plain form keeps the copy as it was, its GitHub anchors where a "(§n)" reference
 opens it; each form holds the same headings at its own anchors (`pdv-a-`, `pdv-r-`), and the reader's last chosen form is remembered in
 the browser, so a reference from the board opens that form at its section. Everything the forms show is elided of a private repository's
-name (below, "Private repositories"), and with no list of them to be had the copy stays plain. A copy that would pass 4 MB with its forms
+name (below, "Private repositories"), as the copy itself is, and with no list of them to be had no copy is written (above). A copy that would pass 4 MB with its forms
 stays plain and says so in its bar; a failure in the views keeps the plain copy. The forms are fragments apart from the page that wraps
 them, their styles scoped under one container and their ids prefixed, so another host can wrap the same fragments.
 

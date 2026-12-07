@@ -3,7 +3,7 @@
   "templates": {
     "templates/work/dashboard.html": {
       "sha256": "ae0e13bb5706a39735d0c553f37255586d95ce02138343ffc35fe7e5dbdba7af",
-      "verified": "2026-12-06",
+      "verified": "2026-12-07",
       "fixtures": [
         "plan",
         "tracking",
@@ -486,7 +486,7 @@
     },
     "templates/work/board.html": {
       "sha256": "4a8e462ad5a8feba79c09708aaa3139411020d2b06faf200cf5ecddec925015c",
-      "verified": "2026-12-06",
+      "verified": "2026-12-07",
       "fixtures": [
         "work-board",
         "work-board-live",
@@ -773,7 +773,7 @@
     },
     "templates/state/system.html": {
       "sha256": "2b00738b867e17568575eeb0ebb7b9ff8a1ba684a3e2e10eb51c1085748dfc16",
-      "verified": "2026-12-06",
+      "verified": "2026-12-07",
       "fixtures": [
         "placeholder"
       ],
@@ -973,7 +973,7 @@
     },
     "templates/state/supersystem.html": {
       "sha256": "799a6909013e64f859b2c36b6bc1d74ede3a660ddddde9d658e280f346b34f7e",
-      "verified": "2026-12-06",
+      "verified": "2026-12-07",
       "fixtures": [
         "placeholder"
       ],
@@ -1209,7 +1209,7 @@
     },
     "templates/work/org-board.html": {
       "sha256": "2be1f9b6342d43232e650ebb0e8bb9dfc5d2c774fe3cad6c0ee064015c672c47",
-      "verified": "2026-12-06",
+      "verified": "2026-12-07",
       "fixtures": [
         "org-work-board",
         "placeholder"
