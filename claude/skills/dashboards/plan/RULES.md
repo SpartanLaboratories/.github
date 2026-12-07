@@ -817,7 +817,7 @@ template's `tlOf()` and `resOf()` are the same.
 
 **Who writes it.** `apply-event.js` applies an event's `facts.tests` when it carries one (§4, "The fast path"); otherwise the presenter
 fills it from the branch's diff against its base (Added, Amended, at each implementation stage) and from the qa report (Relevant, Other and
-every result, at each qa pass). A module's test task run (`componentTest` of a module) is no class of its own when its counts are those of
+every result, at each qa pass). A module's test task run (`componentTest` of a module, or its set's run named `component tests`) is no class of its own when its counts are those of
 the board's Added and Amended classes of that module in its set: it gives them their results (§4, "The fast path", the Tests row), a
 class skipped whole keeping skipped, with its earlier note, when the run's skipped count is the summed count of such classes; a skip
 attributed by count alone is confirmed from the qa report. A **tracking board** records no tests of its own: its Tab sums its units', each unit's from its own board,

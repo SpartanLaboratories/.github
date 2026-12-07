@@ -256,6 +256,12 @@ module.exports = function casesTestsFacts(X) {
       { class: "com.acme.testing.gating.FooTest", module: MD, testSet: "gating", tests: 3 }] } };
     const r3 = TL.mergeTests(X3, { ran: [{ class: "gatingTest", module: MD, passed: 3, failed: 0, skipped: 2 }] }, o), note = r3.notes.find(x => /skip attributed by count/.test(x)) || "";
     c.push(["testslib.js: a skip attributed by count to the run \"gselftest.sh gating\" names it whole", /attributed by count to gselftest\.sh gating;/.test(note), js(r3.notes)]);
+    /* a set's run named in words (SpartanLabsBuildFramework #3: "build-logic gating tests" listed in Relevant beside the classes it ran) */
+    const X4 = { rows: EX.rows, tests: { base: "master", updated: "2026-11-14T07:00:00Z", amended: [], relevant: [], added: [
+      { class: "com.acme.testing.gating.FooTest", module: MD, testSet: "gating", tests: 3 }, { class: "com.acme.testing.gating.BarTest", module: MD, testSet: "gating", tests: 4 }] } };
+    TL.mergeTests(X4, { ran: [{ class: MD + " gating tests", module: MD, passed: 7, failed: 0, skipped: 0 }] }, o);
+    c.push(["testslib.js: the run \"<module> gating tests\" over the board's own gating classes gives them their results and is no entry of its own",
+      X4.tests.relevant.length === 0 && X4.tests.added.every(x => x.result && x.result.state === "passed" && x.result.pass === 1), js(X4.tests)]);
   });
   return groups;
 };

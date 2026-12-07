@@ -47,8 +47,10 @@ const SH_RUN = new RegExp("^(\\S+?)(\\.sh)? (" + TEST_SETS.join("|") + ")$");
 function shRun(c) { const m = SH_RUN.exec(String(c || "").trim()); return m ? { key: m[1] + " " + m[3], sh: !!m[2] } : null; }
 /* The same shell script's run in the same set, one name with ".sh" and one without. */
 function sameShRun(a, b) { const x = shRun(a), y = shRun(b); return !!x && !!y && x.key === y.key && x.sh !== y.sh; }
-/* A module's test task, by the test sets' folders (gatingTest … uatTest), and the set it runs. */
-const TASK_SET = Object.fromEntries(TEST_SETS.map(s => [s + "Test", s]));
+/* A module's test task, by the test sets' folders (gatingTest … uatTest), and the set it runs; a set's run named in words, "<set> tests"
+   (SpartanLabsBuildFramework #3: a qa pass sent "build-logic gating tests", read "gating tests" by bareName(), and the Tests tab listed
+   three set totals in Relevant beside the classes they had run), is the same task. */
+const TASK_SET = Object.fromEntries(TEST_SETS.flatMap(s => [[s + "Test", s], [s + " tests", s]]));
 /* A run of a module's test task with no failure that counted exactly the tests of the board's own Added and Amended classes of that module
    in that set: the run is their results and no class of its own (WebTools #69: a stage report sent "gatingTest (webtools-feeds)",
    "componentTest (webtools-feeds)" and "deterministicTest (webtools-feeds)" for a new module whose every class was Added; the fast path listed
