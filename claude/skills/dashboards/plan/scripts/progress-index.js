@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The progress notes' index (plan/RULES.md §3, "Progress notes"; board/progress-index). Every agent of a run writes
+// The progress notes' index (plan/RULES.md §3, "Progress notes"). Every agent of a run writes
 // docs/plans/.live/progress/<issue>/<name>.js and picks <name> itself: the name of the work it does, a research question, or the slug of its share of the
 // work ("plan-reconcile"), so the names are open-ended. A board opened from disk cannot list a folder and a note needs no event, so the
 // names must stand somewhere the board can load and be kept true between events: this script writes, in each issue's folder,

@@ -56,7 +56,7 @@ function placeholders(v, at, found) {
   else if (v && typeof v === "object") Object.keys(v).forEach(k => { if (k === "$comment") found.push(`${at ? at + "." : ""}$comment`); else if (k !== "excerpt") placeholders(v[k], at ? `${at}.${k}` : k, found); });
   return found;
 }
-/* Paths in code spans (RULES §7; dashboards-skill/53): a path-shaped token written outside a `code` span in a row's evidence, statements or
+/* Paths in code spans (RULES §7): a path-shaped token written outside a `code` span in a row's evidence, statements or
    summaries draws as prose. check.js warns on it (UNQUOTED PATH), never fails, so a landed board's data stands as it landed; the writer sets
    it in backticks. A token is path-shaped when it ends in a file extension, with an optional ":line" or ":line-line", and holds a "/" or a
    line suffix, or ends in an extension no word of prose ends in (.kt, .kts, .gradle, .md, .json, .toml, .properties, .yml, .yaml, .xml): so
@@ -83,7 +83,7 @@ function rowPathTexts(r, at) {
   [["verdict", v], ["asBuilt", b]].forEach(([k, x]) => { add(x.summary, `${at}.${k}.summary`); (Array.isArray(x.statements) ? x.statements : []).forEach((s, j) => add(s && s.text, `${at}.${k}.statements[${j}].text`)); });
   return out;
 }
-/* An option's signature (RULES §2, "An option's signature"; dashboards/code-label-and-sigblock): an option keeps a short name and its
+/* An option's signature (RULES §2, "An option's signature"): an option keeps a short name and its
    signature is a field of its own, the code as written, which the board draws verbatim beneath the name, set as a block. A signature that is
    not a non-empty string fails; one wrapped in backticks, or one the name still repeats, is warned on. An option written before the field
    keeps its name as it is (its data stays as it was written), so a name that carries a signature is not checked. */
@@ -116,17 +116,17 @@ function checkLink(dir, ref, at) {
 
 /* No sizing on a dashboard (GUIDANCE.md §4): every string the board renders is free of a sizing reference (system/scripts/levelrefs.js).
    The numeric fields an older closed board may keep (level, unit.level, proposedLevel; levels.js) are not text. An issue's
-   title is quoted verbatim (dashboards-skill/28): one that names a sizing is a defect in the issue, flagged by
+   title is quoted verbatim (GUIDANCE.md §4): one that names a sizing is a defect in the issue, flagged by
    the issue-title flag (levelrefs.js titleDefect(), the issue by number) as a warning, never a failure of the board (levelrefs.js issueTitleRefs()). */
 function levelFail(data, file) {
   issueTitleRefs(data).forEach(x => warn(titleDefect(x)));
-  /* No internal names (GUIDANCE.md §4; namerefs.js, dashboards-skill/33): every string the board carries is free of the pipeline's agents,
+  /* No internal names (GUIDANCE.md §4; namerefs.js): every string the board carries is free of the pipeline's agents,
      sessions and roles and of the approval flow; an issue's title, quoted verbatim, is left out. A warning, never a failure: text a board
      already stores is corrected through fill.js (GUIDANCE.md §4; apply-event.js scrubs the facts it writes) */
   const tSkip = titleSkip(data), names = nameRefsIn(data, "", [], at => tSkip(at) || /^rows\[\d+\]\.options\[\d+\]\.signature$/.test(at));   // a signature is code, never prose
   if (names.length) warn(nameWarning(`${file} (${[...new Set(names.map(h => h.at))].slice(0, 4).join(", ")}${names.length > 4 ? ", …" : ""})`, names.map(h => h.hit)));
   const hits = levelRefsIn(data, "", [], titleSkip(data));
-  /* a test set written by its old number ("L2 test", "L2 component", dashboards-skill/35) is no sizing, but a board calls
+  /* a test set written by its old number ("L2 test", "L2 component") is no sizing, but a board calls
      a set by its name, never by a number: warned, naming the set's name to write (levelrefs.js nameTestLevels()) */
   const bare = []; const walkB = (v, at) => { if (typeof v === "string") { const n = nameTestLevels(v); if (n.named.length) bare.push(`${at} ("${n.named.join(", ")}" → "${n.as.join(", ")}")`); }
     else if (Array.isArray(v)) v.forEach((x, i) => walkB(x, `${at}[${i}]`)); else if (v && typeof v === "object") Object.keys(v).forEach(k => { if (k !== "$comment") walkB(v[k], at ? `${at}.${k}` : k); }); };
@@ -167,8 +167,8 @@ function privateHtml(html, name) {
    "Quality Review", the remediation step "Correction" or "Resolution" by its route, the Document step's commit "Document commit". A board
    not landed, or the repository work board (board.js generates it), that still holds an older wording ("qa pass N", "no new qa pass",
    "qa next", "Halted at qa", "Remediation for …", "the remediation loop", "Halted at the Correction of Quality Review 2" (a halt names its
-   fix step by its route alone; dashboards/call-3), "Document-landing commit", the documentation check's older label "the
-   documentation review pass" (a Quality Review's checks read "documentation check", "code check", "test check"; dashboards-skill/52)) fails; every rewrite of a board
+   fix step by its route alone; RULES §3, "The step Panel"), "Document-landing commit", the documentation check's older label "the
+   documentation review pass" (a Quality Review's checks read "documentation check", "code check", "test check")) fails; every rewrite of a board
    rewords it (lib.js resolveBoard()), so embed.js clears the failure. A landed board nothing has rewritten since keeps the wording it
    landed with: warned, never failed. An issue's title, quoted verbatim, is left out. */
 function passWording(data, file, landed) {
@@ -203,18 +203,18 @@ function checkPlan(plan, dir, root) {
     if (str(a.sha) && !SHA.test(a.sha)) fail(`asBuilt.sha "${a.sha}" is not a commit sha`);
     if (str(a.date) && !DATE.test(a.date)) fail(`asBuilt.date "${a.date}" is not YYYY-MM-DD`);
     if (a.merge && !SHA.test(String(a.merge))) fail(`asBuilt.merge "${a.merge}" is not a commit sha`);
-    /* the merge's time and the branch's step commits, from git, for the Timeline tile (RULES §2, "The KPI tiles"; dashboards-skill/32) */
+    /* the merge's time and the branch's step commits, from git, for the Timeline tile (RULES §2, "The KPI tiles") */
     if (a.at != null && !isTime(a.at)) fail(`asBuilt.at ${JSON.stringify(a.at)} is not an ISO date-time (the merge commit's time, from git)`);
     if (a.commits != null && !Array.isArray(a.commits)) fail("asBuilt.commits is not a list");
     (Array.isArray(a.commits) ? a.commits : []).forEach((c, i) => { if (!c || !SHA.test(String(c.sha || "")) || !isTime(c.at) || !["research", "architecture", "plan"].includes(c.step)) fail(`asBuilt.commits[${i}] is not {sha, at (an ISO date-time), step (research, architecture or plan)}`); });
-    /* an approximate bound (RULES §2, "The KPI tiles"; dashboards-skill/34), on a board backfilled at the user's request only: each entry
+    /* an approximate bound (RULES §2, "The KPI tiles", "Its times come from the record only"), on a board backfilled at the user's request only: each entry
        names a step of the steps line, a visit (1 when unnamed), a since or an ended that is an ISO date-time, and its source */
     if (a.approx != null && !Array.isArray(a.approx)) fail("asBuilt.approx is not a list");
     const stepsLine = Array.isArray((plan.wip || {}).steps) ? plan.wip.steps : STEPS;
     (Array.isArray(a.approx) ? a.approx : []).forEach((x, i) => { if (!x || typeof x !== "object" || !stepsLine.includes(x.step) || !APPROX_SOURCES[x.source] || (x.visit != null && !(Number.isInteger(x.visit) && x.visit > 0)) || (x.since == null && x.ended == null) || (x.since != null && !isTime(x.since)) || (x.ended != null && !isTime(x.ended)))
       fail(`asBuilt.approx[${i}] is not {step (in the steps line), visit?, since and/or ended (ISO date-times), source (${Object.keys(APPROX_SOURCES).join(" or ")})}`); });
   } else if (plan.status === "planned" && plan.asBuilt) fail("a planned plan has asBuilt: null");
-  /* The run's start and the Timeline tile (RULES §2, "The KPI tiles"; dashboards-skill/32): sized is a date or an ISO date-time when set
+  /* The run's start and the Timeline tile (RULES §2, "The KPI tiles"): sized is a date or an ISO date-time when set
      (new.js and apply-event.js stamp it); on a landed board the tile's step lines are reported with the figure, the sum of the visits
      drawn, and a visit whose bounds are out of order is a warning: one of its times is wrong */
   if (plan.sized != null && !(typeof plan.sized === "string" && /^</.test(plan.sized)) && !okStamp(plan.sized)) fail(`sized ${JSON.stringify(plan.sized)} is not a date or an ISO date-time (the run's start; new.js and apply-event.js stamp it)`);
@@ -338,7 +338,7 @@ function checkPlan(plan, dir, root) {
     (bld.changes || []).forEach((c, j) => {
       const cat = `${at}.asBuilt.changes[${j}]`;
       if (!str(c.what) || !str(c.why)) fail(`${cat}: "what" and "why" are required`);
-      /* the research finding or architecture section behind the deviation, final-implementation.md's secondary link (dashboards-skill/35) */
+      /* the research finding or architecture section behind the deviation, final-implementation.md's secondary link (RULES §2, column 4) */
       if (c.link != null) { if (!str(c.link)) fail(`${cat}.link is the research finding or architecture section behind the deviation, or left out`); else checkLink(dir, c.link, `${cat}.link`); }
       if (c.settles) {
         const sid = typeof c.settles === "string" ? c.settles : c.settles.option, sv = typeof c.settles === "object" ? (c.settles.verdict || "accepted") : "accepted";
@@ -358,8 +358,8 @@ function checkPlan(plan, dir, root) {
       if (!tracking) warn(`${at}: a unit row on a board whose kind is not tracking`);
       /* a unit has no issue yet up to its tracking board's "sub-issues" step, by its place in the board's own line (RULES §3): a plan lands, then its units are filed.
          A step outside a line that files after the merge (a run's plan-accepted or branch-cut once put one there) says nothing of the filing: the unit
-         stays unfiled until the sub-issues-filed events have filed it, so it fails only once the filing step has been visited (KotlinBottools #2,
-         dashboards/tracking-plan-events). A line with no "sub-issues" step (an older board, filed at its sign-off) keeps its rule. */
+         stays unfiled until the sub-issues-filed events have filed it, so it fails only once the filing step has been visited (KotlinBottools #2).
+         A line with no "sub-issues" step (an older board, filed at its sign-off) keeps its rule. */
       const own = ["halted", "escalated"].includes((plan.wip || {}).step) ? (plan.wip || {}).resume : (plan.wip || {}).step, line = Array.isArray((plan.wip || {}).steps) ? plan.wip.steps : [];
       const histU = (plan.wip || {}).history && typeof plan.wip.history === "object" && !Array.isArray(plan.wip.history) ? plan.wip.history : {}, filingSeen = (Array.isArray(histU["sub-issues"]) && histU["sub-issues"].length > 0) || ((plan.wip || {}).event || {}).name === "sub-issues-filed";
       const unfiledYet = line.includes("sub-issues") ? (line.includes(own) ? line.indexOf(own) <= line.indexOf("sub-issues") : !filingSeen) : ["architecture", "sub-issues"].includes(own);
@@ -369,8 +369,16 @@ function checkPlan(plan, dir, root) {
       if (posInt(u.issue) && !["built", "abandoned"].includes(plan.status) && /^\s*not filed yet\b/i.test(String((r.asBuilt || {}).summary || ""))) warn(`UNIT SUMMARY STALE: ${at} is filed as #${u.issue}, but its summary still says it is not filed: sub-issues-filed writes "Filed as #${u.issue}; its run has not started." (raise it again), or write the summary`);
       /* a unit complete or landed whose summary still reads as at its filing says nothing of its run (lib.js FILING_TIME, unitLeft()): the summary is a fill's to write */
       else if (!["built", "abandoned"].includes(plan.status) && ["complete", ...require("./lib.js").UNIT_LANDED].includes(((r.asBuilt || {}).state) || "pending") && require("./lib.js").FILING_TIME.test(String((r.asBuilt || {}).summary || "").trim())) warn(`UNIT SUMMARY STALE: ${at} is ${r.asBuilt.state}, but its summary still reads as at its filing: write what ${posInt(u.issue) ? `#${u.issue}'s` : "the unit's"} run built`);
-      /* a blocker is an issue number, or { unit: k }, a unit of this board by its number while that unit has no issue yet (RULES §3, unit.blockedBy;
-         dashboards/unit-blockers-before-filing): the dependencies between a plan's units are on the board before they are filed, and
+      /* a unit in progress whose summary still reads as at its filing says its run has not started (RULES §4, the sized row; lib.js startedSummaries()):
+         only where its board in this tree shows it is not itself a tracking issue (lib.js unitIsTracking()); where nothing tells, no warning */
+      else if (posInt(u.issue) && require("./lib.js").trackingLive(plan) && ["pending", "in-progress"].includes(((r.asBuilt || {}).state) || "pending") && require("./lib.js").unitInRun((plan.wip || {}).current, r.id)
+        && require("./lib.js").FILING_TIME.test(String((r.asBuilt || {}).summary || "").trim()) && require("./lib.js").unitIsTracking(dir, r) === false)
+        warn(`UNIT SUMMARY STALE: ${at} is in progress, but its summary still reads as at its filing: the tracking board's next event writes "${require("./lib.js").startedSummary(u.issue)}" (or write the summary)`);
+      /* a unit that is itself a tracking issue, its Row not moved as its own board in this tree stands (RULES §3, "A unit that is itself a tracking issue";
+         lib.js trackingUnitStale()): pending once its plan has landed, in progress from its first unit's start; where nothing tells, no warning */
+      else if (posInt(u.issue) && require("./lib.js").trackingUnitStale(dir, plan, r)) warn(`UNIT SUMMARY STALE: ${at} ${require("./lib.js").trackingUnitStale(dir, plan, r)}`);
+      /* a blocker is an issue number, or { unit: k }, a unit of this board by its number while that unit has no issue yet (RULES §3, unit.blockedBy):
+         the dependencies between a plan's units are on the board before they are filed, and
          sub-issues-filed writes each as its issue number once that unit is filed */
       if (u.blockedBy != null && !Array.isArray(u.blockedBy)) fail(`${at}.unit.blockedBy must be a list`);
       (Array.isArray(u.blockedBy) ? u.blockedBy : []).forEach((n, j) => { const bat = `${at}.unit.blockedBy[${j}]`;
@@ -403,7 +411,7 @@ function checkPlan(plan, dir, root) {
           if (L.resume != null && !STEPS.includes(L.resume)) fail(`${at}.unit.live.resume "${L.resume}" is not a step`);
         }
       }
-      // The unit's landing, mirrored from its own board by embed.js (RULES §3, "The units' landings"; dashboards-skill/53): { pr?, merge? }
+      // The unit's landing, mirrored from its own board by embed.js (RULES §3, "The units' landings"): { pr?, merge? }
       if (u.landing != null) {
         const L = u.landing;
         if (typeof L !== "object" || Array.isArray(L) || (L.pr == null && L.merge == null)) fail(`${at}.unit.landing must be the mirror of the sub-issue board's landing, { pr?, merge? } (embed.js writes it)`);
@@ -418,7 +426,7 @@ function checkPlan(plan, dir, root) {
   if (LEGACY.length) warn(`${LEGACY.length === rows.length ? "every verdict is" : `${LEGACY.length} of ${rows.length} verdicts are`} one paragraph (verdict.summary), written before the statements (${LEGACY.slice(0, 6).join(", ")}${LEGACY.length > 6 ? ", …" : ""}): split each into verdict.statements, one decision each with the plan reference it rests on, and the As built cell into one statement per verdict statement (RULES §2, "Statements"; §9)`);
   /* The statements' references (RULES §2, "Statements"): each excerpt copied from the plan section it names, and that section unchanged
      since; a reference to a section that is gone is a warning too (correct the reference, or record it). */
-  /* a reference's section number before its excerpt (RULES §2, "Statements"; dashboards-skill/23): embed.js writes it, { ref, label, from } */
+  /* a reference's section number before its excerpt (RULES §2, "Statements"): embed.js writes it, { ref, label, from } */
   statementRefsOf(plan).forEach(x => { const n = x.s.refNumber; if (n == null) return;
     if (typeof n !== "object" || typeof n.label !== "string" || !/^§\S/.test(n.label) || !["headings", "anchor"].includes(n.from) || typeof n.ref !== "string") fail(`${x.at}.refNumber must be { ref, label: "§n", from: headings | anchor }, written by embed.js (got ${JSON.stringify(n)})`);
     else if (n.from === "anchor" && n.ref === String(x.s.ref).trim()) warn(`${x.at}: its reference ${n.ref} shows "${n.label}?": the number is read from the anchor alone (${n.label.slice(1)} may be a dotted number, such as ${n.label.slice(1).split("").join(".")}), as its file's headings could not decide it`); });
@@ -440,7 +448,7 @@ function checkPlan(plan, dir, root) {
       if (away.length) warn(`the parent #${p.issue}'s board is at ${away[0].folder}/dashboard.html, but this board's folder is not inside it: the "part of" chip keeps linking the GitHub issue until this folder sits inside #${p.issue}'s`);
     }
   }
-  /* A fix to an earlier plan's work (RULES §1, "A fix to an earlier plan's work"; dashboards-skill/35): fixOf names the landed
+  /* A fix to an earlier plan's work (RULES §1, "A fix to an earlier plan's work"): fixOf names the landed
      issue it fixes, { issue, title?, board }; its folder sits inside that issue's folder (a folded-in fix) or under its own GitHub parent;
      embed.js sets fixOf.board from the folders on disk */
   const fx = plan.fixOf;
@@ -486,7 +494,7 @@ function checkPlan(plan, dir, root) {
     if (w.step == null && plan.status === "planned") { if ((w.current || []).length) fail("a board whose run has not started (no wip.step) glows nothing: wip.current is empty"); }
     else if (!STEPS.includes(w.step)) fail(`wip.step must be one of ${STEPS.join(", ")} (got ${JSON.stringify(w.step)})`);
     if (["sub-issues", "boards"].includes(w.step) && plan.kind !== "tracking") fail(`wip.step "${w.step}" is a tracking board's own step (filing its units; on an older board, creating their boards)`);
-    /* rows before research (RULES §3, "Research: the rows being researched"; dashboards-skill/28): the rows are filled from the
+    /* rows before research (RULES §3, "Research: the rows being researched"): the rows are filled from the
        gaps and named before the research starts, so an issue board at research whose research has started (a question recorded, or the
        phase past planning) with no rows is a defect. Research planning on a rowless board is not (nothing glows, the panel shows the
        planning), and neither is a tracking board, whose rows are its units, written at the architecture's sign-off, after its research. */
@@ -497,13 +505,26 @@ function checkPlan(plan, dir, root) {
       else if (rs === "research" && plan.kind !== "tracking" && !(Array.isArray(plan.rows) && plan.rows.length) && (qn || ["research", "verification", "complete"].includes(ph)))
         fail(`NO ROWS AT RESEARCH: the board is at research${w.step !== rs ? ` (${w.step}, resuming there)` : ""} with ${qn ? `${qn} research question${qn === 1 ? "" : "s"} recorded` : `its research phase at ${ph}`} and no rows: the rows are named from the gaps before the research starts; write them (each with its gap) and name them in the questions`); }
     (w.steps || []).forEach((s, j) => { if (!STEPS.includes(s)) fail(`wip.steps[${j}] "${s}" is not a step`); });
+    /* the mark of a board being updated (RULES §3, "Live updates"; plan/scripts/updating.js): set while a template or convention is applied, cleared
+       when that is done, so a board that holds it is either being updated now or was left marked; a warning only */
+    if (w.updating != null) {
+      if (typeof w.updating !== "object" || Array.isArray(w.updating) || !isTime(w.updating.since)) warn(`BOARD MARKED UPDATING: wip.updating is not in its form ({ since: <time> }): updating.js --off clears it`);
+      else warn(`BOARD MARKED UPDATING: the board has been marked as being updated since ${w.updating.since}; its live indicator reads "LIVE · updating" until updating.js --off clears the mark`);
+    }
+    /* the route line (RULES §3, "The units' own runs"; §8): wip.line and wip.steps written together by steps-line, on a tracking board; warnings only */
+    { const LB = require("./lib.js"), L = w.line, onRoute = JSON.stringify(w.steps) === JSON.stringify(LB.ONE_BRANCH_STEPS);
+      if (L != null) {
+        if (!L || typeof L !== "object" || Array.isArray(L) || !LB.STEPS_LINES[L.name] || !LB.isBranchName(L.into) || !isTime(L.at)) warn(`STEPS LINE MISMATCH: wip.line ${JSON.stringify(L)} is not { name: "one-branch", into: <a branch name>, at: <an ISO date-time> }, as steps-line writes it`);
+        else if (plan.kind !== "tracking") warn(`STEPS LINE MISMATCH: wip.line names the ${L.name} line on a board whose kind is not tracking: only a tracking board takes a steps line`);
+        else if (JSON.stringify(w.steps) !== JSON.stringify(LB.STEPS_LINES[L.name])) warn(`STEPS LINE MISMATCH: wip.line names the ${L.name} line, but wip.steps is ${JSON.stringify(w.steps || null)}, not ${LB.STEPS_LINES[L.name].join(" · ")}: the board reads as on its standard line`);
+      } else if (onRoute && plan.kind === "tracking") warn(`STEPS LINE MISMATCH: wip.steps is the route line (${LB.ONE_BRANCH_STEPS.join(" · ")}), but the board records no wip.line: steps-line writes both, and the board reads as on its standard line`); }
     ["since", "updated"].forEach(k => { if (w[k] != null && !STAMP.test(String(w[k]))) fail(`wip.${k} "${w[k]}" is not a date or an ISO date-time`); });
     if (w.step === "halted") {
       if (!str(w.waitingOn) && !str(w.detail)) fail("a halted board says what waits on the user (wip.waitingOn)");
       const since = Date.parse(w.since || w.updated || "");
       if (since && Date.now() - since > 86400000) warn(`halted since ${w.since || w.updated}: more than a day`);
     }
-    /* the waits on the user (board/timeline-waits; q-102): wip.waits, oldest first, each { step, since, ended, by }, written by
+    /* the waits on the user (RULES §2, "Waits on the user are not active time"): wip.waits, oldest first, each { step, since, ended, by }, written by
        apply-event.js (lib.js waitSteps()); at most the last one open, and an open one only while the board records the run waiting on the
        user (lib.js waitsOnUser()); by the event that marked it, never held to a list of event types */
     if (w.waits != null) {
@@ -522,7 +543,7 @@ function checkPlan(plan, dir, root) {
           prev = isTime(x.ended) ? x.ended : x.since; });
         if (waiting && !w.waits.some(x => x && x.ended == null)) warn(`the board is ${w.step} with no open wait in wip.waits: the stop was raised before the waits were recorded; the Timeline takes wip.since as its start`); }
     }
-    /* the stretches when the run was not running (board/timeline-outages): wip.outages, oldest first, each { step, since, ended,
+    /* the stretches when the run was not running (RULES §2, "A run not running is not active time"): wip.outages, oldest first, each { step, since, ended,
        reason }, written by apply-event.js (lib.js outageSteps()): closed, in order, overlapping no other, no wait and no visit */
     if (w.outages != null) {
       if (!Array.isArray(w.outages)) fail("wip.outages is the stretches when the run was not running, oldest first: [{ step, since, ended, reason }]");
@@ -544,11 +565,11 @@ function checkPlan(plan, dir, root) {
     if (w.resume != null && !STEPS.includes(w.resume)) fail(`wip.resume "${w.resume}" is not a step`);
     (w.qa || []).forEach((p, j) => { if (!posInt(p.pass)) fail(`wip.qa[${j}].pass must be a pass number`); if (!QA.includes(p.verdict)) fail(`wip.qa[${j}].verdict must be one of ${QA.join(", ")}`); if (p.date && !DATE.test(p.date)) fail(`wip.qa[${j}].date "${p.date}" is not YYYY-MM-DD`);
       /* finding counts: by kind (findings: documentation, test, code) and, where the qa report states it, by severity (severity: {"<word>": n}) */
-      /* the in-place mark is derived (lib.js qaInPlace(), dashboards-skill/31) from the recorded route, never stored */
-      /* the pass's test report (dashboards-skill/35): its path, plain text (a build output, never committed), and the live view's copy */
+      /* the in-place mark is derived (lib.js qaInPlace()) from the recorded route, never stored */
+      /* the pass's test report (RULES §4, the qa-pass row): its path, plain text (a build output, never committed), and the live view's copy */
       if (p.report != null && (!str(p.report) || /^(?:[a-z]:[\\/]|[\\/])/i.test(p.report))) fail(`wip.qa[${j}].report is the test report's path from the repository root (build/reports/tests/index.html), never a machine-local path (got ${JSON.stringify(p.report)})`);
       if (p.reportCopy != null && (!str(p.reportCopy) || !/^[\w.-]+(\/[\w.-]+)*$/.test(p.reportCopy) || p.reportCopy.split("/").includes(".."))) fail(`wip.qa[${j}].reportCopy is the path of its copy under docs/plans/.live/open/ (apply-event.js takes it), or left out`);
-      /* the mark of a returned verdict with no running before it (apply-event.js at qa-pass; dashboards-skill/explicit-step): warned on, so it is never silent */
+      /* the mark of a returned verdict with no running before it (apply-event.js at qa-pass; RULES §4, the qa-pass row): warned on, so it is never silent */
       if (p.startUnrecorded != null && p.startUnrecorded !== true) fail(`wip.qa[${j}].startUnrecorded is true, set by apply-event.js, or left out (got ${JSON.stringify(p.startUnrecorded)})`);
       else if (p.startUnrecorded) warn(`QA START NOT RECORDED: wip.qa[${j}] (pass ${p.pass}) returned with no qa-pass verdict "running" before it, so the pass's start is not on the record: its qa visit has no start of its own`);
       if (p.inPlace != null) fail(`wip.qa[${j}].inPlace is derived from the pass's route (lib.js qaInPlace()), never stored: record route "on-the-spot" instead`);
@@ -559,7 +580,7 @@ function checkPlan(plan, dir, root) {
     cur.forEach(a => {
       const parts = String(a).split(".");
       if (parts.length === 1) { if (parts[0] === "units") { if (plan.kind !== "tracking") fail('wip.current "units" (the label column of the unit rows) is a tracking board\'s'); } else if (!COLUMNS.includes(parts[0])) fail(`wip.current "${a}" is neither a column nor a <row-id>.<column> address`); }
-      /* a unit row's label cell, <unit-id>.units: the unit being filed as a sub-issue, then its board created (RULES §3; dashboards-skill/28) */
+      /* a unit row's label cell, <unit-id>.units: the unit being filed as a sub-issue, then its board created (RULES §3) */
       else if (parts.length === 2 && parts[1] === "units") { if (plan.kind !== "tracking") fail(`wip.current "${a}" (a unit row's label, glowing while the unit is filed or its board created) is a tracking board's`); else if (!rows.some(r => r.id === parts[0] && r.unit)) fail(`wip.current "${a}" names no unit row`); }
       else if (parts.length !== 2 || !ids.has(parts[0]) || !COLUMNS.includes(parts[1])) fail(`wip.current "${a}" names no cell`);
     });
@@ -654,7 +675,7 @@ function checkPlan(plan, dir, root) {
     if (up) { let tp = null; try { tp = JSON.parse(fs.readFileSync(path.join(viewedFolder(up), "plan.json"), "utf8")); } catch (e) { /* the parent's own check reports it */ }
       if (tp) staleUnitRuns(tp, up).filter(x => x.unit.issue === plan.issue && x.kind !== "orphan").forEach(x => warn(`the parent #${tp.issue}'s tracking board mirrors this run ${x.kind === "missing" ? "not at all" : x.kind === "older" ? `as of ${x.have.updated}, older than this board's ${x.want.updated}` : "with other content"}: run embed.js on this folder, which re-embeds it`)); }
   }
-  /* paths outside a code span in the rows' texts (RULES §7, dashboards-skill/53): one warning, its first sites named */
+  /* paths outside a code span in the rows' texts (RULES §7): one warning, its first sites named */
   { const hits = []; rows.forEach((r, i) => rowPathTexts(r, `rows[${i}]${r && r.id ? ` (${r.id})` : ""}`).forEach(([s, w]) => unquotedPaths(s).forEach(p => hits.push(`${w} "${p}"`))));
     if (hits.length) warn(`UNQUOTED PATH: ${hits.length} path${hits.length === 1 ? "" : "s"} outside a code span (RULES §7: file paths in \`code\` spans, so the board draws them as code): ${hits.slice(0, 6).join(", ")}${hits.length > 6 ? `, and ${hits.length - 6} more` : ""}; write each in backticks${boardLanded(plan) ? " (a landed board keeps its data as it landed)" : ""}`); }
   checkImpact(plan, dir, systems, rows, tracking);
@@ -664,10 +685,19 @@ function checkPlan(plan, dir, root) {
     rows.forEach((r, i) => { if (!r || !r.unit || r.unit.tests == null) return; const at = `rows[${i}] (${r.id})`;
       if (!tracking) fail(`${at}.unit.tests on a board that is not a tracking board`); TL.mirrorProblems(r.unit.tests, at).forEach(fail); });
     if (tracking) unitTests(plan, dir).forEach(x => { if (JSON.stringify(x.have) !== JSON.stringify(x.want)) warn(`rows(${x.row.id}).unit.tests (#${x.unit.issue}) ${x.want ? (x.have ? "differs from its board's tests" : "is missing: its board records tests") : "is a mirror embed.js would clear (no board of the unit in this tree, or it records no tests)"}: run embed.js on this folder, or on the sub-issue's, which re-embeds this one`); }); }
-  /* The units' landings (RULES §3, "The units' landings"; dashboards-skill/53): unit.landing on a tracking board only, and a mirror that differs
+  /* The units' landings (RULES §3, "The units' landings"): unit.landing on a tracking board only, and a mirror that differs
      from the unit's board (fixed by embed.js) */
   rows.forEach((r, i) => { if (r && r.unit && r.unit.landing != null && !tracking) fail(`rows[${i}] (${r.id}).unit.landing on a board that is not a tracking board`); });
   if (tracking) unitLandings(plan, dir).forEach(x => { if (JSON.stringify(x.have) !== JSON.stringify(x.want)) warn(`rows(${x.row.id}).unit.landing (#${x.unit.issue}) ${x.want ? (x.have ? "differs from its board's landing" : "is missing: its board has landed") : "is a mirror embed.js would clear (no board of the unit in this tree, or it has not landed)"}: run embed.js on this folder, or on the sub-issue's, which re-embeds this one`); });
+  /* the branch a merge went into where it is not the default (RULES §3, "The units' landings"; §8): a branch's name; and a route-line board lands
+     at the merge into the default branch, never at a unit's merge into its branch; warnings only */
+  { const LB = require("./lib.js"), notB = (v, at) => { if (v !== undefined && !LB.isBranchName(v)) warn(`INTO NOT A BRANCH: ${at} ${JSON.stringify(v)} is not a branch's name`); };
+    notB((plan.asBuilt || {}).into, "asBuilt.into");
+    rows.forEach((r, i) => { if (!r) return; notB((r.asBuilt || {}).into, `rows[${i}] (${r.id}).asBuilt.into`); if (r.unit) notB((r.unit.landing || {}).into, `rows[${i}] (${r.id}).unit.landing.into`); });
+    if (LB.oneBranch(plan) && plan.status === "built") {
+      const m = String((plan.asBuilt || {}).merge || ""), same = x => !!x && m.length >= 7 && (String(x).startsWith(m) || m.startsWith(String(x)));
+      rows.filter(r => r && r.unit && ((r.asBuilt || {}).into || (r.unit.landing || {}).into) && same((r.unit.landing || {}).merge || (r.asBuilt || {}).merge))
+        .forEach(r => warn(`BUILT AT A BRANCH MERGE: the board is built at ${m.slice(0, 7)}, the merge of ${posInt(r.unit.issue) ? "#" + r.unit.issue : r.id} into ${(r.asBuilt || {}).into || r.unit.landing.into}: on the route line the board lands at the merge into the default branch, its last unit's landing`)); } }
   if (plan.roadmap && typeof plan.roadmap === "object") (plan.roadmap.items || []).forEach((x, i) => reasonCheck(x, `roadmap.items[${i}]`));
   (plan.followUps || []).forEach((f, i) => { if (!posInt(f.issue) && !str(f.name)) fail(`followUps[${i}] needs an issue number or, for an unfiled follow-up, a name`); });
   /* the Context's Ideas Card (plan/RULES.md §2): the repository's ideas that name this issue, as embed.js copies them ({id, kind, text, concerns}) */
@@ -850,7 +880,7 @@ function checkBuiltStatements(r, at, v, b, stored) {
    the plan's pass, the implementation stages and the remediation's sub-steps. Each is optional; a value written is held to its form. */
 const STAGE_STATES = ["done", "current", "todo"], PLAN_PASSES = ["writing", "re-pass"], REPASS_FROM = ["parent", "qa", "existing"];
 /* the route /resolve-issue step 5 takes from a qa pass's findings (wip.qa[].route, wip.remediation.route): minor fixes on the spot with
-   no new qa pass, a remediation pass, or a plan re-pass then a remediation pass. The ids name no role (dashboards-skill/33); a board
+   no new qa pass, a remediation pass, or a plan re-pass then a remediation pass. The ids name no role; a board
    written before keeps its older ids, each named for a role, which are read alike (and warned as internal names) */
 const ROUTES = ["on-the-spot", "remediation", "re-plan-then-remediation", "rookie-dev", "planner-then-rookie-dev"];
 /* The plan stages (plan/RULES.md §3, "The plan stages"; §8), live on wip.plan or frozen on a plan visit: the pass's ids in order, each once (a re-pass
@@ -910,7 +940,7 @@ function checkPanel(plan, w, ids, tracking, dir) {
         /* the options the question offers, from the halted event's facts.questions, each a short statement */
         if (q.options != null && (!Array.isArray(q.options) || q.options.some(o => !str(o)))) fail(`${at}.options must be an array of the options the question offers, each a non-empty string (got ${JSON.stringify(q.options)})`); } });
   }
-  /* the questions a halt in any other step put to the user (wip.asked, dashboards/halt-questions, dated 45): each { step, text,
+  /* the questions a halt in any other step put to the user (RULES §3, wip.asked): each { step, text,
      options, answer, asked, answered }, the step one the run halted in, put at a time; while the board is not stopped none waits (the event
      that ended the halt answered them, lib.js answerQuestions()) */
   if (w.asked != null) {
@@ -1000,9 +1030,9 @@ function checkPanel(plan, w, ids, tracking, dir) {
          resolved time at the arrival check (apply-event.js mergeOpen()); a UTC ISO time (an event's, so not held to the board's other times,
          which a run's events may give out of order); left out on a point raised before the field */
       if (x.shownOpen != null && !(isTime(x.shownOpen) && /Z$/.test(x.shownOpen))) fail(`${at}.shownOpen is the UTC ISO time of the last event that showed the point open (apply-event.js writes it), or left out (got ${JSON.stringify(x.shownOpen)})`);
-      /* the copy of the report the point was raised against (dashboards-skill/35): a path under docs/plans/.live/open/, which the live view links */
+      /* the copy of the report the point was raised against (RULES §3, wip.open): a path under docs/plans/.live/open/, which the live view links */
       if (x.copy != null && (!str(x.copy) || !/^[\w.-]+(\/[\w.-]+)*$/.test(x.copy) || x.copy.split("/").includes(".."))) fail(`${at}.copy is the path of its report's copy under docs/plans/.live/open/ (apply-event.js takes it), or left out (got ${JSON.stringify(x.copy)})`);
-      /* no open point is committed open (RULES §3, wip.open; dashboards-skill/35): from the landing on (landing, state-boards,
+      /* no open point is committed open (RULES §3, wip.open): from the landing on (landing, state-boards,
          merge, or a halt there) every open point is resolved; a landed board that kept one, from before the rule, is warned on */
       { const rs = ["halted", "escalated"].includes(w.step) ? w.resume : w.step;
         if (!x.resolved && ["landing", "state-boards", "merge"].includes(rs)) fail(`OPEN POINT AT THE LAND: ${at} ("${x.text.slice(0, 60)}") is still open at "${rs}": every open point is resolved at the landing (facts.open with resolved), so none is committed open`);
@@ -1019,7 +1049,7 @@ function checkPanel(plan, w, ids, tracking, dir) {
          running in parallel (WebTools #63 qa pass 1), unlike the implementation stages, which keep at most one */
       v.forEach((x, j) => { const at = `wip.remediation.steps[${j}]`; if (!x || typeof x !== "object" || !(str(x.what) || str(x.name))) fail(`${at} needs "name" (or "what")`); else if (!STAGE_STATES.includes(x.state)) fail(`${at}.state must be one of ${STAGE_STATES.join(", ")}`); }); }
   }
-  /* wip.document (RULES §3; dashboards-skill/35): the Document step's tasks, { tasks: [{ id, name, state }] }, each state done,
+  /* wip.document (RULES §3): the Document step's tasks, { tasks: [{ id, name, state }] }, each state done,
      current or todo; several may be current (the tasks may run in parallel) */
   if (w.document != null) {
     const D = w.document;
@@ -1034,7 +1064,7 @@ function checkPanel(plan, w, ids, tracking, dir) {
   if (tracking &&((Array.isArray(w.stages) && w.stages.length) || w.remediation || w.plan)) warn("a tracking board records implementation stages, a plan pass or a remediation: those are its units' runs, each on its own board, not the tracking issue's");
 }
 
-/* wip.history (RULES §3, "Finished steps"; dashboards-skill/24): the finished steps' snapshots, each step an array of its
+/* wip.history (RULES §3, "Finished steps"): the finished steps' snapshots, each step an array of its
    visits, oldest first, as apply-event.js froze them: { since, ended, endedBy, to, held, event, detail, open, …the step's own facts
    (lib.js HISTORY_FIELDS) }. Held to its form: a step a snapshot is kept of, ISO stamps in order, the event that ended it, the step it
    moved to, each frozen fact in its live field's form. The steps the strip draws finished with no snapshot are reported: the board
@@ -1121,7 +1151,7 @@ function compatCheck(k, x, at) {
   return IMP_COMPAT.indexOf(x.compat) > IMP_COMPAT.indexOf(f) ? x.compat : f;
 }
 function checkImpact(plan, dir, systems, rows, tracking) {
-  /* the folder's consequences document (dashboards-skill/35): consequences.md, or impact.md in a folder older than the rename,
+  /* the folder's consequences document (RULES §2, Consequences): consequences.md, or impact.md in a folder older than the rename,
      read the same; consequences.md wins where both are there */
   const doc = ["consequences.md", "impact.md"].find(f => fs.existsSync(path.join(dir, f))) || null, hasDoc = !!doc;
   const I = plan.impact;
@@ -1419,7 +1449,7 @@ function checkBoard(dir) {
      closed issue, one GitHub records; "NOT_PLANNED" reads "closed · not planned" and "DUPLICATE" "closed · duplicate" on the board. */
   (b.rows || []).forEach((r, i) => { reasonCheck(r, `rows[${i}] (#${r.issue})`); ["waitsOn", "blocks"].forEach(k => (r[k] || []).forEach((x, j) => reasonCheck(x, `rows[${i}] (#${r.issue}).${k}[${j}]`))); });
   (b.roadmap || []).forEach((m, i) => { reasonCheck(m, `roadmap[${i}]`); (m.items || []).forEach((x, j) => reasonCheck(x, `roadmap[${i}].items[${j}]`)); });
-  /* Depends on, and Blocks · enables (RULES §5; dashboards-skill/30): a dependency's build state and locality, and what a row does to the
+  /* Depends on, and Blocks · enables (RULES §5, "Its columns"): a dependency's build state and locality, and what a row does to the
      issues it holds up, are board.js's (lib.js depBuild(), depLocality(), holdState()), never written by hand; a dependency with neither a
      build state nor a locality says why (no rule fits) */
   const LOCS = ["local-repository", "local-organization", "local-parent-org"];
@@ -1569,10 +1599,20 @@ function run(dir, args) {
       /* a landed or cancelled issue board is kept as it landed, never re-rendered (GUIDANCE.md §11): its newer features are no failure */
       let closed = false; if (!isBoard) { try { closed = ["built", "abandoned"].includes(JSON.parse(fs.readFileSync(path.join(dir, "plan.json"), "utf8")).status); } catch (e) { /* reported above */ } }
       miss.forEach(m => (closed ? ok : fail)((closed ? "features (kept as it landed): " : "") + F.line(m))); if (!miss.length) ok(`features: every one of the ${F.applicable(k).length} a ${k} takes`); }
-    const d = require(path.resolve(__dirname, "..", "..", "system", "scripts", "deviation.js")).deviation(page);
+    const DV = require(path.resolve(__dirname, "..", "..", "system", "scripts", "deviation.js")), d = DV.deviation(page);
+    /* while the template has changed since it was verified, a board that is the template's last verified version plus its data (laid from it, or
+       kept on it, by apply-event.js pageBase(); plan/RULES.md §4, "Every event re-renders the board onto the current template") is that verified
+       page: the unverified template is warned on, and no browser pass is needed. The version is read from the local cache, never rebuilt here */
+    let lastVerified = null;
+    if (d.passes !== "none" && !d.templateVerified && !d.declared.length && DV.TEMPLATES[d.kind] && DV.TEMPLATES[d.kind].block) {
+      const id = DV.TEMPLATES[d.kind].block, empty = h => DV.norm(h).replace(/<base [^>]*data-live-view[^>]*>\n/, "").replace(new RegExp(`(<script type="application/json" id="${id}">)[\\s\\S]*?(</script>)`), "$1\n{}\n$2");
+      try { const V = require(path.resolve(__dirname, "..", "..", "system", "scripts", "history.js")).verifiedVersion(d.template, { noRebuild: true });
+        if (V.html != null && empty(fs.readFileSync(page, "utf8")) === empty(V.html)) lastVerified = V; } catch (e) { /* no version to read: the usual pass */ }
+    }
     // A declared divergence is reported; a difference nobody declared, or an unverified template, is a warning.
-    d.notes.forEach(n => (/^declared divergence/.test(n) ? ok : warn)(`template: ${n}`));
+    d.notes.filter(n => !lastVerified || /changed since it was verified/.test(n)).forEach(n => (/^declared divergence/.test(n) ? ok : warn)(`template: ${n}`));
     if (d.passes === "none") ok(`template: ${path.basename(page)} is the verified template plus its data; browser pass not needed`);
+    else if (lastVerified) ok(`template: ${path.basename(page)} is the template's last verified version ${String(lastVerified.v.sha256).slice(0, 12)} plus its data; browser pass not needed`);
     else browser(page, outDir, FULL);
   }
   return report();

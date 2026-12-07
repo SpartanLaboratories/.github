@@ -1,5 +1,5 @@
-// The cases of reword, one event's recorded text reworded (dashboards-skill/reword-event;
-// plan/RULES.md §4, the reword row), and of a run's own retime and reword (plan/RULES.md
+// The cases of reword, one event's recorded text reworded (plan/RULES.md §4, the reword
+// row), and of a run's own retime and reword (plan/RULES.md
 // §4, the retime row). Run by verify-templates.js (it passes its helpers in), or on its own with no browser: node verify/cases-reword.js [--out <dir>].
 // The trigger: KotlinBottools #25's run asked, before its Document commit, for four of its recorded texts to be reworded (two stage reports each
 // carried by several stages, one closing report's sentence, and a halt's question); the rules had no route. A reword finds the event's own places
@@ -199,7 +199,7 @@ module.exports = function casesReword(X) {
     c.push(["…the view copies reworded, the mirror's included", vs && !holds(vs.wip, R1) && holds(vs.wip, R1n) && vu && vu.unit.live && !holds(vu.unit.live, R1) && holds(vu.unit.live, R1n), js([!!vs, !!vt])]);
   });
 
-  guard("a run's own reword and retime (raised with --arrived; the user's decision of 2026-11-13): held to the run's limits", c => {
+  guard("a run's own reword and retime (raised with --arrived): held to the run's limits", c => {
     const plan = running(), P = "the request was refused twice before it ran", N = "the request service declined to run it twice";
     const runSent = (B, p, ev, facts, arrived) => { const a = run(APPLY, ["--event", req(p, ev, { ...facts, at: arrived }), "--worktree", B.root, "--no-gh", "--no-live", "--arrived", arrived, "--json"]), S = parse(a);
       return { a, S, p: JSON.parse(rd(path.join(B.dir, "plan.json"))) }; };

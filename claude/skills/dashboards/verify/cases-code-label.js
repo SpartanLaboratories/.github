@@ -1,8 +1,8 @@
-// The cases of the code label and an option's signature (dashboards/code-label-and-sigblock, dated 42), run by verify-templates.js
+// The cases of the code label and an option's signature (GUIDANCE.md §12, "Code"; plan/RULES.md §2, "An option's signature"), run by verify-templates.js
 // (it passes its helpers in), or on its own with no browser: node verify/cases-code-label.js [--out <dir>].
 // 1. The code label on every template (GUIDANCE.md §12, "Code"): every inline code a label of its own, the surface-2 fill, a hairline border,
 //    1 × 4 px padding and a 3 px radius, in both themes (the two tokens defined in each palette), at normal weight inside bold text (b, strong,
-//    .name, .nm, dt, th), and plain mono text inside a chip, a pill, a tile, a badge or a tag (q-111: the Badge and the Tag as the boards
+//    .name, .nm, dt, th), and plain mono text inside a chip, a pill, a tile, a badge or a tag (the Badge and the Tag as the boards
 //    vocabulary's CodeLabel row reads), a tag only where "tag" is a whole part of the class, never .stage, .outage or .tags; the selector's
 //    words the same as that row's; the feature probe finds it on each template and misses it on a template without it, or with the old
 //    three-word selector.

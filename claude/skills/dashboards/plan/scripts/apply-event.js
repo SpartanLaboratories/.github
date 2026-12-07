@@ -37,36 +37,43 @@
 // into wip.history.<step>, plan/RULES.md §3, "Finished steps"); re-renders the board onto the current
 // template when it is not the verified template plus its data (plan/RULES.md §4, "Every event re-renders the board"); embeds the
 // board (its data block and its plan.js sidecar); on a sub-issue applies the standing rule to its parent tracking board (a unit's
-// start at sized, complete at an approving qa pass, landed at landed) and re-embeds it, which mirrors the unit's run; runs check.js
-// (no browser pass) on every board it wrote and regenerates the live repository work board (board.js --live --refresh-template) at once.
+// start at sized, complete at an approving qa pass, landed at landed; for a unit that is itself a tracking issue its plan's landing, its units'
+// filing, and one level further up its first unit's start) and re-embeds it, which mirrors the unit's run; runs check.js
+// (no browser pass) on every board it wrote, once more where the check died in a crash of the Node process with no result (runCheck()), and
+// regenerates the live repository work board (board.js --live --refresh-template) at once.
 // Writes only the issue's board files, its parent tracking board's files and docs/plans/.live/; never git, never a commit, never the
 // committed repository work board. Every file is written through a temporary file and a rename, and on any failure every file it wrote is put
 // back as it was: exit 1, nothing changed. Exit 0 when applied, or when the event was already applied (the same event twice changes
-// nothing); exit 2 on a usage error; exit 3 when a retime, a reword or a backfill-start is refused, nothing written: a refusal, not a failure
-// (apply-event: refused, the reason on the refused line; the team replies rejected with it, the user's decision q-99).
+// nothing); exit 2 on a usage error; exit 3 when a retime, a reword, a backfill-start or a steps-line is refused, or a land the route line does not
+// give, nothing written: a refusal, not a failure (apply-event: refused, the reason on the refused line; the team replies rejected with it;
+// plan/RULES.md §4, "A refused correction is no failure").
+// The route line (plan/RULES.md §3, "The units' own runs"; §4, the steps-line row): the team-raised steps-line (facts { line: "one-branch", into? })
+// puts a tracking board on sizing · interview · research · architecture · sub-issues · implementation · document · landing · merge · landed and
+// records wip.line; on it the plan's Document tasks are the sub-issues step's, a unit that is not the last lands into the line's branch (asBuilt.into,
+// on its board and its Row), and the last unit's own document, landing and merge move the tracking board through its own, its landing landing it.
 // A sized on a folder with no board lays the foundation itself and then applies the event to it (plan/RULES.md §4, "The foundation"; layFoundation(),
 // lib.js foundationPlan()), so the board can be opened within seconds of the run's start: the title, the issue's title and the function from
 // the event, the issue on the tracker (not with --no-gh), the parent's unit row or the registry, each from the first that tells it; what none
 // tells reads as being written, never invented, and the summary says enrich: yes, for a fill to write it behind the event. Should
 // anything fail, it is as any failed event: nothing written, the summary names new.js --at with the event's time.
-// Only an explicit signal from the run moves the board's step (plan/RULES.md §4, the implementation-stage and qa-pass rows;
-// dashboards-skill/explicit-step): an implementation-stage's facts.step has no effect and every stage done implies nothing, so the
+// Only an explicit signal from the run moves the board's step (plan/RULES.md §4, the implementation-stage and qa-pass rows):
+// an implementation-stage's facts.step has no effect and every stage done implies nothing, so the
 // step stays at implementation until the run's qa-pass with verdict "running", which opens the qa visit at the event's time; a returned verdict
 // with no running before it for that pass still applies, and says so (summary: warnings; wip.qa[].startUnrecorded, which check.js warns on).
-// Since dashboards-skill/35: the Document step's event (document, facts.tasks, applied whole; a team-raised state-boards on a
+// The Document step's event (plan/RULES.md §4, the document row: document, facts.tasks, applied whole; a team-raised state-boards on a
 // board in that flow is its state-boards task), the land in two steps (landing, merge), an approving qa pass leading to the Document step;
 // seeding at sized (a run's tree, a worktree or the main checkout, branched after a landing starts the boards the main checkout's live view
 // shows landed, seedFromView());
-// the team-raised seed (dashboards-skill/level-1-seed), the seeding alone, board-less as reseed is: a docs-only branch, which sends no sized and has no
+// the team-raised seed (plan/RULES.md §4, its row), the seeding alone, board-less as reseed is: a docs-only branch, which sends no sized and has no
 // board, carries the repository's pending corrections through it, with its own unit on its tracking board marked complete where facts.tracking and facts.unit
 // name it (seed());
-// the team-raised unit-landed (dashboards-skill/level-1-landed), with --view after the merge, board-less as seed is: that docs-only unit landed
+// the team-raised unit-landed (plan/RULES.md §4, its row), with --view after the merge, board-less as seed is: that docs-only unit landed
 // on its tracking board's view copy by the standing rule (unitLanded()); and at any unit's landing that is its tracking issue's last, the tracking
 // board's own landing once its impact is reconciled (lastUnitLanding()), else named for a fill;
-// the carry merges (plan/RULES.md §4, "The carry merges"; the user's decision q-419 a, p79): every copy the seeding, seed or reseed carries is merged into its tracked
+// the carry merges (plan/RULES.md §4, "The carry merges"): every copy the seeding, seed or reseed carries is merged into its tracked
 // board (lib.js carryMerge(), on the base its landing's merge holds, carryBase()), never written over it, a copy the merge refuses not carried with the copies of
 // the same landing, and the copies written deepest first, so a tracking board's embed reads its units' boards seeded (unit.landing kept);
-// the team-raised backfill-start (the user's decision q-418 1a): one unit's start recorded at its recorded time on a tracking board laid after its units started
+// the team-raised backfill-start (plan/RULES.md §4, its row): one unit's start recorded at its recorded time on a tracking board laid after its units started
 // (backfillStart()), its landing too where the unit's board in the tree has landed, one notes.corrections entry; refused as a correction is (exit 3);
 // an open point's report outside the tree copied when the point is raised, for the live view (runOpenJobs()), and every open point
 // resolved at the land (check.js fails one left open); a test set written by its old number written by its set's name.
@@ -74,7 +81,7 @@
 // the worktree, then the main checkout, then the pull request's merge time from the tracker (mergeTimes(), lib.js ghMergeTime(); not with
 // --no-gh), a warning where none tells it, never an enrichment; the seeding at sized records it from git where the landing could not; a
 // foundation it lays starts at the event's time.
-// Tracking plans land, then file (dashboards-skill/option-d-and-decisions): architecture-signed-off moves a tracking board to its plan's document step; its
+// Tracking plans land, then file (plan/RULES.md §4, the architecture-signed-off and sub-issues-filed rows): architecture-signed-off moves a tracking board to its plan's document step; its
 // land follows; sub-issues-filed, raised after the merge with --view, moves it to "sub-issues", and a final one closes the filing with nothing
 // glowing; the first unit's sized seeds that copy, lays the unit's own board and moves the tracking board to implementation. No board is laid ahead
 // of its run: boards-created is refused, and an older board's record of it is read and drawn.
@@ -86,23 +93,23 @@
 // a board (a seeded view copy's among them) is written and warned in the summary, naming the sweep, and only a text newly written fails the event.
 // Events and fills share the boards' short lock (lib.js lockTree()), held for this whole run: a fill (fill.js) merges onto the latest plan.json behind it and
 // waits at most this run's second or two, so neither overwrites the other, and every file is written through a rename (lib.js atomicWrite()).
-// A stretch when the run was not running (run-restarted, facts { since, ended, reason }; team-raised; board/timeline-outages): its
+// A stretch when the run was not running (run-restarted, facts { since, ended, reason }; team-raised; plan/RULES.md §2, "A run not running is not active time"): its
 // bounds from the facts alone, recorded once, whichever visit it falls in (lib.js outageSteps()); it bounds the visits and no board mentions
 // it (time that is not counted is not mentioned), so it writes no wip.event, no event note and no trail entry (wip.updated still moves).
-// One event's recorded time corrected (retime, facts { event, from, to, reason }; team-raised; dashboards/retime): every place the record holds
+// One event's recorded time corrected (retime, facts { event, from, to, reason }; team-raised; plan/RULES.md §4, its row): every place the record holds
 // the old time moves to the new one (lib.js retimePlan(): plan.sized, the visits and their snapshots, the waits, the questions, the Tests tab's results, on a
 // day change its trail entry's date; on a sub-issue its tracking board's record of it too), with one notes.corrections entry; refused, nothing written,
 // where the record does not hold the old time, another event is named at it, it bounds a stretch when the run was not running, or the new time crosses
 // any other recorded time. No wip.event, no note, no trail entry; a landed or cancelled board takes it, kept as it closed (not re-rendered). Raised again, a duplicate.
-// One event's recorded text reworded (reword, facts { event, recordedAt, from, to, reason }; dashboards-skill/reword-event): every place the
+// One event's recorded text reworded (reword, facts { event, recordedAt, from, to, reason }; plan/RULES.md §4, its row): every place the
 // event's record holds the passage (lib.js rewordPlan(): its reports by their finished time, its detail, its questions by their asked time, a review's
 // note, every whole copy, its trail entry; on a sub-issue the tracking board's mirror at the re-embed), one notes.corrections entry keeping the passages as
 // digests; refused before nothing is written where the record does not hold it, the event is the team's, the new wording breaks the writers' rule, or the
 // board is past its Document commit. Both corrections may be the run's own (raised with --arrived, RUN_SENT): its own
 // events only, a retime until its land is sent, a clock reading to the second, never later than the event's arrival can have been.
 // A halt in the Document step applies the facts.tasks it carries as a document event does, stamped at the halt's time, the halt otherwise
-// unchanged (dashboards-skill/halt-tasks, KotlinBottools #24); the summary's "unread" line names every fact the event carried and no
-// path of it read, so none is dropped in silence (dashboards-skill/unread-facts; trackFacts()).
+// unchanged (plan/RULES.md §4, the halted row); the summary's "unread" line names every fact the event carried and no
+// path of it read, so none is dropped in silence (trackFacts()).
 // The plan stages (plan/RULES.md §3, "The plan stages"; lib.js planStageMove()): a sub-issue's re-pass from its parent, and a writing pass, are seeded
 // with their stages by the event that opens the pass (sized, researched, resumed); plan-stage (facts.stage, facts.detail) opens a stage and closes
 // the one before it, one trail line, the stage already open writing nothing (read before any refusal); late-update (facts.event plan-stage,
@@ -162,7 +169,7 @@ const say = () => {
   /* the facts the event carried and did not read (unreadFacts()): only once it applied, when every path it takes has read what it reads */
   S.unread = S.result === "ok" ? unreadFacts() : [];
   if (S.warnings.length && S.check && !/fast-path warning/.test(S.check)) S.check += ` · ${S.warnings.length} fast-path warning${S.warnings.length === 1 ? "" : "s"} (below)`;
-  const enrich = S.enrich.length ? "yes" : "no", noWork = S.unfinished ? "no enrichment: the run reports those tasks' true states and the event is raised again" : S.result === "refused" ? CORRECTION_REFUSED : S.result === "failed" && NO_FILL ? NO_FILL : "the event's facts decide everything it writes";
+  const enrich = S.enrich.length ? "yes" : "no", noWork = S.unfinished ? "no enrichment: the run reports those tasks' true states and the event is raised again" : S.result === "refused" ? (LINE_REFUSED && !CORRECTION ? LINE_REFUSED_WHY : CORRECTION_REFUSED) : S.result === "failed" && NO_FILL ? NO_FILL : "the event's facts decide everything it writes";
   if (flag("json")) { console.log(JSON.stringify({ ...S, enrich, why: S.enrich.length ? S.enrich : [noWork] })); return; }
   const L = [["apply-event", S.result], ["refused", S.refused], ["event", S.event], ["arrival", S.arrival], ["issue", S.issue != null ? "#" + S.issue : null], ["board", S.board], ["laid", S.laid],
     ["applied", S.applied.join("; ") || "nothing"], ["verdicts", S.verdicts ? verdictsLine(S.verdicts) : null], ["unread", S.unread.length ? `${S.unread.map(k => "facts." + k).join(", ")} (carried by the event and not read by it: nothing on the board came from ${S.unread.length === 1 ? "it" : "them"})` : null], ["enrich", enrich], ["why", S.enrich.length ? S.enrich.join("; ") : noWork],
@@ -172,7 +179,7 @@ const say = () => {
 };
 class Refusal extends Error {}
 const refuse = m => { throw new Refusal(m); };
-/* The facts the event carries and does not read (dashboards-skill/unread-facts): never dropped in silence. Every top-level key of the
+/* The facts the event carries and does not read (plan/RULES.md §4, "The fast path"): never dropped in silence. Every top-level key of the
    request's facts is recorded as any path of this run reads it (trackFacts(), a Proxy over the facts); once the event has applied, the summary's
    "unread" line (in --json, the unread field) names each key the event carried that no path read, so the team's reply can pass it on to the run
    (a fact sent at the wrong event, a misspelt key, a field the board has no place for). A copy of the facts with a key set or dropped
@@ -233,7 +240,7 @@ function readRequest(file) {
 }
 
 const ID = /^[a-z0-9][a-z0-9-]*$/, STEPS = ["sizing", "interview", "research", "architecture", "sub-issues", "boards", "plan", "branch", "implementation", "qa", "remediation", "document", "landing", "state-boards", "merge", "landed", "halted", "escalated", "cancelled"];
-/* the remediation routes (plan/RULES.md §5, "Quality Reviews"): their ids name no role (dashboards-skill/33); a request (or a board) that carries the
+/* the remediation routes (plan/RULES.md §5, "Quality Reviews"): their ids name no role; a request (or a board) that carries the
    older ids, each named for a role, is read through routeId() and written with the new ones */
 const ROUTES = ["on-the-spot", "remediation", "re-plan-then-remediation"], SSTATES = ["done", "current", "todo"];
 /* a qa pass's counts by kind and by severity from facts.qa: flat (facts.qa {doc, test, code, severity}, the protocol's form), else nested as
@@ -253,7 +260,7 @@ function qaCounts(Q) {
 const qaVerdict = x => { const v = String(x || "").toLowerCase(); return /^(approved?|pass(ed)?|ok)$/.test(v) ? "approved" : /change|fail|reject|request/.test(v) ? "changes-requested" : /running/.test(v) ? "running" : null; };
 const ROUTE_OLD = { "rookie-dev": "remediation", "planner-then-rookie-dev": "re-plan-then-remediation" };
 const routeId = r => (typeof r === "string" && ROUTE_OLD[r]) || r;
-/* a step named in the run's own words (board/timeline-waits): "implement", the pipeline's name of its implementation step. Any
+/* a step named in the run's own words (plan/RULES.md §4, "The fast path", the wip.step row): "implement", the pipeline's name of its implementation step. Any
    event that reads facts.step may use it; an implementation-stage reads none (its facts.step has no effect, applyEvent()) */
 const STEP_ALIASES = { implement: "implementation", implementing: "implementation" };
 /* a step written as the run's own step list labels it (SpartanGraphics #3: "2. Plan (applying the verification's edits)"): the step's
@@ -262,8 +269,8 @@ const STEP_ALIASES = { implement: "implementation", implementing: "implementatio
    is still no step of the board is warned on (STEP UNKNOWN). */
 const stepLabel = s => s.replace(/^\d+(?:\.\d+)*[.)]?\s+(?=\S)/, "").replace(/\s*\([^()]*\)$/, "").trim();
 /* a tracking board has no plan step (plan/RULES.md §3): its run's plan step is its architecture, so a facts.step in these words, on any
-   event, is read as the board's architecture step (trackingArchStep()) and never opens wip.plan (KotlinBottools #2,
-   dashboards/tracking-step-plan). On an issue board "planning" stays unread: there it may name research's planning phase. */
+   event, is read as the board's architecture step (trackingArchStep()) and never opens wip.plan (KotlinBottools #2;
+   §4, "The fast path", the wip.step row). On an issue board "planning" stays unread: there it may name research's planning phase. */
 const TRACKING_PLAN_WORDS = new Set(["plan", "planning"]);
 /* The column a step's trail entry sits in. */
 const STEP_COLUMN = { "sub-issues": "considered", boards: "considered", sizing: "gap", interview: "gap", research: "gap", architecture: "considered", plan: "verdict", branch: "built", implementation: "built", qa: "built", remediation: "built", document: "built", landing: "built", "state-boards": "built", merge: "built", landed: "built", cancelled: "built" };
@@ -280,7 +287,7 @@ const retimeStamp = s => new Date(s).toISOString().replace(/\.\d+Z$/, "Z");
 function applyEvent(orig, ev, facts, req, now) {
   const plan = JSON.parse(JSON.stringify(orig)), applied = [], enrich = [], resolved = [], today = now.slice(0, 10);
   const w = plan.wip = plan.wip && typeof plan.wip === "object" ? plan.wip : {};
-  /* Only an explicit signal from the run moves the board's step (dashboards-skill/explicit-step): an implementation-stage's
+  /* Only an explicit signal from the run moves the board's step (plan/RULES.md §4, the implementation-stage and qa-pass rows): an implementation-stage's
      facts.step has no effect, whatever it names, "remediation" included, and every stage done does not imply qa: the step stays at
      implementation until the run's qa-pass with verdict "running". Remediation is recognised from the report alone: facts.remediation, or a
      report while the board stands at remediation, which is that remediation's, so a "qa" sent after one is ignored too and the board waits
@@ -292,35 +299,39 @@ function applyEvent(orig, ev, facts, req, now) {
     facts = rest;
     if (said) applied.push(`facts.step ${JSON.stringify(said)} ignored: an implementation-stage moves no step of its own`);
   }
-  /* the step the facts name on any other event, in the run's own words where they differ from the board's (board/timeline-waits:
-     "implement" is the implementation step); a facts.step that names no step is warned on, never dropped silently, and the step is derived
+  /* the step the facts name on any other event, in the run's own words where they differ from the board's (plan/RULES.md §4,
+     "The fast path", the wip.step row: "implement" is the implementation step); a facts.step that names no step is warned on, never dropped silently, and the step is derived
      from the event: the field is dropped, so no event takes it for a step (a resumed returns to the board's wip.resume) */
   if (ev === "step-complete" && typeof facts.step === "string" && facts.step.trim()) { applied.push(`facts.step ${JSON.stringify(facts.step.trim())} ignored: a step-complete moves no step`); facts = factsWith(facts, null, ["step"]); }
   /* a plan stage moves no step either (plan/RULES.md §3, "What the event writes"): its facts.step has no effect */
   if (["plan-stage", "late-update"].includes(ev) && typeof facts.step === "string" && facts.step.trim()) { applied.push(`facts.step ${JSON.stringify(facts.step.trim())} ignored: a ${ev} moves no step`); facts = factsWith(facts, null, ["step"]); }
   if (typeof facts.step === "string" && facts.step.trim()) {
     const said = facts.step.trim(), name = stepLabel(said), low = name.toLowerCase(), tplan = plan.kind === "tracking" && TRACKING_PLAN_WORDS.has(low);
-    const step = tplan ? trackingArchStep(w) : STEP_ALIASES[low] || (STEPS.includes(low) ? low : said);
+    let step = tplan ? trackingArchStep(w) : STEP_ALIASES[low] || (STEPS.includes(low) ? low : said);
+    /* on the route line the plan's own Document step is recorded inside the sub-issues step (plan/RULES.md §3, "The units' own runs"): a
+       facts.step naming it before the units' runs reads as that step */
+    const lineDoc = step === "document" && lib.oneBranch(plan) && lib.lineBeforeUnits(plan);
+    if (lineDoc) step = "sub-issues";
     if (!STEPS.includes(step)) {
       facts = factsWith(facts, null, ["step"]);
       WARNINGS.push(`STEP UNKNOWN: facts.step ${JSON.stringify(said)} is no step of the board (${STEPS.join(", ")}): the step is derived from the event`);
-    } else if (step !== facts.step) { facts = factsWith(facts, { step }); applied.push(`facts.step ${JSON.stringify(said)} read as ${step}${tplan ? " (a tracking board has no plan step: its run's plan is its architecture)" : ""}`); }
+    } else if (step !== facts.step) { facts = factsWith(facts, { step }); applied.push(`facts.step ${JSON.stringify(said)} read as ${step}${tplan ? " (a tracking board has no plan step: its run's plan is its architecture)" : lineDoc ? " (on the route line the plan's documents are recorded inside the sub-issues step)" : ""}`); }
   }
-  /* a steps line written before the landing's three steps (dashboards-skill/34) takes state-boards and merge after its landing, at any
+  /* a steps line written before the landing's three steps takes state-boards and merge after its landing, at any
      event of a board still in flight (a landed or cancelled board keeps its line) */
-  /* a steps line written before the Document step (dashboards-skill/35) takes it before its landing, and merge after it, at any event of a
-     board in flight whose run has not reached its landing; a run at its landing or past it keeps the three landing steps of
-     dashboards-skill/34 (lib.js documentSteps()); a landed or cancelled board keeps its line */
+  /* a steps line written before the Document step takes it before its landing, and merge after it, at any event of a
+     board in flight whose run has not reached its landing; a run at its landing or past it keeps the older three landing steps
+     (landing, state-boards, merge; lib.js documentSteps()); a landed or cancelled board keeps its line */
   if (ev !== "step-complete" && ev !== "late-update" && Array.isArray(w.steps) && !["built", "abandoned"].includes(plan.status) && !["landed", "cancelled"].includes(w.step)) { const ls = lib.documentSteps(w.steps, lib.shownStep(w)); if (ls !== w.steps) { w.steps = ls; applied.push(`wip.steps: ${ls.includes("document") ? "the Document step before the landing, merge after it" : "state-boards and merge after the landing"}`); } }
   const rows = Array.isArray(plan.rows) ? plan.rows : [], ids = new Set(rows.map(r => r && r.id)), tracking = plan.kind === "tracking";
   /* a text from the facts, as one line; a sizing in it (GUIDANCE.md §4) is never written: the phrase is
      reworded or elided as levelrefs.js scrubLevels() says (its scope phrase becomes the unit's scope on a sub-issue's board, the issue's
      elsewhere; a numbered sizing before a noun elided; a sizing label dropped), and the text is left out only when a sizing would remain; a
-     fill is asked for either way (dashboards-skill/23) */
+     fill is asked for either way */
   const scope = plan.parent ? "unit" : "issue";
   /* an identifier (the branch, the version) is never reworded: one that names a sizing is left out, as before */
   const IDENT = new Set(["branch", "version"]);
-  /* then an internal name (GUIDANCE.md §4, "No internal names"; namerefs.js scrubNames(), dashboards-skill/33): the pipeline's agents,
+  /* then an internal name (GUIDANCE.md §4, "No internal names"; namerefs.js scrubNames()): the pipeline's agents,
      sessions and roles and the approval flow are never written either: namerefs.js scrubNames() drops an agent phrase, writes a possessive as the article
      and a role before its work as the work, and drops an aside on the approval flow; a text that still names a barred name, whatever
      the words around it, is left out and named for a fill */
@@ -329,7 +340,7 @@ function applyEvent(orig, ev, facts, req, now) {
     if (typeof v !== "string" || !v.trim()) return null;
     let s = v.replace(/\s+/g, " ").trim();
     /* a test set written by its old number is written by its set's name ("L2 test" → "component test", "L2 component" → "component";
-       levelrefs.js nameTestLevels(), dashboards-skill/35): a rewording the facts alone decide */
+       levelrefs.js nameTestLevels()): a rewording the facts alone decide */
     if (!IDENT.has(field)) { const nt = nameTestLevels(s); if (nt.named.length) { s = nt.text; applied.push(`facts.${field}: ${nt.named.join(", ")} written by ${nt.named.length === 1 ? "its set's name" : "their sets' names"} (${nt.as.join(", ")})`); } }
     /* a qa pass is named "Quality Review N" (passnames.js renamePassText(); "qa pass 1's fixes" → "Quality Review 1's fixes"): a rewording
        the facts alone decide, so neither a run nor a fill brings the older wording back */
@@ -413,6 +424,8 @@ function applyEvent(orig, ev, facts, req, now) {
   let haltTasks = false;
   /* a late report keeps the WIP line the step wrote (keepLine, the implementation-stage case below) */
   let keepLine = false;
+  /* a steps-line on a stopped board ends no visit: its wait runs on (noFreeze, the steps-line case below) */
+  let noFreeze = false;
   /* the plan's pass with its stages closed by plan-accepted, for the visit it freezes (planClosed, the plan-accepted case below) */
   let planClosed = null;
   /* a tracking board's architecture stages closed by plan-accepted, for the architecture visit it freezes (archClosed) */
@@ -508,7 +521,7 @@ function applyEvent(orig, ev, facts, req, now) {
       /* the plan's pass a corrected sizing re-reads (a sized again, no event between, the pass it laid having no stages) */
       const resized = !!(w.event && w.event.name === "sized" && w.plan && !w.plan.stages);
       setStep(step); setGlow(step);
-      /* a run that checks the existing plan says so in its detail and names the plan (plan/RULES.md §3, wip.plan; q-73): on an issue that is no
+      /* a run that checks the existing plan says so in its detail and names the plan (plan/RULES.md §3, wip.plan): on an issue that is no
          sub-issue, sized at its plan, the pass is a re-pass from existing, against the board's base, with no plan stages; anywhere else the
          detail is not read for it, and the summary says so */
       const ex = lib.existingPlanSaid(facts.detail);
@@ -544,7 +557,7 @@ function applyEvent(orig, ev, facts, req, now) {
       if (w.resume !== resume) { w.resume = resume; applied.push(`wip.resume ${resume}`); }
       setStep("halted");
       if (w.waitingOn !== waiting) { w.waitingOn = waiting; applied.push("wip.waitingOn"); }
-      /* the questions the halt puts to the user, with the options each offers (dashboards/halt-questions, dated 45): at a halt
+      /* the questions the halt puts to the user, with the options each offers (plan/RULES.md §3, wip.asked): at a halt
          in any step, the interview's into wip.interview, any other step's into wip.asked with the step it halted in; the same question
          put again while it waits is no second one (the same event twice writes nothing more) */
       if (Array.isArray(facts.questions)) {
@@ -557,14 +570,15 @@ function applyEvent(orig, ev, facts, req, now) {
           list.push({ ...(iv ? {} : { step: resume }), text, ...(options.length ? { options } : {}), answer: null, asked: now }); applied.push(`wip.${key} + "${text.slice(0, 40)}"`);
         });
       }
-      /* the Document step's tasks a halt in it carries (dashboards-skill/halt-tasks): the protocol gives facts.tasks at document, and
+      /* the Document step's tasks a halt in it carries (plan/RULES.md §4, the halted row): the protocol gives facts.tasks at document, and
          a run that halts in the Document step may send them with the halt, as it reports where it stopped. They are applied as a document event
          applies them (mergeTasks(), forward: the team's tasks never moved back), each task that changes state stamped at the halt's time and a
          task done taking the halt's own detail as its report, so the panel the wait shows says what the run reported. The halt stays a halt:
          its step, wait, questions and trail entry are as without them, and no task entry of its own is added to the trail. A list the Document
          step would refuse (a task with no id or state, the commit named done before the rest) is not applied, the halt still is, and the
          summary warns. A halt in any other step does not read them: the summary's unread line names them. */
-      if (resume === "document" && Array.isArray(facts.tasks) && facts.tasks.length) {
+      /* on the route line the plan's own Document tasks are the sub-issues step's before the units' runs (plan/RULES.md §3, "The units' own runs") */
+      if ((resume === "document" || (lib.oneBranch(plan) && lib.lineBeforeUnits(plan, resume))) && Array.isArray(facts.tasks) && facts.tasks.length) {
         const before = JSON.stringify(w.document || null), keep = S.unfinished;
         try {
           mergeTasks(w, facts.tasks, applied, enrich, txt, { forward: true, now, report: detail });
@@ -577,7 +591,7 @@ function applyEvent(orig, ev, facts, req, now) {
         }
       }
       detail = detail || `Waiting on you: ${waiting}`;
-      /* a fix step by its route alone, "Halted at Correction", never its pass (passnames.js haltWords(); dashboards/call-3) */
+      /* a fix step by its route alone, "Halted at Correction", never its pass (passnames.js haltWords(); plan/RULES.md §3, "The step Panel") */
       trail = { column: STEP_COLUMN[resume] || "built", label: `Halted at ${lib.haltWords(resume, lib.ctxOf(w))}: waiting on you (${waiting})` };
       break;
     }
@@ -687,25 +701,26 @@ function applyEvent(orig, ev, facts, req, now) {
     case "architecture-signed-off": {
       if ((w.questions || []).length || w.research) applied.push("wip.questions and wip.research cleared");
       w.questions = []; w.research = null;
-      /* a tracking board has no plan step: a plan pass a sized at "plan" left standing is cleared here (KotlinBottools #2, dashboards/tracking-plan-events) */
+      /* a tracking board has no plan step: a plan pass a sized at "plan" left standing is cleared here (KotlinBottools #2; plan/RULES.md §3) */
       if (tracking && w.plan) { w.plan = null; applied.push("wip.plan cleared (a tracking board has no plan step)"); }
       /* a tracking board's own steps after its architecture: its plan's documents and its land; its units are filed after the merge. With
          architecture stages (plan/RULES.md §3, "A multi-system run's architecture step") the step lasts to plan-accepted: report done at the
          event's time with its detail, write consequences current from it (a stage before report open then: closed with no time, report not
          recorded), the board staying at its architecture step */
       const staged = tracking && lib.archStagesOf(w).length > 0;
-      const next = staged ? "architecture" : tracking ? "document" : "landing";
+      /* on the route line its units are filed next, with nothing landing first (plan/RULES.md §3, "The units' own runs") */
+      const route = lib.oneBranch(plan), next = staged ? "architecture" : tracking ? (route ? "sub-issues" : "document") : "landing";
       if (staged) { const m = lib.planStageMove(w.architecture, "consequences", now, detail);
         applied.push(m.open ? "wip.architecture.stages: write consequences open already" : `wip.architecture.stages: consequences current${m.closed ? `; ${m.closed} ${m.closedWord}${m.passed.length ? ` with no time (${m.passed.join(", ")} passed over, not recorded)` : ""}` : ""}${m.back ? "; every stage after it that ran back to come, each keeping its rounds" : ""}`); }
       if (tracking) withUnitSteps(w, applied);
       setStep(next); setGlow(next);
       if (tracking && rows.some(r => r.unit)) { const nx = lib.nextUnit(plan), id = nx ? nx.id : null; if (w.next !== id) { w.next = id; applied.push(`wip.next ${id}`); } }
       enrich.push("architecture-signed-off: the Considered column and, on a tracking board, the unit rows come from architecture.md");
-      detail = detail || (staged ? "Architecture signed off; its consequences are written next." : tracking ? "Architecture signed off; the plan's documents and its land are next, and its units are filed after the merge." : "Architecture signed off; the plan lands next.");
+      detail = detail || (staged ? "Architecture signed off; its consequences are written next." : tracking && route ? `Architecture signed off; ${lineNext(plan)}` : tracking ? "Architecture signed off; the plan's documents and its land are next, and its units are filed after the merge." : "Architecture signed off; the plan lands next.");
       trail = { column: "considered", label: "Architecture signed off", ref: docRef("architecture.md") };
       break;
     }
-    /* team-raised after the plan's merge, with --view (plan/RULES.md §4; dashboards-skill/28): the units filed as sub-issues, each event
+    /* team-raised after the plan's merge, with --view (plan/RULES.md §4, the sub-issues-filed row): the units filed as sub-issues, each event
        per unit (facts.units [{unit: <row id>, issue: n}], one or more at a time) and a final one closing the step (facts.final: true). The
        first event ends the plan's merge. The glow is the units with no issue yet (lib.js filingGlow()), so each unit stops glowing as its issue is
        recorded; the counts are read from the rows. The final event, once every unit is filed, leaves the step at sub-issues with nothing glowing, until
@@ -718,7 +733,7 @@ function applyEvent(orig, ev, facts, req, now) {
         if (!Number.isInteger(n) || n <= 0) { enrich.push(`sub-issues-filed gives ${id} no issue number`); return; }
         if (r.unit.issue !== n) { r.unit.issue = n; applied.push(`${id}: unit.issue #${n}`); } });
       /* a unit's dependencies named by unit number before the filing ({ unit: k }) become the blocker's issue number as each blocker is filed
-         (lib.js mapUnitBlockers(); dashboards/unit-blockers-before-filing), so every unit links its blockers once they are filed */
+         (lib.js mapUnitBlockers(); plan/RULES.md §3, unit.blockedBy), so every unit links its blockers once they are filed */
       lib.mapUnitBlockers(plan).forEach(m => applied.push(m));
       /* each filed unit whose run has not started reads as filed: its pending summary, still the one written before the filing ("Not filed yet…"),
          or one this event wrote before (lib.js filedSummary()), becomes "Filed as #n; its run has not started." and when it starts, by its
@@ -734,10 +749,15 @@ function applyEvent(orig, ev, facts, req, now) {
       const stood = stopped(w.step) ? w.resume : w.step, next = ["implementation", "boards"].includes(stood) ? stood : "sub-issues", closed = final && all;
       recordPlanMerge(plan, w, facts, applied, txt);
       setStep(next); setGlow(next);
-      detail = detail || `${filed} of ${plural(units.length, "unit")} filed as sub-issues${closed ? "; each unit's board appears when its run starts" : ""}.`;
+      /* on the route line the detail names the branch the units land into (plan/RULES.md §4, the sub-issues-filed row) */
+      const into0 = lib.lineInto(plan);
+      detail = detail || `${filed} of ${plural(units.length, "unit")} filed as sub-issues${into0 ? `, each to land into ${code(into0)}` : ""}${closed ? "; each unit's board appears when its run starts" : ""}.`;
       trail = { column: "considered", label: `${filed} of ${plural(units.length, "unit")} filed as sub-issues${closed ? "; filing done" : ""}` };
       /* the final event is recorded as such, so one that comes too early is not taken for the last per-unit event again (a duplicate) */
       if (final) note = note || (closed ? "final: filing done" : `final, too early: ${units.length - filed} of ${plural(units.length, "unit")} with no issue yet`);
+      /* a tracking issue that is itself a unit: its Row on its parent names its units as they are filed (plan/RULES.md §3, "A unit that is itself a
+         tracking issue") */
+      if (plan.parent) parentOp = { kind: "units-filed" };
       break;
     }
     case "plan-accepted": {
@@ -757,15 +777,15 @@ function applyEvent(orig, ev, facts, req, now) {
       const leftIds = verdicts.left.map(x => x.row), leftWords = leftIds.length ? `; the rows left to the fill, whole: ${leftIds.join(", ")}` : "";
       /* A tracking board has no plan, branch or build step before its units are filed (plan/RULES.md §3, §4): its run's plan-accepted
          (the architecture final with its units) keeps it in its own line, never at branch, where a unit not yet filed fails the check
-         (KotlinBottools #2, dashboards/tracking-plan-events). */
+         (KotlinBottools #2). */
       if (tracking) {
         withUnitSteps(w, applied);
-        const next = trackingPlanStep(w); setStep(next); setGlow(next);
+        const next = trackingPlanStep(w, plan); setStep(next); setGlow(next);
         if (rows.some(r => r.unit) && w.next == null) { const nx = lib.nextUnit(plan); if (nx) { w.next = nx.id; applied.push(`wip.next ${nx.id}`); } }
         enrich.push(verdicts.written.length || verdicts.kept.length
           ? `plan-accepted on a tracking board: the rest of the unit rows' Considered and Verdict columns (the verdicts' defence and risks, the options' detail), the milestones' notes and the consequences come from architecture.md and consequences.md${leftWords}`
           : "plan-accepted on a tracking board: the unit rows' Considered and Verdict columns, the verdict milestone and the consequences come from architecture.md and consequences.md");
-        detail = detail || (next === "document" ? "Architecture final with its units; the plan's documents and its land are next, and its units are filed after the merge." : w.detail || null);
+        detail = detail || (next === "sub-issues" && lib.oneBranch(plan) ? `Architecture final with its units; ${lineNext(plan)}` : next === "document" ? "Architecture final with its units; the plan's documents and its land are next, and its units are filed after the merge." : w.detail || null);
         trail = { column: "verdict", label: "Architecture final, with its units", ref: docRef("architecture.md") };
         break;
       }
@@ -788,7 +808,7 @@ function applyEvent(orig, ev, facts, req, now) {
       const late = ev === "late-update", said = typeof facts.stage === "string" ? facts.stage.trim() : "";
       if (late && (typeof facts.event !== "string" || !["plan-stage", "implementation-stage"].includes(facts.event.trim()))) refuse(`late-update: facts.event names the event the update records late, plan-stage or implementation-stage (got ${JSON.stringify(facts.event == null ? null : facts.event)})`);
       /* An implementation stage built while the run was halted for its implementation, recorded late (plan/RULES.md §3, "The late update of an
-         implementation stage"; the run's pauses for the user to build, the user's decisions scheme/noimpl): the stage done with late: true and no
+         implementation stage"; the run's pauses for the user to build): the stage done with late: true and no
          finished, its report the detail, its steps done with it (a done stage's steps are drawn done); every other stage's state from
          facts.stages, a stage it turns done recorded late too, the stage it makes current with no started (it became current when the stage
          before it was built, at a time not recorded); the touched Rows' as-built states as an implementation-stage derives them; the step
@@ -890,16 +910,16 @@ function applyEvent(orig, ev, facts, req, now) {
       if (!b && !plan.branch) enrich.push("branch-cut names no branch");
       /* A tracking board's build is its units' runs, after their filing (plan/RULES.md §3): its run's branch-cut records the planning branch,
          its facts.stages are the units its rows already hold, so no wip.stages are written and the board stays in its own line
-         (KotlinBottools #2, dashboards/tracking-plan-events). */
+         (KotlinBottools #2). */
       if (tracking) {
         withUnitSteps(w, applied);
         const units = rows.filter(r => r && r.unit), said = Array.isArray(facts.stages) ? facts.stages.length : 0;
         if (said) applied.push(`facts.stages: ${plural(said, "stage")}, read as the units; no wip.stages on a tracking board`);
         if (!units.length) enrich.push("branch-cut on a tracking board with no unit rows yet: the presenter writes them from architecture.md");
         else if (said && said !== units.length) enrich.push(`branch-cut names ${plural(said, "stage")} and the board holds ${plural(units.length, "unit row")}: the presenter checks the units against architecture.md`);
-        const next = trackingPlanStep(w); setStep(next); setGlow(next);
+        const next = trackingPlanStep(w, plan); setStep(next); setGlow(next);
         if (units.length && w.next == null) { const nx = lib.nextUnit(plan); if (nx) { w.next = nx.id; applied.push(`wip.next ${nx.id}`); } }
-        detail = detail || (next === "document" ? `Planning branch ${code(plan.branch || "?")} confirmed; the plan's documents and its land are next.` : w.detail || null);
+        detail = detail || (next === "sub-issues" && lib.oneBranch(plan) ? `Planning branch ${code(plan.branch || "?")} confirmed; ${lineNext(plan)}` : next === "document" ? `Planning branch ${code(plan.branch || "?")} confirmed; the plan's documents and its land are next.` : w.detail || null);
         trail = { column: "verdict", label: `Planning branch ${code(plan.branch || "?")} confirmed` };
         break;
       }
@@ -1018,7 +1038,7 @@ function applyEvent(orig, ev, facts, req, now) {
       const entry = { pass: Q.pass, verdict, date: today, at: now, findings, ...(Object.keys(severity).length ? { severity } : {}), ...(verdict === "changes-requested" && route ? { route } : {}) };
       const qn = txt(Q.note, "qa.note"); if (qn) entry.note = qn;
       w.qa = Array.isArray(w.qa) ? w.qa : []; const k = w.qa.findIndex(x => x && x.pass === Q.pass);
-      /* the pass's test report (facts.qa.report, build/reports/tests/index.html; dashboards-skill/35): a build output, never
+      /* the pass's test report (facts.qa.report, build/reports/tests/index.html; plan/RULES.md §4, the qa-pass row): a build output, never
          committed, so recorded as plain text (its path from the repository root), and copied once, when the pass returns, under the
          git-ignored docs/plans/.live/open/ for the live view to link (reportCopy); a pass recorded before keeps its copy */
       const had = k >= 0 ? w.qa[k] : null;
@@ -1048,12 +1068,12 @@ function applyEvent(orig, ev, facts, req, now) {
       if (Array.isArray(facts.open)) mergeOpen(w, facts, applied, txt, lib.passName(Q.pass), resolved, plan.folder, DIR, enrich, now, ev);
       if (w.qaMax !== 3 && !Number.isInteger(w.qaMax)) w.qaMax = 3;
       /* what the pass returned, its findings line: the count, the severities, the kinds (passnames.js findingsWords(): "18 findings (2 minor,
-         16 other; 3 documentation, 15 code)"; dashboards/call-5) */
+         16 other; 3 documentation, 15 code)") */
       const counts = lib.findingsWords(findings, severity);
       const anyFinding = Object.values(findings).some(n => n > 0);
       if (verdict === "approved") {
         if (w.remediation) applied.push("wip.remediation cleared"); w.remediation = null;
-        /* the Document step follows an approving pass (dashboards-skill/35); a board on the older line goes to its landing */
+        /* the Document step follows an approving pass (plan/RULES.md §4, the qa-pass row); a board on the older line goes to its landing */
         const after = Array.isArray(w.steps) && w.steps.length && !w.steps.includes("document") ? "landing" : "document";
         const step = after0 && STEPS.includes(after0) ? after0 : after; if (!resent || w.step === step) { setStep(step); setGlow(step); }
         if (anyFinding) enrich.push("qa-pass: the approving pass's findings detail comes from the qa report");
@@ -1095,12 +1115,12 @@ function applyEvent(orig, ev, facts, req, now) {
       break;
     }
     /* landing and merge reach the view copies with --view (the land has committed the board; plan/RULES.md §4, "The live view of a landing").
-       team-raised (plan/RULES.md §4), the landing in three steps (dashboards-skill/34): "landing", the land accepted, the branch
+       team-raised (plan/RULES.md §4), the landing in three steps on an older line: "landing", the land accepted, the branch
        brought up to date and the code, the version bump and the reconciled documents committed on it; "state-boards", the pre-merge refresh
        of the state boards on the branch, stamped at its head, and its board commit; "merge", the pull request merged. "landed" is applied
        after the merge (the post-merge refresh shows it in the live view; the next landing commits it). Each records its visit's time: the
        step's since, and the step before frozen with its end (wip.history). */
-    /* The Document step (dashboards-skill/35), between qa (or remediation) and the land: facts.tasks [{id, name, state}], ids
+    /* The Document step (plan/RULES.md §4, the document row), between qa (or remediation) and the land: facts.tasks [{id, name, state}], ids
        documentation-review, reconcile-documentation, dokka-check, reconcile-plan, readme-changelog, state-boards and document-landing, states
        done | current | todo, merged by id into wip.document.tasks (a task the event leaves out keeps its state; several may be current: the
        tasks may run in parallel). The team raises the state-boards task itself when it accepts the run's state-boards request: a
@@ -1111,6 +1131,16 @@ function applyEvent(orig, ev, facts, req, now) {
        needs the documents. */
     case "document": {
       if (["built", "abandoned"].includes(plan.status) || ["landed", "cancelled"].includes(w.step)) refuse(`document: the board has ${plan.status === "abandoned" || w.step === "cancelled" ? "been cancelled" : "landed"} already`);
+      /* on the route line, before its units' runs, the plan's own documents are committed on the branch and no land follows: their tasks are
+         recorded inside the sub-issues step, which the board keeps, and frozen with its visit at the first unit's start (plan/RULES.md §3, "The
+         units' own runs"; §4, the document row). From the units' runs on, the Document step is the branch's own, before its merge */
+      if (lib.oneBranch(plan) && lib.lineBeforeUnits(plan)) {
+        const at = stopped(w.step) ? w.resume : w.step;
+        if (stopped(w.step)) { w.resume = null; w.waitingOn = null; applied.push("wip.resume and wip.waitingOn cleared"); setStep(at); setGlow(at); }
+        mergeTasks(w, facts.tasks, applied, enrich, txt, { forward: true, now, report: detail });
+        ({ note, detail, trail } = lineDocWording(w, note, detail, txt(facts.task, "task"), lib.lineInto(plan)));
+        break;
+      }
       if (stopped(w.step)) { w.resume = null; w.waitingOn = null; applied.push("wip.resume and wip.waitingOn cleared"); }
       if (Array.isArray(w.steps) && !w.steps.includes("document")) { const ls = lib.documentSteps(w.steps, null); if (ls !== w.steps && ls.includes("document")) { w.steps = ls; applied.push("wip.steps: the Document step before the landing, merge after it"); } }
       mergeTasks(w, facts.tasks, applied, enrich, txt, { forward: true, now, report: detail });
@@ -1120,12 +1150,27 @@ function applyEvent(orig, ev, facts, req, now) {
     }
     case "landing": case "state-boards": case "merge": {
       if (["built", "abandoned"].includes(plan.status) || ["landed", "cancelled"].includes(w.step)) refuse(`${ev}: the board has ${plan.status === "abandoned" || w.step === "cancelled" ? "been cancelled" : "landed"} already`);
-      /* the state boards in the Document step (dashboards-skill/35): on a board whose steps line has the Document step (or that is at it), the
+      /* the state boards in the Document step (plan/RULES.md §4, the state-boards row): on a board whose steps line has the Document step (or that is at it), the
          team-raised state-boards is the Document step's state-boards task, current; on a board that reached its landing in the older line it
-         is the step of dashboards-skill/34, and so it is on a board already at its landing (or past it), whose line then takes state-boards
+         is the step between landing and merge, and so it is on a board already at its landing (or past it), whose line then takes state-boards
          after its landing: the state boards are never put back before a land that has begun */
       const shown = lib.shownStep(w), ln = Array.isArray(w.steps) ? w.steps : [], beforeLand = !shown || shown === "document" || (ln.includes(shown) && ln.includes("landing") && ln.indexOf(shown) < ln.indexOf("landing"));
       const docFlow = w.step === "document" || (stopped(w.step) && w.resume === "document") || (ln.includes("document") && beforeLand);
+      /* on the route line the branch lands once, after its last unit (plan/RULES.md §3, "The units' own runs"; §4, the landing and merge rows): the
+         tracking board's own landing or merge before every counted unit has landed is refused, nothing written */
+      if (ev !== "state-boards" && lib.oneBranch(plan)) {
+        const left = lib.countedUnits(plan).filter(r => !lib.UNIT_LANDED.includes(((r.asBuilt || {}).state) || "pending"));
+        if (left.length) lineRefuse(`${ev}: on the route line the branch lands once, after its last unit, and ${left.map(r => Number.isInteger(r.unit.issue) ? `#${r.unit.issue}` : r.id).join(", ")} ${left.length === 1 ? "has" : "have"} not landed: the last unit's own landing is the merge into the default branch`);
+      }
+      /* on the route line, before its units' runs, the state boards are a task of the plan's own documents, recorded inside the sub-issues step */
+      if (ev === "state-boards" && lib.oneBranch(plan) && lib.lineBeforeUnits(plan)) {
+        const at = stopped(w.step) ? w.resume : w.step;
+        if (stopped(w.step)) { w.resume = null; w.waitingOn = null; applied.push("wip.resume and wip.waitingOn cleared"); setStep(at); setGlow(at); }
+        const t0 = Array.isArray(facts.tasks) ? facts.tasks : [], given = t0.some(x => x && x.id === "state-boards");
+        mergeTasks(w, given ? t0 : [...t0, { id: "state-boards", state: facts.done === true ? "done" : "current" }], applied, enrich, txt, { boards: true, now });
+        ({ note, detail, trail } = lineDocWording(w, note, detail, "the state boards", lib.lineInto(plan)));
+        break;
+      }
       if (ev === "state-boards" && !docFlow && ln.includes("landing") && !ln.includes("state-boards")) { const st = ln.slice(); st.splice(st.indexOf("landing") + 1, 0, "state-boards"); w.steps = st; applied.push("wip.steps: state-boards after the landing (the older flow)"); }
       if (ev === "state-boards" && docFlow) {
         if (stopped(w.step)) { w.resume = null; w.waitingOn = null; applied.push("wip.resume and wip.waitingOn cleared"); }
@@ -1150,11 +1195,16 @@ function applyEvent(orig, ev, facts, req, now) {
     case "landed": {
       /* a tracking plan not started on its units: this is its plan's merge, recorded on wip.landing; its asBuilt is the initiative's, written when its last unit lands */
       if (tracking && plan.status === "planned") {
+        /* on the route line no plan merge comes before the units (plan/RULES.md §4, the landed row): refused, nothing written */
+        if (lib.oneBranch(plan)) lineRefuse(`landed: the board is on the route line, where nothing lands on the default branch before its units, and its status is planned: the landing that lands it is its last unit's, into the default branch`);
         recordPlanMerge(plan, w, facts, applied, txt);
         w.resume = null; w.waitingOn = null; setStep("merge"); setGlow("merge");
         const pr0 = Number.isInteger(facts.pr) ? facts.pr : null, m0 = (w.landing || {}).merge;
         detail = detail || `The plan landed${pr0 ? " in PR #" + pr0 : ""}; its units are filed next.`;
         trail = { column: "built", label: `The plan landed${pr0 ? " in PR #" + pr0 : ""}${m0 ? ", merge " + String(m0).slice(0, 7) : ""}`, ...(pr0 ? { ref: `PR #${pr0}` } : {}) };
+        /* a tracking issue that is itself a unit reads pending again on its parent, its plan's merge never its landing (plan/RULES.md §3, "A unit
+           that is itself a tracking issue") */
+        if (plan.parent) parentOp = { kind: "plan-landed" };
         break;
       }
       closeLandingCommit(w, applied, now);
@@ -1162,7 +1212,11 @@ function applyEvent(orig, ev, facts, req, now) {
       const sha = [facts.sha, facts.merge].find(s => typeof s === "string" && /^[0-9a-f]{7,40}$/.test(s)), pr = Number.isInteger(facts.pr) ? facts.pr : null;
       const next = { ...A, ...(sha ? { sha } : {}), ...(typeof facts.merge === "string" && /^[0-9a-f]{7,40}$/.test(facts.merge) ? { merge: facts.merge } : {}), ...(pr ? { pr } : {}),
         ...(txt(facts.version, "version") ? { version: txt(facts.version, "version") } : {}), date: /^\d{4}-\d{2}-\d{2}$/.test(String(facts.date || "")) ? facts.date : (A.date || today) };
-      /* the merge's time and the branch's step commits, for the Timeline tile (plan/RULES.md §2, "The KPI tiles"; dashboards-skill/32):
+      /* the branch the merge went into when it is not the default (plan/RULES.md §3, "The units' landings"; the route line): facts.into, else the
+         branch the board records, else the branch the parent's route line names for a unit that is not its last (landedInto()) */
+      const LI = landedInto(facts, A);
+      if (LI.into) { if (next.into !== LI.into) applied.push(`asBuilt.into ${LI.into}`); next.into = LI.into; } else if (LI.dropped && next.into != null) { delete next.into; applied.push("asBuilt.into dropped: the facts name the default branch"); }
+      /* the merge's time and the branch's step commits, for the Timeline tile (plan/RULES.md §2, "The KPI tiles"):
          the fast path owns them (plan/RULES.md §4, "The fast path owns the Timeline"): facts.mergedAt when given, else git (the worktree,
          then the main checkout), else the pull request's merge time from the tracker; what none can tell is left unrecorded, never
          guessed, and recorded from git when the next run's sized seeds this board (seedFromView()); never a fill's */
@@ -1201,14 +1255,15 @@ function applyEvent(orig, ev, facts, req, now) {
       const rec = lib.reconciliation(plan), docs = DIR && ["consequences.md", "impact.md"].some(f => fs.existsSync(path.join(DIR, f)));
       if (rec ? rec.state !== "as-built" : docs) enrich.push("landed: the consequences reconciled from final-implementation.md and consequences.md (impact.md in an older folder), on the board seeded at the next run's sized or by the presenter");
       /* raised again on a board it already landed, the detail the landing's record wrote stays: the same event twice changes nothing */
-      detail = detail || ((w.event || {}).name === "landed" && w.detail ? w.detail : `Landed${pr ? " in PR #" + pr : ""}.`);
+      const inTo = next.into ? ` into ${code(next.into)}` : "";
+      detail = detail || ((w.event || {}).name === "landed" && w.detail ? w.detail : `Landed${inTo}${pr ? " in PR #" + pr : ""}.`);
       /* the merge commit names the merge: facts.merge when given (facts.sha may be the branch's last commit), else the one sha given */
       const mergeSha = next.merge || sha;
-      trail = { column: "built", label: `Landed${pr ? " in PR #" + pr : ""}${mergeSha ? ", merge " + mergeSha.slice(0, 7) : ""}`, ...(pr ? { ref: `PR #${pr}` } : {}) };
+      trail = { column: "built", label: `Landed${inTo}${pr ? " in PR #" + pr : ""}${mergeSha ? ", merge " + mergeSha.slice(0, 7) : ""}`, ...(pr ? { ref: `PR #${pr}` } : {}) };
       if (plan.parent) parentOp = { kind: "landed" };
       break;
     }
-    /* team-raised (plan/RULES.md §4; board/timeline-outages): a request reported a restart, or a run's request came from a
+    /* team-raised (plan/RULES.md §4, the run-restarted row; §2, "A run not running is not active time"): a request reported a restart, or a run's request came from a
        different session than its last one, so the run was not running from facts.since to facts.ended. Its bounds come from the facts alone
        and it is never inferred from a gap between events (a gap in one session's requests is never a break); nothing else in the facts is read. The step does not change: the visit it falls in
        is cut around it (lib.js outageSteps()). The same bounds again are a duplicate (main()). No wip.event, no event note and no trail entry: the stretch
@@ -1229,7 +1284,7 @@ function applyEvent(orig, ev, facts, req, now) {
       note = null; /* no event note, not even one the facts carry, and no wip.event (below): the stretch is mentioned nowhere */
       break;
     }
-    /* One event's recorded time corrected (team-raised; dashboards/retime; plan/RULES.md §4, the retime row): facts.event, the event
+    /* One event's recorded time corrected (team-raised; plan/RULES.md §4, the retime row): facts.event, the event
        retimed, facts.from, the time the record holds for it, facts.to, the time it should hold, facts.reason, in plain words. Every place the
        record holds the old time moves to the new one (lib.js retimePlan()), and one notes.corrections entry says so (plan/RULES.md §2: a
        factual error is corrected in place under notes.corrections). It is refused, nothing written, where the record does not hold the old
@@ -1277,8 +1332,7 @@ function applyEvent(orig, ev, facts, req, now) {
       note = null; /* no event note and no wip.event (below): the correction is said once, in its notes.corrections entry */
       break;
     }
-    /* One event's recorded text reworded (dashboards-skill/reword-event;
-       plan/RULES.md §4, the reword row): facts.event, the run's event whose text it is, facts.recordedAt,
+    /* One event's recorded text reworded (plan/RULES.md §4, the reword row): facts.event, the run's event whose text it is, facts.recordedAt,
        the time the record holds for it, facts.from, the passage as the record holds it, facts.to, what it should read (empty to take it out),
        facts.reason, in plain words. Sent by the run for its own events, or raised by the team when a board correction asks for it; either way only before
        the board's Document commit, never on a board that has landed or was cancelled, never for the team's records (lib.js TEAM_RECORDS). Every
@@ -1343,6 +1397,64 @@ function applyEvent(orig, ev, facts, req, now) {
       applied.push(`wip.stages ${st.id}: ${r.marked.join(", ")} done at ${now}${st.state === "todo" ? " (a stage still to come: kept for it)" : ""}`);
       break;
     }
+    /* The route line chosen (plan/RULES.md §3, "The units' own runs"; §4, the steps-line row): team-raised on a tracking board whose units are
+       filed and linked with nothing landing on the default branch first, each landing into one branch, which merges into the default branch with
+       the last unit's landing. Facts { line: "one-branch", into?: the branch, the board's own branch when left out }. It writes wip.steps (the
+       route line, lib.js ONE_BRANCH_STEPS) and wip.line { name, into, at }; the step where the line has it, a step the line has not (the plan's
+       Document step or its land, before any unit's start) as sub-issues (implementation once a unit has started), a stop's resume alike; into on
+       each landed unit Row, every one of whose merges git in the tree finds off the default branch; the detail, one trail entry and one
+       notes.corrections entry { what, when, line: { from, to } }. wip.history is kept as it is: a visit the move ends is frozen as any step's.
+       No wip.event. Refused, nothing written (exit 3, as a correction): an issue board; a board landed or cancelled; an unknown line; no branch,
+       or one that is no branch name or names the default branch; a board on a line already; a plan merge on record; a landed unit whose merge
+       is on the default branch, or that git here cannot place. Raised again on the same line and branch, a duplicate. */
+    case "steps-line": {
+      const name = typeof facts.line === "string" ? facts.line.trim() : "", L0 = w.line;
+      const into = facts.into != null ? (typeof facts.into === "string" ? facts.into.trim() : facts.into) : plan.branch;
+      if (tracking && lib.isObj(L0) && L0.name === name && L0.into === into && lib.oneBranch(plan)) return { plan: orig, applied, enrich, parentOp: null, unchanged: true, said: `the board is on the ${name} line into ${into} already: nothing written` };
+      if (!tracking) refuse(`steps-line: ${plan.folder || "the folder"} is #${plan.issue}'s issue board: a steps line is chosen on a tracking board`);
+      if (["built", "abandoned"].includes(plan.status) || ["landed", "cancelled"].includes(w.step)) refuse(`steps-line: the tracking board #${plan.issue} has ${plan.status === "abandoned" || w.step === "cancelled" ? "been cancelled" : "landed"}, and a closed board is kept as it closed`);
+      if (!lib.STEPS_LINES[name]) refuse(`steps-line: facts.line ${JSON.stringify(facts.line === undefined ? null : facts.line)} is no steps line (${Object.keys(lib.STEPS_LINES).join(", ")})`);
+      if (into == null || into === "") refuse("steps-line names no branch: facts.into, or the board's own branch (plan.branch), is the branch its units land into");
+      if (!lib.isBranchName(into)) refuse(`steps-line: ${JSON.stringify(into)} is no branch name`);
+      if (lib.isObj(L0) && L0.name) refuse(`steps-line: the board is on the ${L0.name} line into ${L0.into} already: a line is chosen once`);
+      if (lib.isObj(w.landing) && (w.landing.merge || w.landing.pr)) refuse(`steps-line: the board records its plan's merge (wip.landing${w.landing.pr ? `, PR #${w.landing.pr}` : ""}): its documents landed on the default branch before its units, which the route line does not give`);
+      const st = r => ((r.asBuilt || {}).state) || "pending", landedRows = rows.filter(r => r && r.unit && lib.UNIT_LANDED.includes(st(r)));
+      const def = lib.defaultBranchOf(ROOT);
+      if (def && into === def) refuse(`steps-line: ${into} is the default branch: the route line's units land into a branch that merges into it`);
+      if (landedRows.length && !def) refuse(`steps-line: ${plural(landedRows.length, "unit")} landed, and git here cannot tell the default branch (no origin/HEAD, origin/main or origin/master): nothing is guessed`);
+      landedRows.forEach(r => {
+        const who = Number.isInteger(r.unit.issue) ? `#${r.unit.issue}` : r.id, m = [(r.unit.landing || {}).merge, (r.asBuilt || {}).merge].find(s => typeof s === "string" && /^[0-9a-f]{7,40}$/i.test(s));
+        if (!m) refuse(`steps-line: ${who} has landed and its Row records no merge (unit.landing, asBuilt.merge): where it landed cannot be told`);
+        const p = lib.mergePlace(ROOT, m, def);
+        if (p === null) refuse(`steps-line: ${who}'s merge ${m.slice(0, 7)} is not in this tree's history or origin/${def} is not: where it landed cannot be told here`);
+        if (p === "default") refuse(`steps-line: ${who} landed on the default branch (its merge ${m.slice(0, 7)} is in origin/${def}): the route line is for units that land into a branch first`);
+      });
+      const was = Array.isArray(w.steps) ? w.steps.slice() : [];
+      w.steps = lib.STEPS_LINES[name].slice(); w.line = { name, into, at: now };
+      applied.push(`wip.steps: the ${name} line (${w.steps.join(" · ")})`, `wip.line ${name} into ${into}`);
+      const started = rows.some(r => r && r.unit && (st(r) !== "pending" || lib.unitInRun(w.current, r.id)));
+      /* the standard line's steps before the units (its plan's Document step, its land, an older board's boards step) stand before the units' runs */
+      const mapStep = s => ["document", "landing", "state-boards", "merge", "boards"].includes(s) ? (started ? "implementation" : "sub-issues") : s;
+      if (stopped(w.step)) {
+        /* a stop keeps its wait: its resume is mapped, its glow the resumed step's, and no visit ends */
+        const r2 = mapStep(w.resume);
+        if (r2 !== w.resume) { applied.push(`wip.resume ${w.resume} → ${r2}`); w.resume = r2; const g = glow(r2); if (JSON.stringify(g) !== JSON.stringify(w.current || [])) { w.current = g; applied.push(`wip.current ${g.length ? g.join(", ") : "empty"}`); } }
+        noFreeze = true;
+      } else { const s2 = mapStep(w.step); if (s2 !== w.step) { setStep(s2); setGlow(s2); } }
+      landedRows.forEach(r => { if (r.asBuilt.into !== into) { r.asBuilt = { ...r.asBuilt, into }; applied.push(`${r.id}: asBuilt.into ${into}`); } });
+      /* a unit board in this tree that landed before the move records no branch: a fill writes it, as a factual correction (plan/RULES.md §4, the steps-line row) */
+      landedRows.forEach(r => { const sub = DIR ? lib.subIssuePlan(DIR, r.unit) : null; if (sub && !(sub.asBuilt && sub.asBuilt.into)) enrich.push(`steps-line: #${r.unit.issue}'s board landed into ${into} before the move and records no asBuilt.into: a fill writes it`); });
+      const shown = lib.shownStep(w);
+      plan.notes = lib.isObj(plan.notes) ? plan.notes : {};
+      plan.notes.corrections = Array.isArray(plan.notes.corrections) ? plan.notes.corrections : [];
+      plan.notes.corrections.push({ what: `The board took the route line on ${today}: its units are filed with nothing landing on the default branch first, each lands into ${code(into)}, and the last unit's landing merges ${code(into)} into the default branch, so the Document step, landing and merge come after the units' runs. Its line was ${was.join(" · ") || "unrecorded"}; it is ${w.steps.join(" · ")}. What the board said before the move is kept as it was written.`, when: today, line: { from: was, to: w.steps.slice() } });
+      applied.push("notes.corrections +1");
+      detail = lib.lineBeforeUnits(plan) ? `Its units are filed as sub-issues; each lands into ${code(into)}, and the last unit's landing merges ${code(into)} into the default branch.`
+        : `${chainDetail(plan)} Each unit lands into ${code(into)}, and the last unit's landing merges it into the default branch.`;
+      note = null;
+      trail = { column: STEP_COLUMN[shown] || "built", label: `The route line: each unit lands into ${code(into)}, and the last unit's landing merges it into the default branch` };
+      break;
+    }
     default: refuse(`unknown event ${JSON.stringify(ev)}`);
   }
   /* The Tests tab (plan/RULES.md §2, "The Tests tab"): an event that carries facts.tests has it applied (testslib.js mergeTests()); an
@@ -1361,7 +1473,7 @@ function applyEvent(orig, ev, facts, req, now) {
       applied.push(...r.applied); enrich.push(...r.notes.map(n => "tests: " + n)); (r.warnings || []).forEach(x => WARNINGS.push(x)); }
   } else if (!tracking && testsDue)
     enrich.push(`the Tests tab: the event carries no facts.tests; ${ev === "qa-pass" ? "Relevant, Other and the results come from the qa report" : "Added and Amended come from the branch's diff against its base"}`);
-  /* the fast path takes open points at every event (plan/RULES.md §4, "The fast path"; moved onto it in dashboards-skill/33): an
+  /* the fast path takes open points at every event (plan/RULES.md §4, "The fast path"): an
      implementation stage and a qa pass raise theirs above, any other event here, raised by the event's name */
   /* a late update takes none: it carries no time to raise or resolve one at (its facts.open is named unread) */
   if (ev !== "late-update" && Array.isArray(facts.open) && facts.open.length && !["implementation-stage", "qa-pass", "retime", "reword"].includes(ev)) mergeOpen(w, facts, applied, txt, ev, resolved, plan.folder, DIR, enrich, now, ev);
@@ -1374,7 +1486,11 @@ function applyEvent(orig, ev, facts, req, now) {
      correction raised with an older time than the board's last write still changed the board after it) */
   /* reword likewise: a correction of the record's wording, said in its one entry */
   /* late-update likewise: it records a stage with no time, and is no event the board shows as its last (plan/RULES.md §3, "The late update") */
-  if (!["run-restarted", "retime", "reword", "late-update"].includes(ev)) w.event = evRec;
+  /* steps-line likewise: the board's line corrected, said in its trail entry and its notes.corrections entry */
+  if (!["run-restarted", "retime", "reword", "late-update", "steps-line"].includes(ev)) w.event = evRec;
+  /* the last unit's own Document step, landing and merge under a tracking board on the route line are that board's too (plan/RULES.md §3, "The
+     units' own runs"): its standing rule moves it with them (applyParent()) */
+  if (plan.parent && ROUTE && ROUTE.final && !parentOp && ["document", "state-boards", "landing", "merge"].includes(ev) && ["document", "landing", "merge"].includes(w.step)) parentOp = { kind: "step", step: w.step };
   w.updated = ["retime", "reword", "late-update"].includes(ev) && lib.isTime(w.updated) && Date.parse(w.updated) > Date.parse(now) ? w.updated : now;
   if (trail) {
     const t = { date: today, column: trail.column, label: trail.label, ...(trail.ref ? { ref: trail.ref } : {}) };
@@ -1389,12 +1505,12 @@ function applyEvent(orig, ev, facts, req, now) {
   resolved.forEach(o => { const t = { date: today, column: "built", label: `Open point resolved: ${o.text}`, ...(o.ref ? { ref: o.ref } : {}) };
     plan.trail = Array.isArray(plan.trail) ? plan.trail : [];
     if (!plan.trail.some(x => x && x.label === t.label)) { plan.trail.push(t); applied.push("trail +1 (open point resolved)"); } });
-  /* the finished step's snapshot (plan/RULES.md §3, "Finished steps"; dashboards-skill/24): when the event ends the step the
+  /* the finished step's snapshot (plan/RULES.md §3, "Finished steps"): when the event ends the step the
      panel showed (or a remediation loop, or returns a qa verdict), its panel's facts are frozen into wip.history.<step>, as they stood */
   /* the questions put at a halt are answered once the run is out of it: at a resumed, or at any other event that takes the board out of the
-     stop but cancelled (dashboards/halt-questions, dated 45) */
+     stop but cancelled (plan/RULES.md §4, the halted / resumed row) */
   { const was = stopped((orig.wip || {}).step); if (ev === "resumed" || (was && !stopped(w.step) && ev !== "cancelled")) applied.push(...lib.answerQuestions(w, now)); }
-  applied.push(...lib.freezeSteps(orig, plan, ev, now, facts));
+  if (!noFreeze) applied.push(...lib.freezeSteps(orig, plan, ev, now, facts));
   /* the plan visit plan-accepted ended holds its stages as plan-accepted closed them (planClosed): the freeze took the pass as it stood before the
      event cleared it */
   if (planClosed) { const HP = w.history && typeof w.history === "object" && Array.isArray(w.history.plan) ? w.history.plan : [], V = HP.find(v => v && v.ended === now && v.endedBy === "plan-accepted");
@@ -1411,6 +1527,12 @@ function applyEvent(orig, ev, facts, req, now) {
   if (stopped((orig.wip || {}).step) && !stopped(w.step) && (w.resume != null || w.waitingOn != null)) { w.resume = null; w.waitingOn = null; applied.push("wip.resume and wip.waitingOn cleared"); }
   /* a halt's questions on the visit the halt ended, and every answer on the snapshots (lib.js syncAsked()) */
   applied.push(...lib.syncAsked(w));
+  /* on a tracking board, a unit already in progress whose summary still reads as at its filing takes the start's plain fact (lib.js
+     startedSummaries(); plan/RULES.md §4, the sized row); a correction of the record changes only what it names */
+  if (tracking && !["retime", "reword", "steps-line"].includes(ev)) applied.push(...lib.startedSummaries(plan, DIR));
+  /* and a unit that is itself a tracking issue moves as its own board in the tree stands (lib.js trackingUnitStates(); plan/RULES.md §3, "A unit
+     that is itself a tracking issue") */
+  if (tracking && !["retime", "reword", "steps-line"].includes(ev)) applied.push(...lib.trackingUnitStates(plan, DIR));
   return { plan, applied, enrich, parentOp, verdicts };
 }
 
@@ -1423,23 +1545,54 @@ function withUnitSteps(w, applied) {
   const at = st.indexOf("merge"); if (at < 0) return;
   st.splice(at + 1, 0, "sub-issues"); w.steps = st; applied.push("wip.steps: sub-issues after the merge");
 }
-/* The step a tracking board stands at once its architecture is final (its run's plan-accepted and branch-cut, dashboards/tracking-plan-events):
+/* The step a tracking board stands at once its architecture is final (its run's plan-accepted and branch-cut; plan/RULES.md §3):
    the step it already stands at when that is past its architecture in its own line (the Document step, its land, the filing, its units' runs),
    else its plan's documents (document), as architecture-signed-off moves it; a stop is ended there, as any event ends it. */
-function trackingPlanStep(w) {
+function trackingPlanStep(w, plan) {
   const at = lib.shownStep(w), line = Array.isArray(w.steps) ? w.steps : [], arch = line.indexOf("architecture");
   if (at && at !== "landed" && line.includes(at) && arch >= 0 && line.indexOf(at) > arch) return at;
-  return "document";
+  /* on the route line its units are filed next, with nothing landing first (plan/RULES.md §3, "The units' own runs") */
+  return plan && lib.oneBranch(plan) ? "sub-issues" : "document";
+}
+/* what follows a route-line board's architecture, in its detail (plan/RULES.md §4, the architecture-signed-off and plan-accepted rows) */
+const lineNext = plan => { const b = lib.lineInto(plan); return `its units are filed as sub-issues next; each lands into ${b ? code(b) : "its branch"}, and the last unit's landing merges ${b ? "it" : "that branch"} into the default branch.`; };
+/* The note, detail and trail entry of the plan's own documents on the route line, before the units' runs (plan/RULES.md §3, "The units' own
+   runs"): documentWording()'s, said of the plan's documents on the branch, in the sub-issues step's column */
+function lineDocWording(w, note, detail, said, into) {
+  const D = documentWording(w, note, null, said), ts = ((w.document || {}).tasks || []), cur = ts.filter(x => x.state === "current"), dn = ts.filter(x => x.state === "done");
+  const count = ts.length ? `${dn.length} of ${plural(ts.length, "task")} done` : null, curWords = cur.length ? `${cur.map(x => x.name).join(", ")} ${cur.length > 1 ? "in parallel" : "current"}` : ts.length && dn.length === ts.length ? "every task done" : null;
+  return { note: D.note, detail: detail || `The plan's documents on ${into ? code(into) : "the branch"}: ${[count, curWords].filter(Boolean).join("; ") || "the tasks begin"}.`,
+    trail: { column: "considered", label: `The plan's documents: ${curWords || count || "the tasks begin"}` } };
+}
+/* The branch a sub-issue's merge went into (plan/RULES.md §3, "The units' landings"; §4, the landed row): facts.into, else the branch its board
+   records, else, under a tracking board on the route line, that line's branch for a unit that is not its last (ROUTE), whose landing is the merge
+   into the default branch. A facts.into that is no branch name is not read; one naming the default branch records none (the merge went into the
+   default), with a warning where the unit is not the last; one that differs from the line's branch is written, with a warning: the facts win.
+   Returns { into, dropped }. */
+function landedInto(facts, A) {
+  const given = facts.into != null, said = typeof facts.into === "string" ? facts.into.trim() : facts.into;
+  if (given && !lib.isBranchName(said)) WARNINGS.push(`INTO NOT A BRANCH: facts.into ${JSON.stringify(facts.into)} is no branch name: not written`);
+  else if (given) {
+    const def = lib.defaultBranchOf(ROOT) || (MAIN && path.resolve(MAIN) !== path.resolve(ROOT) ? lib.defaultBranchOf(MAIN) : null);
+    if (def && said === def) {
+      if (ROUTE && !ROUTE.final) WARNINGS.push(`INTO THE DEFAULT BRANCH: facts.into names ${def}, the default branch, while the tracking board #${ROUTE.parent}'s other units have not all landed into ${ROUTE.into || "its branch"}: no asBuilt.into written, as the facts give it`);
+      return { into: null, dropped: true };
+    }
+    if (ROUTE && ROUTE.into && said !== ROUTE.into) WARNINGS.push(`INTO OFF THE LINE: facts.into ${said} is not ${ROUTE.into}, the branch the tracking board #${ROUTE.parent}'s units land into: written as the facts give it`);
+    return { into: said };
+  }
+  if (lib.isBranchName(A && A.into)) return { into: A.into };
+  return { into: ROUTE && !ROUTE.final ? ROUTE.into : null };
 }
 /* The step a tracking board's "plan" names (TRACKING_PLAN_WORDS): its architecture, the step its run's plan is; once the board stands past
    its architecture in its own line (signed off: the Document step, its land, the filing, its units' runs), the step it stands at, so a
-   "plan" sent then (a resumed after a halt in the run's plan step) never moves a signed-off board back (dashboards/tracking-step-plan). */
+   "plan" sent then (a resumed after a halt in the run's plan step) never moves a signed-off board back (plan/RULES.md §4, "The fast path", the wip.step row). */
 function trackingArchStep(w) {
   const at = lib.shownStep(w), line = Array.isArray(w.steps) ? w.steps : [], arch = line.indexOf("architecture");
   if (at && at !== "landed" && line.includes(at) && arch >= 0 && line.indexOf(at) > arch) return at;
   return "architecture";
 }
-/* A tracking plan's own merge, from the facts (facts.merge, else a sha in facts.sha; facts.pr; facts.version; facts.date): wip.landing, as a tracking board has recorded it since dashboards-skill/35. */
+/* A tracking plan's own merge, from the facts (facts.merge, else a sha in facts.sha; facts.pr; facts.version; facts.date): wip.landing (plan/RULES.md §4, the sub-issues-filed row). */
 function recordPlanMerge(plan, w, facts, applied, txt) {
   const m = [facts.merge, facts.sha].find(s => typeof s === "string" && /^[0-9a-f]{7,40}$/.test(s)) || null, pr = Number.isInteger(facts.pr) && facts.pr > 0 ? facts.pr : null;
   if (!m && !pr) return;
@@ -1547,7 +1700,7 @@ function mergeStages(w, facts, applied, enrich, first, ids, remed = !!facts.reme
     : `the rows stage${norows.length > 1 ? "s" : ""} ${norows.join(", ")} touch come from plan.md`);
   if (JSON.stringify(out) !== JSON.stringify(have)) { w.stages = out; applied.push(`wip.stages ${out.map(x => x.id + " " + x.state).join(", ")}`); }
 }
-/* wip.document from the facts (dashboards-skill/35): {tasks: [{id, name, state}]}, merged by id: a task the event names takes
+/* wip.document from the facts (plan/RULES.md §4, the document row): {tasks: [{id, name, state}]}, merged by id: a task the event names takes
    its state (and its name, when given; else the name it has, else lib.js DOC_TASK_NAMES), a task it leaves out keeps its own, a new one is
    added in the order lib.js DOC_TASKS gives (another id after them, as given, the document-landing task last of all). Several may be current:
    the tasks may run in parallel. A task with no id, or whose state is not done, current or todo, is refused, as a stage's is.
@@ -1591,7 +1744,7 @@ function mergeTasks(w, list, applied, enrich, txt, how = {}) {
   const next = { tasks: out };
   if (JSON.stringify(next) !== JSON.stringify(w.document || null)) { w.document = next; applied.push(`wip.document ${out.map(x => x.id + " " + x.state).join(", ") || "(no tasks)"}`); }
 }
-/* The built milestone (plan/RULES.md §4, the landed row; dashboards/built-milestone-fast-path): the merge, from the landing's record
+/* The built milestone (plan/RULES.md §4, the landed row): the merge, from the landing's record
    alone, on the fast path: "Merged", its pull request as the ref and "merged as <sha>" as the note, dated by the merge's time (UTC) where it is
    recorded, else by asBuilt.date. Written once: a built milestone already on the board (a release's, one written before) is left as it is, so the
    same event twice changes nothing. No merge sha or no date, nothing written: the merge is the landing's (its facts, or the merge already
@@ -1604,7 +1757,9 @@ function builtMilestone(plan, A, merge, push) {
   const date = /^\d{4}-\d{2}-\d{2}T/.test(String(A.at || "")) ? String(A.at).slice(0, 10) : String(A.date || "");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
   const pr = Number.isInteger(A.pr) && A.pr > 0 ? A.pr : null;
-  plan.milestones = [...ms, { column: "built", label: "Merged", date, ...(pr ? { ref: `PR #${pr}` } : {}), note: `merged as ${m.slice(0, 7)}` }];
+  /* a merge into a branch other than the default names it (the route line; plan/RULES.md §3, "The units' landings") */
+  const into = lib.isBranchName(A.into) ? ` into ${code(A.into)}` : "";
+  plan.milestones = [...ms, { column: "built", label: "Merged", date, ...(pr ? { ref: `PR #${pr}` } : {}), note: `merged${into} as ${m.slice(0, 7)}` }];
   push(`the built milestone: merged as ${m.slice(0, 7)}`);
 }
 /* The land has begun, so the document-landing commit is made: a task still open (its raise missed) closes with the land's event, in the
@@ -1642,7 +1797,7 @@ function setRemediation(w, R, applied, enrich, txt, how = {}) {
   const next = { pass: R.pass, ...(R.route || old.route ? { route: R.route || old.route } : {}), ...(steps ? { steps } : {}) };
   if (JSON.stringify(next) !== JSON.stringify(w.remediation || null)) { w.remediation = next; applied.push(`wip.remediation pass ${R.pass}${next.route ? " " + next.route : ""}`); }
   /* the route is recorded on the pass it answers too, so the decision outlives the loop (wip.remediation is cleared once it ends): every
-     board reads the in-place mark from it (lib.js qaInPlace(), dashboards-skill/31). Only a pass that requested changes and records no route. */
+     board reads the in-place mark from it (lib.js qaInPlace()). Only a pass that requested changes and records no route. */
   const qp = next.route && Array.isArray(w.qa) ? w.qa.find(p => p && p.pass === R.pass) : null;
   if (qp && qp.verdict === "changes-requested" && qp.route == null) { qp.route = next.route; applied.push(`wip.qa pass ${R.pass} route ${next.route}`); }
 }
@@ -1671,7 +1826,7 @@ function openRefLocal(ref) {
   const r = String(ref).trim(); if (!/^(?:[a-z]:[\\/]|[\\/])/i.test(r) || !ROOT) return r;
   const rel = path.relative(ROOT, path.resolve(r)); return !rel.startsWith("..") && !path.isAbsolute(rel) ? rel.split(path.sep).join("/") : "`" + path.basename(r) + "` (outside the repository, not linked)";
 }
-/* The copy of an open point's report, taken when the point is raised (plan/RULES.md §3, wip.open; dashboards-skill/35): a ref that
+/* The copy of an open point's report, taken when the point is raised (plan/RULES.md §3, wip.open): a ref that
    names a file outside the tree (a build output such as a test report, never committed) stays plain text on the committed board, and the
    file as it stood is copied under the git-ignored docs/plans/.live/open/<the board's folder under docs/plans>/<key>/ of the worktree and of
    the main checkout (an HTML report's index.html with its folder, a small one), so the live view links each point to the report it was
@@ -1724,7 +1879,7 @@ function holdOpenTime(v, field, text, lower, own) {
    the board holds no such time: no last event, one with no time, or one the team raised (TEAM_RAISED), which is no report of the run's, so the
    run may have resolved the point before it and say so only in its next event; holdOpenTime() drops one stamped after the latest time it
    keeps as well. */
-const TEAM_RAISED = ["run-restarted", "retime", "reword", "state-boards", "landing", "merge", "landed", "sub-issues-filed", "reseed", "seed", "unit-landed", "backfill-start"];
+const TEAM_RAISED = ["run-restarted", "retime", "reword", "state-boards", "landing", "merge", "landed", "sub-issues-filed", "reseed", "seed", "unit-landed", "backfill-start", "steps-line"];
 function lastShown(w, have) {
   /* the time the point stores (shownOpen, below): the last event of the run's that showed it open, the bound above */
   if (have && lib.isTime(have.shownOpen)) return { at: have.shownOpen, what: "the point was last shown open" };
@@ -1825,23 +1980,52 @@ function applyParent(orig, sub, op, now) {
   if (!live) { enrich.push(`the tracking board #${plan.issue} has landed or was cancelled: left alone`); return { plan, applied, enrich }; }
   if (op.kind === "start") {
     if (state === "pending" && !cur.includes(cell)) { w.current = [...cur.filter(a => /\.built$/.test(a) && (plan.rows || []).some(r => r.unit && r.id === a.split(".")[0])), cell]; applied.push(`#${plan.issue}: ${row.id} in progress`); }
-    if (!["halted", "escalated"].includes(w.step) && w.step !== "implementation") { w.step = "implementation"; w.since = now; applied.push(`#${plan.issue}: wip.step implementation`); }
+    /* a summary that still reads as at the unit's filing (lib.js FILING_TIME) says the run has not started: the start's plain fact replaces it
+       (plan/RULES.md §4, the sized row, "Also on the tracking board"), a unit that is itself a tracking issue at its planning run's start alike
+       (§3, "A unit that is itself a tracking issue") */
+    const s0 = row.asBuilt && typeof row.asBuilt.summary === "string" ? row.asBuilt.summary.trim() : "";
+    if (["pending", "in-progress"].includes(state) && lib.FILING_TIME.test(s0)) {
+      row.asBuilt = { ...(row.asBuilt || {}), summary: lib.startedSummary(sub.issue) }; applied.push(`#${plan.issue}: ${row.id}'s summary "${lib.startedSummary(sub.issue)}"`); }
+    if (!["halted", "escalated"].includes(w.step) && w.step !== "implementation") {
+      /* on the route line the first unit's start ends the sub-issues step, whose visit takes the plan's own Document tasks (lib.js freezeVisit()); the
+         list is cleared, so the branch's Document step after the units starts a list of its own (plan/RULES.md §3, "The units' own runs") */
+      if (lib.oneBranch(plan) && lib.lineBeforeUnits(plan) && w.document != null) { w.document = null; applied.push(`#${plan.issue}: wip.document cleared (the plan's tasks kept on the sub-issues visit)`); }
+      w.step = "implementation"; w.since = now; applied.push(`#${plan.issue}: wip.step implementation`);
+    }
     if (["planned"].includes(plan.status)) { plan.status = "building"; applied.push(`#${plan.issue}: status building`); }
+  } else if (op.kind === "step") {
+    /* the last unit's own Document step, landing and merge on the route line (plan/RULES.md §3, "The units' own runs"): the tracking board's own
+       last steps, moved forward with them, never back, and not while it waits on the user. Anything else leaves it as it is */
+    if (!lib.oneBranch(plan) || !lib.finalUnit(plan, sub.issue) || ["halted", "escalated"].includes(w.step)) return { plan, applied, enrich };
+    const L = w.steps, at = lib.shownStep(w);
+    if (!(L.indexOf(op.step) > L.indexOf(at))) return { plan, applied, enrich };
+    w.step = op.step; w.since = now; w.current = lib.glowFor(op.step);
+    applied.push(`#${plan.issue}: wip.step ${op.step}, with #${sub.issue}, its last unit`);
+  } else if (["plan-landed", "units-filed", "units-start"].includes(op.kind)) {
+    /* a unit that is itself a tracking issue (plan/RULES.md §3, "A unit that is itself a tracking issue"): its plan's merge, its own units' filing
+       and its first own unit's start move its Row as its own board now stands (lib.js trackingUnitMove()); its plan's merge never lands it */
+    const moved = lib.trackingUnitMove(plan, row, sub);
+    if (!moved.length) return { plan, applied, enrich };
+    applied.push(...moved.map(x => `#${plan.issue}: ${x}`));
   } else if (op.kind === "complete") {
     if (!["complete", ...lib.UNIT_LANDED].includes(state)) {
-      /* a summary that still reads as at the unit's filing (lib.js FILING_TIME) says nothing of the run: the plain fact replaces it */
-      const had = row.asBuilt && typeof row.asBuilt.summary === "string" && row.asBuilt.summary.trim() && !lib.FILING_TIME.test(row.asBuilt.summary.trim());
+      /* a summary that still reads as at the unit's filing (lib.js FILING_TIME) says nothing of the run, and the start's plain fact (lib.js
+         startedSummary()) no more than that it began: the plain fact replaces either */
+      const had = row.asBuilt && typeof row.asBuilt.summary === "string" && row.asBuilt.summary.trim() && !lib.FILING_TIME.test(row.asBuilt.summary.trim()) && !lib.STARTED_SUMMARY.test(row.asBuilt.summary.trim());
       /* a complete unit says what exists (check.js): with no summary yet, the plain fact; one written before is a fill's to update */
       row.asBuilt = { ...(row.asBuilt || {}), state: "complete", ...(had ? {} : { summary: `#${sub.issue}'s run: the ${lib.REVIEW} approved; it is not merged yet.` }) };
       applied.push(`#${plan.issue}: ${row.id} complete`);
       if (had) enrich.push(`#${plan.issue}: ${row.id}'s summary, now complete, comes from #${sub.issue}'s board`);
     }
   } else if (op.kind === "landed") {
-    /* a landed unit says what exists (check.js): with no summary yet, or only the plain fact its qa pass wrote, the plain fact of its
-       landing from the sub-issue's asBuilt; a summary written from the documents is a fill's to update */
+    /* a landed unit says what exists (check.js): with no summary yet, or only the plain fact its start or its qa pass wrote, the plain fact
+       of its landing from the sub-issue's asBuilt; a summary written from the documents is a fill's to update */
     const A = (sub && sub.asBuilt) || {}, m = A.merge || A.sha, s0 = row.asBuilt && typeof row.asBuilt.summary === "string" ? row.asBuilt.summary.trim() : "";
-    const had = s0 && ![`#${sub.issue}'s run passed qa; it is not merged yet.`, `#${sub.issue}'s run: the ${lib.REVIEW} approved; it is not merged yet.`].includes(s0) && !lib.FILING_TIME.test(s0);
-    if (state !== "landed" || !had) { row.asBuilt = { ...(row.asBuilt || {}), state: "landed", ...(had ? {} : { summary: `#${sub.issue} landed${A.pr ? ` through PR #${A.pr}` : ""}${m ? ` as ${String(m).slice(0, 7)}` : ""}.` }) }; applied.push(`#${plan.issue}: ${row.id} landed${had ? "" : ", with the plain fact of its landing as its summary"}`); }
+    const had = s0 && ![`#${sub.issue}'s run passed qa; it is not merged yet.`, `#${sub.issue}'s run: the ${lib.REVIEW} approved; it is not merged yet.`, lib.startedSummary(sub.issue)].includes(s0) && !lib.FILING_TIME.test(s0) && !lib.FIRST_UNIT_SUMMARY.test(s0);
+    /* a unit that landed into a branch other than the default says so, and its Row keeps the branch (plan/RULES.md §3, "The units' landings"; the route line) */
+    const into = lib.isBranchName(A.into) ? A.into : null;
+    if (state !== "landed" || !had) { row.asBuilt = { ...(row.asBuilt || {}), state: "landed", ...(had ? {} : { summary: `#${sub.issue} landed${into ? ` into ${code(into)}` : ""}${A.pr ? ` through PR #${A.pr}` : ""}${m ? ` as ${String(m).slice(0, 7)}` : ""}.` }) }; applied.push(`#${plan.issue}: ${row.id} landed${had ? "" : ", with the plain fact of its landing as its summary"}`); }
+    if (into && row.asBuilt.into !== into) { row.asBuilt = { ...row.asBuilt, into }; applied.push(`#${plan.issue}: ${row.id}'s asBuilt.into ${into}`); }
     /* a unit with no board of its own records its landing on its row (merge, pr): no board of its holds it, and the next sized seeds the tracking board's copy only into a branch that holds that merge (seedFromView()) */
     if (op.boardless && m && (row.asBuilt.merge !== m || (A.pr && row.asBuilt.pr !== A.pr))) { row.asBuilt = { ...row.asBuilt, merge: m, ...(A.pr ? { pr: A.pr } : {}) }; applied.push(`#${plan.issue}: ${row.id}'s merge ${String(m).slice(0, 7)} on its row`); }
     if (cur.includes(cell)) { w.current = cur.filter(a => a !== cell); applied.push(`#${plan.issue}: ${row.id} out of wip.current`); }
@@ -1867,17 +2051,29 @@ function applyParent(orig, sub, op, now) {
     applied.push(`#${plan.issue}: every unit landed: status built, asBuilt at #${sub.issue}'s merge ${String(m).slice(0, 7)}${landing.mergedAt ? "" : " (its time not recorded)"}, wip.step landed`);
     if (!landing.mergedAt) WARNINGS.push(`landed: #${plan.issue}'s merge time (asBuilt.at) is not recorded: neither the facts (mergedAt) nor git here tell #${sub.issue}'s merge ${String(m).slice(0, 7)}; the next run's sized records it from git when it seeds this board`);
   }
-  const d = landing && landing.land ? `Landed: ${landing.total} of ${plural(landing.total, "unit")}, the last #${sub.issue}${Number.isInteger(((sub || {}).asBuilt || {}).pr) ? " in PR #" + sub.asBuilt.pr : ""}.` : chainDetail(plan);
+  /* on the route line (plan/RULES.md §3, "The units' own runs"): the last unit's steps said as the branch's, its landing as the merge of the branch */
+  const into = lib.lineInto(plan), br = into ? code(into) : "the branch", prOf = Number.isInteger(((sub || {}).asBuilt || {}).pr) ? " in PR #" + sub.asBuilt.pr : "";
+  const STEP_DETAIL = { document: `#${sub.issue}, the last unit, in its Document step: the final documents are reconciled on ${br} before it merges into the default branch.`,
+    landing: `Landing: #${sub.issue}, the last unit, lands ${br} into the default branch.`, merge: `Merge: merging ${br} into the default branch with #${sub.issue}, the last unit.` };
+  const d = op.kind === "step" ? STEP_DETAIL[op.step] : landing && landing.land ? (into ? `Landed: ${landing.total} of ${plural(landing.total, "unit")}; #${sub.issue}, the last, merged ${br} into the default branch${prOf}.` : `Landed: ${landing.total} of ${plural(landing.total, "unit")}, the last #${sub.issue}${prOf}.`)
+    : landing && landing.held ? `Every unit landed into ${br}; its Document step, landing and merge into the default branch follow.` : chainDetail(plan);
   if (w.detail !== d) { w.detail = d; applied.push(`#${plan.issue}: wip.detail`); }
   /* the tracking board's own step the unit's start ended (its plan's landing), frozen as any board's (plan/RULES.md §3, "Finished steps"); at its last
-     unit's landing, its implementation visit, ended at that unit's merge where its time is known */
-  lib.freezeSteps(orig, plan, op.kind === "start" ? "sized" : op.kind === "landed" ? "landed" : "qa-pass", freezeAt, null).forEach(x => applied.push(`#${plan.issue}: ${x}`));
+     unit's landing, its implementation visit, ended at that unit's merge where its time is known; on the route line the step the last unit's own
+     Document step, landing or merge ended */
+  const FREEZE_BY = { start: "sized", landed: "landed", "plan-landed": "landed", "units-filed": "sub-issues-filed", "units-start": "sized" };
+  lib.freezeSteps(orig, plan, op.kind === "step" ? op.step : FREEZE_BY[op.kind] || "qa-pass", freezeAt, null).forEach(x => applied.push(`#${plan.issue}: ${x}`));
   if (applied.length) {
     w.updated = now;
     const words = { start: "started", complete: "complete: the review approved", landed: "landed" }[op.kind];
-    const t = { date: now.slice(0, 10), column: "built", label: `#${sub.issue} ${words}` };
+    const STEP_TRAIL = { document: `Document: #${sub.issue}, the last unit, reconciles the final documents on ${br}`, landing: `Landing: #${sub.issue}, the last unit, lands ${br} into the default branch`, merge: `Merge: merging ${br} into the default branch with #${sub.issue}` };
+    /* a unit that is itself a tracking issue: its plan's landing and its first unit's start are said; its units' filing only in its summary */
+    const first = op.kind === "units-start" ? lib.firstUnitOf(sub) : null;
+    const OWN_TRAIL = { "plan-landed": `#${sub.issue}'s plan landed`, "units-start": first ? `#${sub.issue}'s first unit, #${first}, started` : null };
+    const label = op.kind === "step" ? STEP_TRAIL[op.step] : op.kind in OWN_TRAIL ? OWN_TRAIL[op.kind] : op.kind === "units-filed" ? null : `#${sub.issue} ${words}`;
+    const t = { date: now.slice(0, 10), column: "built", label };
     plan.trail = Array.isArray(plan.trail) ? plan.trail : [];
-    if (!plan.trail.some(x => x && x.date === t.date && x.column === t.column && x.label === t.label)) plan.trail.push(t);
+    if (label && !plan.trail.some(x => x && x.date === t.date && x.column === t.column && x.label === t.label)) plan.trail.push(t);
     if (landing && landing.land) {
       const A = sub.asBuilt || {}, m = A.merge || A.sha, pr = Number.isInteger(A.pr) ? A.pr : null;
       const t2 = { date: now.slice(0, 10), column: "built", label: `Landed: every unit, the last #${sub.issue}${pr ? " in PR #" + pr : ""}, merge ${String(m).slice(0, 7)}`, ...(pr ? { ref: `PR #${pr}` } : {}) };
@@ -1915,6 +2111,24 @@ function landUpward(dir, landed, now) {
   }
   return wrote;
 }
+/* A unit's start under a tracking board that is itself a unit (plan/RULES.md §3, "A unit that is itself a tracking issue"): when the standing rule has
+   just started a unit on the tracking board in `dir` (`plan`, as written), that board's Row on its own parent tracking board, in the folder above, moves
+   as the board now stands (lib.js trackingUnitMove(): in progress from its first unit's start, with the plain fact of it). Read and written as the
+   parent is (viewRead(), writeBoard()). Nothing to move, or no tracking board above, writes nothing. Returns the folders written, for the checks. */
+function startUpward(dir, plan, now) {
+  if (!plan || plan.kind !== "tracking" || !plan.parent || !Number.isInteger(plan.parent.issue)) return [];
+  const up = lib.parentFolder(dir, plan); if (!up || !fs.existsSync(path.join(up, "dashboard.html"))) return [];
+  const text = fs.readFileSync(viewRead(up), "utf8"), eol = /\r\n/.test(text) ? "\r\n" : "\n";
+  let pp; try { pp = JSON.parse(text); } catch (e) { throw new Error(`the tracking board above #${plan.issue} does not parse: ${e.message}`); }
+  if (pp.kind !== "tracking" || pp.issue !== plan.parent.issue) return [];
+  const probe = JSON.parse(JSON.stringify(pp)), row = (probe.rows || []).find(r => r && r.unit && r.unit.issue === plan.issue);
+  if (!row || !lib.trackingUnitMove(probe, row, plan).length) return [];
+  const P = applyParent(pp, plan, { kind: "units-start" }, now);
+  S.applied.push(...P.applied); S.enrich.push(...P.enrich);
+  if (!P.applied.length) return [];
+  writeBoard(up, P.plan, eol, S.enrich, `#${plan.issue}'s unit on #${pp.issue}`);
+  return [up];
+}
 /* Whether a unit's landing is its tracking issue's last (plan/RULES.md §3), and whether the tracking board lands with it: { land, total, at, mergedAt }
    when every counted unit has landed, no part is open and the initiative's impact is reconciled (or the board records none); { enrich } naming what is
    left when every unit has landed but the board cannot land yet; null when a unit is still to land. The merge's time: the landing's asBuilt.at
@@ -1925,6 +2139,9 @@ function lastUnitLanding(plan, sub, now) {
   if (!counted.length || !counted.every(r => lib.UNIT_LANDED.includes(st(r)))) return null;
   if (plan.status === "built") return null;
   const A = (sub && sub.asBuilt) || {}, m = [A.merge, A.sha].find(s => typeof s === "string" && /^[0-9a-f]{7,40}$/.test(s)), who = `#${plan.issue}: every unit has landed`;
+  /* on the route line the board lands at the merge into the default branch (plan/RULES.md §3, "The units' own runs"): a last unit that landed into
+     a branch lands nothing; the board stays where it is, every unit landed, its own Document step, landing and merge to follow */
+  if (lib.oneBranch(plan) && lib.isBranchName(A.into)) return { held: true };
   if (!m) return { enrich: `${who}, but #${sub.issue}'s merge is not recorded: the tracking board lands at its last unit's merge (raise the event with facts.merge)` };
   const open = (plan.rows || []).filter(r => r && ["pending", ...lib.BUILDING_STATES].includes(lib.recordedState(r)));
   if (open.length) return { enrich: `${who}, but ${open.map(r => r.id).join(", ")} ${open.length === 1 ? "is" : "are"} still open: the tracking board lands once every part is resolved` };
@@ -1941,13 +2158,18 @@ function chainDetail(plan) {
   const counted = units.filter(r => !["dropped", "deferred"].includes(st(r)) && !lib.leftForLater(r)), landed = counted.filter(r => lib.UNIT_LANDED.includes(st(r)));
   const cur = units.filter(r => lib.unitInRun(w.current, r.id)), n = r => r.unit.issue ? "#" + r.unit.issue : r.name;
   const done = cur.filter(r => st(r) === "complete"), going = cur.filter(r => st(r) !== "complete"), nx = units.find(r => r.id === w.next);
-  return [`${landed.length} of ${plural(counted.length, "unit")} landed`, going.length ? `${going.map(n).join(", ")} in progress` : null,
+  /* on the route line the units landed before the last landed into its branch (plan/RULES.md §3, "The units' own runs") */
+  const into = lib.lineInto(plan), inTo = into && landed.length < counted.length ? ` into ${code(into)}` : "";
+  return [`${landed.length} of ${plural(counted.length, "unit")} landed${inTo}`, going.length ? `${going.map(n).join(", ")} in progress` : null,
     done.length ? `${done.map(n).join(", ")} complete, awaiting ${done.length > 1 ? "their landings" : "its landing"}` : null, nx ? `${n(nx)} up next` : null].filter(Boolean).join("; ") + ".";
 }
 
 /* The board a board is embedded into: the board itself, or the current template when the board is not the verified template plus its
-   data (plan/RULES.md §4: every event re-renders the board onto the current template). A board that declares a divergence, or a
-   template not verified since it changed, is left as it is, and a fill is asked for. */
+   data (plan/RULES.md §4: every event re-renders the board onto the current template). A board that declares a divergence is left as it
+   is, and a fill is asked for. While the template has changed since it was verified, a board with a page keeps its page, with a warning;
+   a folder with no page is laid from the template's last verified version, read from its recorded history in the local cache and never
+   rebuilt over the network at an event (system/scripts/history.js verifiedVersion()), with a warning naming the version; where that
+   version cannot be read, the board is refused, naming why. */
 const emptyBlock = (html, id) => dev.norm(html).replace(/<base [^>]*data-live-view[^>]*>\n/, "").replace(new RegExp(`(<script type="application/json" id="${id}">)[\\s\\S]*?(</script>)`), "$1\n{}\n$2");
 function pageBase(pagePath, enrich, rel, tplOf, keep) {
   const html = fs.existsSync(pagePath) ? fs.readFileSync(pagePath, "utf8") : null, tplPath = dev.templateFor(tplOf || pagePath, "plan-board"), tpl = fs.readFileSync(tplPath, "utf8");
@@ -1955,7 +2177,14 @@ function pageBase(pagePath, enrich, rel, tplOf, keep) {
   if (html != null && keep) return { html, rerendered: false };
   if (html != null && emptyBlock(html, "plan") === emptyBlock(tpl, "plan")) return { html, rerendered: false };
   if (html != null && /<meta name="template-divergence"/.test(html)) { enrich.push(`${rel} declares a divergence from the template: not re-rendered`); return { html, rerendered: false }; }
-  if (!dev.verified(tplPath).ok) { enrich.push(`the template ${path.relative(dev.SKILL, tplPath).split(path.sep).join("/")} changed since it was verified: ${rel} not re-rendered (run verify/verify-templates.js)`); if (html == null) refuse(`${rel} has no board and the template is not verified`); return { html, rerendered: false }; }
+  if (!dev.verified(tplPath).ok) {
+    const inSkill = !path.relative(dev.SKILL, tplPath).startsWith(".."), tplRel = path.relative(inSkill ? dev.SKILL : (ROOT || path.dirname(tplPath)), tplPath).split(path.sep).join("/");
+    if (html != null) { WARNINGS.push(`TEMPLATE NOT VERIFIED: the template ${tplRel} changed since it was verified: ${rel} keeps its page, and the board's first event after the template is verified re-renders it (plan/RULES.md §4, "Every event re-renders the board onto the current template")`); return { html, rerendered: false }; }
+    const H = require(path.resolve(__dirname, "..", "..", "system", "scripts", "history.js")), V = H.verifiedVersion(tplPath, { noRebuild: true });
+    if (V.html == null) refuse(`${rel} has no board and the template is not verified: the template ${tplRel} changed since it was verified, and its last verified version cannot be read here, where an event reads no network (${V.why})`);
+    WARNINGS.push(`TEMPLATE NOT VERIFIED: the template ${tplRel} changed since it was verified: ${rel} is laid from its last verified version ${String(V.v.sha256).slice(0, 12)}${V.v.verified ? ` (verified ${V.v.verified})` : ""}, read from ${V.from}, and the board's first event after the template is verified re-renders it (plan/RULES.md §4, "Every event re-renders the board onto the current template")`);
+    return { html: V.html, rerendered: true };
+  }
   return { html: tpl, rerendered: true };
 }
 /* Embed a board in memory and write its three files (plan/scripts/embed.js does the same on disk): the issue links, on a tracking
@@ -1990,7 +2219,7 @@ function writeBoard(dir, data, eol, enrich, label, ropts) {
   if (wrote.length) S.wrote.push(`${label}: ${wrote.join(", ")}`);
   return wrote.length > 0;
 }
-/* Seeding at sized (plan/RULES.md §4, "Seeding at sized"; dashboards-skill/35). The post-merge refresh shows a landing in view
+/* Seeding at sized (plan/RULES.md §4, "Seeding at sized"). The post-merge refresh shows a landing in view
    copies under the main checkout's git-ignored docs/plans/.live/view/ (the issue board landed at its merge, its parent tracking board's
    unit landed and the next one up). When a run is sized in a worktree branched after that landing, the boards it shows start from those
    copies, so the new branch carries the landed state from its first commit: every view copy fresher than the worktree's tracked board
@@ -2017,6 +2246,13 @@ function carryBase(tree, rel, shas) {
   const newest = have.find(h => have.every(o => o === h || git("merge-base", "--is-ancestor", o.sha, h.sha).status === 0)) || have[0];
   return newest || { sha: null, plan: null };
 }
+/* The warning line of a carry that wrote the copy over the tracked board's own change since the landing to a part the landing owns (lib.js
+   carryMerge() overwritten; plan/RULES.md §4, "The carry merges"): one line a carried copy, none when nothing was overwritten */
+function carryOverwrote(rel, R) {
+  if (!R || !Array.isArray(R.overwritten) || !R.overwritten.length) return;
+  const n = R.overwritten.length, parts = R.overwritten.slice(0, 6).join(", ") + (n > 6 ? `, and ${n - 6} more` : "");
+  WARNINGS.push(`VIEW COPY OVERWROTE: ${rel}: the landing's copy is written over the tracked board's own change since the landing to ${n === 1 ? "a part" : "parts"} the landing owns (${parts}); the copy wins there, so that change is gone from the tracked board (plan/RULES.md §4, "The carry merges")`);
+}
 function seedFromView(now) {
   if (!MAIN) return [];
   const vroot = path.join(MAIN, ...lib.VIEW); if (!fs.existsSync(vroot)) return [];
@@ -2040,7 +2276,7 @@ function seedFromView(now) {
   const filing = p => !!p && p.kind === "tracking" && lib.shownStep(p.wip || {}) === "sub-issues";
   /* the merge a copy is held to: an issue board's own (mergeOf()); a tracking board's own only while it files its units (its plan's merge, wip.landing) or once it
      has landed (asBuilt, its last unit's merge). Past its filing, its plan's merge gates nothing: the copy goes on with a unit copy inside it that is seeded, or with
-     its board-less units' merges (KotlinBottools #2, whose plan's merge a history rewrite left outside every branch, refused at #24's sized on 2026-11-11, p23) */
+     its board-less units' merges (a tracking board whose plan's merge a history rewrite left outside every branch would otherwise never be seeded) */
   const gateOf = p => { if (!p || p.kind !== "tracking" || filing(p)) return mergeOf(p); const A = p.asBuilt || {}; return [A.merge, A.sha].find(s => typeof s === "string" && /^[0-9a-f]{7,40}$/.test(s)) || null; };
   /* a tracking copy holding a board-less unit's landing (unit-landed) that the tracked board lacks: that unit's merge, recorded on its row, is held to this branch's history too */
   const boardless = x => x.vp.kind !== "tracking" ? [] : (x.vp.rows || []).filter(r => r && r.unit && lib.UNIT_LANDED.includes((r.asBuilt || {}).state) && /^[0-9a-f]{7,40}$/.test(String((r.asBuilt || {}).merge || "")))
@@ -2049,7 +2285,7 @@ function seedFromView(now) {
   const ok = cand.filter(x => blOk(x) && (gateOf(x.vp) ? inHead(gateOf(x.vp)) : boardless(x).length > 0));
   cand.filter(x => !ok.includes(x) && blOk(x) && !gateOf(x.vp) && (filing(x.vp) || ok.some(y => y.rel.startsWith(x.rel + "/")))).forEach(x => ok.push(x));
   cand.filter(x => !ok.includes(x)).forEach(x => S.applied.push(`not seeded: ${x.rel} (${!blOk(x) ? "a board-less unit's merge on it is not in this branch's history" : gateOf(x.vp) ? "its merge is not in this branch's history" : "no landing inside it seeded"})`));
-  /* the carry merges (plan/RULES.md §4, "The carry merges"; lib.js carryMerge(); the user's decision q-419 a, p79): each copy is merged into its tracked
+  /* the carry merges (plan/RULES.md §4, "The carry merges"; lib.js carryMerge()): each copy is merged into its tracked
      board on the base its landing's merge holds, never written over it. A copy the merge refuses is not carried, and neither is any copy above it or inside
      it, which stand for the same landing (both are seeded together): each is named, the copies kept, the tracked boards left as they are */
   const merged = new Map(), refusedC = [];
@@ -2064,11 +2300,12 @@ function seedFromView(now) {
   ok.filter(x => lib.landedPending(x.vp)).forEach(x => WARNINGS.push(`VIEW COPY NOT YET LANDED: ${x.rel} seeded as it stands (status ${x.vp.status}, step ${lib.shownStep(x.vp.wip || {}) || "none"}, parts still to resolve): the copy is kept for the post-merge refresh; raise reseed when the refresh ends`));
   const out = [];
   /* deepest first: a tracking board's embed reads its units' boards in the tree (their landings, unit.landing; their runs), so each is written after
-     every copy inside it (the seeding order, admin-team/presenter/seeding-order) */
+     every copy inside it (plan/RULES.md §4, "The carry merges", the seeding order) */
   ok.slice().sort((a, b) => b.rel.split("/").length - a.rel.split("/").length).forEach(x => {
     const text = fs.readFileSync(path.join(x.tracked, "plan.json"), "utf8"), eol = /\r\n/.test(text) ? "\r\n" : "\n";
     const M = merged.get(x.rel), data = M.R.plan;
     if (M.R.kept.length) S.applied.push(`seeded ${x.rel}: the tracked board's own changes since the landing kept (${M.R.kept.slice(0, 6).join(", ")}${M.R.kept.length > 6 ? `, and ${M.R.kept.length - 6} more` : ""})`);
+    carryOverwrote(x.rel, M.R);
     /* the Timeline's merge time and step commits, where the landing could not record them (plan/RULES.md §4, "The fast path owns the
        Timeline"): the merge is in this branch's history now, so git tells them; a time already recorded is kept */
     const A = data.asBuilt, m = mergeOf(data);
@@ -2078,13 +2315,13 @@ function seedFromView(now) {
       if (!Array.isArray(A.commits) && Array.isArray(g.commits) && g.commits.length) { A.commits = g.commits; got.push("asBuilt.commits"); }
       if (got.length) S.applied.push(`seeded ${x.rel}: ${got.join(" and ")} from git`);
     }
-    /* the excerpts re-copied from the documents in this tree once merged (q-419 a: "excerpts are then refreshed") */
+    /* the excerpts re-copied from the documents in this tree once merged (plan/RULES.md §4, "The carry merges") */
     writeBoard(x.tracked, data, eol, S.enrich, `seeded ${x.rel}`, { refresh: true }); out.push(x.tracked); S.seeded.push(`docs/plans/${x.rel}`);
   });
   /* the parent of a landed sub-issue seeded alone: its unit landed by the standing rule; and where the parent's copy holds that landing (its unit's
      row landed there) but was not seeded with it, what the landing owns is taken from the copy as reseed() takes it (takeOwned(): the row as built, its
      impact.units entry, its impact.changes entries, the copy's trail entries the board lacks), so the record is not lost once the tracked board is as
-     fresh as the copy and board.js --live removes it (KotlinBottools #2 at #24's sized, 2026-11-11, p23); the run's events keep wip */
+     fresh as the copy and board.js --live removes it; the run's events keep wip */
   ok.filter(x => (x.vp.status === "built" || lib.landedPending(x.vp)) && x.vp.parent && Number.isInteger(x.vp.parent.issue)).forEach(x => {
     const up = path.dirname(x.tracked); if (out.includes(up) || !fs.existsSync(path.join(up, "plan.json"))) return;
     const text = fs.readFileSync(path.join(up, "plan.json"), "utf8"), eol = /\r\n/.test(text) ? "\r\n" : "\n"; let pp; try { pp = JSON.parse(text); } catch (e) { return; }
@@ -2145,6 +2382,7 @@ async function reseed(now, req) {
         const R = lib.carryMerge(vp, tp, carryBase(tree, x.rel, [m]).plan);
         if (!R.plan) { S.applied.push(`not re-seeded: ${x.rel} (the carry's merge refuses it: ${R.conflicts.join("; ")})`); WARNINGS.push(`VIEW COPY CONFLICT: ${x.rel} is not carried: ${R.conflicts.join("; ")}; its copy is kept and its tracked board left as it is, for the presenter to resolve (plan/RULES.md §4, "The carry merges")`); continue; }
         if (R.kept.length) S.applied.push(`re-seeded ${x.rel}: the tracked board's own changes since the landing kept (${R.kept.slice(0, 6).join(", ")}${R.kept.length > 6 ? `, and ${R.kept.length - 6} more` : ""})`);
+        carryOverwrote(x.rel, R);
         writeBoard(tracked, R.plan, eol, S.enrich, `re-seeded ${x.rel}`, { refresh: true }); note(tracked); S.applied.push(`re-seeded ${x.rel}: landed at ${String(m || "").slice(0, 7)}`);
       }
       /* its tracking board: only what the landing owns */
@@ -2177,6 +2415,7 @@ async function reseed(now, req) {
         const A0 = x.vp.asBuilt || {}, R = lib.carryMerge(x.vp, tp, carryBase(tree, x.rel, [A0.merge, A0.sha]).plan);
         if (!R.plan) { S.applied.push(`not re-seeded: ${x.rel} (the carry's merge refuses it: ${R.conflicts.join("; ")})`); WARNINGS.push(`VIEW COPY CONFLICT: ${x.rel} is not carried: ${R.conflicts.join("; ")}; its copy is kept and its tracked board left as it is, for the presenter to resolve (plan/RULES.md §4, "The carry merges")`); continue; }
         if (R.kept.length) S.applied.push(`re-seeded ${x.rel}: the tracked board's own changes since the landing kept (${R.kept.slice(0, 6).join(", ")}${R.kept.length > 6 ? `, and ${R.kept.length - 6} more` : ""})`);
+        carryOverwrote(x.rel, R);
         writeBoard(tracked, R.plan, eol, S.enrich, `re-seeded ${x.rel}`, { refresh: true }); note(tracked); S.applied.push(`re-seeded ${x.rel}: landed with its last unit`); continue;
       }
       let changed = false; boardless.forEach(p => { const row = (tp.rows || []).find(t => t && t.id === p.crow.id); if (row && takeOwned(tp, x.vp, row, p.crow)) changed = true; });
@@ -2208,7 +2447,7 @@ async function reseed(now, req) {
   const stale = copies.some(x => { const t = read(path.join(MAIN, "docs", "plans", ...x.rel.split("/"), "plan.json")); return t && !(String(lib.planStamp(x.vp)) > String(lib.planStamp(t))); });
   for (const [tree, ds] of written) {
     ROOT = tree;
-    const cks = await Promise.all([...new Set(ds)].map(d => run(path.join(__dirname, "check.js"), [d], tree)));
+    const cks = await Promise.all([...new Set(ds)].map(d => runCheck([d], tree)));
     if (cks.some(c => c.status !== 0)) { S.check = `FAIL: ${failText(cks, 6)}`; throw new Error("check.js failed on a board it would re-seed"); }
     ["board.json", "index.html", "board.js"].forEach(f => stage(path.join(tree, "docs", "plans", f)));
     const wb = await run(path.join(__dirname, "board.js"), ["--refresh-template", "--root", tree, ...(flag("no-gh") ? ["--no-gh"] : [])], tree);
@@ -2223,7 +2462,7 @@ async function reseed(now, req) {
   S.result = written.size ? "ok" : "nothing";
   if (!written.size) S.applied.push("no board holds a landing a sized seeded unfinished: nothing to re-seed");
 }
-/* The event seed (plan/RULES.md §4, "Seeding at sized"; dashboards-skill/level-1-seed), team-raised at a docs-only run's state-boards request, never with --view,
+/* The event seed (plan/RULES.md §4, "Seeding at sized", and the seed row), team-raised at a docs-only run's state-boards request, never with --view,
    naming no board: a docs-only run has no board and sends no sized, so its branch carries the repository's pending corrections through this event alone. It is the
    seeding half of sized and nothing else: seedFromView() into --worktree from --main's view copies (the previous landing's issue board landed at its merge, its
    tracking board's filed units, its unit landed and the next one up), then, where the facts name one, the run's own unit on its tracking board marked complete,
@@ -2271,7 +2510,7 @@ async function seed(now, req, facts) {
     S.applied.push(`nothing to seed: no view copy is fresher than its tracked board with its merge in this branch's history${mark ? `, and #${mark.unit} is marked already` : ""}`);
     return;
   }
-  const cks = await Promise.all(written.map(d => run(path.join(__dirname, "check.js"), [d], ROOT)));
+  const cks = await Promise.all(written.map(d => runCheck([d], ROOT)));
   if (cks.some(c => c.status !== 0)) { S.check = `FAIL: ${failText(cks, 6)}`; throw new Error("check.js failed on a board the seed would write"); }
   ["board.json", "index.html", "board.js"].forEach(f => stage(path.join(ROOT, "docs", "plans", f)));
   const wb = await run(path.join(__dirname, "board.js"), ["--refresh-template", "--root", ROOT, ...(flag("no-gh") ? ["--no-gh"] : [])], ROOT);
@@ -2291,7 +2530,7 @@ async function seed(now, req, facts) {
   S.defects = [...new Set(cks.flatMap(c => c.stdout.split(/\r?\n/).map(l => (l.match(/^warn\s+(ISSUE TITLE NAMES A GRADE: #[\d?]+)/) || [])[1]).filter(Boolean)))];
   S.result = "ok";
 }
-/* The event unit-landed (plan/RULES.md §4, "The live view of a landing"; dashboards-skill/level-1-landed), team-raised after the merge of a
+/* The event unit-landed (plan/RULES.md §4, "The live view of a landing", and the unit-landed row), team-raised after the merge of a
    tracking issue's unit that has no board (a docs-only unit, marked complete at its seed), with --view, from the main checkout, naming no board: the
    standing rule's landed move on the tracking board's view copy, as a sub-issue's landed makes it (applyParent()): the unit landed with the plain fact of
    its landing as its summary, out of wip.current, wip.next the next unit in landing order or none, the chain's detail and one trail entry; and, at the
@@ -2324,8 +2563,12 @@ async function unitLanded(now, req, facts) {
   const own = (() => { try { return fs.readdirSync(dir, { withFileTypes: true }).some(d => d.isDirectory() && d.name.startsWith(facts.unit + "-") && fs.existsSync(path.join(dir, d.name, "plan.json"))); } catch (e) { return false; } })();
   if (own && !lib.UNIT_LANDED.includes(st)) refuse(`unit-landed: #${facts.unit} has a board of its own: its landed (raised on its board with --view) lands its unit`);
   if (pp.status === "built" || w.step === "landed") { S.result = "nothing"; S.live = "untouched"; S.check = "nothing to check"; S.applied.push(`#${pp.issue} has landed already: nothing written`); return; }
-  /* the unit's landing, as a sub-issue's asBuilt carries it: the merge, the pull request, the merge's time */
-  const sub = { issue: facts.unit, asBuilt: { merge, ...(Number.isInteger(facts.pr) ? { pr: facts.pr } : {}), ...(facts.mergedAt ? { at: facts.mergedAt } : {}) } };
+  /* the unit's landing, as a sub-issue's asBuilt carries it: the merge, the pull request, the merge's time; and the branch it went into when that
+     is not the default (plan/RULES.md §3, "The units' landings"): facts.into, else the one its Row records, else on the route line that line's
+     branch for a unit that is not the last (landedInto()) */
+  ROUTE = lib.oneBranch(pp) ? { into: lib.lineInto(pp), final: lib.finalUnit(pp, facts.unit), parent: pp.issue } : null;
+  const LI = landedInto(facts, row.asBuilt || {});
+  const sub = { issue: facts.unit, asBuilt: { merge, ...(Number.isInteger(facts.pr) ? { pr: facts.pr } : {}), ...(facts.mergedAt ? { at: facts.mergedAt } : {}), ...(LI.into ? { into: LI.into } : {}) } };
   if (st === "pending") S.applied.push(`#${pp.issue}: ${row.id} was not marked complete: marked landed at its merge`);
   const P = applyParent(pp, sub, { kind: "landed", boardless: !own }, now);
   S.applied.push(...P.applied); S.enrich.push(...P.enrich);
@@ -2336,7 +2579,7 @@ async function unitLanded(now, req, facts) {
   writeBoard(dir, P.plan, eol, S.enrich, `#${facts.unit}'s unit on #${pp.issue}`);
   /* the tracking board landed with this unit, and sits inside another: its unit landed there too (plan/RULES.md §3, "A sub-issue lands") */
   const above = P.plan.status === "built" && pp.status !== "built" ? landUpward(dir, P.plan, now) : [];
-  const [ck, ...aks] = await Promise.all([dir, ...above].map(d => run(path.join(__dirname, "check.js"), [lib.viewDirOf(d, MAIN), "--root", ROOT], ROOT)));
+  const [ck, ...aks] = await Promise.all([dir, ...above].map(d => runCheck([lib.viewDirOf(d, MAIN), "--root", ROOT], ROOT)));
   if (ck.status !== 0) { S.check = `FAIL: ${failText([ck], 6)}`; throw new Error("check.js failed on the tracking board's view copy"); }
   if (aks.some(c => c.status !== 0)) { S.check = `FAIL (above the tracking board): ${failText(aks, 6)}`; throw new Error("check.js failed on the view copy of the tracking board above it"); }
   S.check = `pass (tracking board: ${plural((ck.stdout.match(/^warn/gm) || []).length, "warning")}${above.length ? `; above it: ${plural(aks.reduce((n, c) => n + (c.stdout.match(/^warn/gm) || []).length, 0), "warning")}` : ""})`;
@@ -2352,7 +2595,7 @@ async function unitLanded(now, req, facts) {
   }
   S.result = "ok";
 }
-/* The event backfill-start (plan/RULES.md §4, its row; the user's decision q-418 1a, console/kbt1-board-choices/answer), team-raised on a tracking board laid
+/* The event backfill-start (plan/RULES.md §4, its row), team-raised on a tracking board laid
    after its units' runs started, never by a pipeline, never with --view, --arrived or --at: one unit's start recorded at its recorded time, as the standing
    rule records a unit's start at its sized (applyParent()), had the board existed then. Facts { unit: <issue>, at: <the unit's start, as its board records
    it, plan.sized> }; the request's folder is the tracking board. It writes, at that time: the unit in wip.current, wip.step implementation from it (a board
@@ -2399,6 +2642,13 @@ function backfillStart(orig, facts, T, dir) {
   /* the start, as the standing rule writes it at a unit's sized (applyParent()'s start), at T */
   const w = plan.wip;
   if (st === "pending") { w.current = [...cur.filter(a => /\.built$/.test(a) && rows.some(r => r && r.unit && r.id === a.split(".")[0])), cell]; applied.push(`#${plan.issue}: ${row.id} in progress from ${T}`); }
+  /* the start's plain fact over a summary that still reads as at the unit's filing, as the standing rule writes it at a unit's sized; only where the
+     unit's board in this tree tells what it is (lib.js unitIsTracking()): with no board here nothing tells, and it is kept */
+  if (st === "pending" && lib.FILING_TIME.test(String((row.asBuilt || {}).summary || "").trim()) && lib.unitIsTracking(dir, row) !== null) {
+    row.asBuilt = { ...(row.asBuilt || {}), summary: lib.startedSummary(facts.unit) }; applied.push(`#${plan.issue}: ${row.id}'s summary "${lib.startedSummary(facts.unit)}"`); }
+  /* a unit that is itself a tracking issue then moves as its own board stands: pending again once its plan has landed, in progress from its first
+     unit's start (lib.js trackingUnitMove(); plan/RULES.md §3, "A unit that is itself a tracking issue") */
+  if (sub && sub.kind === "tracking") lib.trackingUnitMove(plan, row, sub).forEach(x => applied.push(`#${plan.issue}: ${x}`));
   if (w.step !== "implementation") {
     const was = w.step; w.step = "implementation"; w.since = T; applied.push(`#${plan.issue}: wip.step implementation from ${T}${was ? "" : " (its own steps before it laid not started: not recorded)"}`);
     if (was) lib.freezeSteps(orig, plan, "sized", T, null).forEach(x => applied.push(`#${plan.issue}: ${x}`));
@@ -2430,6 +2680,37 @@ const CHILD_RUNS = [];
 const run = (file, a, cwd) => new Promise(res => { const t0 = Date.now(), c = cp.spawn(process.execPath, [file, ...a], { cwd, windowsHide: true }); let o = "", e = "";
   const done = r => { CHILD_RUNS.push({ script: path.basename(file), args: a, cwd: cwd || null, ...r }); res(r); };
   c.stdout.on("data", d => { o += d; }); c.stderr.on("data", d => { e += d; }); c.on("close", (s, sig) => done({ status: s, signal: sig || null, ms: Date.now() - t0, stdout: o, stderr: e })); c.on("error", x => done({ status: 1, signal: null, ms: Date.now() - t0, stdout: o, stderr: String(x) })); });
+/* A board check whose child died in a crash of the Node process itself is rerun once (plan/RULES.md §4, "The foundation", "A failure falls back
+   cleanly"): a crash is an exit code of 0xC0000005 (an access violation), 0xC0000409 (a fail-fast), 0x80000003 (the runtime's fatal error) or 139 (a
+   segmentation fault as a shell reports it), a fatal signal (SIGSEGV, SIGABRT, SIGBUS, SIGILL, SIGFPE), or no exit code and no signal at all, each
+   with no result from the check (no ok, warn or FAIL line and no closing line on its output). Nothing else is a crash: a check that printed its
+   result, an exit 1 with a JavaScript error, a spawn error, a kill (SIGTERM, SIGKILL, SIGINT). The rerun's result stands, and the summary's
+   warnings name the crash and the rerun (CHECK RERUN). */
+const CHECK_JS = path.join(__dirname, "check.js");
+const CRASH_CODES = new Set([0xC0000005, 0xC0000409, 0x80000003, 139]), CRASH_SIGNALS = new Set(["SIGSEGV", "SIGABRT", "SIGBUS", "SIGILL", "SIGFPE"]);
+const checkSaid = out => /^(?:ok|warn|FAIL)\s|^all checks pass\s*$|^\d+ failures?\s*$/m.test(String(out || ""));
+const crashed = c => !!c && !checkSaid(c.stdout) && (c.status == null ? (c.signal == null || CRASH_SIGNALS.has(c.signal)) : Number.isInteger(c.status) && CRASH_CODES.has(c.status >>> 0));
+const crashText = c => `${c.status == null ? (c.signal ? `signal ${c.signal}` : "no exit code") : `exit ${c.status >>> 0}${(c.status >>> 0) > 255 ? ` (0x${(c.status >>> 0).toString(16).toUpperCase()})` : ""}`}, no result`;
+/* Under the verification alone (DASHBOARDS_VERIFY=1 and DASHBOARDS_VERIFY_CHECK_CRASH, a JSON { times, status, signal, stdout }): a stand-in for a
+   crashing child, the first `times` board checks of this run ending so without running. No request or fact reaches it. */
+let CRASH_LEFT = null;
+function crashStandIn() {
+  if (process.env.DASHBOARDS_VERIFY !== "1" || !process.env.DASHBOARDS_VERIFY_CHECK_CRASH) return null;
+  let o; try { o = JSON.parse(process.env.DASHBOARDS_VERIFY_CHECK_CRASH); } catch (e) { return null; }
+  if (CRASH_LEFT == null) CRASH_LEFT = Number.isInteger(o && o.times) ? o.times : 1;
+  if (CRASH_LEFT <= 0) return null;
+  CRASH_LEFT--;
+  return { status: o.status === undefined ? null : o.status, signal: o.signal || null, ms: 0, stdout: typeof o.stdout === "string" ? o.stdout : "", stderr: "" };
+}
+const checkOnce = (a, cwd) => { const s = crashStandIn(); if (!s) return run(CHECK_JS, a, cwd); CHILD_RUNS.push({ script: "check.js (the verification's stand-in)", args: a, cwd: cwd || null, ...s }); return Promise.resolve(s); };
+const runCheck = (a, cwd) => checkOnce(a, cwd).then(c => {
+  if (!crashed(c)) return c;
+  return checkOnce(a, cwd).then(r => {
+    const where = ROOT && !path.relative(ROOT, path.resolve(a[0])).startsWith("..") ? path.relative(ROOT, path.resolve(a[0])).split(path.sep).join("/") || "." : a[0];
+    WARNINGS.push(`CHECK RERUN: check.js on ${where} ended in a crash (${crashText(c)}) and was rerun once: ${r.status === 0 ? "the rerun passed" : crashed(r) ? `the rerun crashed too (${crashText(r)})` : "the rerun failed"}`);
+    return { ...r, rerunAfter: crashText(c) };
+  });
+});
 /* the line of a child's stderr that says what went wrong: an uncaught error's message, not the location Node prints first */
 const errLine = t => { const L = String(t || "").trim().split(/\r?\n/).map(l => l.trim()).filter(Boolean); return L.find(l => /^([A-Z]\w*Error|Error)\b|^[A-Z]{2,}\w*:/.test(l)) || L[0] || ""; };
 /* how a child ended that printed nothing to say why: its signal, or its exit code, a Windows status (a crash, 0xC0000005 an access violation)
@@ -2438,7 +2719,9 @@ const exitText = c => `${c.script || "the child"} ${c.signal ?`ended by ${c.sign
 /* why the checks failed, for the summary's check field: the FAIL lines (at most n), else the first failed check's error line, else how it
    ended, so a check that crashed and printed nothing is named as a crash, never an empty "FAIL: " */
 const failText = (cks, n) => { const bad = cks.filter(c => c.status !== 0), f = bad.flatMap(c => c.stdout.split(/\r?\n/).filter(l => /^FAIL/.test(l))).slice(0, n);
-  return f.length ? f.join(" | ") : bad.length ? errLine(bad[0].stderr) || exitText({ script: "check.js", ...bad[0] }) : ""; };
+  /* a check rerun after a crash (runCheck()) says so */
+  const re = bad.find(c => c.rerunAfter), after = re ? ` (rerun once after a crash, ${re.rerunAfter})` : "";
+  return (f.length ? f.join(" | ") : bad.length ? errLine(bad[0].stderr) || exitText({ script: "check.js", ...bad[0] }) : "") + after; };
 /* Under the verification (DASHBOARDS_VERIFY_FAILURES, which verify/scratch.js sets to its scratch's failures/ folder): a failed event that is no
    refusal keeps, before the rollback puts the files back, what tells why it failed: the command and its request, the summary with the error's
    stack, every child's whole output (check.js's FAIL lines in full, a crash's stack), and every file the event wrote as it would have stood.
@@ -2463,12 +2746,21 @@ function keepFailure(e) {
 }
 
 let DIR = null, ROOT = null, MAIN = null, LAY_HINT = null, EV = null, NO_FILL = null, CORRECTION = null;
-/* A correction the script refuses is a refusal, not a failure (the user's decision q-99, console/q99-correction-refusal/answer; PROTOCOL.md,
+/* A correction the script refuses is a refusal, not a failure (plan/RULES.md §4, "A refused correction is no failure"; PROTOCOL.md,
    the plan-board facts; the admin team's brief, the plan-board row): a retime or a reword whose request the rules refuse writes nothing, and the
    team replies rejected with the refusal as its reason, raising nothing again and asking no fix. So it is reported apart: apply-event: refused, the
    reason on the refused line (in --json, the refused field), enrich: no, and exit 3. A failure (exit 1) stays a failure: something the script
    could not do, for the presenter to fix. */
 const CORRECTION_REFUSED = "a refused correction writes nothing, and no fill writes it: the refusal is the reason of the rejected reply";
+/* On the route line (plan/RULES.md §3, "The units' own runs"; §4, the landing, merge and landed rows) a land the line does not give (the tracking
+   board's own landing or merge before its last unit has landed, a plan merge's landed) is refused the same way: exit 3, nothing written, the
+   refusal the reason of the rejected reply. lineRefuse() marks it so. */
+let LINE_REFUSED = false;
+const LINE_REFUSED_WHY = "a land the route line does not give writes nothing, and no fill writes it: the refusal is the reason of the rejected reply";
+const lineRefuse = m => { LINE_REFUSED = true; refuse(m); };
+/* the parent tracking board's route line as a sub-issue's event reads it (main(), before the event applies), or null: { into, final, parent }, final
+   whether this unit is the parent's last (lib.js finalUnit()) */
+let ROUTE = null;
 /* why a plan-accepted's facts.verdicts were not written, when the board's check failed with them and the event was applied without them
    (plan/RULES.md §4, "The verdicts at plan acceptance": never a failed event) */
 let VERDICTS_DROPPED = null;
@@ -2610,7 +2902,7 @@ async function main() {
   if (lib.RETIRED_EVENTS.includes(ev)) refuse(`${ev} is retired: a unit's board is laid at its own sized, never ahead of its run`);
   if (!lib.EVENTS.includes(ev)) refuse(`the request names no plan-board event (got ${JSON.stringify(ev || null)}; one of ${lib.EVENTS.join(", ")})`);
   /* a refused plan-stage or late-update leaves the board as it was, and no fill writes the stages either (plan/RULES.md §3: apply-event.js alone) */
-  if (["retime", "reword", "backfill-start"].includes(ev)) CORRECTION = ev;
+  if (["retime", "reword", "backfill-start", "steps-line"].includes(ev)) CORRECTION = ev;
   /* a unit's start backfilled (plan/RULES.md §4, the backfill-start row): the team's, on the tracked tracking board, at the time its facts give */
   if (ev === "backfill-start") {
     if (RUN_SENT) refuse("backfill-start is the team's: it is raised without --arrived, never as a run's event");
@@ -2695,6 +2987,14 @@ async function main() {
   const repo = REPO_SLUG || req.github || null;
   if (REPO_SLUG && req.github && REPO_SLUG !== req.github) refuse(`--repo ${REPO_SLUG} is not the request's github ${req.github}`);
   if (repo && orig.repo && repo !== orig.repo) refuse(`the board is ${orig.repo}'s, not ${repo}'s`);
+  /* a sub-issue's Document step and land under a tracking board on the route line (plan/RULES.md §3, "The units' own runs"): the parent read
+     as the event reads it (viewRead(): with --view its fresher copy), for the branch a unit lands into and whether this unit is the last, whose
+     landing is the merge into the default branch. A unit that is itself a tracking issue, and a parent on no such line, read nothing more */
+  if (orig.parent && orig.kind !== "tracking" && ["document", "state-boards", "landing", "merge", "landed"].includes(ev)) {
+    const up0 = lib.parentFolder(DIR, orig); let pp0 = null;
+    if (up0 && fs.existsSync(path.join(up0, "dashboard.html"))) { try { pp0 = JSON.parse(fs.readFileSync(viewRead(up0), "utf8")); } catch (e) { pp0 = null; } }
+    if (pp0 && lib.oneBranch(pp0)) ROUTE = { into: lib.lineInto(pp0), final: lib.finalUnit(pp0, orig.issue), parent: pp0.issue };
+  }
 
   /* a land step is known by its visit: raised again, whatever events came since (the merge, landed), it changes nothing (plan/RULES.md §4,
      "The live view of a landing"), with its own time, or with none on a board that has landed; with --view, one older than the board's last event
@@ -2744,7 +3044,7 @@ async function main() {
     /* a step-complete that writes nothing (a stage or step the board does not hold) is said as such below, never as a duplicate */
     if (!again.nothing && JSON.stringify(a) === JSON.stringify(b)) { S.result = "duplicate"; S.applied.push(`already applied at ${last.at}: nothing written`); return; }
   }
-  /* seeding at sized (plan/RULES.md §4, "Seeding at sized"; dashboards-skill/35): a run sized in a worktree branched after a
+  /* seeding at sized (plan/RULES.md §4, "Seeding at sized"): a run sized in a worktree branched after a
      landing starts from the landed state the main checkout's live view shows, so the branch carries it from its first commit */
   const seeded = laid ? seededFirst : ev === "sized" && !VIEWING ? seedFromView(now) : [];
   const R = ev === "backfill-start" ? backfillStart(orig, facts, now, DIR) : applyEvent(orig, ev, facts, req, resentAt || now);
@@ -2804,9 +3104,19 @@ async function main() {
       const pwas = pplan.status;
       if (retimedParent) pplan = retimedParent;
       else if (rewordMirror) pplan = rewordMirror.pp;
-      else if (R.parentOp) { const P = applyParent(pplan, R.plan, R.parentOp, now); pplan = P.plan; S.applied.push(...P.applied); S.enrich.push(...P.enrich); }
+      else if (R.parentOp) { const P = applyParent(pplan, R.plan, R.parentOp, now); pplan = P.plan; S.applied.push(...P.applied); S.enrich.push(...P.enrich);
+        /* the standing rule's move is an event of the tracking board too: its other units in progress still reading as at their filing catch up (lib.js startedSummaries()) */
+        const caught = ["start", "complete", "landed"].includes(R.parentOp.kind) ? lib.startedSummaries(pplan, up) : [];
+        /* its units that are themselves tracking issues move as their own boards stand (lib.js trackingUnitStates()); a chain's detail the move
+           wrote follows them */
+        if (["start", "complete", "landed"].includes(R.parentOp.kind)) { const d0 = chainDetail(pplan), t = lib.trackingUnitStates(pplan, up); caught.push(...t);
+          if (t.length && pplan.wip.detail === d0 && chainDetail(pplan) !== d0) { pplan.wip.detail = chainDetail(pplan); caught.push("wip.detail"); } }
+        if (caught.length) { pplan.wip = pplan.wip || {}; pplan.wip.updated = now; S.applied.push(...caught.map(a => `#${pplan.issue}: ${a}`)); } }
       const prel = path.relative(ROOT, up).split(path.sep).join("/");
       const wroteParent = writeBoard(up, pplan, peol, S.enrich, "parent");
+      /* a unit's start under a tracking board that is itself a unit: that board's Row on its own parent moves too, in progress from its first unit's start
+         (plan/RULES.md §3, "A unit that is itself a tracking issue") */
+      if (R.parentOp && R.parentOp.kind === "start" && !retimedParent && !rewordMirror) above.push(...startUpward(up, pplan, now));
       /* the tracking board landed with this unit, and sits inside another: its unit landed there too (plan/RULES.md §3, "A sub-issue lands") */
       if (R.parentOp && R.parentOp.kind === "landed" && !retimedParent && !rewordMirror && pplan.status === "built" && pwas !== "built") above.push(...landUpward(up, pplan, now));
       if (rewordMirror && (pplan.rows || []).some(r => r && r.unit && r.unit.issue === R.plan.issue && mirrorHolds(r.unit.live, rewordMirror.was)))
@@ -2814,16 +3124,16 @@ async function main() {
       S.parent = `${prel} (${wroteParent ? "re-embedded" : "unchanged"})`;
       /* with --view, the issue's copy once more, now that its parent's copy exists for its link to open (lib.js viewLink()) */
       if (VIEWING) writeBoard(DIR, R.plan, eol, [], "board");
-    } else if (R.plan.parent && R.parentOp && !["retime", "reword"].includes(R.parentOp.kind)) S.enrich.push(`the parent tracking board #${R.plan.parent.issue} is not in the enclosing folder: the standing rule is the presenter's`);
+    } else if (R.plan.parent && R.parentOp && !["retime", "reword", "plan-landed", "units-filed"].includes(R.parentOp.kind)) S.enrich.push(`the parent tracking board #${R.plan.parent.issue} is not in the enclosing folder: the standing rule is the presenter's`);
 
     /* check.js on every board written, and the live repository work board, at once */
     const at = d => VIEWING ? [lib.viewDirOf(d, MAIN), "--root", ROOT] : [d];
-    const checks = [run(path.join(__dirname, "check.js"), at(DIR), ROOT)];
-    if (up) checks.push(run(path.join(__dirname, "check.js"), at(up), ROOT));
-    above.forEach(d => checks.push(run(path.join(__dirname, "check.js"), at(d), ROOT)));
+    const checks = [runCheck(at(DIR), ROOT)];
+    if (up) checks.push(runCheck(at(up), ROOT));
+    above.forEach(d => checks.push(runCheck(at(d), ROOT)));
     /* the boards seeded from the live view, and the worktree's committed repository work board regenerated from them (board.js
        --refresh-template), so the branch carries the previous landing's state from its first commit */
-    const seededChecks = seeded.filter(d => d !== DIR && d !== up && !above.includes(d)).map(d => run(path.join(__dirname, "check.js"), [d], ROOT));
+    const seededChecks = seeded.filter(d => d !== DIR && d !== up && !above.includes(d)).map(d => runCheck([d], ROOT));
     let wbRun = null;
     if (seeded.length) { ["board.json", "index.html", "board.js"].forEach(f => stage(path.join(ROOT, "docs", "plans", f)));
       wbRun = run(path.join(__dirname, "board.js"), ["--refresh-template", "--root", ROOT, ...(flag("no-gh") ? ["--no-gh"] : [])], ROOT); }
@@ -2849,7 +3159,7 @@ async function main() {
     const viewCks = VIEWING ? await Promise.all(checks) : null;
     const [cks, lv, sks, wb] = await Promise.all([viewCks || Promise.all(checks), liveStart && !(viewCks && viewCks.some(c => c.status !== 0)) ? liveStart() : null, Promise.all(seededChecks), wbRun]);
     const warns = cks.map(c => (c.stdout.match(/^warn/gm) || []).length), fails = cks.flatMap(c => c.stdout.split(/\r?\n/).filter(l => /^FAIL/.test(l)));
-    /* no open point is committed open (dashboards-skill/35): at the landing every open point is resolved, and check.js fails a board at the
+    /* no open point is committed open (plan/RULES.md §3, wip.open): at the landing every open point is resolved, and check.js fails a board at the
        land with one still open; the summary says what to do */
     if (fails.some(l => /OPEN POINT AT THE LAND/.test(l))) S.enrich.push("an open point is still open at the land: resolve it (facts.open, each with resolved) and raise the event again; nothing is committed open");
     if (fails.some(l => /GAP UNWRITTEN|FOUNDATION NOT FILLED/.test(l))) S.enrich.push("the board's foundation is not filled: write what it reads as being written from the documents (the function, the rows with their Gap) and raise the event again");
@@ -2858,7 +3168,7 @@ async function main() {
     if (wb && wb.status !== 0) throw new Error(`board.js (the committed repository work board, after seeding) failed: ${(wb.stderr || wb.stdout).trim().split(/\r?\n/).slice(-1)[0]}`);
     if (wb) S.wrote.push("the repository work board: docs/plans/board.json, index.html, board.js (regenerated after seeding)");
     S.check = `pass (board: ${plural(warns[0], "warning")}${up ? `; parent: ${plural(warns[1], "warning")}` : ""}${above.length ? `; above the parent: ${plural(warns.slice(2).reduce((a, b) => a + b, 0), "warning")}` : ""})`;
-    /* an issue title that names a sizing is a defect in the issue (levelrefs.js issueTitleRefs(); dashboards-skill/28): quoted verbatim,
+    /* an issue title that names a sizing is a defect in the issue (levelrefs.js issueTitleRefs()): quoted verbatim,
        never failing the board; named here so the team brings it to the user to retitle on GitHub */
     S.defects = [...new Set(cks.flatMap(c => c.stdout.split(/\r?\n/).map(l => (l.match(/^warn\s+(ISSUE TITLE NAMES A GRADE: #[\d?]+)/) || [])[1]).filter(Boolean)))];
     if (lv) {
@@ -2867,7 +3177,7 @@ async function main() {
     }
     /* the rendered copies of the Markdown the board links (mdcopy.js): a cache of this machine, outside the atomic set */
     try { const md = require("./mdcopy.js"), c = md.copyBoardDocs(R.plan, DIR); if (c.skipped) S.enrich.push(c.skipped); else if (c.wrote.length) S.wrote.push(`rendered copies: ${c.wrote.length}`); } catch (e) { S.enrich.push("the rendered Markdown copies failed: " + e.message); }
-    /* the open points' reports, copied when each point is raised (dashboards-skill/35): a cache of this machine, outside the atomic set */
+    /* the open points' reports, copied when each point is raised (plan/RULES.md §3, wip.open): a cache of this machine, outside the atomic set */
     if (OPEN_JOBS.length) { try { const c = runOpenJobs(); if (c.length) S.wrote.push(`open points' reports copied: ${c.join(", ")}`); } catch (e) { S.enrich.push("the open points' report copies failed: " + e.message); } }
     /* the progress notes' index and its watcher (progress-index.js): a note needs no event, and a board cannot list a folder. A cache of this machine, outside the atomic set */
     if (!VIEWING && !["landed", "cancelled"].includes(((R.plan || {}).wip || {}).step)) { try { require("./progress-index.js").ensureWatcher(ROOT); } catch (e) { S.enrich.push("the progress notes' index failed: " + e.message); } }
@@ -2891,8 +3201,9 @@ async function main() {
 }
 
 main().then(() => { say(); process.exit(0); }, e => {
-  /* a retime, a reword or a backfill-start the rules refuse: a refusal, exit 3, nothing written (CORRECTION_REFUSED, above) */
-  if (CORRECTION && e instanceof Refusal) {
+  /* a retime, a reword, a backfill-start or a steps-line the rules refuse, or a land the route line does not give: a refusal, exit 3, nothing
+     written (CORRECTION_REFUSED, LINE_REFUSED_WHY, above) */
+  if ((CORRECTION || LINE_REFUSED) && e instanceof Refusal) {
     S.result = "refused"; S.refused = e.message;
     try { rollback(); } catch (x) { S.result = "failed"; S.refused = null; S.error = `${e.message}; the rollback failed: ${x.message}`; S.enrich.splice(0, S.enrich.length, "the event was not applied: the presenter applies it"); say(); process.exit(1); }
     S.enrich.splice(0, S.enrich.length); say(); process.exit(3);

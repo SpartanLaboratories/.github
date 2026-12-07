@@ -9,10 +9,10 @@
 //     additional review", "the next review", "the review approved"); what a pass returns, its "findings" ("Quality Review 1: 18 findings");
 //   - the remediation step is named by its route: "Correction" (on-the-spot, remediation), "Resolution" (re-plan-then-remediation); the
 //     first bare, a later one "Correction of Quality Review N" (the pass it answers, from 2 on); no "loop"; a halt during it names it by
-//     its route alone, "Halted at Correction", "Halted at Resolution", never the pass (dashboards/call-3; haltWords(), haltName());
+//     its route alone, "Halted at Correction", "Halted at Resolution", never the pass (haltWords(), haltName());
 //   - every other step by its reader name (STEP_NAME: "Implementation", "Document", "State boards"); the Document step's commit task,
 //     "Document commit"; an open point's "raised" by the step that raised it ("raised during Implementation, stage 3", "raised at Document");
-//   - a Quality Review's checks by the check, "documentation check", "code check", "test check" (dashboards-skill/52): the progress notes'
+//   - a Quality Review's checks by the check, "documentation check", "code check", "test check" (plan/RULES.md §3, "Progress notes"): the progress notes'
 //     labels (NOTE_WORK) and the words namerefs.js scrubNames() writes for the agents that run them.
 // The ids stay as they are: qa, remediation, state-boards and document-landing in the data and the events (code is not wording).
 // What is reworded: "qa pass 2", "QA pass 2", "qa pass #2", "qa passes 1 and 2" (→ "Quality Reviews 1 and 2"), "the 2nd qa pass"
@@ -22,8 +22,8 @@
 // name by its route; a halt's with no article, "Halted at Correction"); "Halted at the Correction of Quality Review 2", "Held still at the
 // Resolution" (→ "Halted at Correction", "Held still at Resolution": a halt names its fix step by its route alone); "Document-landing commit" (→ "Document commit");
 // a findings line with its kinds before its severities, "18 findings (3 documentation, 15 code; 2 minor, 16 other)" (→ "18 findings (2 minor,
-// 16 other; 3 documentation, 15 code)", dashboards/call-5); the documentation check's older label as the scripts wrote it,
-// lowercase, "the documentation review pass" (→ "the documentation check pass", dashboards-skill/52). What is not: an issue's title (quoted
+// 16 other; 3 documentation, 15 code)"); the documentation check's older label as the scripts wrote it,
+// lowercase, "the documentation review pass" (→ "the documentation check pass"); plan/RULES.md §8, GUIDANCE.md §4. What is not: an issue's title (quoted
 // verbatim, levelrefs.js titleSkip()), the Document step's task "Documentation review" (its name, capitalised; lib.js DOC_TASKS), code in backticks, the data keys and identifiers (qa, pass, facts.qa, the qa-pass event, the remediation route's id).
 "use strict";
 const path = require("path");
@@ -51,7 +51,7 @@ const STEP_WORDS = { "sub-issues": "filing the units as sub-issues", boards: "cr
   architecture: "the architecture", plan: "the plan", branch: "the branch", implementation: "implementation", qa: PASS_NAME, document: "the Document step",
   landing: "the landing", "state-boards": "the state boards", merge: "the merge", landed: "landed" };
 const stepWords = (step, ctx) => step === "remediation" ? `the ${stepName(step, ctx)}` : STEP_WORDS[step] || String(step || "");
-/* the step a halt names (dashboards/call-3): a fix step by its route alone, with no pass and
+/* the step a halt names (GUIDANCE.md §4, "A qa pass is named "Quality Review N""): a fix step by its route alone, with no pass and
    no article, "Halted at Correction", "Halted at Resolution"; every other step as stepWords() (in a sentence) and stepName() (as a label)
    name it, "Halted at Quality Review", "Halted at the plan". A resume and an escalation are no halt: "Resumed at the Correction of Quality
    Review 2". The templates' haltLabel() is haltName() (verify/cases-halt-fix-step.js holds them equal). */
@@ -66,7 +66,7 @@ const ROUTE_WORDS = { "on-the-spot": "minor fixes on the spot, then the Document
 const REMEDIATION_NOTE = "Correction or Resolution after a Quality Review; each step is recorded as it runs";
 /* the mark of a pass whose findings were fixed in place, with no pass after it */
 const inPlaceWords = p => p && p.inPlace ? `${p.inPlace === "fixing" ? "fixing" : "fixed"} in place · no additional ${REVIEW}` : "";
-/* a pass's findings line (dashboards/call-5): the count, then the severities, then the kinds,
+/* a pass's findings line (GUIDANCE.md §4, "A qa pass is named "Quality Review N""): the count, then the severities, then the kinds,
    "18 findings (2 minor, 16 other; 3 documentation, 15 code)". Severities minor, then other (a qa report's own words after them, as it
    wrote them); kinds documentation, test, code; a zero count left out of both. The count is the kinds' sum, else the severities' where no
    kind is counted. Nothing counted: "" (zero true: "0 findings" where a count is recorded, the step panel's line of a pass with none).
@@ -85,10 +85,10 @@ const countsOf = s => { const m = {}; s.split(/\s*,\s*/).forEach(x => { const r 
 const findingsReordered = (n, noun, kinds, sevs) => { const sv = findingParts(countsOf(sevs), FINDING_SEVERITIES), kd = findingParts(countsOf(kinds), FINDING_KINDS);
   return `${n} ${noun}${sv.length || kd.length ? ` (${[sv.join(", "), kd.join(", ")].filter(Boolean).join("; ")})` : ""}`; };
 /* the progress notes, by the work they report (a note's file name is its writer's; the board shows the work). A Quality Review's three
-   checks read "documentation check", "code check", "test check" (dashboards-skill/52), the words scrubNames() writes for them too */
+   checks read "documentation check", "code check", "test check" (plan/RULES.md §3, "Progress notes"), the words scrubNames() writes for them too */
 const NOTE_WORK = { planner: "planning", interviewer: "interview", researcher: "research", verifier: "verification", architect: "architecture", "plan-writer": "plan writing",
   "rookie-dev": "implementation", "test-inspector": "test check", qa: PASS_NAME, "code-reviewer": "code check", "documentation-reviewer": "documentation check" };
-/* the documentation check's label before dashboards-skill/52, as the scripts wrote it (NOTE_WORK, scrubNames()): lowercase, so the
+/* the documentation check's older label, as the scripts wrote it (NOTE_WORK, scrubNames(); plan/RULES.md §8): lowercase, so the
    Document step's task "Documentation review" (lib.js DOC_TASKS) is not one; "reviewed" and "reviewer" are other words */
 const CHECK_LABEL_OLD = /\bdocumentation\s+review(s?)(?![-\w])/g;
 const PROGRESS_NOTE = "a progress note: a report of the work as it happens";
@@ -131,15 +131,15 @@ const OLDER = [
   [/\bRemediation\s+for\s+Quality\s+Review\s+(\d+)\b/gi, (m, n, ctx) => remediationName(ctx.routeOf(+n), +n)],
   [/^Remediation:\s*([\s\S]*)$/i, (m, rest, ctx) => { const n = (PASS_RE.exec(rest) || [])[1]; return `${n ? remediationName(ctx.routeOf(+n), +n) : remediationName(ctx.route, ctx.pass)}: ${rest}`; }],
   [/\b(halted|resumed|escalated|held still)\s+(at|from|during|in)\s+remediation\b(?![-\w])/gi, (m, a, b, ctx) => `${a} ${b} ${/^(?:halted|held still)$/i.test(a) ? "" : "the "}${routeName(ctx.route)}`],
-  /* a halt names its fix step by its route alone (dashboards/call-3): "Halted at the Correction of Quality Review 2" → "Halted at
+  /* a halt names its fix step by its route alone (GUIDANCE.md §4, "A qa pass is named "Quality Review N""): "Halted at the Correction of Quality Review 2" → "Halted at
      Correction", "Held still at the Resolution" → "Held still at Resolution"; the step's names as the scripts write them (capitalised), so a
      text's own "halted at the resolution of the conflict" is not one; a resume and an escalation keep the visit's name */
   [/\b([Hh]alted|[Hh]eld\s+still)\s+(at|from|during|in)\s+the\s+(Correction|Resolution)(?:\s+of\s+Quality\s+Review\s+#?\d+)?(?![-\w])(?!\s+of\b)/g, (m, a, b, r) => `${a} ${b} ${r}`],
   [/\b(?:(the|a|an|each|every|this)\s+)?(?:remediation\s+(?:loop|pass)|loop\s+of\s+remediation)(s?)\b/gi, (m, art, pl, ctx) => `${art ? art.replace(/^an$/i, "a") + " " : ""}${routeName(ctx.route)}${pl}`],
   [/\bdocument-landing\s+commit\b/gi, m => cap("Document commit", m).replace(/^document/, "Document")],
-  /* a findings line with its kinds before its severities (dashboards/call-5): the severities first */
+  /* a findings line with its kinds before its severities (GUIDANCE.md §4, "A qa pass is named "Quality Review N""): the severities first */
   [FINDINGS_OLD, (m, n, noun, kinds, sevs) => findingsReordered(n, noun, kinds, sevs)],
-  /* the documentation check by its label (dashboards-skill/52): "the documentation review pass" → "the documentation check pass" */
+  /* the documentation check by its label (plan/RULES.md §8): "the documentation review pass" → "the documentation check pass" */
   [CHECK_LABEL_OLD, (m, pl) => `documentation check${pl}`],
 ];
 /* the parts of a text outside code spans (`…`, <code>…</code>): code is not wording */

@@ -98,7 +98,7 @@ module.exports = function casesVerdicts(X) {
   });
 
   /* ---------- 2. the whole column from the facts ---------- */
-  guard("apply-event.js plan-accepted: every row's verdict and options from facts.verdicts, and the stage's end after it applying at once (p58)", c => {
+  guard("apply-event.js plan-accepted: every row's verdict and options from facts.verdicts, and the stage's end after it applying at once", c => {
     const B = lay("whole", flight()); toPlan(B);
     const pa = apply(B, "plan-accepted", { detail: "Accepted.", verdicts: ALL(true) }, T2), p = pa.p, V = pa.S.verdicts || {};
     c.push(["it applies, the board at its branch step", pa.a.status === 0 && p.wip.step === "branch", js([pa.S.error, pa.S.check, p.wip.step])]);

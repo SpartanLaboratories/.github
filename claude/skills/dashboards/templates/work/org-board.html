@@ -40,7 +40,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--sans);p
 @media (min-width:1500px){.page{max-width:min(2400px,100%)}}
 a{color:inherit}
 code{font-family:var(--mono);font-size:.92em;overflow-wrap:anywhere;background:var(--surface-2);border:1px solid var(--hair);padding:1px 4px;border-radius:3px}
-/* the code label (GUIDANCE.md §12, "Code"; dashboards-skill/42): every inline code drawn as a label of its own,
+/* the code label (GUIDANCE.md §12, "Code"): every inline code drawn as a label of its own,
    in both themes, at normal weight inside bold text; inside a chip, a pill, a tile, a badge or a tag (a label or a figure already: each
    class carries its type word, a tag's a whole part of the class, so .stage, .outage and .tags are not taken) it stays plain mono text */
 :is(b,strong,.name,.nm,dt,th) code{font-weight:400}
@@ -131,11 +131,11 @@ h1{font-size:28px;margin:4px 0 2px;letter-spacing:-.01em;font-family:var(--mono)
 .verdict-pill{--sc:var(--muted);display:inline-flex;align-items:center;gap:5px;font:600 10.5px/1.2 var(--mono);padding:2px 6px;border-radius:3px;border:1px solid var(--line);border-left:3px solid var(--sc);background:color-mix(in srgb,var(--sc) 14%,var(--surface));color:var(--ink);white-space:nowrap}
 .verdict-pill i,.legend .verdict-pill i{font-style:normal;font-weight:700;display:inline;width:auto;height:auto;border:0;border-radius:0;background:none;box-shadow:none}
 /* a tracking issue's chain (plan/RULES.md §3, "The chain's progress"): the summary in its state cell, and its units as a StepBar on a row
-   of its own under it, across the table (dashboards-skill/54; a board.json written before the bar's units: the bar from its unit rows) */
+   of its own under it, across the table (a board.json written before the bar's units: the bar from its unit rows) */
 .chainsum{font-size:12px;color:var(--ink-2);line-height:1.4;min-width:0;overflow-wrap:anywhere}
 .chainsum b{color:var(--ink)}
 .chainsum a{text-decoration:none;border-bottom:1px solid var(--line)}
-/* The StepBar (nomenclature/ui.md, StepBar; dashboards-skill/54): the steps of a sequence in order, each a chevron with its name inside,
+/* The StepBar (docs/nomenclature/ui.md in SpartanUI, StepBar): the steps of a sequence in order, each a chevron with its name inside,
    done, current or to come. An ordered list, the current step aria-current="step", each step's state said in words to a screen reader
    (.sb-st). It stands on a line of its own and wraps inside itself at phone width, never widening the board; a long name wraps inside its
    chevron. Done: solid, the strong neutral with a faint wash; current: solid, in ink and bold; to come: dashed and muted. Each chevron is
@@ -160,7 +160,7 @@ h1{font-size:28px;margin:4px 0 2px;letter-spacing:-.01em;font-family:var(--mono)
 .tbl .stepbar>li{font-size:12px}
 .verdict-pill.good{--sc:var(--good)}.verdict-pill.warning{--sc:var(--warning)}.verdict-pill.serious{--sc:var(--serious)}.verdict-pill.critical{--sc:var(--critical)}
 .verdict-pill.neutral,.verdict-pill.hollow{background:var(--surface)}
-/* Depends on, and Blocks · enables (plan/RULES.md §5; dashboards-skill/30): each issue with a small pill of its state, glyph and word */
+/* Depends on, and Blocks · enables (plan/RULES.md §5; GUIDANCE.md §1, "Dependencies"): each issue with a small pill of its state, glyph and word */
 .deps{display:flex;flex-direction:column;gap:3px;align-items:flex-start}
 .dep-item{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 5px;min-width:0}
 .dep-item .verdict-pill{font-size:9.5px;padding:1px 5px}
@@ -191,7 +191,7 @@ h1{font-size:28px;margin:4px 0 2px;letter-spacing:-.01em;font-family:var(--mono)
 .tbl td{overflow-wrap:anywhere}
 .tbl th{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;border-top:0}
 .tbl tr.run>:first-child{border-left:4px solid var(--c,var(--muted))}
-/* the columns' shares (dashboards-skill/30: no branch or board column; the issue's title is its board's link, the branch is in the state) */
+/* the columns' shares (plan/RULES.md §5, "Its columns": no branch or board column; the issue's title is its board's link, the branch is in the state) */
 .tbl thead th:nth-child(1){width:22%}.tbl thead th:nth-child(2){width:14%}.tbl thead th:nth-child(4){width:14%}.tbl thead th:nth-child(5){width:15%}.tbl thead th:nth-child(6){width:12%}
 .tbl tr.run.nob>:first-child{border-left-style:dashed}
 .tbl tr.grp th{padding-top:16px;font:700 11px var(--sans);color:var(--muted);letter-spacing:.07em;text-transform:uppercase}
@@ -201,7 +201,7 @@ h1{font-size:28px;margin:4px 0 2px;letter-spacing:-.01em;font-family:var(--mono)
 .tbl .sub{font-size:11.5px;color:var(--muted);margin-top:2px;font-family:var(--mono)}
 .tbl a{text-decoration:none;border-bottom:1px solid var(--line)}
 .tbl small{color:var(--ink-2)}
-/* The runs table's content, larger (dashboards-skill/31): every column but Now (the issue, the state with its branch, the qa
+/* The runs table's content, larger (plan/RULES.md §5, "Its columns"): every column but Now (the issue, the state with its branch, the qa
    passes, Depends on, Blocks · enables), with their pills, scaled up to read comfortably and fill the room; Now keeps its size.
    Under 880 px each run is a card of its cells, each labelled, so the board never scrolls sideways and nothing scrolls inside the table. */
 .tbl{font-size:14.5px;min-width:1000px}
@@ -242,7 +242,7 @@ h1{font-size:28px;margin:4px 0 2px;letter-spacing:-.01em;font-family:var(--mono)
   .tbl tr.run{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .tbl tr.run>td:nth-child(1),.tbl tr.run>td:nth-child(3){grid-column:1/-1}
 }
-/* the decision not to run another qa pass (dashboards-skill/31): a small neutral mark beside the pass, its glyph and words */
+/* the decision not to run another qa pass (GUIDANCE.md §1, "The decision not to run another qa pass"): a small neutral mark beside the pass, its glyph and words */
 /* tree-css:begin. The issue tree (plan/RULES.md §5, §10): a repository's Rows nested by the real sub-issue chain, to any depth, indented by depth (at most four steps, so a long chain never squeezes
    the title away) with neutral guide lines, a Button on every Row that owns sub-issues. The system colour stays on the Row's edge; nothing here is a status. */
 .tbl tr[hidden]{display:none!important}
@@ -301,13 +301,13 @@ pre.src{margin:0;background:var(--surface-2);border:1px solid var(--line);border
 .docs a{text-decoration:none;border-bottom:1px solid var(--line);color:var(--ink)}
 footer{margin-top:28px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
 footer code{color:var(--ink-2)}
-/* an archived system (registry status "archived", dashboards-skill/35): neutral through its slot 0, solid, faded, a neutral tag beside its name */
+/* an archived system (registry status "archived"; GUIDANCE.md §1, "Archived"): neutral through its slot 0, solid, faded, a neutral tag beside its name */
 .sysarch,.sbar.arch{opacity:.6;filter:saturate(.35)}
 .archtag{display:inline-block;font:700 10px/1.2 var(--mono);letter-spacing:.04em;color:var(--ink-2);padding:1px 5px;border:1px solid var(--muted);border-radius:3px;background:var(--surface-2);margin-left:4px}
 /* The org work board's Panels. A repository Panel (.repo-panel): the repository's name (the link to it on GitHub), its default branch and
    what the snapshot read, then its runs table and its own Legend, as its repository work board draws them; a repository with no
    work-board data in the snapshot shows its head and says so (solid: nothing planned). An organization Panel (.org-panel): a sub-organization,
-   its repository Panels inside. Both are Panels (nomenclature/ui.md): a region under its own heading. */
+   its repository Panels inside. Both are Panels (docs/nomenclature/ui.md in SpartanUI): a region under its own heading. */
 .repo-panel{border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:10px;margin:0 0 14px;min-width:0}
 .repo-panel:last-child{margin-bottom:0}
 .repo-head{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:10px 14px;min-width:0}
@@ -692,8 +692,8 @@ const STATUS={
   duplicate:{g:"⊜",l:"closed · duplicate",c:"neutral",desc:"no board: closed on the tracker as a duplicate of another issue"},
   "no-board":{g:"–",l:"no board",c:"neutral",d:1}};
 const closedWord=x=>x&&x.state==="CLOSED"?(x.stateReason==="NOT_PLANNED"?"closed · not planned":x.stateReason==="DUPLICATE"?"closed · duplicate":"closed"):"";
-/* The blocked-by mark is a Pill (nomenclature/boards.md, Pill: the blocked Pill), as ui.md defines one: a state word with its glyph, in a
-   status colour, the waiting colour. The template draws it from the row's blockedBy alone, so no enrichment writes it. */
+/* The blocked-by mark is a Pill (policy/nomenclature/boards.md in .github, Pill: the blocked Pill), as docs/nomenclature/ui.md in
+   SpartanUI defines one: a state word with its glyph, in a status colour, the waiting colour. The template draws it from the row's blockedBy alone, so no enrichment writes it. */
 const BLOCKED={g:"⊘",l:"blocked",c:"warning"};
 const TAG_NEXT=`<span class="tag-next">UP NEXT</span>`;
 const QA={approved:{g:"✓",l:"approved",c:"good"},"changes-requested":{g:"✕",l:"changes requested",c:"critical"},running:{g:"…",l:"in progress",c:"neutral",d:1},none:{g:"–",l:"no verdict recorded",c:"neutral"}};
@@ -741,6 +741,13 @@ const HOLD={blocks:{g:"⊘",l:"blocks",c:"warning",desc:"this issue is still ope
 const holdOf=(x,r)=>HOLD[x.hold]?x.hold:r.state==="CLOSED"||stOf(r)==="landed"?"enables":"blocks";
 const pill=(d,word,extra)=>`<span class="verdict-pill ${d.c}${d.d?" dashed":""}${d.h?" hollow":""}${extra||""}"><i aria-hidden="true">${d.g}</i>${esc(word||d.l)}</span>`;
 const stOf=r=>STATUS[r.status]?r.status:"no-board";
+/* [route-line] A unit landed into its tracking issue's branch, not the default branch (plan/RULES.md §5, §10; §3, "The units' own runs"): the
+   row's landed.into while the tracking issue's own row is not landed (its board not built), "" otherwise; its State cell reads "landed into
+   <name>", and plain "landed" once the tracking issue has landed. LANDED_INTO_KEY() is its Legend entry, drawn only where a row reads so. */
+const landedInto=r=>{ const b=r&&stOf(r)==="landed"&&r.landed&&typeof r.landed.into==="string"?r.landed.into.trim():""; if(!b) return "";
+  const p=r.parent!=null?ROWS.find(x=>x&&x!==r&&x.issue===r.parent):null; return p&&stOf(p)==="landed"?"":b; };
+const LANDED_INTO_KEY=()=>ROWS.some(r=>landedInto(r))?`<span>${pill(STATUS.landed,"landed into <branch>")} a unit merged into its tracking issue's branch, which reaches the default branch in one merge at the end</span>`:"";
+/* [/route-line] */
 /* A tracking issue's state cell shows its chain's progress (plan/RULES.md §3, "The chain's progress"). */
 const unitRunWord=u=>u.step==="halted"?"waiting on you":u.step==="escalated"?"escalated":u.step==="cancelled"?"run cancelled":`in progress${u.step?` (${esc(stepLabel(u.step,{route:u.route||null}))})`:""}`;
 function chainText(c){ const extra=[c.dropped?`${c.dropped} dropped`:"",c.deferred?`${c.deferred} deferred`:"",c.left?`${c.left} left for later`:""].filter(Boolean);
@@ -750,7 +757,7 @@ function chainText(c){ const extra=[c.dropped?`${c.dropped} dropped`:"",c.deferr
     c.next?`${c.next.issue?ilink(c.next.issue):esc(c.next.slug)} up next${(c.next.blockedBy||[]).length?`, blocked by ${c.next.blockedBy.map(blockerRef).join(", ")}`:""}`:"",...extra].filter(Boolean).join(" · "); }
 const heldRow=r=>["halted","escalated"].includes(stOf(r))&&!!(r.board||r.parent);
 const chainCell=(r,st)=>`${["halted","escalated","abandoned"].includes(st)?pill(STATUS[st],"",heldRow(r)?" held":""):""}<div class="chainsum">${chainText(r.chain)}</div>`;
-/* The chain's StepBar (dashboards-skill/54): one chevron per unit in landing order, done, current or to come; no mark, as the unit at
+/* The chain's StepBar (plan/RULES.md §5, "Every level that owns sub-issues shows its chain's StepBar"): one chevron per unit in landing order, done, current or to come; no mark, as the unit at
    work carries its FullPulse on its own row. */
 const SB_STATE={done:"landed",cur:"in progress",todo:"to come"};
 const chainUnits=(r,x)=>{ const c=r.chain||{}, own=Array.isArray(c.units)?c.units.filter(u=>u&&typeof u==="object").map(u=>({name:u.name||u.slug||(u.issue?`#${u.issue}`:""),st:u.state==="done"?"done":u.state==="current"?"cur":"todo"})):[]; if(own.length) return own;
@@ -844,13 +851,13 @@ function runsTable(){
   treeFlat(issueForest(ROWS,D.groups||[],D.roadmap||[]),`${repoKey(CUR)}#`).forEach(e=>{ if(e.head){ const g=e.head; h+=`<tr class="grp"><th colspan="6">${esc(g.title)}</th></tr>`; return; } if(!e.x.row){ h+=treeBare(e); return; } const r=e.x.row;
     const st=stOf(r), qa=qaShown(r);
       const iss=(x,bub,dep)=>{ const cw=closedWord(x), say=cw&&!(dep&&x.build==="clear"&&cw==="closed"); return `<span class="dep-item">${ilink(x.issue,x.repo)} ${bub}${say?`<small>${esc(cw)}</small>`:""}</span>`; };
-      h+=`<tr class="run${st==="no-board"||st==="not-started"||st==="next"?" nob":""}" style="--c:${sysColour(r.system)};--d:${e.depth}"${treeAttrs(e)}><td>${treeBtn(e)}<span class="t">${pair(r.issue,r.title)}</span>${e.x.kids.length?treeBelow(e.x):""}<div class="sub"><span class="${r.systemArchived?"sysarch":""}">${swatch(r.system)}${esc(r.systemName||"no system recorded")}</span>${r.systemArchived?` <span class="archtag">⊟ archived</span>`:""}${r.parent&&!e.x.up?` · part of ${ilink(r.parent)}`:""}${r.fixOf?` · fix to ${ilink(r.fixOf)}`:""}</div>${treeGuides(e)}</td><td>${r.chain?chainCell(r,st):pill(STATUS[st],"",r.active?" fullpulse":st==="next"?" upnext-ring":heldRow(r)?" held":"")}${st==="next"?`<div class="tags">${TAG_NEXT}${blockedPill(r)}</div>`:""}${reconTag(r)}${r.tracker&&r.tracker.pr?`<div class="sub">${ext(prUrl(r.tracker.pr.number),`PR #${esc(r.tracker.pr.number)}`)} ${r.tracker.pr.state==="MERGED"?"merged":"open"}</div>`:""}${r.step?`<div class="sub">step ${esc(stepLabel(r.step,rowCtx(r)))}</div>`:""}${r.branch?`<div class="sub">branch <code>${esc(r.branch)}</code></div>`:""}</td><td>${rich(r.detail||"")}${r.landed?`<div class="sub">${[r.landed.pr?ext(prUrl(r.landed.pr),`PR #${esc(r.landed.pr)}`):"",r.landed.version?esc(r.landed.version):"",r.landed.date?when(r.landed.date):""].filter(Boolean).join(" · ")}</div>`:""}</td><td>${qa.length?`<div class="qas">${qa.map(p=>{ const d=QA[qaKey(r,p)]; return `<span class="qa1">${pill(d,`${passName(p.pass)} · ${d.l}`)}${inPlaceMark(p)}${(typeof hook==="function"?hook("review-cell",r,p):"")}</span>`; }).join("")}</div>`:""}${qa.length&&r.qaMax?`<div class="sub">of at most ${esc(r.qaMax)}</div>`:""}</td><td>${(r.waitsOn||[]).length?`<div class="deps">${r.waitsOn.map(x=>iss(x,depPill(x),1)).join("")}</div>`:""}</td><td>${(r.blocks||[]).length?`<div class="deps">${r.blocks.map(x=>iss(x,pill(HOLD[holdOf(x,r)]))).join("")}</div>`:""}</td></tr>${chainRow(r,e)}`; });
+      h+=`<tr class="run${st==="no-board"||st==="not-started"||st==="next"?" nob":""}" style="--c:${sysColour(r.system)};--d:${e.depth}"${treeAttrs(e)}><td>${treeBtn(e)}<span class="t">${pair(r.issue,r.title)}</span>${e.x.kids.length?treeBelow(e.x):""}<div class="sub"><span class="${r.systemArchived?"sysarch":""}">${swatch(r.system)}${esc(r.systemName||"no system recorded")}</span>${r.systemArchived?` <span class="archtag">⊟ archived</span>`:""}${r.parent&&!e.x.up?` · part of ${ilink(r.parent)}`:""}${r.fixOf?` · fix to ${ilink(r.fixOf)}`:""}</div>${treeGuides(e)}</td><td>${r.chain?chainCell(r,st):pill(STATUS[st],landedInto(r)?`landed into ${landedInto(r)}`:"",r.active?" fullpulse":st==="next"?" upnext-ring":heldRow(r)?" held":"")}${st==="next"?`<div class="tags">${TAG_NEXT}${blockedPill(r)}</div>`:""}${reconTag(r)}${r.tracker&&r.tracker.pr?`<div class="sub">${ext(prUrl(r.tracker.pr.number),`PR #${esc(r.tracker.pr.number)}`)} ${r.tracker.pr.state==="MERGED"?"merged":"open"}</div>`:""}${r.step?`<div class="sub">step ${esc(stepLabel(r.step,rowCtx(r)))}</div>`:""}${r.branch?`<div class="sub">branch <code>${esc(r.branch)}</code></div>`:""}</td><td>${rich(r.detail||"")}${r.landed?`<div class="sub">${[r.landed.pr?ext(prUrl(r.landed.pr),`PR #${esc(r.landed.pr)}`):"",r.landed.version?esc(r.landed.version):"",r.landed.date?when(r.landed.date):""].filter(Boolean).join(" · ")}</div>`:""}</td><td>${qa.length?`<div class="qas">${qa.map(p=>{ const d=QA[qaKey(r,p)]; return `<span class="qa1">${pill(d,`${passName(p.pass)} · ${d.l}`)}${inPlaceMark(p)}${(typeof hook==="function"?hook("review-cell",r,p):"")}</span>`; }).join("")}</div>`:""}${qa.length&&r.qaMax?`<div class="sub">of at most ${esc(r.qaMax)}</div>`:""}</td><td>${(r.waitsOn||[]).length?`<div class="deps">${r.waitsOn.map(x=>iss(x,depPill(x),1)).join("")}</div>`:""}</td><td>${(r.blocks||[]).length?`<div class="deps">${r.blocks.map(x=>iss(x,pill(HOLD[holdOf(x,r)]))).join("")}</div>`:""}</td></tr>${chainRow(r,e)}`; });
   return h+"</tbody>";
 }
 function runsLegend(){
   const tops=new Map(); ROWS.filter(r=>!r.systemArchived).forEach(r=>{ const s=sysOf(r.system), k=sysLit(s)?sysK(s):0; if(!tops.has(k)) tops.set(k,{c:sysColour(r.system),n:new Set()}); tops.get(k).n.add(k?(s.top||s.name):"no system colour"); });
   const forest=issueForest(ROWS,D.groups||[],D.roadmap||[]), used=new Set([...ROWS.filter(r=>!r.chain||["halted","escalated","abandoned"].includes(stOf(r))).map(stOf),...treeUsed(forest)]), qv=new Set(ROWS.flatMap(r=>qaShown(r).map(p=>qaKey(r,p)))), dv=new Set(ROWS.flatMap(r=>(r.waitsOn||[]).map(x=>x.build).filter(k=>DEP[k]))), lv=new Set(ROWS.flatMap(r=>(r.waitsOn||[]).map(locOf).filter(Boolean).map(L=>L.k))), dn=ROWS.some(r=>(r.waitsOn||[]).some(x=>x.why)), hv=new Set(ROWS.flatMap(r=>(r.blocks||[]).map(x=>holdOf(x,r))));
-  return treeLegend(forest)+[...tops.values()].map(v=>`<span><i class="sbar" style="--c:${v.c}"></i>${esc([...v.n].join(", "))}</span>`).join("")+(ROWS.some(r=>r.systemArchived)?`<span><i class="sbar arch" style="--c:var(--muted)"></i><span class="archtag">⊟ archived</span>its system is archived: no longer developed, no colour of its own</span>`:"")+(()=>{ const sts=new Set(forest.nodes.flatMap(x=>chainUnits(x.row||x,x).map(u=>u.st))); return (sts.has("done")?`<span><i class="sbk"></i>a tracking issue's unit, in landing order: landed</span>`:"")+(sts.has("cur")?`<span><i class="sbk cur"></i>bold: a unit in progress, or complete and not merged</span>`:"")+(sts.has("todo")?`<span><i class="sbk todo"></i>dashed: a unit to come</span>`:""); })()+Object.keys(STATUS).filter(k=>used.has(k)).map(k=>`<span>${pill(STATUS[k])}${STATUS[k].desc?` ${esc(STATUS[k].desc)}`:""}</span>`).join("")+[...qv].filter(v=>QA[v]).map(v=>`<span>${pill(QA[v])} ${v==="running"?`the ${REVIEW} running now`:v==="none"?`a ${REVIEW} recorded as running on a board that has landed or was cancelled: no verdict on record`:`a ${REVIEW} verdict`}, by its ${PASS_NAME} number</span>`).join("")+["fixed","fixing"].map(k=>ROWS.flatMap(r=>qaShown(r)).find(p=>p.inPlace===k)).filter(Boolean).map(p=>`<span>${inPlaceMark(p)} ${esc(INPLACE.desc[p.inPlace])}</span>`).join("")+Object.keys(DEP).filter(k=>dv.has(k)).map(k=>`<span>${pill(DEP[k])} a dependency's build state: ${esc(DEP[k].desc)}</span>`).join("")+Object.keys(LOC).filter(k=>lv.has(k)).map(k=>`<span>${locChip({k},k==="external"?"external · name":"")} a dependency's locality: ${esc(LOC[k].desc)}</span>`).join("")+(dn?`<span>a dependency with no build state or locality drawn: no rule fits (its reason on hover)</span>`:"")+Object.keys(HOLD).filter(k=>hv.has(k)).map(k=>`<span>${pill(HOLD[k])} ${esc(HOLD[k].desc)}</span>`).join("")+(ROWS.some(r=>r.active)?`<span><i class="gl"></i>FullPulse, breathing: being worked on now</span>`:"")+(ROWS.some(heldRow)?`<span><i class="hold"></i>Ring alone, still: being worked on, paused while the run waits on you</span>`:"")+(used.has("next")?`<span><i class="nx"></i>${TAG_NEXT} still outer Ring: the next unit, not started</span>`:"")+(ROWS.some(r=>stOf(r)==="next"&&(r.blockedBy||[]).length)?`<span>${pill(BLOCKED,"blocked by #n")} a blocker of the next unit has not landed</span>`:"")+(used.has("no-board")||used.has("not-started")||used.has("next")?`<span><i class="pln"></i>dashed: not started</span>`:"")+Object.keys(RECON).filter(k=>ROWS.some(r=>(reconOf(r)||{}).state===k)).map(k=>`<span>${pill(RECON[k])} ${esc(RECON[k].desc)}</span>`).join("")+(ROWS.length?"":`<span>no runs recorded</span>`)+(typeof hook==="function"?hook("runs-legend"):"");
+  return treeLegend(forest)+[...tops.values()].map(v=>`<span><i class="sbar" style="--c:${v.c}"></i>${esc([...v.n].join(", "))}</span>`).join("")+(ROWS.some(r=>r.systemArchived)?`<span><i class="sbar arch" style="--c:var(--muted)"></i><span class="archtag">⊟ archived</span>its system is archived: no longer developed, no colour of its own</span>`:"")+(()=>{ const sts=new Set(forest.nodes.flatMap(x=>chainUnits(x.row||x,x).map(u=>u.st))); return (sts.has("done")?`<span><i class="sbk"></i>a tracking issue's unit, in landing order: landed</span>`:"")+(sts.has("cur")?`<span><i class="sbk cur"></i>bold: a unit in progress, or complete and not merged</span>`:"")+(sts.has("todo")?`<span><i class="sbk todo"></i>dashed: a unit to come</span>`:""); })()+Object.keys(STATUS).filter(k=>used.has(k)).map(k=>`<span>${pill(STATUS[k])}${STATUS[k].desc?` ${esc(STATUS[k].desc)}`:""}</span>`).join("")+LANDED_INTO_KEY()+[...qv].filter(v=>QA[v]).map(v=>`<span>${pill(QA[v])} ${v==="running"?`the ${REVIEW} running now`:v==="none"?`a ${REVIEW} recorded as running on a board that has landed or was cancelled: no verdict on record`:`a ${REVIEW} verdict`}, by its ${PASS_NAME} number</span>`).join("")+["fixed","fixing"].map(k=>ROWS.flatMap(r=>qaShown(r)).find(p=>p.inPlace===k)).filter(Boolean).map(p=>`<span>${inPlaceMark(p)} ${esc(INPLACE.desc[p.inPlace])}</span>`).join("")+Object.keys(DEP).filter(k=>dv.has(k)).map(k=>`<span>${pill(DEP[k])} a dependency's build state: ${esc(DEP[k].desc)}</span>`).join("")+Object.keys(LOC).filter(k=>lv.has(k)).map(k=>`<span>${locChip({k},k==="external"?"external · name":"")} a dependency's locality: ${esc(LOC[k].desc)}</span>`).join("")+(dn?`<span>a dependency with no build state or locality drawn: no rule fits (its reason on hover)</span>`:"")+Object.keys(HOLD).filter(k=>hv.has(k)).map(k=>`<span>${pill(HOLD[k])} ${esc(HOLD[k].desc)}</span>`).join("")+(ROWS.some(r=>r.active)?`<span><i class="gl"></i>FullPulse, breathing: being worked on now</span>`:"")+(ROWS.some(heldRow)?`<span><i class="hold"></i>Ring alone, still: being worked on, paused while the run waits on you</span>`:"")+(used.has("next")?`<span><i class="nx"></i>${TAG_NEXT} still outer Ring: the next unit, not started</span>`:"")+(ROWS.some(r=>stOf(r)==="next"&&(r.blockedBy||[]).length)?`<span>${pill(BLOCKED,"blocked by #n")} a blocker of the next unit has not landed</span>`:"")+(used.has("no-board")||used.has("not-started")||used.has("next")?`<span><i class="pln"></i>dashed: not started</span>`:"")+Object.keys(RECON).filter(k=>ROWS.some(r=>(reconOf(r)||{}).state===k)).map(k=>`<span>${pill(RECON[k])} ${esc(RECON[k].desc)}</span>`).join("")+(ROWS.length?"":`<span>no runs recorded</span>`)+(typeof hook==="function"?hook("runs-legend"):"");
 }
 /* ---------- A repository Panel ---------- */
 const SOURCE_WORDS={live:"its live view",committed:"its committed repository work board"};

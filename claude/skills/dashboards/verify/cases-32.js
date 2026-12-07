@@ -1,11 +1,11 @@
-// The case groups of dashboards-skill/32, run by verify-templates.js (it passes its helpers in): the Timeline tile of a landed
+// The case groups of the Timeline tile's step visits (plan/RULES.md §2, "The KPI Tiles"), run by verify-templates.js (it passes its helpers in): the Timeline tile of a landed
 // board as one legend entry per visit of a run step (the step panel's vocabulary, repeats as "Quality Review 1", "Correction", "Correction of Quality Review 2"),
-// each with its start → end and its duration, in place of dashboards-skill/23's four phases in calendar days ("same day"); the bounds from
+// each with its start → end and its duration, in place of the earlier four phases in calendar days ("same day"); the bounds from
 // the record only (the snapshots' since and ended, plan.sized, a qa pass's at, the merge's time and the branch's step commits from git, a
 // neighbour's bound where no step of the line lies between), "—" where none; spans in minutes, hours and minutes, or days and hours; the
 // bar one segment per timed visit in a neutral ramp; the figure the sum of the visits drawn; a landed board's Timeline across the KPI row;
 // lib.js gitTimes(), timeline.js --from-git and apply-event.js's landed recording the merge's time; check.js reporting the entries and
-// refusing a bad asBuilt.at or commit; and the feature probe of this run. Each group returns [title, cases], a case [name, ok, detail].
+// refusing a bad asBuilt.at or commit; and the feature probe timeline-steps. Each group returns [title, cases], a case [name, ok, detail].
 "use strict";
 const fs = require("fs"), path = require("path"), cp = require("child_process");
 
@@ -14,7 +14,7 @@ module.exports = function cases32(X) {
   const lib = require(sk("plan/scripts/lib.js")), F = require(sk("system/scripts/features.js"));
   const tp = name => (targets.find(t => t.name === name) || {}).path;
   const PB = tp("templates/work/dashboard.html"), WB = tp("templates/work/board.html");
-  if (!PB || !WB) return [["the dashboards-skill/32 cases (both plan-set templates under test)", [["both plan-set templates are under test", false, "a repository template set without them skips these groups"]]]];
+  if (!PB || !WB) return [["the Timeline step-visit cases (both plan-set templates under test)", [["both plan-set templates are under test", false, "a repository template set without them skips these groups"]]]];
   const rd = f => fs.readFileSync(f, "utf8"), wr = (f, t) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, t); return f; };
   const J = n => JSON.parse(rd(sk(n))), copy = x => JSON.parse(JSON.stringify(x)), js = x => JSON.stringify(x);
   const run = (f, a, o) => cp.spawnSync(process.execPath, [f, ...a], { encoding: "utf8", ...(o || {}) });
@@ -49,7 +49,7 @@ module.exports = function cases32(X) {
   const L = T => T.visits.map(v => `${v.label}|${v.from ? (v.from.how === "by" ? "by " : "") + v.from.t : "-"}|${v.to ? v.to.t + (v.to.merge ? "M" : "") : "-"}|${v.ms != null ? lib.tlSpan(v.ms) : "-"}`);
 
   /* 1. the rule in lib.js */
-  guard("lib.js timelineSteps(): one entry per visit of a run step, its bounds from the record only, \"—\" where none (dashboards-skill/32)", c => {
+  guard("lib.js timelineSteps(): one entry per visit of a run step, its bounds from the record only, \"—\" where none", c => {
     const T = lib.timelineSteps(run63()), got63 = L(T);
     const want63 = ["Sizing|-|-|-", "Research|by 2026-10-25T12:35:59Z|-|-", "Plan|-|-|-", "Branch|-|2026-10-25T14:21:18Z|-",
       "Implementation|2026-10-25T14:21:18Z|2026-10-25T19:00:34Z|4 h 39 min", "Quality Review 1|2026-10-25T19:00:34Z|2026-10-25T19:38:32Z|38 min",
@@ -75,9 +75,9 @@ module.exports = function cases32(X) {
     c.push(["no snapshot at qa: a visit per qa pass ending at its at, a remediation loop per pass that requested changes, interleaved, the loop starting where its pass ended",js(qq) === js(["Quality Review 1|-|2026-10-20T09:00:00Z|-", "Correction|2026-10-20T09:00:00Z|-|-", "Quality Review 2|-|2026-10-20T11:30:00Z|-"]), js(qq)]);
     const order = run63(); order.wip.history.qa[0].ended = "2026-10-25T18:00:00Z"; const To = lib.timelineSteps(order);
     c.push(["bounds out of order: no duration, not drawn, named with that reason", To.visits.some(v => v.order && v.label === "Quality Review 1") && /not summed: Quality Review 1 \(bounds out of order\)/.test(lib.timelineLeftOut(To)), lib.timelineLeftOut(To)]);
-    /* the shades: since dashboards-skill/34 one per step within its kind of work (verify/cases-34.js), in place of the neutral ramp */
+    /* the shades: one per step within its kind of work (verify/cases-34.js; plan/RULES.md §2, "The KPI Tiles"), in place of the neutral ramp */
     const sh = T.visits.filter(v => v.ms != null).map(v => [v.step, v.family, v.shade]);
-    c.push(["one shade per step within its kind of work, a step's repeats sharing it (dashboards-skill/34)", js(sh) === js([["implementation", "build", 100], ["qa", "checking", 0], ["remediation", "checking", 100], ["qa", "checking", 0], ["remediation", "checking", 100], ["landing", "landing", 50]]), js(sh)]);
+    c.push(["one shade per step within its kind of work, a step's repeats sharing it", js(sh) === js([["implementation", "build", 100], ["qa", "checking", 0], ["remediation", "checking", 100], ["qa", "checking", 0], ["remediation", "checking", 100], ["landing", "landing", 50]]), js(sh)]);
     const trk = copy(TRK); Object.assign(trk, { status: "built" }); trk.asBuilt = { ref: "master", sha: "7de8207", date: "2026-10-30", at: "2026-10-30T16:00:00Z" }; trk.wip.step = "landed"; trk.wip.current = [];
     trk.wip.steps = ["sizing", "interview", "research", "architecture", "sub-issues", "boards", "landing", "implementation", "landed"];
     trk.wip.history = { "sub-issues": [H("2026-10-21T10:00:00Z", "2026-10-21T10:40:00Z")], boards: [H("2026-10-21T10:40:00Z", "2026-10-21T11:05:00Z")], landing: [H("2026-10-21T11:05:00Z", "2026-10-22T09:00:00Z")], implementation: [H("2026-10-22T09:00:00Z", "2026-10-30T15:00:00Z")] };
@@ -86,13 +86,13 @@ module.exports = function cases32(X) {
   });
 
   /* 2. the spans */
-  guard("lib.js tlSpan(): minutes under an hour, hours and minutes under a day, days and hours beyond, never \"same day\" (dashboards-skill/32)", c => {
+  guard("lib.js tlSpan(): minutes under an hour, hours and minutes under a day, days and hours beyond, never \"same day\"", c => {
     const m = n => n * 6e4, cases = [[m(0.4), "under 1 min"], [m(40), "40 min"], [m(59.6), "1 h"], [m(155), "2 h 35 min"], [m(120), "2 h"], [m(1439), "23 h 59 min"], [m(1440), "1 day"], [m(1440 * 3 + 250), "3 days 4 h"], [m(1440 + 23 * 60 + 50), "2 days"], [null, "—"]];
     cases.forEach(([ms, want]) => c.push([`${ms == null ? "no span" : Math.round(ms / 6e4) + " min"} reads "${want}"`, lib.tlSpan(ms) === want, lib.tlSpan(ms)]));
   });
 
   /* 3. the board */
-  guard("the board: the Timeline tile's figure, sub-line, bar and legend of step visits, across a landed board's KPI row (dashboards-skill/32)", c => {
+  guard("the board: the Timeline tile's figure, sub-line, bar and legend of step visits, across a landed board's KPI row", c => {
     if (!chrome) { c.push(["the rendered pages (no browser found: set CHROME)", false, "no Chrome or Edge"]); return; }
     const TILE = 'const st=document.getElementById("t-steps");if(st)st.click();const ks=[...document.querySelectorAll("#kpis>.kpi-tile")],k=document.querySelector("#tl-tile>.kpi-tile"),K=document.getElementById("kpis"),segs=[...k.querySelectorAll(".seg-bar i")],es=[...k.querySelectorAll(".legend.tl-steps>.tl-step")];const col=()=>segs.map(i=>getComputedStyle(i).backgroundColor);const light=col();document.documentElement.dataset.theme="dark";const dark=col();const r=x=>x.getBoundingClientRect();document.body.dataset.r=JSON.stringify({l:k.querySelector(".l").textContent,v:k.querySelector(".v").textContent,s:k.querySelector(".s").textContent,segs:segs.map(i=>[Math.round(r(i).width),i.title]),light,dark,es:es.map(e=>[e.querySelector("b").textContent,e.querySelector(".tl-dur").textContent,!!e.querySelector("i.segk.tp"),[...e.querySelectorAll("time")].map(t=>[t.getAttribute("datetime"),t.dataset.local||""]),e.querySelector(".tl-when").textContent]),note:(k.querySelector(".tl-note")||{}).textContent||"",w:Math.round(r(K).width),tw:Math.round(r(k).width),tt:Math.round(r(k).top),ot:ks.map(x=>[Math.round(r(x).width),Math.round(r(x).top)]),txt:k.textContent,sw:document.documentElement.scrollWidth>document.documentElement.clientWidth});';
     const d = run63(), T = lib.timelineSteps(d);
@@ -107,15 +107,15 @@ module.exports = function cases32(X) {
     const chans = x => { const m = String(x).match(/[\d.]+/g) || [], v = m.slice(0, 3).map(Number); return /color\(/.test(x) ? v : v.map(y => y / 255); };
     const lum = x => { const v = chans(x); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
     const hsl = x => { const [r, g, b] = chans(x), mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, dd = mx - mn; if (!dd) return { h: 0, s: 0 }; const s = dd / (1 - Math.abs(2 * l - 1)), h = 60 * (mx === r ? ((g - b) / dd) % 6 : mx === g ? (b - r) / dd + 2 : (r - g) / dd + 4); return { h: (h + 360) % 360, s }; };
-    /* since dashboards-skill/34 the shades are the kinds of work's (verify/cases-34.js): within checking, qa then remediation run darker in
+    /* the shades are the kinds of work's (verify/cases-34.js; plan/RULES.md §2, "The KPI Tiles"): within checking, qa then remediation run darker in
        light and lighter in dark; a repeat takes its step's shade */
     const ll = [1, 2].map(i => lum((r1.light || [])[i])), dl = [1, 2].map(i => lum((r1.dark || [])[i]));
     c.push(["within a kind of work the shades run darker in light and lighter in dark; a repeat takes its step's shade", ll[1] < ll[0] && dl[1] > dl[0] && (r1.light || [])[1] === (r1.light || [])[3] && (r1.dark || [])[2] === (r1.dark || [])[4], js([r1.light, r1.dark])]);
     c.push(["the shades take no status colour (the status-hue rule: saturation under 0.15, or a hue in 175°–295°)", [...(r1.light || []), ...(r1.dark || [])].length === 12 && [...(r1.light || []), ...(r1.dark || [])].every(x => { const q = hsl(x); return q.s < 0.15 || (q.h >= 175 && q.h <= 295); }), js([r1.light, r1.dark])]);
-    /* since dashboards-skill/34 the Timeline tile stands across the Timeline tab, the five KPI tiles in one row below it */
+    /* the Timeline tile stands across the Timeline tab, the five KPI tiles in one row below it (plan/RULES.md §2, "The Timeline Tab") */
     c.push(["the Timeline tab: the Timeline tile across it, the five KPI tiles in one row below (1920 px)", (r1.ot || []).length === 5 && (r1.ot || []).every(x => x[1] === r1.ot[0][1] && x[0] >= r1.w * 0.18) && r1.tw >= r1.w * 0.98 && r1.tt < (r1.ot || [[0, 0]])[0][1], js([r1.w, r1.tw, r1.tt, r1.ot])]);
     const r2 = got(dumpDom(planPage("tl63-narrow", d, TILE), "", "520,1600", 6000)) || {};
-    c.push(["at 520 px the tiles stack two by two, under the Timeline across the tab, with no sideways scroll (dashboards-skill/34)", !r2.sw && r2.tw >= r2.w * 0.98 && (r2.ot || []).length === 5 && r2.tt < (r2.ot || [[0, 0]])[0][1] && (r2.ot || [])[0][1] === (r2.ot || [])[1][1] && (r2.ot || [])[2][1] > (r2.ot || [])[0][1], js([r2.w, r2.tw, r2.ot, r2.sw])]);
+    c.push(["at 520 px the tiles stack two by two, under the Timeline across the tab, with no sideways scroll", !r2.sw && r2.tw >= r2.w * 0.98 && (r2.ot || []).length === 5 && r2.tt < (r2.ot || [[0, 0]])[0][1] && (r2.ot || [])[0][1] === (r2.ot || [])[1][1] && (r2.ot || [])[2][1] > (r2.ot || [])[0][1], js([r2.w, r2.tw, r2.ot, r2.sw])]);
     const r3 = got(dumpDom(planPage("tl-example", copy(EX), TILE), "", "1920,1080", 6000)) || {};
     c.push(["a board with dates only: \"—\" for the figure, no bar, every entry \"—\", the run's dates in the sub-line", r3.v === "—" && !(r3.segs || []).length && (r3.es || []).length > 0 && (r3.es || []).every(e => e[1] === "—" && !e[2]) && /2026/.test(r3.s || ""), js([r3.v, r3.s, (r3.es || []).length])]);
     const multi = run63(); multi.wip.history.implementation[0].ended = "2026-10-27T19:00:34Z"; ["qa", "remediation"].forEach(s => multi.wip.history[s].forEach(v => { v.since = v.since.replace("10-25", "10-27"); v.ended = v.ended.replace("10-25", "10-27"); }));
@@ -125,7 +125,7 @@ module.exports = function cases32(X) {
   });
 
   /* 4. git: gitTimes(), timeline.js --from-git, apply-event.js at landed; check.js */
-  guard("the merge's time and the branch's step commits from git: lib.js gitTimes(), timeline.js --from-git, apply-event.js at landed; check.js (dashboards-skill/32)", c => {
+  guard("the merge's time and the branch's step commits from git: lib.js gitTimes(), timeline.js --from-git, apply-event.js at landed; check.js", c => {
     let haveGit = true; try { cp.execFileSync("git", ["--version"], { stdio: "ignore" }); } catch (e) { haveGit = false; }
     if (!haveGit) { c.push(["git is on the path", false, "no git"]); return; }
     const repo = path.join(sc, "repo"), folder = "docs/plans/91-verification-case", fdir = path.join(repo, ...folder.split("/"));
@@ -176,7 +176,7 @@ module.exports = function cases32(X) {
   });
 
   /* 5. the feature probe */
-  guard("the feature probe of this run: the plan template carries timeline-steps, one without it does not (dashboards-skill/32)", c => {
+  guard("the feature probe timeline-steps: the plan template carries it, one without it does not", c => {
     const T = rd(PB);
     c.push(["the plan template carries timeline-steps, and timeline-phases and timeline-sum still hold", !F.probe(T, "plan-board").some(m => ["timeline-steps", "timeline-phases", "timeline-sum"].includes(m.id)), js(F.probe(T, "plan-board").map(m => m.id))]);
     c.push(["timeline-steps applies to issue boards only; the repository work board and the state boards say why not", js(F.applicable("plan-board").filter(f => f.id === "timeline-steps").map(f => f.id)) === js(["timeline-steps"]) && ["work-board", "system", "supersystem"].every(k => !F.applicable(k).some(f => f.id === "timeline-steps")) && !!(F.FEATURES.find(f => f.id === "timeline-steps") || {}).notFor["work-board"], "applicable"]);

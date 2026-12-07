@@ -1,4 +1,4 @@
-// The cases of a halt during a fix step (dashboards/call-3; dated 50), run by
+// The cases of a halt during a fix step (plan/RULES.md §3, the halted row; §4, the halted / resumed row), run by
 // verify-templates.js (it passes its helpers in), or on its own with no browser: node verify/cases-halt-fix-step.js [--out <dir>].
 // A halt during a fix step (the remediation step: a Correction or a Resolution, by its route) names the step by its route alone: "Halted at
 // Correction", "Halted at Resolution", never the pass it answers ("Halted at the Resolution of Quality Review 2"). Every other halt reads as
@@ -137,7 +137,7 @@ module.exports = function casesHaltFixStep(X) {
     c.push(["the issue-board template has it", !miss.length, js(miss.map(F.line))]);
     const oldTpl = PB.replace(/Held still at \$\{esc\(S\?haltLabel\(S,runCtx\(R\)\):"its step"\)\}/, 'Held still at ${esc(S?title:"its step")}');
     const m = F.probe(oldTpl, "plan-board").find(x => x.id === "halt-fix-step");
-    c.push(["the probe misses it on a template whose step panel names the halt's fix step with its pass (FEATURE MISSING, since dashboards-skill/50)", oldTpl !== PB && !!m && /FEATURE MISSING: a halt during a fix step/.test(F.line(m)) && /dashboards-skill\/50/.test(F.line(m)), m ? F.line(m) : "not missed"]);
+    c.push(["the probe misses it on a template whose step panel names the halt's fix step with its pass (FEATURE MISSING, naming the step the feature dates from)", oldTpl !== PB && !!m && /FEATURE MISSING: a halt during a fix step/.test(F.line(m)) && /dashboards-skill\/50/.test(F.line(m)), m ? F.line(m) : "not missed"]);
     const f = F.FEATURES.find(x => x.id === "halt-fix-step") || {};
     c.push(["it applies to issue and tracking boards only, each other type with its reason", js(f.types) === js(["plan-board"]) && ["system", "supersystem", "work-board"].every(k => f.notFor && f.notFor[k] && F.applicable(k).every(x => x.id !== "halt-fix-step")), js(f.notFor || null)]);
     if (keep.halted) {

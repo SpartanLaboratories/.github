@@ -1,5 +1,5 @@
-// The case groups of dashboards-skill/30, run by verify-templates.js (it passes its helpers in), for the repository work board's columns
-// and their spread to the other types: the qa passes shown with the pass running (the defect: a pass in progress, recorded only in the
+// The case groups of the repository work board's columns and their spread to the other types (plan/RULES.md §5), run by
+// verify-templates.js (it passes its helpers in): the qa passes shown with the pass running (the defect: a pass in progress, recorded only in the
 // remediation's current "qa pass n" sub-step or by the run being at qa, was shown nowhere; a unit's passes read from the tracking board's
 // own wip, which stays empty), each pass numbered as an ordinal; the board-link and branch columns dropped, the branch in the state cell;
 // "Depends on" with each dependency's build state (blocking, clear, pre-built) and locality (local-repository, local-organization,
@@ -14,7 +14,7 @@ module.exports = function cases30(X) {
   const lib = require(sk("plan/scripts/lib.js")), F = require(sk("system/scripts/features.js"));
   const tp = name => (targets.find(t => t.name === name) || {}).path;
   const PB = tp("templates/work/dashboard.html"), WB = tp("templates/work/board.html");
-  if (!PB || !WB) return [["the dashboards-skill/30 cases (both plan-set templates under test)", [["both plan-set templates are under test", false, "a repository template set without them skips these groups"]]]];
+  if (!PB || !WB) return [["the cases of the qa passes shown and the dependency pills (both plan-set templates under test)", [["both plan-set templates are under test", false, "a repository template set without them skips these groups"]]]];
   const rd = f => fs.readFileSync(f, "utf8"), wr = (f, t) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, t); return f; };
   const J = n => JSON.parse(rd(sk(n))), copy = x => JSON.parse(JSON.stringify(x)), js = x => JSON.stringify(x);
   const text = h => (h || "").replace(/<script[\s\S]*?<\/script>/g, "").replace(/<style[\s\S]*?<\/style>/g, "").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
@@ -25,7 +25,7 @@ module.exports = function cases30(X) {
   const guard = (title, fn) => { const c = []; try { fn(c); } catch (e) { c.push(["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]); } groups.push([title, c]); };
 
   /* 1. the rules in lib.js */
-  guard("lib.js: qaShown() with the pass running, ordinal(), depBuild(), depLocality(), holdState() (dashboards-skill/30)", c => {
+  guard("lib.js: qaShown() with the pass running, ordinal(), depBuild(), depLocality(), holdState()", c => {
     const P1 = { pass: 1, verdict: "changes-requested" }, rem = (cur, state) => ({ pass: 1, route: "planner-then-rookie-dev", steps: [{ name: "rookie-dev: the fixes", state: "done" }, { name: cur, state: state || "current" }] });
     const v = w => js(lib.qaShown(w).map(p => `${p.pass}:${p.verdict}`));
     c.push(["#63's case: at qa, the remediation's current sub-step \"qa pass 2\": pass 1 and the 2nd running", v({ step: "qa", qa: [P1], qaMax: 3, remediation: rem("qa pass 2") }) === js(["1:changes-requested", "2:running"]), v({ step: "qa", qa: [P1], qaMax: 3, remediation: rem("qa pass 2") })]);
@@ -42,8 +42,8 @@ module.exports = function cases30(X) {
     const B = o => lib.depBuild(o).build;
     c.push(["depBuild(): part of the plan, open blocking and closed clear; not part of it and closed before the plan started, pre-built", B({ inPlan: true, done: false }) === "blocking" && B({ inPlan: true, done: true }) === "clear" && B({ inPlan: false, done: true, closedAt: "2026-10-01T00:00:00Z", planStart: "2026-10-20", tracking: true }) === "pre-built", "blocking · clear · pre-built"]);
     const late = lib.depBuild({ inPlan: false, done: true, closedAt: "2026-11-01", planStart: "2026-10-20", tracking: true }), open = lib.depBuild({ inPlan: false, done: false, tracking: true }), lone = lib.depBuild({ inPlan: false, done: false, tracking: false });
-    /* since dashboards-skill/35 the code decides: merged after the plan started is clear, an open one is blocking, in a plan or not */
-    c.push(["a dependency's code decides (dashboards-skill/35): merged only after the plan started clear; not part of the plan and open, or with no tracking issue and open, blocking", late.build === "clear" && open.build === "blocking" && lone.build === "blocking", js([late, open, lone])]);
+    /* the code decides: merged after the plan started is clear, an open one is blocking, in a plan or not (plan/RULES.md §5, "Depends on") */
+    c.push(["a dependency's code decides: merged only after the plan started clear; not part of the plan and open, or with no tracking issue and open, blocking", late.build === "clear" && open.build === "blocking" && lone.build === "blocking", js([late, open, lone])]);
     c.push(["holdState(): blocks while the issue is open, enables once it is done", lib.holdState(false) === "blocks" && lib.holdState(true) === "enables", "blocks · enables"]);
   });
 
@@ -51,7 +51,7 @@ module.exports = function cases30(X) {
   const TRK = J("verify/fixtures/tracking.plan.json"), LIVE = J("verify/fixtures/live-issue.plan.json"), REPO = TRK.repo;
   const root = path.join(sc, "tree"), plans = path.join(root, "docs", "plans"), TF = path.join(plans, "55-http-client-stack"), UF = path.join(TF, "63-test-support");
   let wbHtml = "", wbJson = null;
-  guard("board.js: the qa pass running, the unit's own run, each dependency's build state and locality, blocks or enables (dashboards-skill/30)", c => {
+  guard("board.js: the qa pass running, the unit's own run, each dependency's build state and locality, blocks or enables", c => {
     const git = (...a) => cp.spawnSync("git", ["-c", "user.name=verify", "-c", "user.email=verify@example.invalid", ...a], { cwd: root, encoding: "utf8" });
     fs.mkdirSync(plans, { recursive: true });
     if (git("init", "-q", "-b", "master").status !== 0) { c.push(["git is available", false, "git init failed"]); return; }
@@ -83,10 +83,10 @@ module.exports = function cases30(X) {
     c.push(["a unit with no board of its own takes its qa passes from its own run (unit.live), never the tracking board's empty wip.qa", js(row(47).qa) === want && (row(47).step || null) === (jf.unit.live.step || null), js({ row: row(47).qa, live: jf.unit.live.qa, step: row(47).step })]);
     c.push(["a unit's dependency on another unit is part of the plan, in this repository: clear once closed (#63 on #62), blocking while open (#65 on #64, #63)", dep(63, 62).build === "clear" && dep(63, 62).locality === "local-repository" && dep(65, 64).build === "blocking" && dep(65, 63).build === "blocking", js([dep(63, 62), dep(65, 64)])]);
     c.push(["a dependency that is no unit of the tracking issue and was closed before its plan started is pre-built (#64 on #30)", dep(64, 30).build === "pre-built" && dep(64, 30).locality === "local-repository", js(dep(64, 30))]);
-    c.push(["one closed only after the plan started: its code is merged, clear (#65 on #31; dashboards-skill/35), and nothing reported", dep(65, 31).build === "clear" && !dep(65, 31).why && !/#65 depends on #31/.test(r.stdout), js(dep(65, 31))]);
+    c.push(["one closed only after the plan started: its code is merged, clear (#65 on #31), and nothing reported", dep(65, 31).build === "clear" && !dep(65, 31).why && !/#65 depends on #31/.test(r.stdout), js(dep(65, 31))]);
     c.push(["another repository of the organization, closed before the plan: pre-built, local-organization (#66 on KotlinBottools#16)", dep(66, 16, "SpartanLaboratories/KotlinBottools").build === "pre-built" && dep(66, 16, "SpartanLaboratories/KotlinBottools").locality === "local-organization", js(dep(66, 16, "SpartanLaboratories/KotlinBottools"))]);
     c.push(["a child organization's repository (SpartanLabsGaming) as a dependency of the parent's fits no locality rule: none, reported", dep(66, 3, "SpartanLabsGaming/MyGameTools").locality === null && /no locality rule fits/.test(dep(66, 3, "SpartanLabsGaming/MyGameTools").why || "") && /MyGameTools/.test(r.stdout), js(dep(66, 3, "SpartanLabsGaming/MyGameTools"))]);
-    c.push(["an issue outside every tracking issue, its dependency open and external: external-square, blocking (its code is not merged; dashboards-skill/35)", dep(90, 5, "square/okhttp").locality === "external-square" && dep(90, 5, "square/okhttp").build === "blocking", js(dep(90, 5, "square/okhttp"))]);
+    c.push(["an issue outside every tracking issue, its dependency open and external: external-square, blocking (its code is not merged)", dep(90, 5, "square/okhttp").locality === "external-square" && dep(90, 5, "square/okhttp").build === "blocking", js(dep(90, 5, "square/okhttp"))]);
     const hold = n => (row(n).blocks || []).map(x => `${x.issue}:${x.hold}`).sort();
     c.push(["Blocks · enables: a landed unit enables the units that name it (#61), an open one blocks them (#63)", hold(61).includes("47:enables") && hold(61).includes("62:enables") && hold(63).includes("65:blocks") && hold(63).includes("69:blocks"), js({ 61: hold(61), 63: hold(63) })]);
     const k = run(CHECK, [plans]);
@@ -94,7 +94,7 @@ module.exports = function cases30(X) {
   });
 
   /* 3. the work-board page drawn from it */
-  guard("the repository work board: no branch or board column, the branch in the state cell, the qa passes as ordinals, the dependency pills and their legend (dashboards-skill/30)", c => {
+  guard("the repository work board: no branch or board column, the branch in the state cell, the qa passes as ordinals, the dependency pills and their legend", c => {
     if (!wbJson) { c.push(["the board.js group produced a board", false, "no board.json"]); return; }
     const page = path.join(sc, "wb", "index.html"); wr(page, withData(rd(WB), "board", JSON.stringify(wbJson, null, 2)));
     const dom = dumpDom(page); if (dom == null) { c.push(["a headless browser is available", true, "skipped: no browser"]); return; }
@@ -120,7 +120,7 @@ module.exports = function cases30(X) {
   });
 
   /* 4. the issue board and the tracking board */
-  guard("issue boards: the QA tile and the WIP strip's passes with the one running, as ordinals, the WIP strip's dependencies, a tracking unit's in its inspector (dashboards-skill/30)", c => {
+  guard("issue boards: the QA tile and the WIP strip's passes with the one running, as ordinals, the WIP strip's dependencies, a tracking unit's in its inspector", c => {
     const u = JSON.parse(rd(path.join(UF, "plan.json")));
     u.wip.blockers = { waitsOn: [{ issue: 62, state: "CLOSED", build: "clear", locality: "local-repository" }, { issue: 5, repo: "square/okhttp", state: "OPEN" }], blocks: [{ issue: 65, state: "OPEN" }] };
     const dir = path.join(sc, "pb"), page = path.join(dir, "dashboard.html"); wr(page, withData(rd(PB), "plan", JSON.stringify(u, null, 2)));
@@ -140,7 +140,7 @@ module.exports = function cases30(X) {
   });
 
   /* 5. check.js on the new fields */
-  guard("check.js holds a dependency's build state, locality and reason, and a row's hold, to board.js's values (dashboards-skill/30)", c => {
+  guard("check.js holds a dependency's build state, locality and reason, and a row's hold, to board.js's values", c => {
     if (!wbJson) { c.push(["the board.js group produced a board", false, "no board.json"]); return; }
     const bad = (name, f, re, warnOnly) => { const d = copy(wbJson); f(d); const dir = path.join(sc, "chk-" + name.replace(/\W+/g, "-").slice(0, 40)); wr(path.join(dir, "board.json"), JSON.stringify(d, null, 2) + "\n"); wr(path.join(dir, "index.html"), withData(rd(WB), "board", JSON.stringify(d, null, 2)));
       cp.spawnSync(process.execPath, [EMBED, dir], { encoding: "utf8" }); const k = run(CHECK, [dir]); const o = k.stdout || "";
@@ -153,7 +153,7 @@ module.exports = function cases30(X) {
   });
 
   /* 6. the feature probes */
-  guard("the feature probes of dashboards-skill/30: the qa passes shown, the dependency pills", c => {
+  guard("the feature probes of the qa passes shown and the dependency pills", c => {
     const pb = rd(PB), wb = rd(WB);
     const miss = (h, k) => F.probe(h, k).map(m => m.id);
     c.push(["both plan-set templates carry both features", !miss(pb, "plan-board").some(x => ["qa-passes-shown", "dependency-pills"].includes(x)) && !miss(wb, "work-board").some(x => ["qa-passes-shown", "dependency-pills"].includes(x)), js([miss(pb, "plan-board"), miss(wb, "work-board")])]);
@@ -161,8 +161,10 @@ module.exports = function cases30(X) {
     c.push(["a repository work board with the old columns misses the dependency pills", miss(wbOld, "work-board").includes("dependency-pills"), js(miss(wbOld, "work-board"))]);
     const pbOld = pb.replace("function qaShown(", "function qaShownGone(");
     c.push(["an issue board without qaShown() misses the qa passes shown", miss(pbOld, "plan-board").includes("qa-passes-shown"), js(miss(pbOld, "plan-board"))]);
-    const ex = rd(sk("plan/examples/38-handshake-empty-name/dashboard.html"));
-    c.push(["the example board (landed, made before) lacks them: reported for a landed board, never re-rendered", miss(ex, "plan-board").includes("dependency-pills"), js(miss(ex, "plan-board"))]);
+    /* a board drawn before both features: a recorded version of the issue-board template from before them, selected by its sha256 in
+       verify/verified.json and read from verify/history/, rebuilt from the mirror if it must be (system/scripts/history.js) */
+    const before = require(sk("system/scripts/history.js")).readVersion(sk("templates/work/dashboard.html"), v => v.sha256 === "2d86258847b9edc6e00f349afc6533d7a5d5838e8506eb1d8f7653c86334e2b3", { historyRepo: X.historyRepo });
+    c.push(["a board drawn before the qa passes shown and the dependency pills lacks both: reported for a landed board, never re-rendered", !!before && ["qa-passes-shown", "dependency-pills"].every(id => miss(before, "plan-board").includes(id)), before ? js(miss(before, "plan-board")) : "the recorded version 2d86258847b9 is not readable"]);
     c.push(["neither probe applies to the state boards, each with its reason", ["system", "supersystem"].every(k => !F.applicable(k).some(f => ["qa-passes-shown", "dependency-pills"].includes(f.id))) && F.FEATURES.filter(f => ["qa-passes-shown", "dependency-pills"].includes(f.id)).every(f => f.notFor && f.notFor.system && f.notFor.supersystem), "notFor"]);
   });
   return groups;

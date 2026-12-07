@@ -1,4 +1,4 @@
-// The case groups of dashboards-skill/33 (the global conventions: boards never pages, no internal names in committed content, the pre-merge landing flow), run by
+// The case groups of the global conventions (boards never pages, no internal names in committed content, the pre-merge landing flow), run by
 // verify-templates.js (it passes its helpers in): the element vocabulary of GUIDANCE.md §12 ("bubble" retired: guarantee cards, the WIP
 // strip's cards, the inspector's cards, the dependency pill), boards never pages (check-board.js, the visible labels, the data keys
 // systems[].board, links.repoBoard and links.boards read beside their older names), no internal names on a board (namerefs.js: the forms,
@@ -16,7 +16,7 @@ module.exports = function cases33(X) {
   const { sk, out, targets, dumpDom, inner, embedJs, node, withData, checker } = X;
   const tp = name => (targets.find(t => t.name === name) || {}).path;
   const PB = tp("templates/work/dashboard.html"), WB = tp("templates/work/board.html"), SYS = tp("templates/state/system.html"), SUP = tp("templates/state/supersystem.html");
-  if (!PB || !WB || !SYS || !SUP) return [["the dashboards-skill/33 cases (the four templates under test)", [["the four templates are under test", false, "a repository template set without them skips these groups"]]]];
+  if (!PB || !WB || !SYS || !SUP) return [["the cases of the global conventions (the four templates under test)", [["the four templates are under test", false, "a repository template set without them skips these groups"]]]];
   const N = require(sk("system/scripts/namerefs.js")), LR = require(sk("system/scripts/levelrefs.js")), lib = require(sk("plan/scripts/lib.js")), F = require(sk("system/scripts/features.js")), L = require(sk("system/scripts/statelib.js"));
   const rd = f => fs.readFileSync(f, "utf8"), wr = (f, t) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, t); return f; };
   const J = n => JSON.parse(rd(sk(n))), copy = x => JSON.parse(JSON.stringify(x)), js = x => JSON.stringify(x);
@@ -35,7 +35,7 @@ module.exports = function cases33(X) {
   const built = d => { d.status = "building"; d.rows.forEach(r => { r.verdict = { kind: "build", summary: "Verification case: written.", steps: [{ id: "A", what: "x" }] }; }); Object.assign(d.wip, { questions: [], research: null }); return d; };
 
   /* 1. the vocabulary and the names in the templates themselves */
-  guard("the templates: no \"bubble\", the §12 classes, no internal name in their fixed text and comments, the boards' labels (dashboards-skill/33)", c => {
+  guard("the templates: no \"bubble\", the §12 classes, no internal name in their fixed text and comments, the boards' labels", c => {
     const T = { [PB]: "the issue-board template", [WB]: "the repository work board's template", [SYS]: "the system-board template", [SUP]: "the supersystem-board template" };
     Object.entries(T).forEach(([f, what]) => {
       const h = rd(f);
@@ -57,7 +57,7 @@ module.exports = function cases33(X) {
   });
 
   /* 2. the forms and the scrub */
-  guard("namerefs.js: the internal names found, a longer word that contains one left alone, scrubNames()'s safe rewrites; levelrefs.js's unnumbered mention (dashboards-skill/33)", c => {
+  guard("namerefs.js: the internal names found, a longer word that contains one left alone, scrubNames()'s safe rewrites; levelrefs.js's unnumbered mention", c => {
     const found = ["accepted by the admin team", "the planner reconciled it", "rookie-dev's fixes", "qa found two issues", "the presenter's call", "the user's call", "the user chose B", "planner: rule on the gaps", "planner reconciles", "a code-reviewer pass", "the test-inspector report", "two researchers still out", "a planner re-pass",
       "the executor confirms it (P1)", "the manager's final call", "the user's two answers at the interview", "it is signed off by the user",
       /* every name a whole word wherever it stands, in backticks too, save a word in its technical sense (finding.md, "A technical sense
@@ -102,7 +102,7 @@ module.exports = function cases33(X) {
   });
 
   /* 3. apply-event.js: the scrub, the routes, the open points on every event */
-  guard("apply-event.js: fact texts written with no internal name, the remediation routes' neutral ids, the open points on every event (dashboards-skill/33)", c => {
+  guard("apply-event.js: fact texts written with no internal name, the remediation routes' neutral ids, the open points on every event", c => {
     const H = copy(LIVE); H.folder = "docs/plans/71-names"; H.issue = 71; H.slug = "71-names";
     const root = tree("ae", [H]);
     const a = apply(root, req(path.join(sc, "halt.json"), { github: H.repo, issue: H.issue, event: "halted", folder: H.folder, facts: { waitingOn: "A choice between two designs, accepted by the admin team (the user's call).", detail: "rookie-dev is out on S2", open: [{ text: "Open: the cache's eviction rule, flagged by qa", ref: "plan.md" }] } }), "2026-10-25T12:00:00Z");
@@ -128,7 +128,7 @@ module.exports = function cases33(X) {
   });
 
   /* 4. the warnings */
-  guard("check.js and check-board.js warn on an internal name left in a board (INTERNAL NAME), never failing it (dashboards-skill/33)", c => {
+  guard("check.js and check-board.js warn on an internal name left in a board (INTERNAL NAME), never failing it", c => {
     const P = copy(LIVE); P.folder = "docs/plans/74-warn"; P.issue = 74; P.slug = "74-warn"; P.wip.detail = "The presenter writes the verdicts; accepted by the admin team.";
     const root = tree("warn", [P]), dir = path.join(root, ...P.folder.split("/"));
     const k = run(CHECK, [dir]);
@@ -148,13 +148,19 @@ module.exports = function cases33(X) {
     const h3 = rd(SYS).replace("</footer>", "</footer><p hidden>Runs on an <code>Executor</code>; the <code>single-thread</code> executor drains it.</p><pre hidden><code>val executor = pool()</code></pre><p hidden>The <code>planner</code> type; the executor stops.</p>");
     const b3 = run(checker, [wr(path.join(sc, "state3", "docs", "dashboards", "alpha", "index.html"), h3), "--auto", "--no-browser"]), l3 = (b3.stdout || "").split(/\r?\n/).filter(l => /INTERNAL NAME: its text/.test(l)).join(" | ");
     c.push(["…its text: a word read in code form no find in a <code> or a <pre>, nor after its marker; a name in a <code> and the word in prose found", /its text names "planner", "executor":/.test(l3), l3 || "none"]);
-    /* a board rendered before keeps its footer's "beside this page" until it is re-rendered (a landed board never is): the check takes it */
-    const ex = sk("plan/examples/38-handshake-empty-name/dashboard.html"), fp = run(checker, [ex, "--out", path.join(sc, "footer")]);
-    c.push(["check-board.js takes the footer a board rendered before carries (\"beside this page\")", !/beside this page/.test(rd(ex)) || /CHECK footer: trimmed:/.test(fp.stdout || ""), notRun(fp) ? NEEDS_BROWSER : (fp.stdout || "").split(/\r?\n/).filter(l => /footer/.test(l)).join(" | ")]);
+    /* a board rendered before keeps its footer's "beside this page" until it is re-rendered (a landed board never is): the check takes it.
+       The board: a recorded version of the issue-board template from before the wording, selected by its sha256 in verify/verified.json
+       and read from verify/history/, rebuilt from the mirror if it must be (system/scripts/history.js), with the worked example's data */
+    const before = require(sk("system/scripts/history.js")).readVersion(sk("templates/work/dashboard.html"), v => v.sha256 === "2d86258847b9edc6e00f349afc6533d7a5d5838e8506eb1d8f7653c86334e2b3", { historyRepo: X.historyRepo });
+    c.push(["a board drawn before the footer said \"beside this board\" carries \"beside this page\"", !!before && /beside this page/.test(before), before ? "the recorded version 2d86258847b9" : "the recorded version 2d86258847b9 is not readable"]);
+    const fdir = path.join(sc, "footer", "docs", "plans", "38-handshake-empty-name");
+    if (before) { wr(path.join(fdir, "plan.json"), JSON.stringify(EX, null, 2) + "\n"); wr(path.join(fdir, "dashboard.html"), before); node(embedJs, fdir); }
+    const fp = before ? run(checker, [path.join(fdir, "dashboard.html"), "--out", path.join(sc, "footer", "out")]) : null;
+    c.push(["check-board.js takes the footer a board drawn before carries (\"beside this page\")", !!fp && /CHECK footer: trimmed:/.test(fp.stdout || ""), !fp ? "no board drawn before to check" : notRun(fp) ? NEEDS_BROWSER : (fp.stdout || "").split(/\r?\n/).filter(l => /footer/.test(l)).join(" | ")]);
   });
 
   /* 5. the splice migrates a state board's names */
-  guard("splice.js: a state board made before is brought onto the template with guarantee cards and fill: marks, no bubble or presenter: left (dashboards-skill/33)", c => {
+  guard("splice.js: a state board made before is brought onto the template with guarantee cards and fill: marks, no bubble or presenter: left", c => {
     const V = JSON.parse(rd(sk("verify/verified.json"))).templates["templates/state/system.html"], hist = (V.history || []).filter(v => v.file && fs.existsSync(sk("verify/history/" + v.file)));
     const old = hist.map(v => rd(sk("verify/history/" + v.file))).reverse().find(h => /class="bubble"/.test(h) && /<!-- presenter:/.test(h));
     if (!old) { c.push(["a recorded version with bubble classes and presenter: marks is in verify/history/", false, "none cached"]); return; }
@@ -167,7 +173,7 @@ module.exports = function cases33(X) {
   });
 
   /* 6. the data keys */
-  guard("the data keys: systems[].board and links.repoBoard / links.boards, the older page, repoPage and pages read alike (dashboards-skill/33)", c => {
+  guard("the data keys: systems[].board and links.repoBoard / links.boards, the older page, repoPage and pages read alike", c => {
     const root = path.join(sc, "keys"), D = path.join(root, "docs", "dashboards");
     wr(path.join(D, "systems.json"), JSON.stringify({ repo: "acme/widgets", systems: [{ slug: "repo", name: "widgets", kind: "repo", parent: null, status: "built", page: "index.html" }, { slug: "alpha", name: "alpha", kind: "system", parent: null, status: "built", page: "alpha/index.html" }, { slug: "beta", name: "beta", kind: "system", parent: null, status: "built", board: "beta/index.html" }] }, null, 2));
     wr(path.join(D, "index.html"), "<!doctype html><title>r</title>"); wr(path.join(D, "alpha", "index.html"), "<!doctype html><title>a</title>"); wr(path.join(D, "beta", "index.html"), "<!doctype html><title>b</title>");
@@ -192,7 +198,7 @@ module.exports = function cases33(X) {
   });
 
   /* 7. apply-state.js: the pre-merge stamp, the state-boards action */
-  guard("apply-state.js: the pre-merge stamp at the head the team names, \"<branch> @ <sha>\" with no \"not yet landed\"; the state-boards action, state-pages read alike (dashboards-skill/33)", c => {
+  guard("apply-state.js: the pre-merge stamp at the head the team names, \"<branch> @ <sha>\" with no \"not yet landed\"; the state-boards action, state-pages read alike", c => {
     const root = path.join(sc, "premerge"), D = path.join(root, "docs", "dashboards"), stamp = { ref: "main", sha: "1111111", date: "2026-10-20" };
     const st = slug => L.stateText({ slug, version: null, asIs: stamp, written: { sha: "1111111" } });
     const reg = { repo: "acme/widgets", updated: "2026-10-20", systems: [{ slug: "repo", name: "widgets", kind: "repo", parent: null, status: "built", function: "x", paths: ["."], version: null, asIs: stamp, board: "index.html", dsl: "workspace.dsl" },
@@ -211,7 +217,7 @@ module.exports = function cases33(X) {
   });
 
   /* 8. the probes read the older wording alike, so a board made before is not failed for the wording alone */
-  guard("the feature probes: the landing step's wording, the built parts' board and the dependency pill read in their older wording too (dashboards-skill/33)", c => {
+  guard("the feature probes: the landing step's wording, the built parts' board and the dependency pill read in their older wording too", c => {
     const pb = rd(PB), sup = rd(SUP), wb = rd(WB), miss = (h, k) => F.probe(h, k).map(m => m.id);
     c.push(["the current templates carry every feature they take", !miss(pb, "plan-board").length && !miss(wb, "work-board").length && !miss(sup, "supersystem").length && !miss(rd(SYS), "system").length, js([miss(pb, "plan-board"), miss(wb, "work-board"), miss(sup, "supersystem"), miss(rd(SYS), "system")])]);
     const pbOld = pb.split("the land is accepted and being merged").join("the admin team has accepted the land and is merging it").split("depPill").join("depBubble");

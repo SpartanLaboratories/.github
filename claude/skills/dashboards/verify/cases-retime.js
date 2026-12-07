@@ -1,4 +1,4 @@
-// The cases of the team-raised retime (dashboards/retime; plan/RULES.md §4, the retime row), run by verify-templates.js (it passes its
+// The cases of the team-raised retime (plan/RULES.md §4, the retime row), run by verify-templates.js (it passes its
 // helpers in), or on its own with no browser: node verify/cases-retime.js [--out <dir>].
 // The trigger: KotlinBottools #2's run sent its sizing time as midnight, so its board's run start, its sizing's end and its plan's first visit
 // all read 00:00. A retime corrects one event's recorded time: every place the record holds the old time moves to the new one (plan.sized, the
@@ -69,7 +69,7 @@ module.exports = function casesRetime(X) {
     c.push(["a later event applies on the corrected record, which it keeps", q.a.status === 0 && q.p.sized === "2026-11-01T17:30:00Z" && q.p.wip.step === "landing", js([q.S.result, q.S.error, q.p.sized])]);
   });
 
-  guard("apply-event.js: a refused retime or reword is a refusal, not a failure (the user's decision q-99): exit 3, apply-event: refused, the reason on its line, enrich no", c => {
+  guard("apply-event.js: a refused retime or reword is a refusal, not a failure: exit 3, apply-event: refused, the reason on its line, enrich no", c => {
     const plan = running(), B = lay("refusal-report", plan), f0 = files(B);
     const txt = (ev, facts) => run(APPLY, ["--event", req(plan, ev, facts), "--worktree", B.root, "--no-gh", "--no-live", "--at", "2026-11-03T00:00:00Z"]);
     const t = txt("retime", R("plan-accepted", "2026-11-01T21:30:00Z", "2026-11-01T21:20:00Z")), L = (t.stdout || "").split(/\r?\n/), line = k => (L.find(l => l.startsWith(k + ": ")) || "").slice(k.length + 2);

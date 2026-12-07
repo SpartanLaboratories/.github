@@ -1,4 +1,4 @@
-// The cases of dashboards-skill/53, the Design tab's changes,
+// The cases of the Design tab's changes (plan/RULES.md §2 and §3, as each item below cites),
 // run by verify-templates.js (it passes its helpers in), or on its own with no browser: node verify/cases-design-tab-proposals.js [--out <dir>].
 // 1. The Verdict's section chip (plan/RULES.md §2, "Statements"): a Verdict statement's reference drawn as a neutral chip, "§R2" (never the
 //    link blue, no parentheses), a marked one "§42?" named in the legend; an As built statement ends with the same chip; a click on either opens the
@@ -65,7 +65,7 @@ module.exports = function casesDesignTabProposals(X) {
     c.push(["a count label: the figure bold, the noun agreeing with it", H.countLabel(1, "step") === '<span class="count-label"><b>1</b> step</span>' && H.countLabel(2, "risk") === '<span class="count-label"><b>2</b> risks</span>' && H.countLabel(3, "class", "classes") === '<span class="count-label"><b>3</b> classes</span>', js([H.countLabel(1, "step"), H.countLabel(2, "risk")])]);
     c.push(["muted at zero", H.countLabel(0, "test") === '<span class="count-label zero"><b>0</b> tests</span>', H.countLabel(0, "test")]);
     c.push(["the Verdict cell's foot draws its three counts as count labels", /<div class="meta"><span>\$\{countLabel\(\(v\.steps\|\|\[\]\)\.length,"step"\)\} · \$\{countLabel\(\(v\.tests\|\|\[\]\)\.length,"test"\)\} · \$\{countLabel\(\(v\.risks\|\|\[\]\)\.length,"risk"\)\}<\/span>\$\{moreLink\(v\.link,"plan"\)\}<\/div>/.test(PB), "cellVerdict()"]);
-    c.push(["the As built cell's foot draws its changes and commits as count labels too (the user's decision of 2026-11-08)", /<div class="meta"><span>\$\{countLabel\(\(b\.changes\|\|\[\]\)\.length,"change"\)\} · \$\{countLabel\(\(b\.commits\|\|\[\]\)\.length,"commit"\)\}<\/span>/.test(PB), "cellBuilt()"]);
+    c.push(["the As built cell's foot draws its changes and commits as count labels too, as the Verdict cell's foot does", /<div class="meta"><span>\$\{countLabel\(\(b\.changes\|\|\[\]\)\.length,"change"\)\} · \$\{countLabel\(\(b\.commits\|\|\[\]\)\.length,"commit"\)\}<\/span>/.test(PB), "cellBuilt()"]);
     const css = (PB.match(/<style>([\s\S]*?)<\/style>/) || [])[1] || "";
     c.push(["the CSS: the figure in ink, muted at zero, in the cell's foot as in the Gap cell's head", /\.cell \.meta \.count-label b\{color:var\(--ink\);font-weight:700\}/.test(css) && /\.cell \.meta \.count-label\.zero b\{color:var\(--muted\);font-weight:400\}/.test(css) && /\.cell \.kick \.count-label\.zero b\{/.test(css), "CSS"]);
   });
@@ -128,7 +128,7 @@ module.exports = function casesDesignTabProposals(X) {
     c.push(["the As built cell draws them above its summary", /\$\{nextTags\(r\)\}<\/div>\$\{landingChips\(r\)\}<div class="sum">\$\{builtBody\(r,st\)\}<\/div>/.test(PB), "cellBuilt()"]);
     const css = (PB.match(/<style>([\s\S]*?)<\/style>/) || [])[1] || "";
     c.push(["the chips neutral, with the kind chip's look, wherever they stand", /(?:^|\n)\.landing-chips :is\(\.pr-chip,\.merge-chip\)\{font:600 10px var\(--mono\);color:var\(--ink-2\);border:1px solid var\(--line\)/.test(css), "CSS"]);
-    c.push(["the As built Tab's Card and the inspector draw them too, above the statements (the user's decision of 2026-11-08)", /<\/div>\$\{landingChips\(r\)\}\$\{stmtsOf\(b\)\.length\?buildingLead\(r,st,"blead"\)/.test(PB) && /\$\{esc\(STATES\[st\]\.desc\)\}<\/div>\$\{landingChips\(r\)\}\$\{stmtsOf\(b\)\.length\?buildingLead\(r,st,"lead"\)/.test(PB), "renderBuilt(), inspectBuilt()"]);
+    c.push(["the As built Tab's Card and the inspector draw them too, above the statements", /<\/div>\$\{landingChips\(r\)\}\$\{stmtsOf\(b\)\.length\?buildingLead\(r,st,"blead"\)/.test(PB) && /\$\{esc\(stateDescOf\(st,\[r\]\)\)\}<\/div>\$\{landingChips\(r\)\}\$\{stmtsOf\(b\)\.length\?buildingLead\(r,st,"lead"\)/.test(PB), "renderBuilt(), inspectBuilt()"]);
   });
 
   guard("check.js warns on a path outside a code span in a row's texts (UNQUOTED PATH), never fails", c => {
@@ -152,14 +152,14 @@ module.exports = function casesDesignTabProposals(X) {
 
   guard("the feature probes: section-chip, verdict-count-labels, landing-chips (issue and tracking boards only)", c => {
     const ids = ["section-chip", "verdict-count-labels", "landing-chips"], fs53 = F.FEATURES.filter(f => ids.includes(f.id));
-    c.push(["each is a feature of dashboards-skill/53, for the issue and tracking boards, with its reason for every other type", fs53.length === 3 && fs53.every(f => f.since === 53 && js(f.types) === js(["plan-board"]) && ["system", "supersystem", "work-board"].every(k => f.notFor && typeof f.notFor[k] === "string" && f.notFor[k].length > 20)), js(fs53.map(f => [f.id, f.since, f.types]))]);
+    c.push(["each is a feature since 53, for the issue and tracking boards, with its reason for every other type", fs53.length === 3 && fs53.every(f => f.since === 53 && js(f.types) === js(["plan-board"]) && ["system", "supersystem", "work-board"].every(k => f.notFor && typeof f.notFor[k] === "string" && f.notFor[k].length > 20)), js(fs53.map(f => [f.id, f.since, f.types]))]);
     const miss = F.probe(PB, "plan-board").filter(m => ids.includes(m.id));
     c.push(["the issue-board template carries all three", !miss.length, js(miss)]);
     const old = PB.replace(/const stmtRef=\(s,row,col,i\)=>\{[^\n]*\n[^\n]*\n/, 'const stmtRef=(s,row,col,i)=>"";\n').replace(/\$\{countLabel\(/g, "${plural(").split("${landingChips(r)}").join("");
     const lost = F.probe(old, "plan-board").map(m => m.id).filter(id => ids.includes(id));
     c.push(["a template without them is told which it lacks", js(lost) === js(ids), js(lost)]);
     const fBuilt = F.FEATURES.find(f => f.id === "as-built-marks");
-    c.push(["the As built marks are one feature, dated dashboards-skill/57, for the issue and tracking boards", !!fBuilt && fBuilt.since === 57 && js(fBuilt.types) === js(["plan-board"]) && ["system", "supersystem", "work-board"].every(k => typeof (fBuilt.notFor || {})[k] === "string"), js(fBuilt && fBuilt.types)]);
+    c.push(["the As built marks are one feature, since 57, for the issue and tracking boards", !!fBuilt && fBuilt.since === 57 && js(fBuilt.types) === js(["plan-board"]) && ["system", "supersystem", "work-board"].every(k => typeof (fBuilt.notFor || {})[k] === "string"), js(fBuilt && fBuilt.types)]);
     c.push(["…found on the template, named when one mark is lost", !F.probe(PB, "plan-board").some(m => m.id === "as-built-marks") && F.probe(PB.replace('${landingChips(r)}${stmtsOf(b).length?buildingLead(r,st,"blead")', '${stmtsOf(b).length?buildingLead(r,st,"blead")'), "plan-board").some(m => m.id === "as-built-marks"), "probe"]);
     c.push(["the other templates are not held to them", [[WB, "work-board"], [SYS, "system"], [SUP, "supersystem"]].every(([h, k]) => !F.applicable(k).some(f => ids.includes(f.id))), "work-board, system, supersystem"]);
   });

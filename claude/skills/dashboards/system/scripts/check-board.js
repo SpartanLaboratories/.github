@@ -6,15 +6,15 @@
 //   node check-board.js <board.html> [--out <dir>] [--tab <tabId>] [--width 1400] [--height 1500] [--theme light|dark] [--frame <px>]
 //
 // Board kind: <meta name="dashboard" content="plan-board|work-board|org-work-board"> marks an issue board or the repository work board; anything else is a
-// system board. Exit code 0 when, for every kind: every tab rendered with a visible legend (.legend, .key on a board drawn before
-// dashboards-skill/41, or .c4-legend on the C4 tab, .c4key before it), the
+// system board. Exit code 0 when, for every kind: every tab rendered with a visible legend (.legend, .key on a board drawn on an older
+// template, or .c4-legend on the C4 tab, .c4key before it), the
 // Context Panel is headed exactly "Context", the footer is "Corresponds to <source>." and its authority sentence (GUIDANCE.md
 // §3), no link is a dead href="#", the board has no horizontal scroll at the width
 // checked, no sizing is shown (levelrefs.js: the word in any of its forms, numbered or not, in any
 // tab's text or the board's), no system colour falls in a status spectrum (palette.js: the --sys-N slots and a system board's
 // --server / --client / --wire, read from the board's CSS and, in the browser, as the theme of the pass computes them), and no
 // error fired. Then, by kind: a system board has a visible Guarantees Panel
-// (.guarantees holding at least one .guarantee-card; .bubble on a board not yet spliced onto the template of dashboards-skill/33) and, when the board sits under a docs/dashboards/ with a systems.json in a git
+// (.guarantees holding at least one .guarantee-card; .bubble on a board drawn on an older template, not yet spliced) and, when the board sits under a docs/dashboards/ with a systems.json in a git
 // work tree, no registry board or DSL file is git-ignored, and every entry of its BOARDS map (issue number → issue board) names a
 // board file that is there; an issue board has a visible WIP strip (.wip) with its own legend, and its
 // Impact tab shows no planning information (no dashed element, no planned / as-built pill, no changes-from-the-plan list). On every
@@ -125,7 +125,7 @@ const browsers = [
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
 ];
 const { GRADE_PATTERNS, SLUG_PATTERNS, quotedTitles, codeRanges } = require("./levelrefs.js");
-/* the issue titles the board's data quotes (dashboards-skill/28): a Source view prints them JSON-quoted, and the browser pass leaves them out
+/* the issue titles the board's data quotes (GUIDANCE.md §4, "An issue's title is quoted verbatim"): a Source view prints them JSON-quoted, and the browser pass leaves them out
    of its sizing scan there, as it leaves out the titles the board marks data-issue-title */
 const QUOTED = (() => { const L = require("./statelib.js"), all = []; ["plan", "board", "state"].forEach(id => { const t = L.blockText(src, id); if (t == null) return; try { all.push(...quotedTitles(JSON.parse(t))); } catch (e) { /* the data checks report it */ } });
   return [...new Set(all)].filter(t => t).map(t => JSON.stringify(t)); })();
@@ -154,10 +154,10 @@ window.addEventListener("load",()=>{ setTimeout(()=>{
     try{ return read(el); }finally{ added.forEach(n=>n.remove()); } };
   const lvMatches=(x,t)=>{ const out=[], rs=x.cf?CR(t):null; x.re.lastIndex=0; let m; while((m=x.re.exec(t))) if(!rs||!rs.some(r=>r.index<=m.index&&m.index+m[0].length<=r.end)) out.push(m[0]); return out; };
   /* a slug made from an issue's title (a plan folder's name, where a path puts it) is left out as the title is (levelrefs.js maskSlugs();
-     the decision of 2026-11-14, batch-8/q-54) */
+     GUIDANCE.md §4) */
   const SL=${JSON.stringify(SLUG_PATTERNS)}.map(s=>new RegExp(s,"g")), unslug=t=>SL.reduce((x,re)=>x.replace(re,"\\u0001"),t||"");
   const lvScan=(el,where)=>{ const txt=unslug(textOf(el)), tc=LV.some(x=>x.cf)?unslug(ticked(el,textOf)):""; LV.forEach(x=>lvMatches(x,x.cf?tc:txt).forEach(h=>lvHits.add(where+": “"+h+"”"))); };
-  /* An issue's title is quoted verbatim and marked data-issue-title (GUIDANCE.md §5; dashboards-skill/28): its text is left out of the
+  /* An issue's title is quoted verbatim and marked data-issue-title (GUIDANCE.md §4, "An issue's title is quoted verbatim"): its text is left out of the
      scan above (textOf() reads a part's rendered text with the titles hidden), and a sizing in it is a defect in the issue, flagged
      by number by the issue-title flag, never a failure of the board (the title's own words are not printed: they are the issue's) */
   const hideT=document.createElement("style"); hideT.textContent="[data-issue-title]{display:none!important}"; document.head.appendChild(hideT); hideT.disabled=true;
@@ -207,7 +207,7 @@ window.addEventListener("load",()=>{ setTimeout(()=>{
   /* The footer (GUIDANCE.md §3): "Corresponds to <source>." and the authority sentence (an issue board's columns sentence after it),
      nothing more: no baseline, landed state or "maintained by" clause. A system, supersystem or repository state board names code alone. */
   const ft=document.querySelector("footer"), ftx=ft?ft.textContent.replace(/\\s+/g," ").trim():"";
-  /* a board rendered before the nomenclature of dashboards-skill/33 reads "beside this board"; the current templates "beside this board" */
+  /* a board rendered on an older template names itself by an older word in its authority sentence (AUTH below); the current templates "beside this board" */
   const AUTH0=kind==="system"?"Code is authoritative on any conflict.":"Code and the Markdown beside this board are authoritative on any conflict.";
   const AUTH=kind!=="system"&&ftx.includes(AUTH0.replace("this board","this "+"page"))?AUTH0.replace("this board","this "+"page"):AUTH0;
   const COLS=kind==="plan-board"?" Columns 1 to 3 are written once; column 4 records every difference.":"";
@@ -224,7 +224,7 @@ window.addEventListener("load",()=>{ setTimeout(()=>{
   while(tw.nextNode()){ const m=ZS.exec(tw.currentNode.nodeValue); if(m) raw.push(m[0]); }
   console.log("CHECK times: "+times.length+" local"+(badT.length?" · RAW UTC STAMP in a <time> without its UTC title ("+badT.slice(0,3).map(t=>t.getAttribute("datetime")).join(", ")+")":"")+(raw.length?" · RAW UTC STAMP shown as text ("+raw.slice(0,3).join(", ")+"): render it with when()":""));
   dashScan("page"); console.log("CHECK dashes: "+(dashHits.size?"DASHED NOT PLANNED: "+[...dashHits].slice(0,6).map(([k,w])=>k+" ("+w+")").join("; ")+": dashed means only planned or pending; draw it solid, or mark it planned":"every dashed element is planned or pending"));
-  const fullpulse=document.querySelectorAll(".fullpulse,.glow").length; console.log("CHECK fullpulse: "+fullpulse); /* reported, never limited: the in-progress FullPulse names exactly what is being worked on (plan/RULES.md §3); .glow is its class on a board drawn before the user's nomenclature decisions of 2026-11-07 (dashboards-skill/48) */
+  const fullpulse=document.querySelectorAll(".fullpulse,.glow").length; console.log("CHECK fullpulse: "+fullpulse); /* reported, never limited: the in-progress FullPulse names exactly what is being worked on (plan/RULES.md §3); .glow is its class on a board drawn on an older template */
   /* the layout detectors (features.js LAYOUT): the header's two halves from 940 px, the board using most of a wide window, the Context's
      and the Guarantees' legends shown wherever their sections draw an encoding */
   const vw=document.documentElement.clientWidth, hd=document.querySelector("header"), h1=hd&&hd.querySelector("h1"), ch=hd&&hd.querySelector(".chips"), pg=document.querySelector(".page");
@@ -307,7 +307,7 @@ function stateChecks() {
   const L = require("./statelib.js"), { kindOf, templateFor } = require("./deviation.js"), kind = kindOf(src);
   const notes = [], problems = [], dir = path.dirname(path.resolve(page)), reg = L.findRegistry(page);
   let R = null; if (reg) { try { R = JSON.parse(fs.readFileSync(reg, "utf8")); } catch (e) { /* the registry check reports it */ } }
-  /* the structure map's canvas (system/RULES.md §2; dashboards-skill/35): 1000 wide, its height recorded on the board
+  /* the structure map's canvas (system/RULES.md §2): 1000 wide, its height recorded on the board
      (MODEL.structure.h, 612 by default) and at most 812; a system that needs more is split into subsystems under a supersystem board */
   if (kind === "system") {
     const hm = /structure\s*:\s*\{[\s\S]{0,4000}?\bh\s*:\s*(\d+)/.exec(src), vb = /id="svg-structure"\s+viewBox="0 0 (\d+) (\d+)"/.exec(src);
@@ -414,7 +414,7 @@ function stateChecks() {
   if (R && reg && st != null) { let s0 = null; try { s0 = JSON.parse(st); } catch (e) { /* reported above */ }
     const sha = s0 && s0.asIs ? s0.asIs.sha : null, code = L.codeStatus(R, L.registryRoot(reg), sha), all = R.systems || [], me = s0 && all.find(x => x.slug === s0.slug);
     const drawn = kind === "system" ? (me ? [me] : []) : me && me.kind === "supersystem" ? all.filter(x => x.slug === me.slug || L.isAncestor(all, me.slug, x.slug)) : all;
-    /* the registry's status and visibility (system/RULES.md §7; dashboards-skill/35): status built, planned or archived; every
+    /* the registry's status and visibility (system/RULES.md §7): status built, planned or archived; every
        system (not the repository's own entry) records its visibility, public, internal-org or internal-repo, or inherits its parent
        system's; one with none is warned on (the Systems tab draws it in an "unset" group), an archived one excepted */
     if (kind === "supersystem") { const VIS = ["public", "internal-org", "internal-repo"], byS = x => all.find(y => y.slug === x);
@@ -468,7 +468,7 @@ function featureChecks() {
   const asNotes = closed || (args.includes("--features-as-notes") && args.includes("--no-browser"));
   return { note: `features: ${F.applicable(kind).length - miss.length} of ${F.applicable(kind).length} a ${kind} board takes`, notes: asNotes ? miss.map(m => "note: " + F.line(m)) : [], problems: asNotes ? [] : miss.map(F.line) };
 }
-// The issue titles a board quotes (GUIDANCE.md §4, §5; levelrefs.js issueTitleRefs(); dashboards-skill/28), read without a
+// The issue titles a board quotes (GUIDANCE.md §4, §5; levelrefs.js issueTitleRefs()), read without a
 // browser: a state board's Context titles (written <a data-board="N">title</a>) and its state block's lastAmended.title, a board's data
 // block's title fields. A title is quoted verbatim; one that names a sizing is a defect in the issue, flagged as a warning by the
 // issue-title flag (titleDefect()), never a problem of the board: the team brings it to the user to retitle on GitHub.
@@ -484,7 +484,7 @@ function titleChecks() {
   }
   return { notes: notes.length ? notes : [], problems: [] };
 }
-// Internal names (GUIDANCE.md §4, "No internal names"; namerefs.js; dashboards-skill/33), read without a browser: the strings of a board's
+// Internal names (GUIDANCE.md §4, "No internal names"; namerefs.js), read without a browser: the strings of a board's
 // data blocks (plan, board, state; an issue's title, quoted verbatim, left out), its HTML comments (the old placeholder marks, named for a role,
 // included) and the text of its hand-written HTML (a state board's header, panels, Guarantees and Context; an inline <code> read as a backtick span and a <pre> block as
 // a rendered fenced block, so that a name in either counts as a name in backticks does, and a word the list reads in code form is no find there, as the commit scan
@@ -505,7 +505,7 @@ function nameChecks() {
   }
   return { note: `internal names: ${notes.length ? notes.length + " warning" + (notes.length === 1 ? "" : "s") : "none"}`, notes, problems: [] };
 }
-// A test set written by its old number (GUIDANCE.md §4: a test set is called by its name, never by a number; levelrefs.js nameTestLevels(); dashboards-skill/35),
+// A test set written by its old number (GUIDANCE.md §4: a test set is called by its name, never by a number; levelrefs.js nameTestLevels()),
 // read without a browser from what a state board shows and carries: its data blocks (state, systems; a $comment and an issue's title, quoted verbatim, left out),
 // its embedded workspace.dsl (its comment lines left out), the strings of its MODEL and of its DEFAULT_INSPECT line, and the text of its hand-written HTML (read
 // block by block, its scripts, styles and comments and the Context's quoted titles left out). A warning, TEST SET BY NUMBER, worded as check.js's, naming the

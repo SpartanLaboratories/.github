@@ -1,8 +1,8 @@
-// The case groups of dashboards-skill/23, run by verify-templates.js (it passes its helpers in): (the Timeline tile's phases on
-// a landed board, replaced by its step visits in dashboards-skill/32, verify/cases-32.js), the run's start stamped (plan.sized) and each qa pass's time (wip.qa[].at); a reference's section
+// The case groups run by verify-templates.js (it passes its helpers in): (the Timeline tile's phases on
+// a landed board, replaced by its step visits, verify/cases-32.js), the run's start stamped (plan.sized) and each qa pass's time (wip.qa[].at); a reference's section
 // number before its excerpt (refNumber: the file's headings win, the anchor's number marked "?" where the file is not there); a sizing
 // in the pipeline's facts reworded, never written (its scope phrase, a numbered sizing before a noun, a sizing label), test-level phrases and
-// the work level's old forms left alone (L12); and the feature probes of this run. Each group returns [title, cases], a case [name, ok, detail].
+// the work level's old forms left alone (GUIDANCE.md §4); and the feature probes of these changes. Each group returns [title, cases], a case [name, ok, detail].
 "use strict";
 const fs = require("fs"), path = require("path"), cp = require("child_process");
 
@@ -11,7 +11,7 @@ module.exports = function cases23(X) {
   const lib = require(sk("plan/scripts/lib.js")), F = require(sk("system/scripts/features.js")), LR = require(sk("system/scripts/levelrefs.js"));
   const tp = name => (targets.find(t => t.name === name) || {}).path;
   const PB = tp("templates/work/dashboard.html"), WB = tp("templates/work/board.html");
-  if (!PB || !WB) return [["the dashboards-skill/23 cases (both plan-set templates under test)", [["both plan-set templates are under test", false, "a repository template set without them skips these groups"]]]];
+  if (!PB || !WB) return [["the run's times, the section numbers and a grade reworded cases (both plan-set templates under test)", [["both plan-set templates are under test", false, "a repository template set without them skips these groups"]]]];
   const rd = f => fs.readFileSync(f, "utf8"), wr = (f, t) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, t); return f; };
   const J = n => JSON.parse(rd(sk(n))), copy = x => JSON.parse(JSON.stringify(x));
   const run = (js, a) => cp.spawnSync(process.execPath, [js, ...a], { encoding: "utf8" });
@@ -39,10 +39,10 @@ module.exports = function cases23(X) {
   const lum = c => { const v = chans(c); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
   const landed = f => { const d = copy(EX); f(d); return d; };
 
-  /* 1. the Timeline tile's phases: replaced by its step visits (dashboards-skill/32), whose cases are verify/cases-32.js */
+  /* 1. the Timeline tile's phases: replaced by its step visits, whose cases are verify/cases-32.js */
 
   /* 2. the run's start and the qa passes' times, stamped by the scripts */
-  guard("the run's start (plan.sized) and each qa pass's time (wip.qa[].at), stamped by new.js and apply-event.js (dashboards-skill/23)", c => {
+  guard("the run's start (plan.sized) and each qa pass's time (wip.qa[].at), stamped by new.js and apply-event.js", c => {
     const L0 = copy(LIVE); delete L0.sized; L0.wip.step = "sizing"; L0.wip.current = []; L0.wip.questions = []; L0.wip.research = null;
     const root = tree("sized", [L0]), F0 = L0.folder;
     const a = apply(root, req(path.join(sc, "sized.json"), { github: L0.repo, issue: L0.issue, event: "sized", folder: F0, facts: { step: "research" } }), "2026-10-25T07:00:00Z"), p = planOf(root, F0);
@@ -59,7 +59,7 @@ module.exports = function cases23(X) {
   });
 
   /* 3. a reference's section number before its excerpt */
-  guard("a reference's section number before its excerpt: the file's headings win, the anchor's number marked where the file is not there (dashboards-skill/23)", c => {
+  guard("a reference's section number before its excerpt: the file's headings win, the anchor's number marked where the file is not there", c => {
     const dir = path.join(sc, "refnum"); fs.mkdirSync(dir, { recursive: true });
     wr(path.join(dir, "numbers.md"), "# Numbers\n\n## 4.2 The fix\n\nThe fix.\n\n## 42 Forty-two\n\nForty-two.\n\n## A-3 Appendix\n\nAppendix.\n\n## Notes\n\nNotes.\n");
     const R = ref => lib.refNumberOf(dir, ref);
@@ -84,7 +84,7 @@ module.exports = function cases23(X) {
       const js = 'const a=[...document.querySelectorAll("#board a.sref,#board a.section-chip")];document.body.dataset.r=JSON.stringify({t:a.map(x=>x.textContent),ti:a.map(x=>x.title),k:document.getElementById("design-key").textContent,bk:(document.getElementById("built-key")||{}).textContent||""});';
       const pg = path.join(f, "probe.html"); fs.writeFileSync(pg, probeAt(rd(path.join(f, "dashboard.html")), js));
       const r = got(wide(pg)) || {};
-      c.push(["the board: \"§4.2\" plain, \"§7?\" marked (a Verdict statement's section chip, dashboards-skill/53), the mark's reason in its title", (r.t || []).includes("§4.2") && (r.t || []).includes("§7?") && (r.ti || []).some(x => /read from the link's anchor alone/.test(x)), JSON.stringify((r.t || []).slice(0, 6))]);
+      c.push(["the board: \"§4.2\" plain, \"§7?\" marked (a Verdict statement's section chip), the mark's reason in its title", (r.t || []).includes("§4.2") && (r.t || []).includes("§7?") && (r.ti || []).some(x => /read from the link's anchor alone/.test(x)), JSON.stringify((r.t || []).slice(0, 6))]);
       c.push(["the Timeline's legend names the mark it drew", /§n\? a section number read from its link alone/.test(r.k || ""), (r.k || "").slice(-200)]);
       const ex = got(wide(planPage("refnum-example", EX, 'document.body.dataset.r=JSON.stringify({k:document.getElementById("design-key").textContent});'))) || {};
       c.push(["a board whose references all have their excerpts draws no mark and names none in its legend", !/§n\?/.test(ex.k || "x§n?"), (ex.k || "").slice(-120)]);
@@ -98,8 +98,8 @@ module.exports = function cases23(X) {
     c.push(["check.js fails a refNumber not in its form", kb.status === 1 && /refNumber must be \{ ref, label: "§n", from: headings \| anchor \}/.test(kb.stdout), (kb.stdout || "").split(/\r?\n/).filter(l => /refNumber/.test(l)).join(" | ").slice(0, 300)]);
   });
 
-  /* 4. a sizing in the pipeline's facts, reworded (dashboards-skill/23, first for the sizing's old name, the work level, whose forms went at L12) */
-  guard("a grade in the pipeline's facts reworded, never written; test-level phrases, and the work level's old forms, left alone (levelrefs.js, apply-event.js; dashboards-skill/23)", c => {
+  /* 4. a sizing in the pipeline's facts, reworded (GUIDANCE.md §4) */
+  guard("a grade in the pipeline's facts reworded, never written; test-level phrases, and the work level's old forms, left alone (levelrefs.js, apply-event.js)", c => {
     const grade = ["inside grade 3", "diff inside grade 3, hygiene clean", "a grade-3 change", "Label grade: 3", "grade-3 re-pass", "within the grade-2 bounds", "outside grade 3", "a grade-2 fix", "Sized; label grade: 2"];
     const tests = ["L1 per-type gating", "Level 4a tests", "the Level 3 pass", "Level 2 unit tests", "inside level 3 integration tests", "L1 gating", "L4a deterministic", "Level 2 — component", "tests at levels 1 to 4c", "inside level 4a", "level-1 line comments", "Level-2 KDoc"];
     c.push(["levelrefs.js finds the grade's scope, re-pass and label phrases", grade.every(s => LR.levelRefs(s).length), grade.filter(s => !LR.levelRefs(s).length).join(", ")]);
@@ -111,11 +111,11 @@ module.exports = function cases23(X) {
     const bad = want.filter(([s, k, w]) => LR.scrubLevels(s, { scope: k }) !== w);
     c.push(["scrubLevels() rewords each form (the scope, the elided grade with its article mended, the label dropped) and leaves a test level alone", !bad.length, bad.map(([s, k, w]) => `${JSON.stringify(s)} → ${JSON.stringify(LR.scrubLevels(s, { scope: k }))}, not ${JSON.stringify(w)}`).join(" | ")]);
     c.push(["a text that is nothing but a grade gives null (the caller leaves it out)", LR.scrubLevels("Label grade: 3", {}) === null && LR.scrubLevels("grade: 2.", {}) === null, String(LR.scrubLevels("Label grade: 3", {}))]);
-    /* the transition's end (L12): the work level's forms, and the heuristics that told them from a test level, are gone */
+    /* the work level's old forms are no grade: levelrefs.js neither finds nor rewords them, and holds no pattern for them */
     const old = ["inside level 3", "a level-3 change", "Label level: 3", "level: 2", "an L3 change", "L3", "re-levelled to 4", "escalated to level 4", "(#61, level 3)", "#55, level 2: a bug fix", "the work level", "Recorded level confirmed",
       "a later level-1 documentation change", "A level-1 rewording of the port lock's comment.", "a level-4 tracking issue", "(level 2)", "a level 3 feature", "at its own level"];
     const oldBad = old.filter(s => LR.levelRefs(s).length || LR.scrubLevels(s, {}) !== s);
-    c.push(["the grade's old forms, the work level's, are neither found nor reworded any longer (the transition's end, L12)", !oldBad.length, JSON.stringify(oldBad.map(s => [s, LR.levelRefs(s), LR.scrubLevels(s, {})]))]);
+    c.push(["the grade's old forms, the work level's, are neither found nor reworded", !oldBad.length, JSON.stringify(oldBad.map(s => [s, LR.levelRefs(s), LR.scrubLevels(s, {})]))]);
     c.push(["levelrefs.js no longer holds the work level's patterns (LEVEL_PATTERNS)", !("LEVEL_PATTERNS" in LR), Object.keys(LR).join(", ")]);
     /* the browser pass reads GRADE_PATTERNS, as a string a RegExp takes once it has passed through JSON */
     const inPats = LR.GRADE_PATTERNS.map(([s, f]) => new RegExp(JSON.parse(JSON.stringify(s)), f)).filter(re => re.test("a grade-3 change"));
@@ -128,7 +128,7 @@ module.exports = function cases23(X) {
     const hm = apply(rs, req(path.join(sc, "lv-halt-mod.json"), { github: sub.repo, issue: sub.issue, event: "halted", folder: sub.folder, facts: { waitingOn: "Leave it for a later grade-1 documentation change?" } }), "2026-10-25T12:05:00Z"), pm = planOf(rs, sub.folder);
     c.push(["the fast path writes \"a later grade-1 documentation change\" reworded", hm.status === 0 && pm.wip.waitingOn === "Leave it for a later documentation change?" && !LR.levelRefsIn(pm, "", []).length, JSON.stringify([hm.s.result, pm.wip.waitingOn, hm.s.error]).slice(0, 300)]);
     const ho = apply(rs, req(path.join(sc, "lv-halt-old.json"), { github: sub.repo, issue: sub.issue, event: "halted", folder: sub.folder, facts: { waitingOn: "Leave it for a later level-1 documentation change?" } }), "2026-10-25T12:06:00Z"), po = planOf(rs, sub.folder);
-    c.push(["…and the old words, \"a later level-1 documentation change\", as they were sent (L12)", ho.status === 0 && po.wip.waitingOn === "Leave it for a later level-1 documentation change?", JSON.stringify([ho.s.result, po.wip.waitingOn, ho.s.error]).slice(0, 300)]);
+    c.push(["…and the old words, \"a later level-1 documentation change\", as they were sent", ho.status === 0 && po.wip.waitingOn === "Leave it for a later level-1 documentation change?", JSON.stringify([ho.s.result, po.wip.waitingOn, ho.s.error]).slice(0, 300)]);
     const rm = tree("lv-check-mod", [Object.assign(copy(sub), { function: "A grade-1 rewording of the port lock's comment." })]), km = run(checkJs, [path.join(rm, ...sub.folder.split("/"))]);
     c.push(["check.js fails a board whose data says \"A grade-1 rewording of\"", km.status === 1 && /shows a grade, which a dashboard never does: function/.test(km.stdout || "") && /grade-1/.test(km.stdout || ""), (km.stdout || "").split(String.fromCharCode(10)).filter(l => /grade/i.test(l)).join(" | ").slice(0, 300)]);
     const rr = apply(rs, req(path.join(sc, "lv-rem.json"), { github: sub.repo, issue: sub.issue, event: "implementation-stage", folder: sub.folder, facts: { step: "remediation", remediation: { pass: 1, route: "planner-then-rookie-dev", steps: [{ name: "planner: a grade-3 re-pass of plan §9", state: "current" }, { name: "rookie-dev: L1 per-type gating classes", state: "todo" }] } } }), "2026-10-25T12:10:00Z"), pr = planOf(rs, sub.folder);
@@ -138,30 +138,30 @@ module.exports = function cases23(X) {
     c.push(["an identifier is never reworded: a branch that names a grade outside the slug its name carries is left out, the presenter told", bc.status === 0 && pb.branch === was && (bc.s.why || []).some(x => /facts\.branch names a grade, which a board never shows: not written/.test(x)), JSON.stringify([bc.s.result, pb.branch, bc.s.error])]);
     /* the slug inside a branch's name is no sizing (levelrefs.js maskSlugs()) */
     const rb2 = tree("lv-branch-slug", [brn]), bs = apply(rb2, req(path.join(sc, "lv-branch-slug.json"), { github: brn.repo, issue: brn.issue, event: "branch-cut", folder: brn.folder, facts: { branch: "feat/issue-70-grade-3-fix" } }), "2026-10-25T12:20:00Z"), pbs = planOf(rb2, brn.folder);
-    c.push(["…and one whose grade stands only in that slug (<type>/issue-<n>-<slug>) is written as it is, nothing told about a grade (batch-8/branch-slug)", bs.status === 0 && pbs.branch === "feat/issue-70-grade-3-fix" && !(bs.s.why || []).some(x => /grade/.test(x)), JSON.stringify([bs.s.result, pbs.branch, bs.s.why, bs.s.error])]);
+    c.push(["…and one whose grade stands only in that slug (<type>/issue-<n>-<slug>) is written as it is, nothing told about a grade", bs.status === 0 && pbs.branch === "feat/issue-70-grade-3-fix" && !(bs.s.why || []).some(x => /grade/.test(x)), JSON.stringify([bs.s.result, pbs.branch, bs.s.why, bs.s.error])]);
     const q62 = J("verify/fixtures/qa-pass-62.request.json"), iss = copy(LIVE); iss.status = "building"; Object.assign(iss.wip, { step: "qa", current: ["built"], questions: [], research: null, qa: [] });
     iss.rows.forEach(r => { r.verdict = { kind: "build", summary: "Verification case: written.", steps: [{ id: "A", what: "x" }] }; });
     const ri = tree("lv-62", [iss]), q = apply(ri, wr(path.join(sc, "lv-62.json"), JSON.stringify({ ...q62, issue: iss.issue, folder: iss.folder, $comment: undefined })), "2026-10-25T11:58:00Z"), pi = planOf(ri, iss.folder);
-    c.push(["the WebTools #62 qa-pass event, in the old words: its detail written as sent (\"diff inside level 3\" is no grade since L12), the rest of it kept", q.status === 0 && /^Code review PASS: no logic bug, every plan item done, diff inside level 3, hygiene clean\. Doc: Level-2 KDoc complete/.test(pi.wip.detail || "") && !LR.levelRefs(pi.wip.detail || "").length, (pi.wip.detail || q.s.error || "").slice(0, 160)]);
+    c.push(["the WebTools #62 qa-pass event, in the old words: its detail written as sent (\"diff inside level 3\" is no grade), the rest of it kept", q.status === 0 && /^Code review PASS: no logic bug, every plan item done, diff inside level 3, hygiene clean\. Doc: Level-2 KDoc complete/.test(pi.wip.detail || "") && !LR.levelRefs(pi.wip.detail || "").length, (pi.wip.detail || q.s.error || "").slice(0, 160)]);
   });
 
-  /* 5. this run's feature probes */
-  guard("the feature probes of dashboards-skill/23: on the templates, missed by the templates dashboards-skill/22 left, a grade in a board's data", c => {
+  /* 5. the feature probes of these changes */
+  guard("the feature probes of the Timeline phases, the section number and the grade phrases: on the templates, missed by an older recorded version, a grade in a board's data", c => {
     const ids = ["timeline-phases", "ref-number", "level-phrases"], mine = F.FEATURES.filter(f => f.since === 23);
-    c.push(["features.js holds this run's three detectors, tagged dashboards-skill/23", JSON.stringify(mine.map(f => f.id).sort()) === JSON.stringify(ids.slice().sort()), mine.map(f => f.id).join(", ")]);
+    c.push(["features.js holds the three detectors of these changes, each with its since 23", JSON.stringify(mine.map(f => f.id).sort()) === JSON.stringify(ids.slice().sort()), mine.map(f => f.id).join(", ")]);
     c.push(["the plan-board template carries each", !F.probe(T.plan, "plan-board").length, F.probe(T.plan, "plan-board").map(F.line).join(" | ")]);
     c.push(["the work-board template carries the one it takes (no grade in its data)", !F.probe(T.work, "work-board").length && F.applicable("work-board").filter(f => f.since === 23).map(f => f.id).join(",") === "level-phrases", F.probe(T.work, "work-board").map(F.line).join(" | ")]);
     ["system", "supersystem"].forEach(k => { const t = tp(`templates/state/${k}.html`); if (t) c.push([`the ${k} template carries the one it takes`, !F.probe(rd(t), k).length && F.applicable(k).filter(f => f.since === 23).map(f => f.id).join(",") === "level-phrases", F.probe(rd(t), k).map(F.line).join(" | ")]); });
     /* a recorded version, from verify/history/ or rebuilt from the mirror's git history (system/scripts/history.js) */
     const hist = (n, note) => require(sk("system/scripts/history.js")).readVersion(sk(n), x => new RegExp(note).test(x.note || ""), { historyRepo: X.historyRepo });
     const oldP = hist("templates/work/dashboard.html", "dashboards-skill/22 left");
-    c.push(["the plan-board template as dashboards-skill/22 left it misses the Timeline phases and the section number", !!oldP && ["timeline-phases", "ref-number"].every(id => F.probe(oldP, "plan-board").some(m => m.id === id)), oldP ? F.probe(oldP, "plan-board").map(m => m.id).join(", ") : "no recorded history"]);
+    c.push(["the older recorded plan-board version, selected by its note, misses the Timeline phases and the section number", !!oldP && ["timeline-phases", "ref-number"].every(id => F.probe(oldP, "plan-board").some(m => m.id === id)), oldP ? F.probe(oldP, "plan-board").map(m => m.id).join(", ") : "no recorded history"]);
     const withLevel = withData(T.plan, "plan", JSON.stringify({ ...copy(LIVE), wip: { ...copy(LIVE).wip, detail: "Code review PASS: diff inside grade 3." } }, null, 2));
     const m = F.probe(withLevel, "plan-board").find(x => x.id === "level-phrases");
     c.push(["a board whose data names \"inside grade 3\" misses no grade in its data, with the hit named", !!m && /"grade 3"/.test(m.why), m ? F.line(m) : "not reported"]);
     const sys = tp("templates/state/system.html");
     if (sys) { const h = rd(sys).replace(/(<script type="application\/json" id="state">)([\s\S]*?)(<\/script>)/, (x, a, b, z) => { let s; try { s = JSON.parse(b); } catch (e) { return x; } s.lastAmended = { ...(s.lastAmended || {}), issue: 9, title: "a grade-3 re-pass" }; return a + "\n" + JSON.stringify(s) + "\n" + z; });
-      /* dashboards-skill/28: lastAmended.title quotes the issue's title, which the probe leaves out (a sizing there is the issue's
+      /* lastAmended.title quotes the issue's title, which the probe leaves out (a sizing there is the issue's
          defect, flagged by check-board.js); the same words in any other field of the state still miss the feature */
       const h2 = h.replace(/(<script type="application\/json" id="state">)([\s\S]*?)(<\/script>)/, (x, a, b, z) => { let s; try { s = JSON.parse(b); } catch (e) { return x; } s.version = "a grade-3 re-pass"; return a + "\n" + JSON.stringify(s) + "\n" + z; });
       c.push(["a system board whose state names \"a grade-3 re-pass\" misses it too (the data-only path's probe), its quoted title aside", F.probe(h2, "system").some(x => x.id === "level-phrases") && !F.probe(h, "system").some(x => x.id === "level-phrases"), F.probe(h2, "system").map(x => x.id).join(", ")]); }

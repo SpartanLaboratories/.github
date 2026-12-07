@@ -1,4 +1,4 @@
-// The cases of dashboards-skill/level-1-seed, run by verify-templates.js (it passes its helpers in), or on its own with no browser:
+// The cases of the team-raised seed for a branch with no board, run by verify-templates.js (it passes its helpers in), or on its own with no browser:
 // node verify/cases-seed.js [--out <dir>]. The team-raised seed (plan/RULES.md §4, "Seeding at sized"): the seeding of a sized alone, board-less as reseed is, so a
 // level-1 branch, which has no board and sends no sized, carries the repository's pending corrections (the previous landing's issue board landed at its merge, its
 // tracking board, the repository work board) in its document-landing commit; the run's own unit on its tracking board marked complete where the facts name it, its
@@ -114,10 +114,10 @@ module.exports = function casesSeed(X) {
     const wT = path.join(wt, ...TF.split("/")), strip = h => h.replace(/\r\n/g, "\n").replace(/<script type="application\/json" id="plan">[\s\S]*?<\/script>/, "");
     c.push(["…the tracking board, still in flight, is on the current template", strip(rd(path.join(wT, "dashboard.html"))) === strip(rd(PB)), "the tracking board's page"]);
   });
-  /* p23 (KotlinBottools #2 at #24's sized, 2026-11-11): a tracking board past its filing whose plan's merge (wip.landing.merge) no branch holds, as after a
+  /* KotlinBottools #2 at #24's sized, 2026-11-11 (plan/RULES.md §4, "Seeding at sized"): a tracking board past its filing whose plan's merge (wip.landing.merge) no branch holds, as after a
      history rewrite, is seeded with its landed unit's copy: its plan's merge gates only its filing */
   const GONE = "1a74516a28c14f22d642d6adb3000aca264b6731";
-  guard("seed: a tracking board past its filing is seeded with its landed unit's copy, though its plan's merge is in no branch's history (p23)", c => {
+  guard("seed: a tracking board past its filing is seeded with its landed unit's copy, though its plan's merge is in no branch's history", c => {
     const B = landedRepo("seed-gone", t => { t.wip.landing = { pr: 20, merge: GONE }; }), wt = path.join(sc, "seed-gone-tree"); fs.rmSync(wt, { recursive: true, force: true });
     c.push(["the plan's merge is no commit of this repository, and the tracking board's copy carries it", git(B.main, "cat-file", "-e", GONE + "^{commit}").status !== 0 && (P(B.vT).wip.landing || {}).merge === GONE, js(P(B.vT).wip.landing)]);
     if (git(B.main, "worktree", "add", "-q", "-b", "docs/gone", wt).status !== 0) { c.push(["git worktree add", false, "failed"]); return; }
@@ -126,9 +126,9 @@ module.exports = function casesSeed(X) {
     c.push(["…the tracked tracking board is the copy (its stamp and its wip): the unit landed, the plan's merge kept as recorded", pt.wip.updated === P(B.vT).wip.updated && pt.wip.detail === P(B.vT).wip.detail && (pt.rows.find(r => r.id === "java-floor").asBuilt || {}).state === "landed" && (pt.wip.landing || {}).merge === GONE, js([pt.rows.find(r => r.id === "java-floor").asBuilt, pt.wip.landing])]);
     c.push(["…check.js passes on it", run(CHECK, [wT], { env }).status === 0, run(CHECK, [wT], { env }).stdout.split(/\r?\n/).filter(l => /^FAIL/.test(l)).slice(0, 3).join(" | ")]);
   });
-  /* p23's second layer: a tracking board's copy refused (here for a board-less unit's merge the branch does not hold) while its landed sub-issue is seeded
+  /* the same, its second layer: a tracking board's copy refused (here for a board-less unit's merge the branch does not hold) while its landed sub-issue is seeded
      alone still gives up what that landing owns: the row as built, its impact.units entry, its impact.changes entries and its trail; never another unit's, never wip */
-  guard("seed: a refused tracking copy still gives up what the seeded landing owns (p23)", c => {
+  guard("seed: a refused tracking copy still gives up what the seeded landing owns", c => {
     const B = landedRepo("seed-owned"), wt = path.join(sc, "seed-owned-tree"); fs.rmSync(wt, { recursive: true, force: true });
     const MS = "Verification case: #47 landed, the Java 11 floor on the three artifacts, as the post-merge refresh wrote it.", MU = "Verification case: the floor as built: class files major 55 on all three artifacts.";
     const MC = "Verification case: the floor applies through the convention plugin, as the landing reconciled it.", MT = "Verification case: #47's record reconciled";

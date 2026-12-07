@@ -1,4 +1,4 @@
-// The cases of the StepBar (dashboards-skill/54; docs/nomenclature/ui.md in
+// The cases of the StepBar (docs/nomenclature/ui.md in
 // SpartanUI, StepBar; policy/nomenclature/boards.md in .github, "Board UI"), run by verify-templates.js (it passes its helpers in), or on its own with no browser:
 // node verify/cases-stepbar.js [--out <dir>].
 // A StepBar is the steps of a sequence in order, each a chevron with its name inside, done, current or to come. It draws:
@@ -17,7 +17,7 @@
 //    before them from its unit rows.
 // 4. The state boards' roadmap: the chain written with its units' names drawn as a StepBar under the roadmap item, numbered where a chain
 //    was written before the names; its legend.
-// 5. The feature probe (stepbar): found on the four templates, missed on a board drawn before (since dashboards-skill/54).
+// 5. The feature probe (stepbar): found on the four templates, missed on a board drawn before it (system/scripts/features.js, its since value).
 // 6. The fixture boards for a browser check, kept under <out>/stepbar/fixtures/. Its rendered cases need --browser.
 // Each group returns [title, cases], a case [name, ok, detail].
 "use strict";
@@ -43,7 +43,7 @@ module.exports = function casesStepBar(X) {
   const guard = (title, fn) => { const c = []; try { fn(c); } catch (e) { c.push(["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]); } groups.push([title, c]); };
 
   /* ---------- 1. the look ---------- */
-  const BASE_A = "/* The StepBar (nomenclature/ui.md, StepBar; dashboards-skill/54)", BASE_B = ".legend i.sbk.todo{--sb-edge:repeating-linear-gradient(90deg,var(--muted) 0 3px,transparent 3px 5px);--sb-fill:var(--surface)}\n";
+  const BASE_A = "/* The StepBar (docs/nomenclature/ui.md in SpartanUI, StepBar)", BASE_B = ".legend i.sbk.todo{--sb-edge:repeating-linear-gradient(90deg,var(--muted) 0 3px,transparent 3px 5px);--sb-fill:var(--surface)}\n";
   guard("the StepBar's look: one CSS block in the four templates, and the issue board's marks", c => {
     const blocks = Object.fromEntries(Object.entries(T).map(([k, h]) => [k, between(css(h), BASE_A, BASE_B)]));
     Object.entries(blocks).forEach(([k, b]) => c.push([`${NAME[k]}: carries the StepBar's CSS block`, !!b, b ? `${b.length} characters` : "not found"]));
@@ -125,7 +125,7 @@ module.exports = function casesStepBar(X) {
     c.push(["no units: no StepBar drawn", draw([], { marks: true }) === "", "nothing"]);
     c.push(["the header chip: a block carrying the sentence then the StepBar, the thin bar gone", /return `<div class="chip status progress wide\$\{done\?" done":!started\?" planned":""\}"><span class="ck">tracking issue · chain<\/span> \$\{txt\.filter\(Boolean\)\.join\(" · "\)\}\$\{chainSteps\(counted\)\}<\/div>`; \}/.test(W) && !/class="cbar"/.test(W) && !/\.chip \.cbar/.test(css(W)), "chainChip()"]);
     c.push(["the phase's card draws the counted units with its marks, in place of the chain of unit labels", /ph\+=chainSteps\(C\.counted,\{marks:true\}\);/.test(W) && !/<ol class="chain">/.test(W) && !/(?:^|\n)\.chain\{/.test(css(W)), "renderWip()"]);
-    c.push(["the phase's card has no thin Bar and no Legend entry for one (the StepBar shows the progress; the user's decision of 2026-11-09)", !/chip-bar/.test(W) && !/green bar: units landed/.test(W), "chip-bar"]);
+    c.push(["the phase's card has no thin Bar and no Legend entry for one (the StepBar shows the progress)", !/chip-bar/.test(W) && !/green bar: units landed/.test(W), "chip-bar"]);
     c.push(["its Legend names the chevrons it drew", /cs\.has\("done"\)\?`<span><i class="sbk"><\/i>a unit, in landing order: landed<\/span>`/.test(W) && /<i class="sbk cur"><\/i>bold: a unit in progress, or complete and not merged/.test(W) && /cs\.has\("todo"\)\?`<span><i class="sbk todo"><\/i>dashed: a unit to come<\/span>`/.test(W), "the Legend"]);
     c.push(["the up-next mark on a chevron: to-come dashes in the accent, never animated", /\.stepbar>li\.upnext-ring\{box-shadow:none;--sb-edge:repeating-linear-gradient\(90deg,color-mix\(in srgb,var\(--accent\) 70%,transparent\)/.test(css(W)), "the mark"]);
     c.push(["the feature probe (stepbar-chains) passes the template, and names a board drawn before", !F.probe(W, "plan-board").some(m => m.id === "stepbar-chains") && F.probe(W.replace('<ol class="stepbar" aria-label="The research StepBar">', '<ol class="steps" aria-label="The research StepBar">'), "plan-board").some(m => m.id === "stepbar-chains"), "probe"]);
@@ -188,7 +188,7 @@ module.exports = function casesStepBar(X) {
   /* ---------- 5. the feature probe ---------- */
   guard("the feature probe (stepbar): found on the four templates, missed on a board drawn before", c => {
     const f = F.FEATURES.find(x => x.id === "stepbar") || {};
-    c.push(["it applies to every dashboard type, since dashboards-skill/54", js(f.types) === js(["system", "supersystem", "plan-board", "work-board"]) && f.since === 54, js({ types: f.types, since: f.since })]);
+    c.push(["it applies to every dashboard type, its since value the step that brought the StepBar (54)", js(f.types) === js(["system", "supersystem", "plan-board", "work-board"]) && f.since === 54, js({ types: f.types, since: f.since })]);
     const V = require(sk("verify/verified.json")).templates, dev = require(sk("system/scripts/deviation.js"));
     Object.entries(T).forEach(([k, h]) => {
       const now = F.probe(h, k).filter(m => m.id === "stepbar");
@@ -197,7 +197,7 @@ module.exports = function casesStepBar(X) {
       const old = (rec.history || []).slice().reverse().find(v => v.file && fs.existsSync(sk("verify/history/" + v.file)) && !/class="stepbar"|className="stepbar"/.test(rd(sk("verify/history/" + v.file))));
       if (!old) { c.push([`${NAME[k]}: an older recorded version to probe`, false, "none in verify/history/"]); return; }
       const m = F.probe(rd(sk("verify/history/" + old.file)), k).find(x => x.id === "stepbar");
-      c.push([`${NAME[k]}: …and misses it on the version of ${old.verified || "?"} (FEATURE MISSING, since dashboards-skill/54)`, !!m && /FEATURE MISSING: the StepBar/.test(F.line(m)) && /dashboards-skill\/54/.test(F.line(m)), m ? F.line(m).slice(0, 200) : "not missed"]);
+      c.push([`${NAME[k]}: …and misses it on the version of ${old.verified || "?"} (a FEATURE MISSING line naming the step its probe is dated by)`, !!m && /FEATURE MISSING: the StepBar/.test(F.line(m)) && /dashboards-skill\/54/.test(F.line(m)), m ? F.line(m).slice(0, 200) : "not missed"]);
     });
   });
 

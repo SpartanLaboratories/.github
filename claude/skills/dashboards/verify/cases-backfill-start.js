@@ -1,8 +1,9 @@
-// The cases of the team-raised backfill-start (the user's decision q-418 1a, console/kbt1-board-choices/answer; plan/RULES.md §4, the backfill-start
-// row), run by verify-templates.js (it passes its helpers in), or on its own with no browser: node verify/cases-backfill-start.js [--out <dir>]. A tracking
+// The cases of the team-raised backfill-start (plan/RULES.md §4, the backfill-start row), run by verify-templates.js (it passes its helpers in), or
+// on its own with no browser: node verify/cases-backfill-start.js [--out <dir>]. A tracking
 // board laid after its units' runs started is laid not started (new.js --step none), and each unit's start is recorded at its recorded time, in the
 // order the units started: the unit in progress, the board building at implementation from the first start, the next unit up, the chain's detail, the
-// trail entry on that day; a unit whose board in the tree has landed landed too, at its merge's time, by the standing rule; one notes.corrections entry
+// trail entry on that day, and the start's plain fact over a summary still as at the unit's filing where the unit's board in the tree shows it is no
+// tracking issue; a unit whose board in the tree has landed landed too, at its merge's time, by the standing rule; one notes.corrections entry
 // each; no wip.event, wip.updated never back. Raised again, a duplicate; refused, nothing written, exit 3. Each group returns [title, cases], a case
 // [name, ok, detail].
 "use strict";
@@ -60,6 +61,7 @@ module.exports = function casesBackfillStart(X) {
     c.push(["…the board building, at implementation from #61's start", p1.status === "building" && p1.wip.step === "implementation" && p1.wip.since === T61, js([p1.status, p1.wip.step, p1.wip.since])]);
     c.push(["…its own steps before it left unrecorded: no visit frozen, no sizing invented, no event of its own", !Object.keys(p1.wip.history || {}).length && p1.wip.event == null && p1.sized == null, js([p1.wip.history, p1.wip.event, p1.sized])]);
     c.push(["…#61 landed at its merge, by the standing rule (its board in the tree has landed): the plain fact as its summary, out of wip.current", r61.asBuilt.state === "landed" && /^#61 landed through PR #89 as 806ce8e\.$/.test(r61.asBuilt.summary) && !(p1.wip.current || []).includes("build-logic.built"), js([r61.asBuilt, p1.wip.current])]);
+    c.push(["…its filing summary gave way to the start's plain fact first (its board an issue board), which its landing's replaced", (a.S.applied || []).some(x => x.includes("build-logic's summary \"#61's run has started; it is not merged yet.\"")), js(a.S.applied)]);
     c.push(["…its landing mirrored on its row by the embed (unit.landing)", (r61.unit.landing || {}).pr === 89 && (r61.unit.landing || {}).merge === "806ce8e", js(r61.unit.landing)]);
     c.push(["…the trail: \"#61 started\" on its day, \"#61 landed\" on its merge's day, in date order", p1.trail.some(t => t.label === "#61 started" && t.date === "2026-10-18") && p1.trail.some(t => t.label === "#61 landed" && t.date === "2026-10-19") && p1.trail.every((t, i, a) => !i || !t.date || !a[i - 1].date || a[i - 1].date <= t.date), js(p1.trail.slice(-4))]);
     c.push(["…wip.next the next unit in landing order, the chain's detail", p1.wip.next === "java-floor" && /^1 of 11 units landed; #47 up next\.$/.test(p1.wip.detail), js([p1.wip.next, p1.wip.detail])]);
@@ -71,6 +73,7 @@ module.exports = function casesBackfillStart(X) {
     c.push(["raised again: a duplicate, nothing written", d.a.status === 0 && d.S.result === "duplicate" && snap(B) === b1, js([d.a.status, d.S.result, d.S.applied])]);
     const b = raise(B, { unit: 47, at: T47 }), p2 = P(B.tdir);
     c.push(["#47 backfilled, its board not in this tree: in progress from its start, #62 up next", b.a.status === 0 && b.S.result === "ok" && (p2.wip.current || []).includes("java-floor.built") && p2.wip.next === "http-core" && p2.wip.since === T61 && /^1 of 11 units landed; #47 in progress; #62 up next\.$/.test(p2.wip.detail), js([b.a.status, b.S.result, b.S.refused, p2.wip.current, p2.wip.next, p2.wip.detail])]);
+    c.push(["…its filing summary kept: with its board not in this tree nothing tells whether it is itself a tracking issue", ((p2.rows.find(r => r.id === "java-floor") || {}).asBuilt || {}).summary === "Filed as #47; its run has not started.", js((p2.rows.find(r => r.id === "java-floor") || {}).asBuilt)]);
     c.push(["…\"#47 started\" on its day, a second entry, check.js passes", p2.trail.some(t => t.label === "#47 started" && t.date === "2026-10-21") && ((p2.notes || {}).corrections || []).filter(x => x.backfill).length === 2 && run(CHECK, [B.tdir], { env }).status === 0, fails(B.tdir)]);
     const b2 = snap(B), refusals = [
       ["with --arrived (a run's event)", raise(B, { unit: 62, at: "2026-10-22T10:00:00Z" }, ["--arrived", "2026-11-20T02:00:00Z"]), /without --arrived/],

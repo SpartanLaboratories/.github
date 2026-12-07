@@ -1,10 +1,11 @@
-// The cases of the carry merges (the user's decision q-419 a, p79; plan/RULES.md §4, "The carry merges"), run by verify-templates.js (it passes its
+// The cases of the carry merges (plan/RULES.md §4, "The carry merges"), run by verify-templates.js (it passes its
 // helpers in), or on its own with no browser: node verify/cases-carry-merge.js [--out <dir>]. A landing's view copy carried onto a tracked board (the
 // seeding at sized and seed, and reseed) is merged into it, never written over it: the copy wins on what the landing owns (status, wip, asBuilt, impact,
-// trail, each Row's asBuilt, the Merged milestone), the tracked board on everything else it changed since the landing (lib.js carryMerge(), on the base the
-// landing's merge holds), any other conflict refused with a clear message, the copy kept; the excerpts re-copied from the documents in the tree. With it,
-// the seeding order (admin-team/presenter/seeding-order): the copies written deepest first, so a tracking board's embed reads its unit's board seeded and
-// keeps unit.landing. Each group returns [title, cases], a case [name, ok, detail].
+// trail, each Row's asBuilt, the Merged milestone), naming as overwritten each such part the tracked board changed since the landing, the tracked board
+// on everything else it changed since the landing (lib.js carryMerge(), on the base the landing's merge holds), any other conflict refused with a clear
+// message, the copy kept; the excerpts re-copied from the documents in the tree. With it, the seeding order (plan/RULES.md §4, "The carry merges"): the
+// copies written deepest first, so a tracking board's embed reads its unit's board seeded and keeps unit.landing. Each group returns [title, cases], a
+// case [name, ok, detail].
 "use strict";
 const fs = require("fs"), path = require("path"), cp = require("child_process");
 
@@ -48,7 +49,7 @@ module.exports = function casesCarryMerge(X) {
     const l = run(APPLY, ["--event", q, "--worktree", main, "--main", main, "--no-live", "--no-gh", "--at", "2026-10-26T09:30:00Z", "--json", "--view"], { env });
     return { main, tdir, sdir, M, repo: sub.repo, landed: parse(l), vS: path.join(main, "docs", "plans", ".live", "view", "55-http-client-stack", "47-java-23-bytecode"), vT: path.join(main, "docs", "plans", ".live", "view", "55-http-client-stack") };
   };
-  /* a docs-only landing after the post-merge view: it edits the tracked boards on master and commits, raising no board event (p79) */
+  /* a docs-only landing after the post-merge view: it edits the tracked boards on master and commits, raising no board event */
   const docsLanding = (B, edit) => { edit(B); run(EMBED, [B.sdir], { env }); run(EMBED, [B.tdir], { env }); git(B.main, "add", "-A"); git(B.main, "commit", "-q", "-m", "docs: a later landing"); };
   const seed = (B, wt, atT, extra) => { const q = wr(path.join(sc, `rq-${++n}.json`), js({ v: 1, action: "plan-board", github: B.repo, event: "seed", facts: {} }));
     const a = run(APPLY, ["--event", q, "--worktree", wt, "--main", B.main, "--no-gh", "--no-live", "--at", atT, "--json", ...(extra || [])], { env }); return { a, S: parse(a) }; };
@@ -68,6 +69,7 @@ module.exports = function casesCarryMerge(X) {
     c.push(["no conflict, a merged board", R.plan && !R.conflicts.length, js(R.conflicts)]);
     c.push(["owned: status, wip, asBuilt, impact and the trail are the copy's (the tracked board's own trail entry with them)", p.status === "built" && js(p.wip) === js(cpy.wip) && js(p.asBuilt) === js(cpy.asBuilt) && js(p.impact) === js(cpy.impact) && js(p.trail) === js(cpy.trail), js([p.status, p.wip && p.wip.step, (p.trail || []).length])]);
     c.push(["owned: each Row's asBuilt is the copy's", js(p.rows[0].asBuilt) === js(cpy.rows[0].asBuilt), js(p.rows[0].asBuilt).slice(0, 200)]);
+    c.push(["owned, changed by the tracked board since the landing and written over by the copy: named as overwritten (its own trail entry, the Merged milestone it lacks)", (R.overwritten || []).includes("trail") && (R.overwritten || []).includes("the Merged milestone") && !(R.overwritten || []).includes("status"), js(R.overwritten)]);
     c.push(["owned: the Merged milestone is the copy's; the tracked board's own change to another milestone kept", (p.milestones || []).some(m => m.column === "built" && m.note === "merged as abcdef1") && (p.milestones || []).some(m => m.column === "gap" && /own note/.test(m.note)), js(p.milestones)]);
     c.push(["not owned, changed by the tracked board since the landing: the tracked board's (the function, a Row's system), and named as kept", p.function === tracked.function && p.rows[0].system === "webtools-docs" && R.kept.includes("function") && R.kept.some(k => /^rows\.[^.]+\.system$/.test(k)), js([p.function, p.rows[0].system, R.kept])]);
     c.push(["not owned, changed by the copy alone: the copy's (the post-merge fill's follow-up)", js(p.followUps) === js(cpy.followUps), js(p.followUps)]);
@@ -145,7 +147,7 @@ module.exports = function casesCarryMerge(X) {
     c.push(["…the tracked boards as they were, the copies kept", rd(path.join(wS, "plan.json")) + rd(path.join(wT, "plan.json")) === b4 && fs.existsSync(path.join(B.vS, "plan.json")) && fs.existsSync(path.join(B.vT, "plan.json")), "the tracked boards and the copies"]);
   });
 
-  guard("lib.js writeBlock(): the data block takes the page's line endings at its boundaries and inside (hook-317)", c => {
+  guard("lib.js writeBlock(): the data block takes the page's line endings at its boundaries and inside", c => {
     const crlf = "a\r\n<script type=\"application/json\" id=\"plan\">\n{}\n</script>\r\nz\r\n", lf = crlf.replace(/\r/g, "");
     const A = lib.writeBlock(crlf, "plan", "{\n  \"a\": 1\n}\n"), Bv = lib.writeBlock(lf, "plan", "{\r\n  \"a\": 1\r\n}\r\n");
     c.push(["a CRLF page: every line CRLF, no LF alone", !/[^\r]\n/.test(A) && A.includes("<script type=\"application/json\" id=\"plan\">\r\n{\r\n  \"a\": 1\r\n}\r\n</script>"), JSON.stringify(A)]);

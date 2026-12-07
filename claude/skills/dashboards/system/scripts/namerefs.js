@@ -1,4 +1,4 @@
-// Internal names on a board (GUIDANCE.md §4, "No internal names"; dashboards-skill/33): a board never names the pipeline's agents,
+// Internal names on a board (GUIDANCE.md §4, "No internal names"): a board never names the pipeline's agents,
 // sessions or roles, never refers to the approval flow, and never states a sizing (levelrefs.js). What this file keeps is the board's
 // part only. The finding is the finding tool's, ../../../../tools/finding/ (match.js, files.js, lists.js; the same path in ~/.claude
 // and in the .github mirror's claude/): it reads the list, ~/.claude/nomenclature/internal-names.md, where it stands, and finds its
@@ -72,8 +72,8 @@ function commentRefs(html) {
    phrase is dropped ("accepted by the <role>" → "accepted"), a possessive becomes the article ("the <role>'s re-pass" → "the
    re-pass"), a role before its work becomes the work ("a <role> re-pass" → "a plan re-pass", "<role>'s fixes" → "the fixes",
    the code role → "code check", the documentation role → "documentation check", the test role after the review's possessive → "the
-   review's test check": a Quality Review's checks by their progress notes' labels, plan/scripts/passnames.js NOTE_WORK,
-   dashboards-skill/52), and an aside on the approval flow is dropped. A name's words are read with a space or a hyphen between them,
+   review's test check": a Quality Review's checks by their progress notes' labels, plan/scripts/passnames.js NOTE_WORK;
+   plan/RULES.md §3, "Progress notes"), and an aside on the approval flow is dropped. A name's words are read with a space or a hyphen between them,
    as the tool reads them. A find that carries the list's wording to say instead is written as that wording first (levelrefs.js
    withWordings()), and the rewordings here mend the rest. Returns { text, left }: the reworded text, and the names still in it (none
    when it names none). The caller writes text when left is empty, leaves it out where a barred name remains, and asks for enrichment

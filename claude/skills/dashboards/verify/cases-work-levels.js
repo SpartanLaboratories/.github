@@ -1,4 +1,4 @@
-// The cases of the board that keeps no sizing (plan/scripts/levels.js; dashboards-skill/option-d-and-decisions; plan/RULES.md §2), and of the labels and the two event-note
+// The cases of the board that keeps no sizing (plan/scripts/levels.js; plan/RULES.md §2), and of the labels and the two event-note
 // defects that came with it, run by verify-templates.js (it passes its helpers in), or on its own with no browser: node verify/cases-work-levels.js [--out <dir>].
 // A sizing is read from the request, else the team's local state, for the kind and the steps line of a laying, and never written. An open board drops what it still holds at
 // any rewrite, and check.js fails one that holds any; a closed work board, landed or cancelled, keeps them, whatever rewrites it, and check.js never fails it.
@@ -108,7 +108,7 @@ module.exports = function casesWorkLevels(X) {
     const dash = rd(PB), work = WB ? rd(WB) : "";
     c.push(["neither work-board template says \"on the user\" anywhere", !/on the user/i.test(dash) && !/on the user/i.test(work), (dash.match(/.{30}on the user.{10}/i) || work.match(/.{30}on the user.{10}/i) || [""])[0]]);
     c.push(["the labels are there", /label:"Waiting on you"/.test(dash) && /l:"waiting on you"/.test(work) && /\["Waiting on you",n\("halted"\)/.test(work), "templates"]);
-    c.push(["lib.js keeps no Timeline note of the waits to word at all (decided 2026-11-05: time that is not counted is not mentioned)", lib.timelineWaitNote === undefined, typeof lib.timelineWaitNote]);
+    c.push(["lib.js keeps no Timeline note of the waits to word at all (time that is not counted is not mentioned)", lib.timelineWaitNote === undefined, typeof lib.timelineWaitNote]);
     const r = root0(), d = put(r, copy(LIVE)), e = ev(r, LIVE.folder, "halted", { waitingOn: "An answer from the user." }, T(5));
     c.push(["stored data keeps what the run sent: wip.waitingOn is as the facts said it", e.a.status === 0 && e.p.wip.waitingOn === "An answer from the user.", js(e.p && e.p.wip.waitingOn)]);
   });
@@ -182,7 +182,7 @@ module.exports = function casesWorkLevels(X) {
 
   /* issues carry neither the old levels nor the sizings, so the repository work board reads
      neither from GitHub; an issue's sizing comes only from the team's local state (levels.js localLevel()), and decides only which issues are rows */
-  guard("the repository work board reads no level and no grade from GitHub, only the team's local state (batch-8/q-56)", c => {
+  guard("the repository work board reads no level and no grade from GitHub, only the team's local state", c => {
     const BOARD = sk("plan/scripts/board.js"), root = path.join(sc, "wb-grades"), plans = path.join(root, "docs", "plans");
     fs.rmSync(root, { recursive: true, force: true }); fs.mkdirSync(plans, { recursive: true });
     const git = (...a) => cp.spawnSync("git", ["-c", "user.name=verify", "-c", "user.email=verify@example.invalid", ...a], { cwd: root, encoding: "utf8" });

@@ -99,7 +99,7 @@ module.exports = function casesInternalNames(X) {
     const qa = L.roles.find(r => r.aliases.includes("qa")), dm = L.roles.find(r => r.aliases.includes("direction-manager"));
     c.push(["qa barred as an agent's name only; direction-manager barred wherever it stands", !!qa && qa.strength === "agent" && !!dm && dm.strength === "never", js([qa && qa.strength, dm && dm.strength])]);
     const six = ["planner", "architect", "verifier", "presenter", "publisher", "executor", "archivist"].map(n => [n, (L.roles.find(r => r.aliases.includes(n)) || {}).strength]);
-    c.push(["planner, architect, verifier, presenter, publisher and executor barred as the others are, and the archivist with them (the user's decision of 2026-11-13)", six.every(([, s]) => s === "never"), js(six)]);
+    c.push(["planner, architect, verifier, presenter, publisher and executor barred as the others are, and the archivist with them, each barred wherever it stands", six.every(([, s]) => s === "never"), js(six)]);
     const grades = L.grades.filter(r => r.strength === "never");
     c.push(["§3 read: every row barred wherever it stands, its words its term and the forms quoted beside it", grades.length > 0 && grades.every(r => r.words.length && r.words.includes(r.term)), js(grades.map(r => [r.term, r.words]))]);
     const copies = ["BARRED", "AGENT_ONLY", "APPROVAL_FLOW", "APPROVAL_FORMS", "NAME_PATTERNS"].filter(k => k in N);

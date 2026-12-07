@@ -6,7 +6,7 @@
 //    moves with their trail lines, a check sent back and accepted, a halt holding the stage, plan-accepted closing the pass and the visit frozen
 //    with the stages; a writing pass from write at researched; a small fix and a board from before the stages keeping the plan step without them;
 //    a sized whose detail says the run checks the existing plan: a re-pass from existing, with no stages, re-read by a corrected sizing, and the
-//    detail left unread on a sub-issue or at another step (q-73).
+//    detail left unread on a sub-issue or at another step (plan/RULES.md §3, wip.plan).
 // 3. apply-event.js: the refusals (the step, the pass, the stage, a closed board, a tracking board with no architecture stages), each writing
 //    nothing, enrich no; the PLAN STAGE ORDER warning.
 // 4. apply-event.js late-update: a stage passed over recorded with no time, its report replaced by a second one, the same one a duplicate; refused for
@@ -58,7 +58,7 @@ module.exports = function casesPlanStages(X) {
   /* ---------- 1. lib.js ---------- */
   guard("lib.js: the plan stages seeded, moved, passed over, sent back and read back from the trail (plan/RULES.md §3, \"The plan stages\")", c => {
     c.push(["a re-pass from the parent runs five stages, a writing pass four from write, any other pass none", js(lib.planPassIds({ state: "re-pass", from: "parent" })) === js(["re-pass", "write", "check", "consequences", "report"]) && js(lib.planPassIds({ state: "writing" })) === js(["write", "check", "consequences", "report"]) && lib.planPassIds({ state: "re-pass", from: "qa", pass: 1 }) === null && lib.planPassIds({ state: "re-pass", from: "existing" }) === null, ""]);
-    c.push(["the stages' names are the user's words", js(lib.PLAN_STAGES.map(id => lib.PLAN_STAGE_NAMES[id])) === js(["re-pass", "write", "check/accept", "write consequences", "report"]), ""]);
+    c.push(["the stages' names: re-pass, write, check/accept, write consequences, report", js(lib.PLAN_STAGES.map(id => lib.PLAN_STAGE_NAMES[id])) === js(["re-pass", "write", "check/accept", "write consequences", "report"]), ""]);
     c.push(["a stage read by its id or its name, case and backticks aside", lib.planStageId("`Check`") === "check" && lib.planStageId("check/accept") === "check" && lib.planStageId("Write consequences") === "consequences" && lib.planStageId("review") === null, ""]);
     const P = { stages: lib.seedPlanStages(lib.PLAN_STAGES, T0) };
     c.push(["seeded: the first current from its time, the rest to come with nothing recorded", js(P.stages[0]) === js({ id: "re-pass", state: "current", started: T0 }) && P.stages.slice(1).every(x => x.state === "todo" && Object.keys(x).length === 2), js(P.stages)]);
@@ -190,7 +190,7 @@ module.exports = function casesPlanStages(X) {
     const k = checkOk(B); c.push(["check.js passes the writing pass's board", k.ok, k.out]);
   });
 
-  guard("apply-event.js: a sized whose detail says the run checks the existing plan (plan/RULES.md §3, wip.plan; q-73)", c => {
+  guard("apply-event.js: a sized whose detail says the run checks the existing plan (plan/RULES.md §3, wip.plan)", c => {
     const L = x => lib.existingPlanSaid(x);
     c.push(["lib.js reads the signal and the plan it names; a detail without the verb and \"the existing plan\" says nothing", js(L("Checking the existing plan, `plan.md`, against main.")) === js({ said: true, named: "plan.md" }) && js(L("Verifying the existing draft docs/plans/12-x/draft.md.")) === js({ said: true, named: "docs/plans/12-x/draft.md" }) && L("Re-checking the existing plan.").said && L("Re-checking the existing plan.").named === null && !L("Checked the code. The existing plan stands.").said && !L("Sized; the plan starts.").said && !L(null).said, ""]);
     const B = lay("existing", flight({}, { sub: false })), D = "Checking the existing plan, `plan.md`, against master.";

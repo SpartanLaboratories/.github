@@ -23,7 +23,7 @@
    Ring and an UP NEXT tag), and nothing else. --wk-<family>-a / -b are the kinds of work of a landed board's Timeline tile (planning, build,
    checking, landing: each a hue family, clear of the status colours and the accent; a step's shade is a mix of its family's two ends).
    Dashed = planned or pending, and nothing else.
-   The look (plan/RULES.md §2, "The look"; dated 2026-11-20): a printed station timetable. Each part reads across four
+   The look (plan/RULES.md §2, "The look"): a printed station timetable. Each part reads across four
    stations on a ruled sheet: heavy ink rules under the station heads, the header's facts and the WIP Panel; hairline rules between the
    parts; no cards round the cells, no shadows, square corners (2 px on a mark or a chip, none on a sheet); a state is a full tint or a
    mark, never a one-sided bar (a system's colour keeps its swatch, and its bar on a card, where the Legend names it). The Tabs sit on the
@@ -58,7 +58,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);fo
 .page{max-width:1560px;margin:0 auto}
 a{color:inherit}
 code{font-family:var(--mono);font-size:.92em;overflow-wrap:anywhere;background:var(--surface-2);border:1px solid var(--hair);padding:1px 4px;border-radius:3px}
-/* the code label (GUIDANCE.md §12, "Code"; dashboards-skill/42): every inline code drawn as a label of its own,
+/* the code label (GUIDANCE.md §12, "Code"): every inline code drawn as a label of its own,
    in both themes, at normal weight inside bold text; inside a chip, a pill, a tile, a badge or a tag (a label or a figure already: each
    class carries its type word, a tag's a whole part of the class, so .stage, .outage and .tags are not taken) it stays plain mono text */
 :is(b,strong,.name,.nm,dt,th) code{font-weight:400}
@@ -89,7 +89,6 @@ a{text-underline-offset:3px}
 /* an older copy of this board, while a newer one is on this machine (plan/RULES.md §1, "The newest board on this machine") */
 .newer{margin:8px 0 0;padding:7px 11px;border:1px solid var(--ink-2);border-radius:2px;background:var(--surface);color:var(--ink);font-size:14px;max-width:100%}
 .newer:empty{display:none}
-.newer.liveview{border-style:dashed}
 @keyframes livepulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.65)}}
 /* The header's switches (R-10040 (Subtyped), "Switch"; R-1116 (2. Specific elements), "Switch"): a track with a knob that slides to the side of the state shown, a real toggle
    (role="switch", aria-checked) in the boards' neutrals, never the accent or a status colour. The theme switch's ends are ☀ light and
@@ -166,7 +165,7 @@ h1 a.ghn:hover{border-bottom-color:var(--ink)}
 .wip-detail{margin:8px 0 4px;font-size:15px;color:var(--ink);max-width:110ch}
 .wip-wait{margin:8px 0 4px;font-size:15px;color:var(--ink);font-weight:700}
 .wip-sub{font:700 12px var(--display);letter-spacing:.08em;color:var(--muted);text-transform:uppercase;margin:8px 0 2px}
-/* The StepBar (nomenclature/ui.md, StepBar; dashboards-skill/54): the steps of a sequence in order, each a chevron with its name inside,
+/* The StepBar (docs/nomenclature/ui.md in SpartanUI, StepBar): the steps of a sequence in order, each a chevron with its name inside,
    done, current or to come. An ordered list, the current step aria-current="step", each step's state said in words to a screen reader
    (.sb-st). It stands on a line of its own and wraps inside itself at phone width, never widening the board; a long name wraps inside its
    chevron. Done: solid, the strong neutral with a faint wash; current: solid, in ink and bold; to come: dashed and muted. Each chevron is
@@ -360,7 +359,7 @@ summary.stg-s:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
 /* Finished steps (plan/RULES.md §3, "Finished steps"): a finished step's chevron on the strip holds a button that shows the step in the
    panel; the one shown is ringed in ink, never the accent (which marks the work in progress), and the panel opens with a line saying what
    it shows and the way back. A board that has landed shows the picked step beside its landing. The strip is a StepBar: its buttons' and
-   its ink Ring's rules stand with the StepBar's marks (dashboards-skill/54). */
+   its ink Ring's rules stand with the StepBar's marks (plan/RULES.md §3, "The strip is a StepBar"). */
 .sp-view{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;justify-content:space-between;margin:0 0 8px;padding:0 0 6px;border-bottom:1px solid var(--hair);font:13px var(--display);color:var(--ink-2)}
 .sp-view b{color:var(--ink)}
 .sp-back{appearance:none;font:600 12.5px/1 var(--display);padding:4px 9px;border:1px solid var(--ink-2);border-radius:2px;background:var(--surface);color:var(--ink);cursor:pointer;white-space:nowrap}
@@ -394,7 +393,7 @@ details.sp-visit>summary .nm{font-size:12.5px;color:var(--ink-2)}
   .fullpulse,.col-fullpulse{animation:none!important}
   .fullpulse{box-shadow:inset 0 0 0 2px var(--accent),inset 0 0 14px 4px color-mix(in srgb,var(--accent) 40%,transparent)}
   .col-fullpulse{box-shadow:inset 0 0 0 1.5px var(--accent),inset 0 0 9px 2px color-mix(in srgb,var(--accent) 26%,transparent)}}
-/* The StepBar's marks (dashboards-skill/54; GUIDANCE.md §1): the current step at work carries the FullPulse, its edge the solid accent
+/* The StepBar's marks (GUIDANCE.md §1; plan/RULES.md §3, "The strip is a StepBar"): the current step at work carries the FullPulse, its edge the solid accent
    Ring and its fill the accent wash breathing; while its run waits on you, the Ring alone, still (.held); under reduced motion the wash
    holds at its middle strength. A finished step on the progress strip is a button showing it in the step panel; the one shown is ringed
    in ink (.sel), never the accent. */
@@ -444,7 +443,7 @@ details.sp-visit>summary .nm{font-size:12.5px;color:var(--ink-2)}
 .legend i.segk{width:16px;height:6px;border:0;border-radius:2px;background:var(--sc,var(--ink-2))}
 .legend i.segk.good{--sc:var(--good)}.legend i.segk.warning{--sc:var(--warning)}.legend i.segk.critical{--sc:var(--critical)}.legend i.segk.serious{--sc:var(--serious)}.legend i.segk.accent{--sc:var(--accent)}.legend i.segk.ink{--sc:var(--ink-2)}.legend i.segk.neutral{--sc:var(--line)}
 .legend i.segk.left{background:var(--muted);opacity:.5}
-/* The Timeline tile of a landed board (plan/RULES.md §2, "The KPI tiles"; dashboards-skill/32, coloured by dashboards-skill/34): one
+/* The Timeline tile of a landed board (plan/RULES.md §2, "The KPI tiles"): one
    segment per timed visit of a run step, sized by its time, in the colour of its kind of work (planning, build, checking, landing: the
    --wk tokens, clear of the status colours and the accent, GUIDANCE.md §1), one shade of its family per step, a step's repeats sharing
    it; a visit of no length keeps a sliver. Its legends: the families with their steps' shades, then the step lines, each led by its
@@ -454,7 +453,7 @@ details.sp-visit>summary .nm{font-size:12.5px;color:var(--ink-2)}
 .kpi-tile .legend.tl-fams{margin-top:8px;gap:3px 16px}
 .legend .tl-fam>i.segk.tf{width:26px;height:8px}
 .tl-fam>b{font-weight:600;color:var(--ink)}
-/* the Timeline tab (dashboards-skill/34): the Timeline tile across the tab, its bar at its foot; the KPI tiles below it in one row (two,
+/* the Timeline tab (plan/RULES.md §2, "The Timeline Tab"): the Timeline tile across the tab, its bar at its foot; the KPI tiles below it in one row (two,
    then one, on narrower screens), a gutter between them for the tracers, which are drawn from 760 px; under it each tile's tracer label
    alone says the part and its time */
 .tl-stack{position:relative}
@@ -482,7 +481,7 @@ details.sp-visit>summary .nm{font-size:12.5px;color:var(--ink-2)}
 .tl-step>.tl-dur{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
 .kpi-tile .legend.tl-steps>span.tl-note{display:block;color:var(--muted);margin-top:5px;break-inside:avoid}
 /* a statement's reference whose section number is read from its link's anchor alone (its file not there to read): "§42?" */
-/* …and a Verdict statement's, drawn as its section chip: "§42?" (dashboards-skill/53) */
+/* …and a Verdict statement's, drawn as its section chip: "§42?" (plan/RULES.md §2, "Statements") */
 .legend b.section-chip{font:600 11.5px/1.35 var(--display);color:var(--ink-2);border:1px solid var(--line);border-radius:2px;padding:0 5px;letter-spacing:.04em}
 .legend i.segk.dash{background:none;border:1.5px dashed var(--sc,var(--muted));height:7px}
 .legend i.segk.slot{background:none;border:1px solid var(--line);height:7px}
@@ -543,8 +542,8 @@ details.sp-visit>summary .nm{font-size:12.5px;color:var(--ink-2)}
 .steps-list li{display:grid;grid-template-columns:auto 1fr;gap:8px;padding:5px 0;border-top:1px solid var(--hair);color:var(--ink-2)}
 .steps-list li b{font-family:var(--display);color:var(--ink);font-size:11.5px;white-space:nowrap}
 .steps-list li>span{min-width:0}
-/* A list of files nested by their folders (plan/RULES.md §2, "A step's files"; dated
-   dashboards-skill/43): the top folder (the module) a heading, its source set a sub-level (src/ left out), the rest of a folder path one
+/* A list of files nested by their folders (plan/RULES.md §2, "A step's files"):
+   the top folder (the module) a heading, its source set a sub-level (src/ left out), the rest of a folder path one
    line holding its files, each file a code label; a guide line per level. Every folder line opens and closes (keyboard and click), a Disclosure
    in a step's file list, open at load; a closed one says how many files it holds. A folder line breaks after a "/", a file name between the words of its camel case. */
 .ftree{display:block;margin-top:3px;font:11px/1.45 var(--mono);color:var(--muted);min-width:0;max-width:100%}
@@ -595,12 +594,12 @@ a.more:hover{text-decoration:underline}
 /* status pills: the colour is the left bar and a tint; the glyph and the word carry the meaning (never colour alone) */
 .verdict-pill{--sc:var(--muted);display:inline-flex;align-items:center;gap:5px;font:700 12px/1.2 var(--display);padding:2px 6px;border-radius:2px;border:1px solid color-mix(in srgb,var(--sc) 55%,transparent);background:color-mix(in srgb,var(--sc) 14%,var(--surface));color:var(--ink);white-space:nowrap;letter-spacing:.06em;text-transform:uppercase}
 .verdict-pill i,.legend .verdict-pill i{font-style:normal;font-weight:700;display:inline;width:auto;height:auto;border:0;border-radius:0;background:none;box-shadow:none}
-/* the decision not to run another qa pass (dashboards-skill/31): a small neutral mark beside the pass, its glyph and words */
+/* the decision not to run another qa pass (GUIDANCE.md §1, "The decision not to run another qa pass"): a small neutral mark beside the pass, its glyph and words */
 .qamark{display:inline-flex;align-items:center;gap:4px;font:600 11.5px/1.2 var(--display);padding:2px 6px;border:1px solid var(--line);border-radius:2px;background:var(--surface);color:var(--ink-2);white-space:nowrap;max-width:100%}
 .qamark i,.legend .qamark i{font-style:normal;font-weight:700;display:inline;width:auto;height:auto;border:0;border-radius:0;background:none;box-shadow:none}
 .verdict-pill.good{--sc:var(--good)}.verdict-pill.warning{--sc:var(--warning)}.verdict-pill.serious{--sc:var(--serious)}.verdict-pill.critical{--sc:var(--critical)}
 .verdict-pill.neutral{--sc:var(--muted);background:var(--surface);border-color:var(--muted)}
-/* a dependency's pill (dashboards-skill/30): its build state, a status pill, and its locality, a neutral ramp from near (faint) to far (ink) */
+/* a dependency's pill (GUIDANCE.md §1, "Dependencies"): its build state, a status pill, and its locality, a neutral ramp from near (faint) to far (ink) */
 .dep-pill{display:inline-flex;align-items:stretch;white-space:nowrap;vertical-align:middle}
 .dep-pill>.verdict-pill{border-top-right-radius:0;border-bottom-right-radius:0}
 .loc{--lc:var(--muted);display:inline-flex;align-items:center;gap:4px;font:600 11.5px/1.2 var(--display);padding:2px 5px;border:1px solid var(--line);border-left:3px solid var(--lc);border-radius:2px;background:var(--surface);color:var(--ink-2);white-space:nowrap}
@@ -663,7 +662,7 @@ a.more:hover{text-decoration:underline}
 .cell .kick .kind{color:var(--ink-2);border:1px solid var(--line);border-radius:3px;padding:1px 5px;letter-spacing:.04em;font-weight:600}
 .cell .sum{color:var(--ink);line-height:1.5;overflow-wrap:anywhere}
 .cell .meta{font:500 13px/1.3 var(--display);letter-spacing:.03em;color:var(--muted);margin-top:10px;display:flex;flex-wrap:wrap;gap:4px 10px}
-/* The Gap cell's marks (plan/RULES.md §2, "The Gap cell"; dated dashboards-skill/44): the evidence count label in the head, its figure in
+/* The Gap cell's marks (plan/RULES.md §2, "The Gap cell"): the evidence count label in the head, its figure in
    ink and muted at zero; the bold lead; the where chip and the baseline chip in the foot, neutral chips with the kind chip's look, code
    inside them plain (GUIDANCE.md §12, "Code"). */
 .cell .kick .count-label{font-weight:400;letter-spacing:.04em;color:var(--muted)}
@@ -672,12 +671,12 @@ a.more:hover{text-decoration:underline}
 .cell .sum b.gap-lead{font-weight:700}
 .cell .meta :is(.where-chip,.baseline-chip){font:600 10px var(--mono);color:var(--ink-2);border:1px solid var(--line);border-radius:3px;padding:1px 5px;letter-spacing:.04em;text-decoration:none;min-width:0;max-width:100%;overflow-wrap:anywhere}
 .cell .meta a.baseline-chip:hover{border-color:var(--ink-2);color:var(--ink)}
-/* The Verdict cell's count labels (plan/RULES.md §2, "Statements"; dashboards-skill/53): its steps, tests and risks, each a count label as the
+/* The Verdict cell's count labels (plan/RULES.md §2, "Statements"): its steps, tests and risks, each a count label as the
    Gap cell's evidence is, the figure in ink and muted at zero. */
 .cell .meta .count-label{letter-spacing:0}
 .cell .meta .count-label b{color:var(--ink);font-weight:700}
 .cell .meta .count-label.zero b{color:var(--muted);font-weight:400}
-/* A unit's landing on a tracking board's As built cell (plan/RULES.md §3, "The units' landings"; dashboards-skill/53): the PR chip and the
+/* A unit's landing on a tracking board's As built cell (plan/RULES.md §3, "The units' landings"): the PR chip and the
    merge chip above the summary, copied from the unit's own board (unit.landing), neutral chips with the kind chip's look. */
 .landing-chips{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 5px}
 .inspector .landing-chips,.bcard .landing-chips{margin:0 0 6px}
@@ -714,7 +713,7 @@ a.more:hover{text-decoration:underline}
 .stmts.marked>li,.stmts.marked.num>li{display:block}
 .stmts.marked>li>.verdict-pill{display:flex;width:max-content;max-width:100%;margin:0 0 3px;font-size:11.5px;padding:1px 6px;white-space:normal}
 .stmts .n{font:600 12px var(--display);color:var(--muted);margin-right:6px}
-/* The Verdict's section chip (plan/RULES.md §2, "Statements"; dashboards-skill/53): a Verdict statement's reference as a neutral chip,
+/* The Verdict's section chip (plan/RULES.md §2, "Statements"): a Verdict statement's reference as a neutral chip,
    "§R2", with the gap's kind chip's look, never the link blue; it opens the section's excerpt. */
 a.section-chip{display:inline-block;font:600 12px/1.3 var(--display);color:var(--ink-2);border:1px solid var(--line);border-radius:2px;padding:0 5px;letter-spacing:.04em;text-decoration:none;max-width:100%;overflow-wrap:anywhere;vertical-align:baseline;border-bottom:1px solid var(--line)!important}
 a.section-chip:hover,a.section-chip:focus-visible{border-color:var(--ink-2)!important;color:var(--ink)}
@@ -1516,7 +1515,7 @@ table.runrows tr.runrows-row.sel{background:color-mix(in srgb,var(--ink) 7%,tran
     <div class="legend" id="design-key"></div>
   </section>
 
-  <!-- the Timeline tab (plan/RULES.md §2, "The Timeline tab"; dashboards-skill/34; its ids t-steps / p-steps and its link #steps, as #timeline
+  <!-- the Timeline tab (plan/RULES.md §2, "The Timeline tab"; its ids t-steps / p-steps and its link #steps, as #timeline
        still opens Design, the tab named Timeline before): the Timeline tile, then the KPI tiles below it, each tile's
        tracer drawn up to the part of the Timeline tile it belongs to -->
   <section class="view" role="tabpanel" id="p-steps" aria-labelledby="t-steps" hidden>
@@ -1680,7 +1679,7 @@ const ilabel=(n,repo)=>`${repo&&repo!==PLAN.repo?esc(repo.split("/")[1])+"#":"#"
 const ilink=(n,repo)=>{ const b=boardOf(n,repo); return b?`<a href="${esc(b)}" title="#${esc(n)}: its issue board">${ilabel(n,repo)}</a>`:ext(ghUrl(n,repo),ilabel(n,repo)); };
 /* pair(): an issue's number and its title together, as two links (plan/RULES.md §1, "Number and title"): the number opens the
    GitHub issue and the title opens the issue's board, plain text while it has none. With q, the title is the issue's own, quoted
-   verbatim (GUIDANCE.md §5; dashboards-skill/28) and marked data-issue-title: a sizing named in it is a defect in the issue, which the
+   verbatim (GUIDANCE.md §4, "An issue's title is quoted verbatim") and marked data-issue-title: a sizing named in it is a defect in the issue, which the
    checks flag rather than fail the board; a unit's name, the board's own, takes no mark. */
 const pair=(n,title,repo,q)=>{ const b=boardOf(n,repo), t=codeOnly(title), m=q?` data-issue-title="${esc(n)}"`:""; return `${ext(ghUrl(n,repo),ilabel(n,repo))} ${b?`<a href="${esc(b)}" title="#${esc(n)}: its issue board"${m}>${t}</a>`:m?`<span${m}>${t}</span>`:t}`; };
 const ghlink=(n,repo)=>boardOf(n,repo)?`<a class="gh" href="${esc(ghUrl(n,repo))}" target="_blank" rel="noopener" title="#${esc(n)} on GitHub" aria-label="#${esc(n)} on GitHub">GitHub ↗</a>`:"";
@@ -1692,12 +1691,12 @@ function linkRefs(t){ return esc(t).replace(/(^|[\s(>;,])(?:PR #(\d+)|([\w.-]+\/
 const rich=s=>String(s==null?"":s).split("`").map((part,i)=>i%2?`<code>${esc(part)}</code>`:linkRefs(part)).join("");
 /* The same without links, for text inside a button. */
 const codeOnly=s=>String(s==null?"":s).split("`").map((part,i)=>i%2?`<code>${esc(part)}</code>`:esc(part)).join("");
-/* An option's signature (plan/RULES.md §2, "An option's signature"; dashboards-skill/42): the option keeps a short
+/* An option's signature (plan/RULES.md §2, "An option's signature"): the option keeps a short
    name and its signature, a field of its own, is drawn verbatim beneath it, code set as a block; an option without one draws its name alone. */
 const sigOf=o=>o&&typeof o.signature==="string"&&o.signature.trim()?o.signature:"";
 const sigCode=o=>sigOf(o)?`<code class="codeblock">${esc(sigOf(o))}</code>`:"";
 const sigText=o=>sigOf(o)?`, signature ${esc(sigOf(o))}`:"";
-/* A list of files nested by their folders (plan/RULES.md §2, "A step's files"; dated dashboards-skill/43),
+/* A list of files nested by their folders (plan/RULES.md §2, "A step's files"),
    derived from the paths at render, no data of its own. ftParts(): a path's levels — the module (the folders before src/<set>/, else the top
    folder), the source set (src/ left out), the rest of the folder path as one line — and its file; a path outside any module or source set
    keeps only the levels it has, and a folder written with a trailing "/" stands as a file of its parent. ftTree(): the levels as a tree, files in
@@ -1748,7 +1747,7 @@ function localizeTimes(root){ (root||document).querySelectorAll("time[datetime]"
    the live board on this machine; else the committed one, else the words stay plain text. The Markdown a board links opens its rendered
    copy when one is on disk (docs/plans/.live/docs/index.js lists them; embed.js writes them), else the .md itself. */
 let LIVE_WB=null, LIVE_DOCS=null, LIVE_OPEN=null;
-/* A build output's copy (dashboards-skill/35): an open point's report and a qa pass's test report are build outputs, never committed, so the
+/* A build output's copy (GUIDANCE.md §11, "Open points: a build output linked live"): an open point's report and a qa pass's test report are build outputs, never committed, so the
    committed board names them as plain text; apply-event.js copies each when the point is raised (or the pass returns) under the git-ignored
    docs/plans/.live/open/, whose index.js lists the copies on disk, and on this machine the board links the copy beside the plain text. */
 const liveCopyLink=(copy,label)=>copy&&LIVE_OPEN&&LIVE_OPEN.has(String(copy))?` <a class="livecopy" href="${esc(`${UP}docs/plans/.live/open/${copy}`)}" title="the copy taken when it was recorded, on this machine (never committed)">${esc(label||"its copy")} ↗</a>`:"";
@@ -1756,7 +1755,7 @@ function liveMark(src,key,cb){ if(!src){ cb(null); return; } const sc=document.c
   sc.onload=()=>{ const v=(window.DASHBOARDS_LIVE||{})[key]; sc.remove(); cb(v==null?null:v); }; sc.onerror=()=>{ sc.remove(); cb(null); }; document.head.appendChild(sc); }
 const relTo=(base,href)=>/^[a-z][a-z0-9+.-]*:/i.test(href)||href.startsWith("/")?href:base.replace(/[^/]*$/,"")+href;
 const hasLinks=()=>!!PLAN.links&&typeof PLAN.links==="object"&&!Array.isArray(PLAN.links);
-/* the links' keys: repoBoard and boards (dashboards-skill/33); a board embedded before reads repoPage and pages alike */
+/* the links' keys: repoBoard and boards (GUIDANCE.md §11, "Boards, never pages"); a board embedded before reads repoPage and pages alike */
 const linkOf=(L,k)=>L?(L[k]!==undefined?L[k]:L[{repoBoard:"repoPage",boards:"pages"}[k]]):undefined;
 const sharedLink=k=>hasLinks()?(relLink(linkOf(PLAN.links,k))?linkOf(PLAN.links,k):null):({workBoard:`${UP}docs/plans/index.html`,repoBoard:`${UP}docs/dashboards/index.html`})[k]||null;
 const wbHref=()=>LIVE_WB||sharedLink("workBoard");
@@ -1794,6 +1793,14 @@ const STATES={
 /* A unit has landed when its row is landed; a tracking board written before complete and landed existed marked a landed unit
    as-planned, amended or deviated, and those read as landed too (plan/RULES.md §2). */
 const LANDED_STATES=["landed","as-planned","amended","deviated"];
+/* [route-line] The branch a landed unit merged into when it is not the default branch (plan/RULES.md §3, "The units' own runs"): the row's
+   asBuilt.into, else its unit.landing mirror; "" on every other row. The landed state's words in a Legend name it, "merged into the branch
+   <name>", for the rows the view drew; with no such row, the state's own words, unchanged. */
+const rowInto=r=>{ const v=r&&((r.asBuilt&&r.asBuilt.into)||(r.unit&&r.unit.landing&&r.unit.landing.into)); return typeof v==="string"&&v.trim()?v.trim():""; };
+function stateDescOf(k,rows){ if(k!=="landed") return STATES[k].desc; const ld=(rows||[]).filter(r=>r&&stateOf(r)==="landed"), into=[...new Set(ld.map(rowInto).filter(Boolean))];
+  if(!into.length) return STATES.landed.desc;
+  return `merged into the branch${into.length>1?"es":""} ${into.join(", ")}${ld.some(r=>!rowInto(r))?"; a unit with no branch named, into the default branch":""}`; }
+/* [/route-line] */
 const OPT={
   accepted:{g:"✓",label:"accepted",cls:"good",    desc:"the option the verdict took"},
   partial: {g:"◐",label:"partial", cls:"warning", desc:"adopted in part: what was taken, what wasn't"},
@@ -1809,17 +1816,17 @@ const QA={approved:{g:"✓",label:"approved",cls:"good"},"changes-requested":{g:
 const PASS_NAME="Quality Review", REVIEW="review", passName=n=>`${PASS_NAME} ${n}`, passNames=l=>l.length===1?passName(l[0]):`${PASS_NAME}s ${l.join(", ")}`;
 const STEP_NAME={sizing:"Sizing",interview:"Interview",research:"Research",architecture:"Architecture","sub-issues":"Sub-issues",boards:"Boards",plan:"Plan",branch:"Branch",implementation:"Implementation",qa:PASS_NAME,remediation:"Correction",document:"Document",landing:"Landing","state-boards":"State boards",merge:"Merge",landed:"Landed",halted:"Waiting on you",escalated:"Escalated",cancelled:"Cancelled"};
 const ROUTE_NAME={"on-the-spot":"Correction",remediation:"Correction","re-plan-then-remediation":"Resolution"};
-/* the routes' older ids, read as the new ones (dashboards-skill/33): a board written before them; an older id ends in -dev, and one starting plan re-passes the plan first */
+/* the routes' older ids, read as the new ones (GUIDANCE.md §4, "No internal names"): a board written before them; an older id ends in -dev, and one starting plan re-passes the plan first */
 const routeKey=r=>typeof r==="string"&&/-dev$/.test(r)?(/^plan/.test(r)?"re-plan-then-remediation":"remediation"):r;
 const routeName=r=>ROUTE_NAME[routeKey(r)]||ROUTE_NAME.remediation;
 const remediationName=(r,p)=>{ const n=parseInt(p,10); return Number.isInteger(n)&&n>1?`${routeName(r)} of ${passName(n)}`:routeName(r); };
 /* a step by its name; c {route, pass} names a remediation visit (no pass: the step, bare) */
 const stepLabel=(s,c)=>!s?"":s==="remediation"?(c&&c.pass!=null?remediationName(c.route,c.pass):routeName(c&&c.route)):STEP_NAME[s]||String(s);
-/* the step a halt names (dashboards-skill/50): a fix step by its route alone, "Correction" or "Resolution", never its pass; every other step by its name (passnames.js haltName()) */
+/* the step a halt names (GUIDANCE.md §11, "A halt during a fix step names it by its route alone"):a fix step by its route alone, "Correction" or "Resolution", never its pass; every other step by its name (passnames.js haltName()) */
 const haltLabel=(s,c)=>s==="remediation"?routeName(c&&c.route):stepLabel(s,c);
 const REMEDIATION_NOTE="Correction or Resolution after a Quality Review; each step is recorded as it runs";
 const PROGRESS_NOTE="a progress note: a report of the work as it happens";
-/* a progress note by the work it reports, [the stem its file name begins with, the label]: stems, so the board carries no file's name (noteLabel()). A Quality Review's checks by the check, "documentation check", "code check", "test check" (dashboards-skill/52; passnames.js NOTE_WORK, verify/cases-check-labels.js holds noteLabel() to it) */
+/* a progress note by the work it reports, [the stem its file name begins with, the label]: stems, so the board carries no file's name (noteLabel()). A Quality Review's checks by the check, "documentation check", "code check", "test check" (GUIDANCE.md §11, "A Quality Review's checks by the check"; passnames.js NOTE_WORK, verify/cases-check-labels.js holds noteLabel() to it) */
 const NOTE_WORK=[["plann","planning"],["interview","interview"],["research","research"],["verif","verification"],["archit","architecture"],["plan-wr","plan writing"],["rookie-d","implementation"],["test-insp","test check"],["qa",PASS_NAME],["code-rev","code check"],["documentation-rev","documentation check"]];
 const EVENT_STEP={sized:"sizing","research-planning":"research","research-started":"research","research-returned":"research","research-verifying":"research","research-complete":"research",interview:"interview","architecture-signed-off":"architecture","sub-issues-filed":"sub-issues","boards-created":"boards","plan-accepted":"plan","branch-cut":"branch","implementation-stage":"implementation","qa-pass":"qa",document:"document",landing:"landing","state-boards":"state-boards",merge:"merge",landed:"landed"};
 function raisedWords(raised){ const s=String(raised==null?"":raised).trim(); if(!s) return ""; let m=/^implementation-stage(?:\s+(\S+))?$/i.exec(s);
@@ -1828,7 +1835,7 @@ function raisedWords(raised){ const s=String(raised==null?"":raised).trim(); if(
   const st=EVENT_STEP[s]||(STEP_NAME[s]?s:null); return st?`raised at ${stepLabel(st)}`:`raised at ${s}`; }
 const inPlaceWords=p=>p&&p.inPlace?`${p.inPlace==="fixing"?"fixing":"fixed"} in place · no additional ${REVIEW}`:"";
 const findingsTotal=f=>Object.values(f||{}).filter(n=>Number.isInteger(n)&&n>=0).reduce((a,b)=>a+b,0);
-/* a Quality Review's findings line (dashboards-skill/51; passnames.js findingsWords()): the count, then the severities (minor,
+/* a Quality Review's findings line (GUIDANCE.md §11, "A Quality Review's findings line"; passnames.js findingsWords()):the count, then the severities (minor,
    other), then the kinds (documentation, test, code), each zero left out, "18 findings (2 minor, 16 other; 3 documentation, 15 code)" */
 const FINDING_KINDS=["documentation","test","code"], FINDING_SEVERITIES=["minor","other"];
 const findingParts=(m,order)=>{ const r=k=>order.indexOf(k)<0?order.length:order.indexOf(k); return Object.entries(m&&typeof m==="object"?m:{}).filter(([,n])=>Number.isInteger(n)&&n>0).sort((a,b)=>r(a[0])-r(b[0])).map(([k,n])=>`${n} ${k}`); };
@@ -1857,7 +1864,7 @@ function routesOf(R){ R=R||{}; const by={}, M=R.remediation&&typeof R.remediatio
   (Array.isArray(R.qa)?R.qa:[]).forEach(p=>{ if(p&&p.route&&Number.isInteger(p.pass)) by[p.pass]=p.route; });
   H.forEach(v=>{ const X=v&&v.remediation; if(X&&X.route&&Number.isInteger(X.pass)&&!by[X.pass]) by[X.pass]=X.route; }); if(M&&M.route&&Number.isInteger(M.pass)) by[M.pass]=M.route;
   const last=Object.keys(by).map(Number).sort((a,b)=>b-a)[0]; return {routeOf:n=>by[n]||null,route:(M&&M.route)||(last!=null?by[last]:null)}; }
-/* The qa passes a run shows (dashboards-skill/30; plan/scripts/lib.js qaShown(), the same rule): every pass wip.qa records and the one
+/* The qa passes a run shows (GUIDANCE.md §11, "Every qa pass is shown, the pass running included"; plan/scripts/lib.js qaShown(), the same rule): every pass wip.qa records and the one
    running, which wip.qa records only once its verdict arrives: at qa, the pass the remediation's current sub-step names ("Quality Review 2",
    or "qa pass 2" on a board written before), else
    the one after the last recorded; at remediation, the pass its current sub-step names. None after an approving pass or past qaMax. W is
@@ -1867,8 +1874,8 @@ function qaShown(W){ W=W||{}; const qa=(Array.isArray(W.qa)?W.qa:[]).filter(p=>p
   const RE=/\b(?:qa\s+pass|quality\s+review)\s+#?(\d+)\b/i, M=W.remediation&&typeof W.remediation==="object"?W.remediation:{}, cur=(Array.isArray(M.steps)?M.steps:[]).find(x=>x&&x.state==="current"&&RE.test(String(x.name||"")));
   const named=cur?parseInt(RE.exec(String(cur.name))[1],10):null, n=W.step==="qa"?(named||(last&&Number.isInteger(last.pass)?last.pass+1:1)):W.step==="remediation"?named:null, max=Number.isInteger(W.qaMax)&&W.qaMax>0?W.qaMax:null;
   if(n&&(!max||n<=max)&&!qa.some(p=>p.pass===n)&&(!last||!Number.isInteger(last.pass)||n>last.pass)){ qa.push({pass:n,verdict:"running"}); return qa; } return qaInPlace(W,qa); }
-/* The decision not to run another qa pass (dashboards-skill/31; plan/scripts/lib.js qaRoute(), qaInPlace(), the same rule): the
-   last pass shown requested changes and its route was on-the-spot (the pass's own route, else the remediation loop answering it, else a
+/* The decision not to run another qa pass (GUIDANCE.md §1, "The decision not to run another qa pass"; plan/scripts/lib.js qaRoute(),
+   qaInPlace(), the same rule): the last pass shown requested changes and its route was on-the-spot (the pass's own route, else the remediation loop answering it, else a
    frozen remediation visit that answered it; never prose). The pass then carries inPlace, "fixing" while the run is at remediation (or
    halted to resume there), "fixed" otherwise (always on a landed or stopped board), drawn as a small neutral mark beside the pass, its
    glyph and words: "✎ fixed in place · no additional review". */
@@ -1880,14 +1887,14 @@ const INPLACE={g:"✎",desc:{fixed:"the findings were fixed on the spot, and no 
 const inPlaceMark=p=>p&&p.inPlace?`<span class="qamark" title="${esc(INPLACE.desc[p.inPlace==="fixing"?"fixing":"fixed"])}"><i aria-hidden="true">${INPLACE.g}</i>${esc(inPlaceWords(p))}</span>`:"";
 /* the legend entries of the marks the passes drew: one per kind, shown as it was drawn */
 const inPlaceKeys=ps=>["fixed","fixing"].map(k=>(ps||[]).find(p=>p&&p.inPlace===k)).filter(Boolean).map(p=>`<span>${inPlaceMark(p)} ${esc(INPLACE.desc[p.inPlace])}</span>`).join("");
-/* A dependency's two states (dashboards-skill/30; plan/RULES.md §5; plan/scripts/lib.js depBuild(), depLocality()). Its build state, in the
+/* A dependency's two states (GUIDANCE.md §1, "Dependencies"; plan/RULES.md §5; plan/scripts/lib.js depBuild(), depLocality()). Its build state, in the
    status colours: blocking (its code not merged), clear (merged), pre-built (outside the plan, built before it started: neutral), dropped
-   (closed as not planned: red; dashboards-skill/35). Its locality, a neutral ramp from near to far: this repository, this organization, the
+   (closed as not planned: red). Its locality, a neutral ramp from near to far: this repository, this organization, the
    parent organization (ORG_PARENT), external and its owner. On a tracking board a unit's dependency on another unit is part of the plan,
    blocking until that unit lands, then clear (dropped where its tracking board dropped it), in this repository; one on an issue that is no unit has no build state drawn (the board cannot
    tell when it was built). On the WIP strip an entry of wip.blockers shows the states it records (build, locality), else its locality from
    its repository. What this issue does to the issues it holds up: blocks while it is open, enables once it is done. */
-/* since dashboards-skill/35 the code is what blocks, not the GitHub issue: blocking while its code is not merged, clear once it is (an issue
+/* the code is what blocks, not the GitHub issue (GUIDANCE.md §1, "Dependencies"): blocking while its code is not merged, clear once it is (an issue
    still open whose pull request merged reads clear), in a plan or not; pre-built outside the plan and merged before it started; dropped,
    closed as not planned (its code will never arrive); a duplicate takes the state of the issue it duplicates */
 const DEP={blocking:{g:"⊘",label:"blocking",cls:"warning",desc:"its code is not merged yet"},clear:{g:"✓",label:"clear",cls:"good",desc:"its code is merged"},"pre-built":{g:"◼",label:"pre-built",cls:"neutral",desc:"outside the plan, built before it started: the plan's outcome does not apply to it"},dropped:{g:"✕",label:"dropped",cls:"critical",desc:"closed as not planned: its code will never arrive, and the plan needs another look"}};
@@ -1932,7 +1939,7 @@ const stmtsOf=x=>stmtsRaw(x).filter(stmtOk);
 function statementOutcome(r){ if(!r||r.unit) return null; const ss=stmtsRaw(r.asBuilt).filter(s=>s&&typeof s==="object").map(s=>s.state);
   if(!ss.length||ss.some(s=>!STMT_STATES.includes(s))) return null; return ss.includes("deviated")?"deviated":ss.includes("amended")?"amended":"as-planned"; }
 /* The reference's label: its own label, else its excerpt's heading number (or the heading), else — until embed.js has copied an excerpt
-   — the section number its anchor names (dashboards-skill/23): embed.js reads it from the referenced file's headings (refNumber, from
+   — the section number its anchor names (plan/RULES.md §2, "Statements"): embed.js reads it from the referenced file's headings (refNumber, from
    "headings": GitHub's anchor drops the dots, so "42-…" is §4.2 or §42 and the headings decide), and where the file was not there the
    anchor's leading number stands, marked "?" (from "anchor"); the board, which reads no file, marks it the same way. lib.js refLabel(). */
 const refNumShown=s=>{ const ref=s&&typeof s.ref==="string"?s.ref.trim():"", n=s&&s.refNumber;
@@ -2005,7 +2012,7 @@ let NOT_STARTED=false, STEP="", HALTED=false, PAUSED=false, LANDED=false, STOPPE
    same rule): they glow and say so until the data holds them, and the live refresh picks up the fill; nothing else on the board stands in for them */
 const fillingOf=P=>{ const F=P&&P.foundation; if(!F||typeof F!=="object"||P.kind==="tracking") return []; const R=Array.isArray(P.rows)?P.rows:[], c=[]; if(!R.length) c.push("gap"); if(F.considered&&!R.some(r=>r&&Array.isArray(r.options)&&r.options.length)) c.push("considered"); return c; };
 /* a row at work: an address of it in wip.current; a unit row's label (<unit-id>.units), which glows while the unit is filed as a sub-issue or
-   its board created, is no run of the unit's (lib.js unitInRun(); dashboards-skill/28) */
+   its board created, is no run of the unit's (lib.js unitInRun(); plan/RULES.md §3) */
 const rowActive=r=>CURRENT.some(a=>{ const p=String(a).split("."); return p[0]===r.id&&p[1]!=="units"; });
 /* ---------- The units' own runs (tracking boards, plan/RULES.md §3) ----------
    A unit in progress carries unit.live: its sub-issue board's run (step, since, updated, detail, steps, waitingOn, resume, qa,
@@ -2035,9 +2042,26 @@ const isNext=r=>!!NEXT_ROW&&r===NEXT_ROW;
    building or built, wip.landing records the plan's merge, or a unit has started. A unit's branch shows while its run is live and
    stops once the unit has landed; the trail keeps every branch's history. */
 let ownStep="", PLAN_LANDED=false, SHOW_BRANCH=false;
+/* [route-line] A tracking board on the route line (wip.line.name "one-branch"; plan/RULES.md §3, "Branches", "The units' own runs"): its units
+   land into one branch, so the branch stays shown until the board has landed, and the step Panel names it. R is the board's wip (or a copy of
+   it, ownRun()); the branch is wip.line.into, else the board's own. */
+let ONE_BRANCH=false;
+const oneBranchOf=R=>!!R&&!!R.line&&typeof R.line==="object"&&R.line.name==="one-branch";
+const lineIntoOf=R=>{ if(!oneBranchOf(R)) return ""; const v=typeof R.line.into==="string"&&R.line.into.trim()?R.line.into:PLAN.branch; return typeof v==="string"?v.trim():""; };
+/* the branch a landed issue board merged into when it is not the default branch (asBuilt.into): "Landed into <name>" in its strip's head */
+const asBuiltInto=P=>{ const v=P&&P.asBuilt&&P.asBuilt.into; return typeof v==="string"&&v.trim()?v.trim():""; };
+/* the Document step of a board on the route line that records no task of its own: the last unit's own Document step does that step's work, so
+   its tasks are on that unit's board, linked while it is the one unit not landed; past: a finished visit's words, for a visit begun after the
+   units' runs began (the Sub-issues visit ended), never the plan's own Document visit of a board moved onto the line */
+const lineFinalVisit=V=>{ const H=WIP.history&&Array.isArray(WIP.history["sub-issues"])?WIP.history["sub-issues"]:[], e=H.map(x=>x&&typeof x.ended==="string"?x.ended:"").filter(Boolean).sort().pop();
+  return !!e&&!!V&&typeof V.since==="string"&&V.since>=e; };
+const lineDocNote=(R,past)=>{ const open=ROWS.filter(r=>r&&r.unit&&!LANDED_STATES.includes(stateOf(r))), u=open.length===1&&Number.isInteger(open[0].unit.issue)?ilink(open[0].unit.issue):"", b=lineIntoOf(R), at=b?`the branch <code>${esc(b)}</code>`:"its branch";
+  return past?`<p>No task was recorded on this board: the last unit's own Document step did this step's work, its tasks on that unit's board.</p>`
+    :`<p>This step's tasks are on the last unit's board${u?`, ${u}`:""}: its own Document step brings the documents up to the build on ${at}, and its landing then merges the branch into the default branch.</p>`; };
+/* [/route-line] */
 const TAG_NEXT=`<span class="tag-next">UP NEXT</span>`;
-/* The blocked-by mark is a Pill (nomenclature/boards.md, Pill: the blocked Pill), as ui.md defines one: a state word with its glyph, in a
-   status colour, the waiting colour. The template draws it from unit.blockedBy and the landed units alone, so no enrichment writes it. */
+/* The blocked-by mark is a Pill (policy/nomenclature/boards.md in .github, Pill: the blocked Pill), as docs/nomenclature/ui.md in
+   SpartanUI defines one: a state word with its glyph, in a status colour, the waiting colour. The template draws it from unit.blockedBy and the landed units alone, so no enrichment writes it. */
 const BLOCKED={g:"⊘",label:"blocked",cls:"warning"};
 const blockedPill=r=>{ const o=openBlockers(r); return o.length?pill(BLOCKED,` by ${o.map(bref).join(", ")}`,"blocked"):""; };
 const nextTags=r=>isNext(r)?`${TAG_NEXT} ${blockedPill(r)}`:"";
@@ -2126,18 +2150,18 @@ const NEXT_STEP={qa:`${STEP_NAME.document}, or a Correction or Resolution if the
 function unitProgress(R,o,what){ const units=ROWS.filter(r=>r.unit), done=r=>what==="filed"?Number.isInteger(r.unit.issue)&&r.unit.issue>0:!!relLink(r.unit.board), n=units.filter(done).length;
   if(!units.length) return `<p>The units come from the architecture; none is on the board yet.</p>`;
   let first=true;
-  /* the units at work are the ones whose labels glow (<unit-id>.units, dashboards-skill/28); a board that names none marks the first to do */
+  /* the units at work are the ones whose labels glow (<unit-id>.units; plan/RULES.md §3); a board that names none marks the first to do */
   const lit=CURRENT.some(a=>/\.units$/.test(String(a)));
   return `<p class="sp-sum">${n} of ${units.length} unit${units.length===1?"":"s"} ${what==="filed"?"filed as sub-issues":"with a board"}</p>`+spList(units.map(r=>{ const d=done(r), cur=!d&&!o.held&&(lit?CURRENT.includes(r.id+".units"):first); if(!d) first=false;
     return spItem(d?"done":cur?"cur":"todo",dotMark,`${esc(r.unit.n!=null?r.unit.n+". ":"")}${r.unit.issue?pair(r.unit.issue,r.name):codeOnly(r.name)}`,d?(what==="filed"?"filed":"board created"):what==="filed"?"to file":r.unit.issue?"its board to create":"its sub-issue first"); })); }
 /* The route a run takes from a Quality Review's findings (wip.qa[].route, wip.remediation.route): every fix minor (easily made,
    no fallout), fixed on the spot with no additional review (a Correction); otherwise a Correction, or a plan re-pass then the fixes (a
-   Resolution), and the next review (at most three in all). The routes' ids name no role (dashboards-skill/33): "remediation" and "re-plan-then-remediation";
+   Resolution), and the next review (at most three in all). The routes' ids name no role (GUIDANCE.md §4, "No internal names"): "remediation" and "re-plan-then-remediation";
    a board written before reads its older ids through routeKey(). */
 const ROUTE0={"on-the-spot":{label:`fixed on the spot, no additional ${REVIEW}`,next:`${STEP_NAME.document} (no additional ${REVIEW})`},"remediation":{label:`a Correction, then the next ${REVIEW}`,next:`${PASS_NAME}: the next ${REVIEW}`},"re-plan-then-remediation":{label:`a Resolution: a plan re-pass, then the fixes, then the next ${REVIEW}`,next:`${PASS_NAME}: the next ${REVIEW}`}};
 const ROUTE=new Proxy(ROUTE0,{get:(t,k)=>t[routeKey(k)]});
 const stepName=x=>x&&(x.name||x.what)||"";
-function nextStepOf(R,S){ const ln=Array.isArray(R.steps)?R.steps:[]; if(S==="merge"&&ln.includes("sub-issues")&&ln.indexOf("sub-issues")>ln.indexOf("merge")) return `${STEP_NAME["sub-issues"]}: each unit filed`; /* a tracking plan lands, then files */ if(S==="sub-issues") return ln.includes("boards")&&ln.indexOf("boards")>ln.indexOf("sub-issues")?`${STEP_NAME.boards}: creating each unit's board`:`${STEP_NAME.implementation}: the first unit's run, its board laid when it starts`; if(S==="remediation"&&R.remediation&&ROUTE[R.remediation.route]) return ROUTE[R.remediation.route].next; if(S==="qa"&&Array.isArray(R.steps)&&R.steps.length&&!R.steps.includes("document")) return `${STEP_NAME.landing}, or a Correction or Resolution if the ${REVIEW} requests changes`; /* an older line */ if(S==="landing"&&Array.isArray(R.steps)&&R.steps.includes("state-boards")) return `${STEP_NAME["state-boards"]}: the pre-merge refresh on the branch`; /* dashboards-skill/34's three landing steps */ if(S==="landing"&&!(Array.isArray(R.steps)&&R.steps.includes("merge"))) return STEP_NAME.landed; /* a steps line written before the landing's steps */ if(NEXT_STEP[S]) return NEXT_STEP[S]; const st=R.steps&&R.steps.length?R.steps:STEP_ORDER, i=st.indexOf(S); return i>=0&&i<st.length-1?stepLabel(st[i+1],{route:runCtx(R).route}):""; }
+function nextStepOf(R,S){ const ln=Array.isArray(R.steps)?R.steps:[]; if(S==="document"&&oneBranchOf(R)) return `${STEP_NAME.landing}: the last unit's land, which merges ${lineIntoOf(R)?`the branch ${lineIntoOf(R)}`:"the branch"} into the default branch`; /* the route line's final landing is its last unit's (plan/RULES.md §3, "The units' own runs") */ if(S==="merge"&&ln.includes("sub-issues")&&ln.indexOf("sub-issues")>ln.indexOf("merge")) return `${STEP_NAME["sub-issues"]}: each unit filed`; /* a tracking plan lands, then files */ if(S==="sub-issues") return ln.includes("boards")&&ln.indexOf("boards")>ln.indexOf("sub-issues")?`${STEP_NAME.boards}: creating each unit's board`:`${STEP_NAME.implementation}: the first unit's run, its board laid when it starts`; if(S==="remediation"&&R.remediation&&ROUTE[R.remediation.route]) return ROUTE[R.remediation.route].next; if(S==="qa"&&Array.isArray(R.steps)&&R.steps.length&&!R.steps.includes("document")) return `${STEP_NAME.landing}, or a Correction or Resolution if the ${REVIEW} requests changes`; /* an older line */ if(S==="landing"&&Array.isArray(R.steps)&&R.steps.includes("state-boards")) return `${STEP_NAME["state-boards"]}: the pre-merge refresh on the branch`; /* the three landing steps (plan/RULES.md §4) */ if(S==="landing"&&!(Array.isArray(R.steps)&&R.steps.includes("merge"))) return STEP_NAME.landed; /* a steps line written before the landing's steps */ if(NEXT_STEP[S]) return NEXT_STEP[S]; const st=R.steps&&R.steps.length?R.steps:STEP_ORDER, i=st.indexOf(S); return i>=0&&i<st.length-1?stepLabel(st[i+1],{route:runCtx(R).route}):""; }
 /* a step's title, as the step panel's heading shows it: its name (names:begin), a remediation visit by its route and the pass it answers */
 const stepTitle=(s,c)=>!s?"—":stepLabel(s,c);
 function spList(items){ return items.length?`<ol class="sp-list">${items.join("")}</ol>`:""; }
@@ -2149,7 +2173,7 @@ function qaBlock(p,keys){ const d=QA[p.verdict]||QA.running, fl=findingsWords(p.
   keys.add(`<span>${pill(d)} ${REVIEW} verdict</span>`);
   const rt=ROUTE[p.route];
   return `<div class="sp-pass ${p.verdict==="approved"?"good":p.verdict==="changes-requested"?"critical":"run pend"}"><div class="ph">${esc(passName(p.pass))} ${pill(d)}${p.date?` <span class="nw">${when(p.date)}</span>`:""}</div>${fl?`<small>${esc(fl)}</small>`:""}${rt?`<small>route: ${esc(rt.label)}</small>`:""}${p.note?`<small>${rich(p.note)}</small>`:""}${p.report?`<small>the test report: <code>${esc(p.report)}</code> (a build output, not committed)${liveCopyLink(p.reportCopy,"its copy")}</small>`:""}</div>`; }
-/* The questions put to you (plan/RULES.md §3, "The step panel"; dashboards-skill/45): the interview's
+/* The questions put to you (plan/RULES.md §3, "The step panel"): the interview's
    (wip.interview) and a halt's in any other step (wip.asked), drawn alike: each with the options it offers, answered (its answer's gist, or
    when the answer came) or waiting on you, and the count. A question is answered once it has its gist or its answered time (the event that
    ended the halt marks it, plan/scripts/lib.js answerQuestions()). */
@@ -2166,8 +2190,9 @@ const askedShown=(R,S)=>(Array.isArray(R&&R.asked)?R.asked:[]).filter(q=>q&&type
 const askedBlock=(list,keys)=>list.length?`<div class="sp-asked">${questionsHtml(list,keys,"asked","Asked at the halt")}</div>`:"";
 /* the questions a halted run waits on, for the "waiting on you" card: the interview's while it halted there, else the halt's */
 const waitingQs=R=>{ const S=R&&R.step==="halted"?R.resume:null; if(!S) return []; return (S==="interview"?(Array.isArray(R.interview)?R.interview:[]):askedShown(R,S)).filter(q=>q&&q.text&&!qAnsweredOf(q)); };
-/* the step a halted run resumes at, on the "waiting on you" card: a fix step by its route alone (haltLabel(); dashboards-skill/50), every
-   other step by its name, "Implementation", "Architecture", never its id (dashboards-skill/51, dated 51) */
+/* the step a halted run resumes at, on the "waiting on you" card: a fix step by its route alone (haltLabel();
+   GUIDANCE.md §11, "A halt during a fix step names it by its route alone"), every other step by its name, "Implementation", "Architecture",
+   never its id (GUIDANCE.md §11, "A run's step by its name where a line still showed its id") */
 const resumeAt=(s,c)=>haltLabel(s,c);
 const PANEL={
   sizing:R=>`<p>The issue is being sized: its systems and how much planning it takes.</p>`,
@@ -2234,18 +2259,18 @@ const PANEL={
     const prev=visitsOf(R,"remediation").filter(V=>V.remediation&&V.remediation.pass!==n);
     if(prev.length) h+=`<p class="sp-sum">Before this one</p>`+spList(prev.map(V=>spItem("done",dotMark,`${esc(remediationName(V.remediation.route,V.remediation.pass))}: answering ${esc(passName(V.remediation.pass))}${ROUTE[V.remediation.route]?` · ${esc(ROUTE[V.remediation.route].label)}`:""}`,V.ended?`ended ${when(V.ended)}`:"")));
     return h; },
-  /* the landing in three steps (plan/RULES.md §4; dashboards-skill/34): "landing", the land accepted and the code, the version
+  /* the landing in three steps (plan/RULES.md §4): "landing", the land accepted and the code, the version
      bump and the reconciled documents committed on the branch; "state-boards", the pre-merge refresh of the state boards on the branch and
      its board commit; "merge", the pull request merged; "landed" follows the merge. A board whose steps line has "landing" alone (written
      before them) reads its landing as all three. */
-  /* the Document step (plan/RULES.md §3, §4; dashboards-skill/35), between qa and the land: its tasks (wip.document.tasks), done, current
+  /* the Document step (plan/RULES.md §3, §4), between qa and the land: its tasks (wip.document.tasks), done, current
      (several may run in parallel) and to come, the state boards among them */
   document:(R,o,keys)=>{ const ts=R.document&&Array.isArray(R.document.tasks)?R.document.tasks.filter(x=>x&&typeof x==="object"):[];
     let h=`<p>The documents are brought up to the build on the branch: the documentation reviewed and reconciled, the Dokka check, the plan and its consequences reconciled, the README and the CHANGELOG, and the state boards as built, then the Document commit that carries them.</p>`;
-    /* the last qa pass's test report, a build output: plain text, its copy linked on this machine (dashboards-skill/35) */
+    /* the last qa pass's test report, a build output: plain text, its copy linked on this machine (GUIDANCE.md §11, "The test report's neutral path") */
     const lq=(Array.isArray(R.qa)?R.qa:[]).filter(p=>p&&p.report).slice(-1)[0];
     if(lq) h+=`<p class="sp-when">The test report of ${esc(passName(lq.pass))}: <code>${esc(lq.report)}</code> (a build output, not committed)${liveCopyLink(lq.reportCopy,"its copy")}</p>`;
-    if(!ts.length) return h+`<p>No task recorded yet.</p>`;
+    if(!ts.length) return h+(oneBranchOf(R)?lineDocNote(R):`<p>No task recorded yet.</p>`);
     const done=ts.filter(x=>x.state==="done").length, cur=ts.filter(x=>x.state==="current").length;
     h+=`<p class="sp-sum">${done} of ${ts.length} task${ts.length===1?"":"s"} done${cur>1?` · ${cur} in parallel`:""}</p>`;
     return h+subItems(ts,o,keys,"document","task"); },
@@ -2254,7 +2279,13 @@ const PANEL={
     return `<p>${last?`${esc(passName(last.pass))} approved`:`The ${REVIEW} approved`}; ${split?(acc?`the land is accepted${pr?` (${prlink(pr[1])})`:""}: the branch brought up to date, the code, the version bump and the reconciled documents committed on it`:"the land follows: the branch brought up to date, the code, the version bump and the reconciled documents committed on it"):(acc?`the land is accepted and being merged${pr?` in ${prlink(pr[1])}`:""}, its state boards refreshed on the branch before the merge`:"the land follows: its state boards refreshed on the branch, then the merge")}.</p>`; },
   "state-boards":R=>`<p>The pre-merge refresh: the state boards brought up on the branch as built, stamped at its head, and committed there in one board commit; the merge follows.</p>`,
   merge:R=>{ const pr=R.event&&R.event.name==="merge"&&/PR #(\d+)/.exec(String(R.event.note||"")); return `<p>The pull request${pr?` ${prlink(pr[1])}`:""} is being merged; landed follows the merge.</p>`; },
-  "sub-issues":(R,o)=>`<p>The plan has landed: each unit of its architecture is filed as a sub-issue of this one. A unit's board appears when its run starts.</p>`+unitProgress(R,o,"filed"),
+  /* on the route line (oneBranchOf(); plan/RULES.md §3, "The units' own runs"): no plan lands first; the plan's documents are on the branch,
+     each unit but the last lands into it, and the last unit's landing merges it into the default branch. The plan's Document tasks, recorded
+     at this step on that line (wip.document), are listed, their Legend entries in the Panel's set (o.keys) */
+  "sub-issues":(R,o)=>{ if(!oneBranchOf(R)) return `<p>The plan has landed: each unit of its architecture is filed as a sub-issue of this one. A unit's board appears when its run starts.</p>`+unitProgress(R,o,"filed");
+    const b=lineIntoOf(R), at=b?`the branch <code>${esc(b)}</code>`:"its branch", ts=R.document&&Array.isArray(R.document.tasks)?R.document.tasks.filter(x=>x&&typeof x==="object"):[];
+    return `<p>The plan's documents are on ${at}: each unit of its architecture is filed as a sub-issue of this one; each unit but the last lands into that branch, and the last unit's landing merges the branch into the default branch. A unit's board appears when its run starts.</p>`
+      +(ts.length?`<p class="sp-sum">The plan's Document tasks: ${ts.filter(x=>x.state==="done").length} of ${ts.length} done</p>`+subItems(ts,o,o.keys||new Set(),"document","task"):"")+unitProgress(R,o,"filed"); },
   boards:(R,o)=>`<p>Each unit's board was created ahead of its run, from this issue's documents: its Gap and Considered columns, not started.</p>`+unitProgress(R,o,"boards"),
   _:R=>R.detail?"":`<p>Nothing recorded for this step.</p>`};
 /* ---------- The stage list and the Disclosures (plan/RULES.md §3, "The stage list", "Disclosures") ----------
@@ -2484,7 +2515,7 @@ const planDocOf=()=>{ const d=(PLAN.documents||[]).find(x=>x&&typeof x.path==="s
 const refAt=(ref,label,base)=>base&&typeof ref==="string"&&/^[\w.-][\w./-]*\.(?:md|html|json|kt|kts|dsl|txt)(#[\w-]+)?/.test(ref)&&!/^[a-z][a-z0-9+.-]*:/i.test(ref)?refHtml(base+ref,label||ref.replace(/#.*$/,"")):refHtml(ref,label);
 const unitBase=r=>r&&r.unit&&relLink(r.unit.board)&&r.unit.board.includes("/")?r.unit.board.replace(/[^/]*$/,""):"";
 
-/* ---------- Finished steps (plan/RULES.md §3, "Finished steps"; dashboards-skill/24) ----------
+/* ---------- Finished steps (plan/RULES.md §3, "Finished steps") ----------
    A finished step's chevron on the strip holds a button: a click (Enter, Space) shows that step in the step panel, the chevron stays ringed in ink
    (never the accent, which marks the work in progress), and a line above the panel says what it shows, with "back to now"; a second
    click, "back to now" or Escape returns. SEL is the selection, {run, step}: "own" (the board's own run) or a unit's issue (its mirror,
@@ -2573,14 +2604,16 @@ const PAST={
   remediation:(V,o,keys)=>{ const M=V.remediation||{}, p=(Array.isArray(V.qa)?V.qa:[])[0], steps=Array.isArray(M.steps)?M.steps.filter(x=>x&&typeof x==="object"):[];
     let h=`<p class="sp-sum">Answering ${esc(passName(M.pass||"?"))}</p>`; if(ROUTE[M.route]) h+=`<p>Route: ${esc(ROUTE[M.route].label)}.</p>`; if(p) h+=qaBlock(p,keys);
     return h+(steps.length?subItems(steps,{...o,past:true},keys,"remediation","sub-step"):`<p>No sub-step was recorded.</p>`); },
-  document:(V,o,keys)=>{ const ts=V.document&&Array.isArray(V.document.tasks)?V.document.tasks.filter(x=>x&&typeof x==="object"):[]; if(!ts.length) return `<p>No task was recorded.</p>`;
+  document:(V,o,keys)=>{ const ts=V.document&&Array.isArray(V.document.tasks)?V.document.tasks.filter(x=>x&&typeof x==="object"):[]; if(!ts.length) return oneBranchOf(WIP)&&lineFinalVisit(V)?lineDocNote(WIP,true):`<p>No task was recorded.</p>`;
     return `<p class="sp-sum">${ts.filter(x=>x.state==="done").length} of ${ts.length} task${ts.length===1?"":"s"} done</p>`+subItems(ts,{...o,past:true},keys,"document","task"); },
   landing:V=>{ const pr=V.event&&V.event.name==="landing"&&/PR #(\d+)/.exec(String(V.event.note||"")), steps=PLAN.wip&&Array.isArray(PLAN.wip.steps)?PLAN.wip.steps:[], split=steps.includes("merge");
     if(steps.includes("document")) return `<p>The land was accepted${pr?` (${prlink(pr[1])})`:""}: the branch carried the code, the version bump, the reconciled documents and the state boards.</p>`;
     return split?`<p>The ${REVIEW} had approved; the land was accepted${pr?` (${prlink(pr[1])})`:""}: the branch brought up to date, the code, the version bump and the reconciled documents committed on it.</p>`:`<p>The ${REVIEW} had approved; ${V.event&&V.event.name==="landing"?`the land was accepted${pr?` and merged in ${prlink(pr[1])}`:" and merged"}`:"the merge followed"}.</p>`; },
   "state-boards":V=>`<p>The state boards were brought up on the branch as built, stamped at its head, and committed there before the merge.</p>`,
   merge:V=>{ const pr=V.event&&V.event.name==="merge"&&/PR #(\d+)/.exec(String(V.event.note||"")); return `<p>The pull request${pr?` ${prlink(pr[1])}`:""} was merged.</p>`; },
-  "sub-issues":V=>V.units?`<p class="sp-sum">${V.units.done} of ${V.units.total} unit${V.units.total===1?"":"s"} filed as sub-issues</p>`:"",
+  /* on the route line the visit also froze the plan's Document tasks (V.document; plan/RULES.md §3, "Finished steps"), listed as they stood */
+  "sub-issues":(V,o,keys)=>(V.units?`<p class="sp-sum">${V.units.done} of ${V.units.total} unit${V.units.total===1?"":"s"} filed as sub-issues</p>`:"")
+    +(V.document&&Array.isArray(V.document.tasks)&&V.document.tasks.some(x=>x&&typeof x==="object")?(ts=>`<p class="sp-sum">The plan's Document tasks: ${ts.filter(x=>x.state==="done").length} of ${ts.length} done</p>`+subItems(ts,{...(o||{}),past:true},keys||new Set(),"document","task"))(V.document.tasks.filter(x=>x&&typeof x==="object")):""),
   boards:V=>V.units?`<p class="sp-sum">${V.units.done} of ${V.units.total} unit${V.units.total===1?"":"s"} with a board</p>`:"",
   _:V=>V.detail?`<p>${rich(V.detail)}</p>`:""};
 const VISIT_WORD={qa:`${REVIEW}s`,remediation:"visits"};
@@ -2704,7 +2737,7 @@ function chainSteps(rows,o){ o=o||{}; if(!rows.length) return "";
 function chainChip(){ const {units,counted,landed,M,extra}=chainCounts();
   const cur=LANDED||STOPPED?[]:units.filter(rowActive);
   const done=LANDED||(M>0&&landed===M), started=landed>0||cur.length>0||units.some(r=>stateOf(r)==="complete");
-  const runWord=r=>{ const L=runOf(r); if(!L) return "in progress"; const k=runKind(L); return k==="halted"?"waiting on you":k==="escalated"?"escalated":k==="cancelled"?"run cancelled":`in progress${L.step?` (${esc(stepLabel(L.step,runCtx(L)))})`:""}`; }; /* the unit's step by its name, as its run Pill names it (dashboards-skill/51) */
+  const runWord=r=>{ const L=runOf(r); if(!L) return "in progress"; const k=runKind(L); return k==="halted"?"waiting on you":k==="escalated"?"escalated":k==="cancelled"?"run cancelled":`in progress${L.step?` (${esc(stepLabel(L.step,runCtx(L)))})`:""}`; }; /* the unit's step by its name, as its run Pill names it (GUIDANCE.md §11, "A run's step by its name where a line still showed its id") */
   const u=r=>r.unit.issue?ilink(r.unit.issue):esc(r.unit.slug||r.id);
   let txt;
   if(done) txt=[`<b>landed</b> · ${landed} of ${M}`,...extra];
@@ -2724,7 +2757,7 @@ function renderHeader(){
   $("#h1").innerHTML=`<a class="ghn" href="${esc(ghUrl(PLAN.issue))}" target="_blank" rel="noopener" title="#${esc(PLAN.issue)} on GitHub">#${esc(PLAN.issue)}</a> · ${codeOnly(PLAN.title||"")}`;
   $("#function").innerHTML=rich(PLAN.function);
   /* the intro's issue line: the issue's title on GitHub, and nothing else (the title's #n is the link) */
-  /* the issue's title on GitHub, quoted verbatim and marked (dashboards-skill/28): a sizing named in it is the issue's defect, flagged */
+  /* the issue's title on GitHub, quoted verbatim and marked (GUIDANCE.md §4, "An issue's title is quoted verbatim"): a sizing named in it is the issue's defect, flagged */
   $("#issueline").innerHTML=PLAN.issueTitle?`<span data-issue-title="${esc(PLAN.issue)}">${rich(PLAN.issueTitle)}</span>`:"";
   const b=PLAN.baseline||{}, a=PLAN.asBuilt;
   const statusText={planned:"planned · nothing built",building:"building",built:"built",abandoned:"abandoned"}[PLAN.status]||PLAN.status;
@@ -2734,11 +2767,11 @@ function renderHeader(){
   const chips=[
     TRACKING?chainChip():tag("status",`<b>${esc(statusText)}</b>`,`status ${esc(PLAN.status)}`),
     PLAN.parent&&PLAN.parent.issue?tag("part of",`${ilink(PLAN.parent.issue)}${boardOf(PLAN.parent.issue)?` ${ghlink(PLAN.parent.issue)}`:""}`):"",
-    /* a fix to an earlier plan's work (plan/RULES.md §1; dashboards-skill/35): the landed issue it fixes, its board first */
+    /* a fix to an earlier plan's work (plan/RULES.md §1): the landed issue it fixes, its board first */
     PLAN.fixOf&&PLAN.fixOf.issue?tag("fix to",`${ilink(PLAN.fixOf.issue)}${boardOf(PLAN.fixOf.issue)?` ${ghlink(PLAN.fixOf.issue)}`:""}`):"",
     SHOW_BRANCH?tag("branch",`<b>${esc(PLAN.branch)}</b>`):"",
     tag("baseline",`<b>${esc(b.ref||"")} ${esc(b.sha||"")}</b>${b.date?` · ${when(b.date)}`:""}`),
-    a?tag("as built",`<b>${esc(a.ref||"")} ${esc(a.sha||"")}</b>${a.date?` · ${when(a.date)}`:""}${a.pr?` · ${prlink(a.pr)}`:""}`):tag("as built","<b>—</b> · not landed","status planned"),
+    a?tag("as built",`<b>${esc(asBuiltInto(PLAN)||a.ref||"")} ${esc(a.sha||"")}</b>${a.date?` · ${when(a.date)}`:""}${a.pr?` · ${prlink(a.pr)}`:""}`):tag("as built","<b>—</b> · not landed","status planned"),
     a&&a.version?tag("ships as",`<b>${esc(a.version)}</b>`):"",
     /* one entry per system, or per top-level system when several of its parts are on the board */
     sysGroups.length?tag(sysGroups.length===1?"system":"systems",sysGroups.map(([top,ps])=>{ const s=ps[0], one=ps.length===1, nm=one?s.name:top;
@@ -2750,7 +2783,7 @@ function renderHeader(){
 /* o (a unit's run): held (its run waits on you), still (no mark: the inspector's copy), label (the list's name). */
 /* pick (a run's finished steps, plan/RULES.md §3, "Finished steps"): { key, R, status }; each finished step's chevron holds a button that
    shows it in the step panel, the one shown ringed in ink and pressed. */
-/* The strip is a StepBar (dashboards-skill/54; nomenclature/ui.md, StepBar): the run's steps in order, each a chevron with the step's name
+/* The strip is a StepBar (docs/nomenclature/ui.md in SpartanUI, StepBar; plan/RULES.md §3, "The strip is a StepBar"): the run's steps in order, each a chevron with the step's name
    inside, done, current or to come; an ordered list, the current step aria-current="step" and each state said in words to a screen reader.
    The current step carries the in-progress marks (GUIDANCE.md §1): the FullPulse, the Ring alone while the run waits on you. */
 const SB_STATE={done:"done",cur:"current",todo:"to come"};
@@ -2770,8 +2803,8 @@ function stepsLine(steps,cur,o){ o=o||{}; const i=steps.indexOf(cur), held=o.hel
    step panel: its work, how long it has run, what is done, what is left, its estimate and when it wrote; a note not updated for over 20
    minutes is drawn muted. A tracking board probes each unit in progress under the unit's own issue. The names are
    file names only, none of them in this script: a note is shown by the work it reports (noteLabel(), NOTE_WORK under names:begin: "research ·
-   <slug>", "implementation · s2"; a Quality Review's checks "documentation check", "code check", "test check", dashboards-skill/52), never by
-   its file's name (no internal names on a board, dashboards-skill/33). */
+   <slug>", "implementation · s2"; a Quality Review's checks "documentation check", "code check", "test check"), never by
+   its file's name (no internal names on a board, GUIDANCE.md §4, "No internal names"). */
 const noteLabel=name=>{ const n=String(name||""); for(const [s,w] of NOTE_WORK){ const m=new RegExp(`^${s}[a-z]*(?=-|$)`).exec(n); if(m) return w+(n.length>m[0].length?" · "+n.slice(m[0].length+1):""); } return "progress"; };
 const PROG_STALE_MS=20*60000;
 let PROG={};
@@ -2801,7 +2834,7 @@ function renderWip(){
   if(special) w.classList.add(special.cls);
   const steps=WIP.steps&&WIP.steps.length?WIP.steps:STEP_ORDER;
   const shownStep=HALTED||st==="escalated"?(WIP.resume||WIP.last||""):st;
-  const head=special?`<span class="state"><i aria-hidden="true">${special.g}</i>${esc(special.label)}</span>`:NOT_STARTED?`<span class="state"><i aria-hidden="true">…</i>Not started</span>`:`<span class="state"><i aria-hidden="true">●</i>Work in progress</span>`;
+  const head=special?`<span class="state"><i aria-hidden="true">${special.g}</i>${esc(special.label)}${LANDED&&asBuiltInto(PLAN)?` into <code>${esc(asBuiltInto(PLAN))}</code>`:""}</span>`:NOT_STARTED?`<span class="state"><i aria-hidden="true">…</i>Not started</span>`:`<span class="state"><i aria-hidden="true">●</i>Work in progress</span>`;
   /* the head line's "since" is left out while the board's own step panel is drawn beside it: the panel says it (plan/RULES.md §3) */
   const units0=TRACKING?ROWS.filter(r=>r.unit):[];
   const ownPanelShown=!LANDED&&!STOPPED&&(units0.length?ownPanelAt(ownStep):!NOT_STARTED);
@@ -2887,7 +2920,7 @@ function renderWip(){
     if(NEXT_ROW&&!panels.length&&!ownPanel){ const beside=act.length>0; if(!beside) rowN++; h+=`<div class="wipcard next upnext-ring${beside?" beside":""}" data-sys="${esc(NEXT_ROW.system||"")}" style="--r:${beside?1:rowN}"><div class="wipcard-t"><span class="k">Up next · unit ${esc(NEXT_ROW.unit.n)}</span><span>${uref(NEXT_ROW)}</span> ${TAG_NEXT} ${blockedPill(NEXT_ROW)}</div><p class="note">Not started${openBlockers(NEXT_ROW).length?": it starts once its blockers have landed":""}.</p></div>`; }
     if(NEXT_ROW) legend.push(KEY_NEXT(NEXT_ROW));
     /* waiting on you: only while the tracking issue or a unit's run is halted */
-    /* each with the questions it waits on (plan/RULES.md §3; dashboards-skill/45): a unit's by their text, their options in its step panel beside; the tracking issue's own with their options, as no panel of its own is drawn while it waits */
+    /* each with the questions it waits on (plan/RULES.md §3): a unit's by their text, their options in its step panel beside; the tracking issue's own with their options, as no panel of its own is drawn while it waits */
     const ownQs=waitingQs(WIP), wq=(qs,opts)=>qs.length?`<ul class="wq">${qs.map(q=>{ const ops=opts&&Array.isArray(q.options)?q.options.filter(x=>typeof x==="string"&&x.trim()):[]; return `<li>${rich(q.text)}${ops.length?`<ul class="sp-opts">${ops.map(x=>`<li>${rich(x)}</li>`).join("")}</ul>`:""}</li>`; }).join("")}</ul>`:"";
     const waits=[...(HALTED?[`<li><b>#${esc(PLAN.issue)}</b>, the tracking issue: ${rich(WIP.waitingOn||WIP.detail||"(not stated)")}${wq(ownQs,true)}${WIP.resume?`<small>resumes at ${esc(resumeAt(WIP.resume,runCtx(WIP)))}</small>`:""}</li>`]:[]),
       ...act.filter(runHeld).map(r=>{ const L=runOf(r), qs=waitingQs(L); return `<li>${uref(r)}: ${rich(L.waitingOn||L.detail||"(not stated)")}${wq(qs,false)}${qs.some(q=>Array.isArray(q.options)&&q.options.length)?`<small>the options: in its step panel</small>`:""}${L.resume?`<small>its run resumes at ${esc(resumeAt(L.resume,runCtx(L)))}</small>`:""}</li>`; })];
@@ -2937,7 +2970,7 @@ function renderWip(){
   w.addEventListener("keydown",e=>{ if(e.key==="Escape"&&SEL){ e.preventDefault(); backToNow(); } }); })();
 
 /* ---------- KPIs ---------- */
-/* The Timeline tile of a landed board (plan/RULES.md §2, "The KPI tiles"; dashboards-skill/32): one line per visit of a run step, in the
+/* The Timeline tile of a landed board (plan/RULES.md §2, "The KPI tiles"): one line per visit of a run step, in the
    step panel's vocabulary and the order the run visited them, each with its start → end and its duration; the bar draws the visits whose
    both bounds carry a time, one segment each, in a neutral ink ramp, one shade per step (a step's repeats share it), and each timed line
    is its segment's legend entry. Bounds from the record only: a visit's snapshot (since, ended), else plan.sized for the sizing's end and
@@ -2946,14 +2979,14 @@ function renderWip(){
    the visits drawn. lib.js timelineSteps(), tlSpan(), timelineTotal() are the same rule. */
 const okStamp=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?Z)?$/.test(v)&&!isNaN(Date.parse(v));
 const isTime=v=>okStamp(v)&&v.length>10;
-/* the kinds of work (GUIDANCE.md §1, "Steps"; dashboards-skill/34): each step's family; a tracking board's filing of its units and laying
+/* the kinds of work (GUIDANCE.md §1, "Steps"): each step's family; a tracking board's filing of its units and laying
    of their boards are planning, its units' runs its build. A step's shade is the share of its family's last end (-b) in its mix with the
    first end (-a): 0 for the family's first step with a line, 100 for its last, 50 for a family of one step. */
 const TL_FAMILIES=[{id:"planning",steps:["sizing","interview","research","architecture","plan","sub-issues","boards"]},{id:"build",steps:["branch","implementation"]},{id:"checking",steps:["qa","remediation"]},{id:"landing",steps:["document","landing","state-boards","merge"]}];
 const tlFamily=s=>(TL_FAMILIES.find(f=>f.steps.includes(s))||{id:"other"}).id;
 const tlShade=(k,n)=>n<=1?50:Math.round(100*k/(n-1));
 const tlMix=(f,p)=>`color-mix(in srgb,var(--wk-${f}-b) ${p}%,var(--wk-${f}-a))`;
-/* The tracers (GUIDANCE.md §12; plan/RULES.md §2, "The Timeline tab"; dashboards-skill/34): each KPI tile's steps, their summed time, "≈"
+/* The tracers (GUIDANCE.md §12; plan/RULES.md §2, "The Timeline tab"): each KPI tile's steps, their summed time, "≈"
    when one is approximate, open when the running visit is in it; lib.js TRACE_STEPS and timelineTracers() are the same rule. */
 const TRACE_STEPS={issue:{rows:["sizing","research"],opts:["research"],verdicts:["plan"],built:["branch","implementation"],qa:["qa","remediation"]},tracking:{rows:["sizing","research"],opts:["research","architecture"],verdicts:["architecture"],built:["implementation"],qa:[]}};
 function timelineTracers(T){ const map=TRACE_STEPS[TRACKING?"tracking":"issue"], vs=(T&&T.visits)||[];
@@ -2961,7 +2994,7 @@ function timelineTracers(T){ const map=TRACE_STEPS[TRACKING?"tracking":"issue"],
     const mine=vs.filter(v=>steps.includes(v.step)), timed=mine.filter(v=>v.ms!=null);
     return {tile,steps,lined:steps.filter(s=>mine.some(v=>v.step===s)),ms:timed.length?timed.reduce((n,v)=>n+v.ms,0):null,approx:timed.some(v=>v.approx),open:mine.some(v=>v.open),visits:mine.length,family:tlFamily(steps[0])}; }); }
 function timelineFamilies(vs){ return [...TL_FAMILIES.map(f=>f.id),"other"].map(id=>{ const steps=[]; (vs||[]).filter(v=>v.family===id).forEach(v=>{ if(!steps.some(x=>x.step===v.step)) steps.push({step:v.step,shade:v.shade}); }); return {id,steps}; }).filter(f=>f.steps.length); }
-/* An approximate bound (asBuilt.approx; plan/RULES.md §2, "The KPI tiles"; dashboards-skill/34), only on a board backfilled on
+/* An approximate bound (asBuilt.approx; plan/RULES.md §2, "The KPI tiles"), only on a board backfilled on
    request: where a bound is still unknown, the time the step's update arrived, drawn "≈" and never read as recorded; passed to a
    neighbour; never crossing a recorded bound of its chain (moved onto it, clamped). lib.js approxBounds() is the same rule. */
 const APPROX_SOURCES={arrival:"the time the update reached the team"};
@@ -2976,7 +3009,7 @@ function approxBounds(seq,A,adj){ const list=(A&&Array.isArray(A.approx)?A.appro
 function timelineApproxNote(T){ const vs=(T&&T.visits||[]), ap=vs.filter(v=>v.approx).map(v=>v.label), cl=[];
   vs.forEach(v=>{ if(v.from&&v.from.clamped) cl.push(`${v.label}'s start`); if(v.to&&v.to.clamped) cl.push(`${v.label}'s end`); });
   return [ap.length?`≈ approximate bounds: ${ap.join(", ")}`:"",cl.length?`a recorded time kept over the update's arrival: ${cl.join(", ")}`:""].filter(Boolean).join(" · "); }
-/* a board still in flight (dashboards-skill/34): its steps so far, the steps after the current one left out, the running step one visit
+/* a board still in flight (plan/RULES.md §2, "The KPI tiles"): its steps so far, the steps after the current one left out, the running step one visit
    open-ended from wip.since to now; lib.js timelineSteps(plan, {now}) is the same rule */
 const timelineLanded=P=>P.status==="built"||P.status==="abandoned"||["landed","cancelled"].includes((P.wip||{}).step);
 function timelineSteps(P,now){ const w=(P&&P.wip)||{}, H=histOf(w), steps=(Array.isArray(w.steps)&&w.steps.length?w.steps:STEP_ORDER).filter(s=>s!=="landed"), idx=s=>steps.indexOf(s);
@@ -3072,9 +3105,9 @@ function renderKpis(){
   OPTS.forEach(x=>{ const {def,settled}=optDef(x.row,x.opt), k=settled?"settled-"+(settled.verdict||"accepted"):x.opt.verdict, p=optParts.find(q=>q.k===k)||optParts.find(q=>q.k==="declined"); p.n++; p.cls=def.cls+(def.dash?" dash":""); });
   const qa=LANDED||STOPPED?qaInPlace(WIP,(Array.isArray(WIP.qa)?WIP.qa:[]).filter(p=>p&&typeof p==="object"),true):qaShown(WIP), qmax=Math.max(qa.length,Number.isInteger(WIP.qaMax)&&WIP.qaMax>0?WIP.qaMax:3);
   const qaParts=[...qa.map(p=>({n:1,cls:QA_RES[qaResult(p)].cls,t:`${passName(p.pass)}: ${QA_RES[qaResult(p)].label}`})),...Array.from({length:qmax-qa.length},()=>({n:1,cls:"slot",t:`a ${REVIEW} not used`}))];
-  /* the Timeline tile (a landed board, dashboards-skill/32): one segment per timed visit, in the order of its step lines, sized by its time
+  /* the Timeline tile (a landed board; plan/RULES.md §2, "The KPI tiles"): one segment per timed visit, in the order of its step lines, sized by its time
      (a visit of no length keeps a sliver; visits all of no length share the bar alike), each in its step's shade */
-  /* every issue board (dashboards-skill/34): a landed board's run whole, a board in flight its steps so far, the running one to now */
+  /* every issue board (plan/RULES.md §2, "The KPI tiles"): a landed board's run whole, a board in flight its steps so far, the running one to now */
   const TS=timelineSteps(PLAN,LANDED?null:new Date().toISOString().replace(/\.\d+Z$/,"Z")), tsTot=timelineTotal(TS), TV=tlView(TS), tsTimed=TS.visits.filter(v=>v.ms!=null);
   const tpParts=tsTimed.map(v=>({n:tsTot>0?Math.max(v.ms,tsTot*0.0075):1,cls:"tp",step:v.step,c:tlMix(v.family,v.shade),t:`${v.label} (${v.family}): ${TV.text(v.from)} → ${TV.text(v.to)} · ${v.approx?"≈ ":""}${tlSpan(v.ms)}${v.open?" so far":""}`}));
   TRACERS=timelineTracers(TS); TL_OPEN=TS.visits.some(v=>v.open);
@@ -3111,9 +3144,9 @@ function kpiKeys(){ const D=KPI_DRAWN, o={rows:"",opts:"",verdicts:"",built:"",q
   o.built=key([...D.states.map(s=>k(STATES[s].cls+(STATES[s].dash?" dash":""),`${esc(STATES[s].g)} ${esc(STATES[s].label)}`)),D.left?k("left","left for later"):""].filter(Boolean));
   o.qa=key([...D.qa.map(x=>k(QA_RES[x].cls,`${esc(QA_RES[x].g)} ${esc(QA_RES[x].label)}`)),D.slots?k("slot",`a ${REVIEW} not used`):""].filter(Boolean));
   return o; }
-/* The Timeline tile (plan/RULES.md §2, "The KPI tiles"; dashboards-skill/32): the figure, the sum of the visits drawn; the sub-line, the
+/* The Timeline tile (plan/RULES.md §2, "The KPI tiles"): the figure, the sum of the visits drawn; the sub-line, the
    run's dates, the zone of its times and what is not summed; the bar; and its legends: the kinds of work on its lines (each family with
-   its steps' shades, dashboards-skill/34), then the step lines: one per visit, its step's mark (filled: a timed visit's segment;
+   its steps' shades, GUIDANCE.md §1, "Steps"), then the step lines: one per visit, its step's mark (filled: a timed visit's segment;
    outlined: a visit the bar does not draw), its step, its start → end and its duration, then a note naming the marks the lines use. */
 function timelineTile(T,V,tot,parts,segBar){ const vs=T.visits||[], nil=vs.some(v=>!v.from||!v.to), by=vs.some(v=>v.from&&v.from.how==="by"), merged=vs.some(v=>v.to&&v.to.merge);
   const apx=vs.some(v=>v.ms!=null&&v.approx), clamped=vs.some(v=>(v.from&&v.from.clamped)||(v.to&&v.to.clamped)), open=vs.some(v=>v.open);
@@ -3126,7 +3159,7 @@ function timelineTile(T,V,tot,parts,segBar){ const vs=T.visits||[], nil=vs.some(
   const keyH=vs.length?`${famH}<div class="legend tl-steps">${timelineRows(T).map(r=>line(r.visit)).join("")}${note?`<span class="tl-note">${esc(note)}</span>`:""}</div>`:"";
   const bar=parts.length?segBar(parts,`Timeline: ${vs.filter(v=>v.ms!=null).map(v=>`${v.label} ${tlSpan(v.ms)}`).join(", ")}${T.untimed.length?`; not summed: ${T.untimed.join(", ")}`:""}`):"";
   return `<div class="kpi-tile"><div class="l">Timeline</div><div class="v">${tot!=null?`${apx?`<span class="tl-approx" title="the sum includes approximate bounds">≈</span> `:""}${esc(tlSpan(tot))}${open?" <small>so far</small>":""}`:"—"}</div><div class="s">${sub||"no step recorded"}</div>${keyH}${bar}</div>`; }
-/* A KPI tile's tracer label (dashboards-skill/34): the dot in its family's colour, the steps it covers, their summed time ("≈" when
+/* A KPI tile's tracer label (plan/RULES.md §2, "The Timeline tab"): the dot in its family's colour, the steps it covers, their summed time ("≈" when
    approximate, "so far" while the running step is in it, "—" when none is timed); a tile with no step of its own (a tracking board's QA
    passes) says so, with no tracer. Under 760 px it stands alone, the line not drawn. */
 let TRACERS=[];
@@ -3173,15 +3206,15 @@ setInterval(timelineTick,TL_TICK_MS); document.addEventListener("visibilitychang
    general rule for a number beside its title (pair()). */
 function rowTitle(r){ const u=r.unit; if(!u) return codeOnly(r.name);
   return `${u.n!=null?`${esc(u.n)}. `:""}${u.issue?pair(u.issue,r.name):codeOnly(r.name)}`; }
-/* The Gap cell's marks (plan/RULES.md §2, "The Gap cell"; dated dashboards-skill/44), every one derived
+/* The Gap cell's marks (plan/RULES.md §2, "The Gap cell"), every one derived
    from the data the cell already has: the evidence count label in its head ("· 2 evidence", gap.evidence's length, the figure muted at
    zero), the bold lead (the summary's first sentence in bold), and in its foot the where chip (the row's where) and the baseline chip
    ("at <sha>", the board's baseline, opening the commit). A row with no where, a board with no baseline sha, draws no chip for it. */
 const evidenceLabel=n=>`<span class="count-label${n?"":" zero"}">· <b>${n}</b> evidence</span>`;
-/* The Verdict cell's count labels (plan/RULES.md §2, "Statements"; dashboards-skill/53): its steps, tests and risks, each a count label as the
+/* The Verdict cell's count labels (plan/RULES.md §2, "Statements"): its steps, tests and risks, each a count label as the
    evidence count is, the figure in ink and muted at zero, the noun agreeing with it ("1 step", "0 tests") */
 const countLabel=(n,one,many)=>`<span class="count-label${Number(n)?"":" zero"}"><b>${esc(n)}</b> ${Number(n)===1?one:(many||one+"s")}</span>`;
-/* A unit's landing on a tracking board's As built cell (plan/RULES.md §3, "The units' landings"; dashboards-skill/53): the PR chip and the merge
+/* A unit's landing on a tracking board's As built cell (plan/RULES.md §3, "The units' landings"): the PR chip and the merge
    chip, from unit.landing (embed.js copies it from the unit's own board) or, for a unit with no board, the row's asBuilt.pr and asBuilt.merge;
    "" on a row that is no unit, or a unit that records neither */
 const landingOf=r=>{ if(!r||!r.unit) return {}; const L=r.unit.landing&&typeof r.unit.landing==="object"?r.unit.landing:{}, b=r.asBuilt||{}, pr=L.pr||b.pr, m=L.merge||b.merge;
@@ -3230,7 +3263,7 @@ function renderBoard(){
     return `<div class="colhead phase${CURRENT.includes(c.key)?" colon":""}" data-col="${c.key}"><div class="ph"><b>${i+1}</b>${esc(c.label).toUpperCase()}</div><div class="q">${esc(c.q)}</div>${dt?`<div class="dt">${dt}</div>`:""}</div>`; }).join("");
   if(!ROWS.length) h+=`<p class="lede" style="grid-column:1/-1;margin-top:12px">${TRACKING?"No units yet: they are written from the architecture at its sign-off.":FILLING.length?`The ${FILLING.includes("considered")?"Gap and Considered columns are":"Gap column is"} being written from ${FILLING.includes("considered")&&PLAN.parent&&PLAN.parent.issue?`#${esc(PLAN.parent.issue)}'s documents`:"the issue and its documents"}: the rows appear here as soon as they are.`:"No rows yet: they are named from the gaps before the research starts."}</p>`;
   grouped().forEach(G=>{ if(G.name) h+=`<div class="grouphead">${esc(G.name)} <small>${G.rows.length} ${TRACKING?"unit":"row"}${G.rows.length>1?"s":""}</small></div>`;
-    /* a unit row's label glows on its own while its sub-issue, then its board, is made (<unit-id>.units; plan/RULES.md §3; dashboards-skill/28) */
+    /* a unit row's label glows on its own while its sub-issue, then its board, is made (<unit-id>.units; plan/RULES.md §3) */
     G.rows.forEach(r=>{ h+=`<div class="rowlab${r.unit&&CURRENT.includes(r.id+".units")?glowCls(true,false):""}" data-sys="${esc(r.system||"")}" id="row-${esc(r.id)}"><div class="nm">${rowTitle(r)}</div>${r.where?`<div class="wh">${codeOnly(r.where)}</div>`:""}<div class="sy"><span class="sw" data-sys="${esc(r.system||"")}"></span>${esc(sysName(r.system))}</div></div>`+cellGap(r)+cellConsidered(r)+cellVerdict(r)+cellBuilt(r); }); });
   $("#board").innerHTML=h; paint($("#board")); layoutBands();
   document.querySelectorAll("#board .cell[role=button]").forEach(c=>{ const go=()=>select(c.dataset.row,c.dataset.col); c.addEventListener("click",e=>{ if(e.target.closest("a")) return; go(); }); c.addEventListener("keydown",e=>{ if(e.target!==c) return; if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } }); });
@@ -3242,7 +3275,7 @@ function renderBoard(){
   $("#design-key").innerHTML=sysKey(ROWS.map(r=>r.system))
     +["accepted","partial","deferred","declined"].filter(v=>used.includes(v)).map(v=>`<span>${pill(OPT[v])} ${esc(OPT[v].desc)}</span>`).join("")
     +(used.includes("settled")?`<span>${pill({...OPT.accepted},"","deferred → accepted")} settled in column 4</span>`:"")
-    +Object.keys(STATES).filter(k=>usedSt.includes(k)).map(k=>`<span>${badge(k)} ${esc(STATES[k].desc)}</span>`).join("")
+    +Object.keys(STATES).filter(k=>usedSt.includes(k)).map(k=>`<span>${badge(k)} ${esc(stateDescOf(k,ROWS))}</span>`).join("")
     +kindKeys()
     +(usedSt.some(k=>STATES[k].dash)?`<span><i class="pln"></i>dashed: not built yet</span>`:"")
     +markKeys(CURRENT)+runKeys(ROWS)
@@ -3298,7 +3331,7 @@ function inspectOption(r,o){ if(!o){ inspect(`<div class="kicker">2 · CONSIDERE
 function inspectVerdict(r){ const v=r.verdict||{}, w=verdictOf(r);
   inspect(`<div class="kicker">3 · VERDICT${w?` · ${w==="leave"?"LEAVE AS IS":"BUILD"}`:""}</div><div class="name">${codeOnly(r.name)}</div><div class="vis">${whereOf(r)}</div>${w&&stmtsOf(v).length?stmtsHtml(r,"verdict"):`<p class="lead">${w?rich(v.summary):"Not yet written."}</p>`}${v.defense?`<p>${rich(v.defense)}</p>`:""}<dl>${v.steps&&v.steps.length?`<dt>Steps</dt><dd><ol class="steps-list">${v.steps.map(s=>`<li><b>${esc(s.id||"·")}</b><span>${rich(s.what||"")}${fileTree(s.files)}${s.check?`<span class="check">${rich(s.check)}</span>`:""}${s.link?` ${moreLink(s.link,"in the plan")}`:""}</span></li>`).join("")}</ol></dd>`:""}${v.tests&&v.tests.length?`<dt>Tests</dt><dd>${list(v.tests)}</dd>`:""}${v.leaves&&v.leaves.length?`<dt>Leaves to other units</dt><dd>${list(v.leaves)}</dd>`:""}${v.risks&&v.risks.length?`<dt>Risks and what bounds them</dt><dd>${list(v.risks)}</dd>`:""}${v.source?`<dt>Source</dt><dd>${refHtml(v.source)}</dd>`:""}${v.link?`<dt>Detail</dt><dd>${refHtml(v.link)}</dd>`:""}</dl>`); }
 function inspectBuilt(r){ const b=r.asBuilt||{}, st=stateOf(r), a=PLAN.asBuilt||{}, u=r.unit;
-  inspect(`<div class="kicker">4 · AS BUILT${a.sha?` · AT ${esc(a.sha).toUpperCase()}`:""}</div><div class="name">${codeOnly(r.name)}</div><div class="vis">${badge(st,st==="deferred"&&b.issue?` → ${ilink(b.issue)}`:"")} ${esc(STATES[st].desc)}</div>${landingChips(r)}${stmtsOf(b).length?buildingLead(r,st,"lead")+stmtsHtml(r,"built"):`<p class="lead">${rich(b.summary||(st==="pending"?"Not built yet.":""))}</p>`}<dl>${b.changes&&b.changes.length?`<dt>Changes from the verdict</dt><dd><ol>${b.changes.map(c=>`<li><b>${rich(c.what||"")}</b>${c.why?` — ${rich(c.why)}`:""}${c.when||c.ref||c.link?`<br><small>${esc(c.when||"")}${c.ref?` · ${refHtml(c.ref)}`:""}${c.link?` · ${refHtml(c.link,"the reason")}`:""}</small>`:""}</li>`).join("")}</ol></dd>`:""}${ftTree(b.files).kids.length?`<dt>Files</dt><dd>${fileTree(b.files)}</dd>`:""}${b.tests?`<dt>Tests</dt><dd>${rich(b.tests)}</dd>`:""}${b.commits&&b.commits.length?`<dt>Commits</dt><dd>${b.commits.map(c=>refHtml(c)).join(" · ")}</dd>`:""}${b.verified?`<dt>Verified</dt><dd>${rich(b.verified)}</dd>`:""}${b.issue?`<dt>Moved to</dt><dd>${ilink(b.issue)}</dd>`:""}${u?`<dt>Unit</dt><dd>${esc(u.n)}. ${u.issue?pair(u.issue,u.slug||r.id):esc(u.slug||"")}${u.blockedBy&&u.blockedBy.length?`<br>depends on <span class="deplist">${unitDeps(r).map(x=>`<span>${bref(x)} ${depPill(x)}</span>`).join("")}</span>`:""}${unitHolds(r).length?`<br>blocks · enables <span class="deplist">${unitHolds(r).map(x=>`<span>${bref(x)} ${pill(HOLD[unitLanded(r)?"enables":"blocks"])}</span>`).join("")}</span>`:""}${(u.blockedBy||[]).length||unitHolds(r).length?`<div class="legend">${depKeys(unitDeps(r),unitHolds(r).length?[unitLanded(r)?"enables":"blocks"]:[]).join("")}</div>`:""}${u.versions?`<br>versions: ${rich(u.versions)}`:""}${u.branch&&!unitLanded(r)?`<br>branch <code>${esc(u.branch)}</code>`:""}${u.board?"":`<br>${u.folder?refHtml(u.folder,"its folder"):"no plan folder yet"}`}</dd>`:""}${runOf(r)?inspectRun(r):""}${(typeof hook==="function"?hook("built-inspector",r):"")}${b.link?`<dt>Detail</dt><dd>${refHtml(b.link)}</dd>`:""}</dl>`); }
+  inspect(`<div class="kicker">4 · AS BUILT${a.sha?` · AT ${esc(a.sha).toUpperCase()}`:""}</div><div class="name">${codeOnly(r.name)}</div><div class="vis">${badge(st,st==="deferred"&&b.issue?` → ${ilink(b.issue)}`:"")} ${esc(stateDescOf(st,[r]))}</div>${landingChips(r)}${stmtsOf(b).length?buildingLead(r,st,"lead")+stmtsHtml(r,"built"):`<p class="lead">${rich(b.summary||(st==="pending"?"Not built yet.":""))}</p>`}<dl>${b.changes&&b.changes.length?`<dt>Changes from the verdict</dt><dd><ol>${b.changes.map(c=>`<li><b>${rich(c.what||"")}</b>${c.why?` — ${rich(c.why)}`:""}${c.when||c.ref||c.link?`<br><small>${esc(c.when||"")}${c.ref?` · ${refHtml(c.ref)}`:""}${c.link?` · ${refHtml(c.link,"the reason")}`:""}</small>`:""}</li>`).join("")}</ol></dd>`:""}${ftTree(b.files).kids.length?`<dt>Files</dt><dd>${fileTree(b.files)}</dd>`:""}${b.tests?`<dt>Tests</dt><dd>${rich(b.tests)}</dd>`:""}${b.commits&&b.commits.length?`<dt>Commits</dt><dd>${b.commits.map(c=>refHtml(c)).join(" · ")}</dd>`:""}${b.verified?`<dt>Verified</dt><dd>${rich(b.verified)}</dd>`:""}${b.issue?`<dt>Moved to</dt><dd>${ilink(b.issue)}</dd>`:""}${u?`<dt>Unit</dt><dd>${esc(u.n)}. ${u.issue?pair(u.issue,u.slug||r.id):esc(u.slug||"")}${u.blockedBy&&u.blockedBy.length?`<br>depends on <span class="deplist">${unitDeps(r).map(x=>`<span>${bref(x)} ${depPill(x)}</span>`).join("")}</span>`:""}${unitHolds(r).length?`<br>blocks · enables <span class="deplist">${unitHolds(r).map(x=>`<span>${bref(x)} ${pill(HOLD[unitLanded(r)?"enables":"blocks"])}</span>`).join("")}</span>`:""}${(u.blockedBy||[]).length||unitHolds(r).length?`<div class="legend">${depKeys(unitDeps(r),unitHolds(r).length?[unitLanded(r)?"enables":"blocks"]:[]).join("")}</div>`:""}${u.versions?`<br>versions: ${rich(u.versions)}`:""}${u.branch&&!unitLanded(r)?`<br>branch <code>${esc(u.branch)}</code>`:""}${u.board?"":`<br>${u.folder?refHtml(u.folder,"its folder"):"no plan folder yet"}`}</dd>`:""}${runOf(r)?inspectRun(r):""}${(typeof hook==="function"?hook("built-inspector",r):"")}${b.link?`<dt>Detail</dt><dd>${refHtml(b.link)}</dd>`:""}</dl>`); }
 /* the inspector's entry for a unit's run, from its mirror: the pill, its qa passes, the step, its steps (no mark) and its detail */
 function inspectRun(r){ const L=runOf(r);
   return `<dt>Its run now · from its board</dt><dd><div class="run">${runPill(L)}${runAt(L)}${qaShown(L).map(qaPill).join("")}</div>step <b>${esc(stepLabel(L.step,runCtx(L))||"—")}</b>${L.since?` since ${when(L.since)}`:""}${L.updated?` · updated ${when(L.updated)}`:""}${L.branch?` · branch <code>${esc(L.branch)}</code>`:""}${runBlock(r,true)}</dd>`; }
@@ -3334,7 +3367,7 @@ function renderBuilt(){
   $("#built-impact").innerHTML=IC.html; paint($("#built-impact"));
   document.querySelectorAll("#built-impact a.goimp").forEach(a=>a.addEventListener("click",e=>{ e.preventDefault(); goImpact(a.dataset.imp); }));
   const usedSt=[...new Set([...rows.map(stateOf),...rows.flatMap(r=>stmtsOf(r.asBuilt).map(s=>s.state)).filter(k=>STMT_STATES.includes(k))])];
-  $("#built-key").innerHTML=sysKey([...new Set([...ROWS.map(r=>r.system),...IC.slugs])])+(IC.muted?`<span><i class="sbar" style="--c:var(--muted)"></i>an impact change of no single system: the impact as a whole, or a party outside this repository's systems</span>`:"")+(IC.recon?`<span>${pill(RECON[IC.recon.state],"",reconWord(IC.recon))} ${esc(RECON[IC.recon.state].desc)}</span>`:"")+(IC.unrecorded?`<span><i class="pln"></i>dashed line: a landed unit whose effect on the impact is not recorded yet</span>`:"")+Object.keys(STATES).filter(k=>usedSt.includes(k)).map(k=>`<span>${badge(k)} ${esc(STATES[k].desc)}</span>`).join("")+(usedSt.some(k=>STATES[k].dash)||!ROWS.length?`<span><i class="pln"></i>dashed card: nothing built</span>`:"")+markKeys(CURRENT.filter(a=>a.endsWith(".built")||a==="built"))+runKeys(rows)+(NEXT_ROW&&(builtFilter==="all"||stateOf(NEXT_ROW)===builtFilter)?KEY_NEXT(NEXT_ROW):"")+refKey(rows.flatMap(r=>stmtsOf(r.asBuilt)));
+  $("#built-key").innerHTML=sysKey([...new Set([...ROWS.map(r=>r.system),...IC.slugs])])+(IC.muted?`<span><i class="sbar" style="--c:var(--muted)"></i>an impact change of no single system: the impact as a whole, or a party outside this repository's systems</span>`:"")+(IC.recon?`<span>${pill(RECON[IC.recon.state],"",reconWord(IC.recon))} ${esc(RECON[IC.recon.state].desc)}</span>`:"")+(IC.unrecorded?`<span><i class="pln"></i>dashed line: a landed unit whose effect on the impact is not recorded yet</span>`:"")+Object.keys(STATES).filter(k=>usedSt.includes(k)).map(k=>`<span>${badge(k)} ${esc(stateDescOf(k,rows))}</span>`).join("")+(usedSt.some(k=>STATES[k].dash)||!ROWS.length?`<span><i class="pln"></i>dashed card: nothing built</span>`:"")+markKeys(CURRENT.filter(a=>a.endsWith(".built")||a==="built"))+runKeys(rows)+(NEXT_ROW&&(builtFilter==="all"||stateOf(NEXT_ROW)===builtFilter)?KEY_NEXT(NEXT_ROW):"")+refKey(rows.flatMap(r=>stmtsOf(r.asBuilt)));
 }
 
 /* ---------- Tests (plan/RULES.md §2, "The Tests tab") ----------
@@ -3691,7 +3724,7 @@ function renderChain(){
   $("#chain-frame").innerHTML=s; paint($("#chain-frame"));
   document.querySelectorAll(".chainsvg .unit-card").forEach(g=>{ const go=()=>{ document.querySelectorAll(".chainsvg .unit-card.sel").forEach(e=>e.classList.remove("sel")); g.classList.add("sel"); INSPECTED={k:"unit",row:g.dataset.row}; inspectBuilt(ROWS.find(x=>x.id===g.dataset.row)); }; g.addEventListener("click",go); g.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } }); });
   const usedSt=[...new Set(units.map(stateOf))];
-  $("#chain-key").innerHTML=sysKey(units.map(r=>r.system))+Object.keys(STATES).filter(k=>usedSt.includes(k)&&k!=="pending").map(k=>`<span>${badge(k)} ${["as-planned","amended","deviated"].includes(k)?"landed: ":""}${esc(STATES[k].desc)}</span>`).join("")+(usedSt.includes("pending")?`<span><i class="pln"></i>dashed: unit not built</span>`:"")+`<span><i class="ln"></i>arrow: blocks</span>`+(units.some(r=>deps(r).some(b=>!unitLanded(b)))?`<span><i class="ln dash"></i>dashed arrow: its blocker has not landed</span>`:"")+(!LANDED&&!STOPPED&&units.some(r=>rowActive(r)&&!PAUSED&&!runPaused(r))?`<span><i class="gl"></i>accent fill, breathing: the unit being worked on now</span>`:"")+(!LANDED&&!STOPPED&&units.some(r=>rowActive(r)&&(PAUSED||runPaused(r)))?`<span><i class="hold"></i>active unit, paused while its run waits on you</span>`:"")+(units.some(runOf)?`<span>▶ step · ⏸ waiting on you: a unit in progress, its own run from its board</span>`:"")+(NEXT_ROW?`<span><i class="nx"></i>${TAG_NEXT} still outer Ring: the next unit, not started</span>`:"");
+  $("#chain-key").innerHTML=sysKey(units.map(r=>r.system))+Object.keys(STATES).filter(k=>usedSt.includes(k)&&k!=="pending").map(k=>`<span>${badge(k)} ${["as-planned","amended","deviated"].includes(k)?"landed: ":""}${esc(stateDescOf(k,units))}</span>`).join("")+(usedSt.includes("pending")?`<span><i class="pln"></i>dashed: unit not built</span>`:"")+`<span><i class="ln"></i>arrow: blocks</span>`+(units.some(r=>deps(r).some(b=>!unitLanded(b)))?`<span><i class="ln dash"></i>dashed arrow: its blocker has not landed</span>`:"")+(!LANDED&&!STOPPED&&units.some(r=>rowActive(r)&&!PAUSED&&!runPaused(r))?`<span><i class="gl"></i>accent fill, breathing: the unit being worked on now</span>`:"")+(!LANDED&&!STOPPED&&units.some(r=>rowActive(r)&&(PAUSED||runPaused(r)))?`<span><i class="hold"></i>active unit, paused while its run waits on you</span>`:"")+(units.some(runOf)?`<span>▶ step · ⏸ waiting on you: a unit in progress, its own run from its board</span>`:"")+(NEXT_ROW?`<span><i class="nx"></i>${TAG_NEXT} still outer Ring: the next unit, not started</span>`:"");
   { const k=(typeof hook==="function"?hook("chain-legend"):""); if(k) $("#chain-key").innerHTML+=k; }
 }
 
@@ -3721,7 +3754,7 @@ function renderContext(){
     cards.push(`<div class="card"><h3>Roadmap <small>#${esc(PLAN.issue)} · ${plural(units.length,"unit")}${WIP.updated?` · ${day(WIP.updated)}`:""}</small></h3><ul class="issues">${units.map(r=>`<li><span class="nm">${esc(r.unit.n)}. ${r.unit.issue?pair(r.unit.issue,r.name):codeOnly(r.name)} · ${badge(stateOf(r))}${runOf(r)?` ${runPill(runOf(r))}`:""}${isNext(r)?` ${TAG_NEXT}`:""}</span></li>`).join("")}</ul></div>`); }
   else if(rm&&rm.issue) cards.push(`<div class="card"><h3>Roadmap <small>${day(rm.asOf||"")}</small></h3><ul class="issues"><li><span class="nm">${rm.title?pair(rm.issue,rm.title,null,1):ilink(rm.issue)}</span></li>${(rm.items||[]).map(i=>`<li><span class="nm">${i.title?pair(i.issue,i.title,null,1):ilink(i.issue)}${rmState(i)}${i.issue===PLAN.issue?" · this board":""}${rmSec(i)}</span></li>`).join("")}</ul></div>`);
   /* a sub-issue's board whose roadmap is not filled yet (embed.js fills it from the repository roadmap, lib.js fillRoadmap();
-     dashboards-skill/34): its parent tracking issue claims it, so the card names the parent and its board; "no tracking parent" only
+     plan/RULES.md §2, "The Context's roadmap"): its parent tracking issue claims it, so the card names the parent and its board; "no tracking parent" only
      where there is none */
   else if(PLAN.parent&&Number.isInteger(PLAN.parent.issue)) cards.push(`<div class="card"><h3>Roadmap</h3><p class="lede">#${esc(PLAN.issue)} is a unit of the tracking issue ${ilink(PLAN.parent.issue)}: ${relLink(PLAN.parent.board)?`<a href="${esc(PLAN.parent.board)}">its tracking board</a>`:`its tracking board`} lists its roadmap item and units, and the ${wbLink("repository work board")} the roadmap.</p></div>`);
   else cards.push(`<div class="card"><h3>Roadmap</h3><p class="lede">No roadmap item claims #${esc(PLAN.issue)}: it has no tracking parent. The ${wbLink("repository work board")} and the ${linkOr(sharedLink("repoBoard"),"repository state board")} show the roadmap.</p></div>`);
@@ -3745,7 +3778,7 @@ function renderContext(){
   /* the Context's legend (GUIDANCE.md §2): exactly what its cards drew */
   const cx=$("#context"), ck=[];
   const sws=[...new Set([...cx.querySelectorAll(".sw[data-sys]")].map(e=>e.dataset.sys))]; if(sws.length) ck.push(sysKey(sws));
-  if(TRACKING){ const units=ROWS.filter(r=>r.unit); [...new Set(units.map(stateOf))].forEach(k=>ck.push(`<span>${badge(k)} ${esc(STATES[k].desc)}</span>`)); ck.push(runKeys(units)); if(NEXT_ROW&&units.includes(NEXT_ROW)) ck.push(`<span>${TAG_NEXT} the next unit, not started</span>`); }
+  if(TRACKING){ const units=ROWS.filter(r=>r.unit); [...new Set(units.map(stateOf))].forEach(k=>ck.push(`<span>${badge(k)} ${esc(stateDescOf(k,units))}</span>`)); ck.push(runKeys(units)); if(NEXT_ROW&&units.includes(NEXT_ROW)) ck.push(`<span>${TAG_NEXT} the next unit, not started</span>`); }
   { const KIND={fix:"a proposed fix",improvement:"an improvement",feature:"a feature",exploration:"something to explore",future:"for the future"}; [...new Set(ideas.map(i=>i.kind))].filter(k=>KIND[k]).forEach(k=>ck.push(`<span><span class="tag-kind">${esc(k)}</span> an idea's kind: ${esc(KIND[k])}</span>`)); }
   let kk=document.getElementById("context-key"); const kh=ck.filter(Boolean).join(""); if(!kh){ if(kk) kk.remove(); } else { if(!kk){ kk=document.createElement("div"); kk.className="legend"; kk.id="context-key"; cx.parentElement.appendChild(kk); } kk.innerHTML=kh; paint(kk); }
   /* the footer (GUIDANCE.md §3): what the board corresponds to, what is authoritative, and the columns' rule; nothing more */
@@ -3764,7 +3797,8 @@ function derive(){
   ownStep=["halted","escalated"].includes(STEP)?(WIP.resume||WIP.last||""):STEP;
   PLAN_LANDED=LANDED||(TRACKING&&(["building","built"].includes(PLAN.status)||["implementation","landed"].includes(ownStep)
     ||!!(WIP.landing&&(WIP.landing.pr||WIP.landing.merge))||ROWS.some(r=>r.unit&&(stateOf(r)!=="pending"||(WIP.current||[]).some(a=>{ const p=String(a).split("."); return p[0]===r.id&&p[1]!=="units"; })))));
-  SHOW_BRANCH=!!PLAN.branch&&!PLAN_LANDED;
+  ONE_BRANCH=TRACKING&&oneBranchOf(WIP);
+  SHOW_BRANCH=!!PLAN.branch&&!(ONE_BRANCH?LANDED:PLAN_LANDED);
   OPTS=ROWS.flatMap(r=>(r.options||[]).map(o=>({row:r,opt:o})));
   IMPACT=PLAN.impact&&typeof PLAN.impact==="object"&&!Array.isArray(PLAN.impact)?PLAN.impact:null;
   RROWS=LANDED||STOPPED?new Map():researchRowsOf(WIP,ROWS);
@@ -5161,8 +5195,9 @@ tabKeys(stabs,id=>{ showTestsSub(id.replace("t-tests-","")); try{ history.replac
    keeping the scroll position, the tab and what the inspector shows. dashboardRedraw(data) is the redraw itself, kept apart so a
    server push can call it in place of the polling. The header's live indicator says where the view stands: "LIVE · updated n s
    ago" (the dot pulses; the counter restarts at each change), "LIVE · no change for n min" after a quiet spell (the dot still),
-   "LIVE · data unavailable" when plan.js cannot be read, and "not live · as of <local time>" for a board whose run is not live. The
-   dot holds still while the run waits on you. */
+   "LIVE · data unavailable" when plan.js cannot be read, "LIVE · updating" while the board is being brought onto a new template or
+   convention (wip.updating, plan/scripts/updating.js; plan/RULES.md §3, "Live updates"), its run's updates held until that is done, and
+   "not live · as of <local time>" for a board whose run is not live. The dot holds still while the run waits on you. */
 const LIVE_POLL_MS=5000, LIVE_QUIET_MS=5*60000;
 const LIVE_LOCAL=location.protocol==="file:"||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 const LIVE={json:JSON.stringify(PLAN),last:0,ok:true,got:false,timer:null,tick:null};
@@ -5177,6 +5212,7 @@ function liveChip(){ const c=$("#live"); if(!c) return;
   if(NEWER){ const h=`<span class="ld" aria-hidden="true"></span>not live · <a href="${esc(NEWER)}">newer copy</a>`; c.className="livechip off"; if(c.innerHTML!==h) c.innerHTML=h; c.title="An older copy of this board: the newest one on this machine follows the run."; return; }
   const vw=FOLLOW.on?" · live view":"";
   if(!live){ const u=stamp!=null?new Date(stamp).toISOString().replace(/\.000Z$/,"Z"):null; c.className="livechip off"; c.innerHTML=`<span class="ld" aria-hidden="true"></span>not live${vw}${u?` · as of ${when(u)}`:""}`; c.title=runLive()?"A published copy: it shows the board as committed and does not follow the run.":"The run is not live: the board shows it as it ended."; return; }
+  if(WIP.updating&&WIP.updating.since){ c.className="livechip on updating"; c.innerHTML=`<span class="ld" aria-hidden="true"></span>LIVE${vw} · updating`; c.title="This board is being updated: the run's updates are held, and appear once the update is done."; return; }
   if(!LIVE.ok&&!FOLLOW.on){ c.className="livechip on na"; c.innerHTML=`<span class="ld" aria-hidden="true"></span>LIVE · data unavailable`; c.title="plan.js beside this board cannot be read: run embed.js on the folder."; return; }
   const since=Date.now()-LIVE.last, quiet=since>LIVE_QUIET_MS;
   c.className=`livechip on${quiet||PAUSED?"":" fillpulse"}`;
@@ -5265,7 +5301,7 @@ renderHeader(); renderWip(); renderKpis(); renderBoard(); renderContext();
 renderFollow();
 startLive();
 const hash=decodeURIComponent(location.hash.replace("#",""));
-/* the Design tab was named Timeline before dashboards-skill/34: "#timeline" and "#p-timeline" still open it */
+/* the Design tab was named Timeline on a board drawn before (plan/RULES.md §2, "The Tabs"): "#timeline" and "#p-timeline" still open it */
 let start="t-design"; if(hash&&document.getElementById("t-"+hash)) start="t-"+hash; else if(hash==="timeline"||hash==="p-timeline") start="t-design"; else if(hash==="chain"&&document.getElementById("t-landing-order")) start="t-landing-order"; /* the tab's old name */
 else if(/^impact\./.test(hash)&&document.getElementById("t-impact")) start="t-impact"; /* an Impact card, "#impact.<entry>" */
 else if(/^tests\.(added|amended|relevant|other)$/.test(hash)&&document.getElementById("t-tests")){ start="t-tests"; TESTS_SUB=hash.slice(6); } /* a sub-Tab of Tests, "#tests.<sub>" */

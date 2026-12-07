@@ -30,7 +30,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--sans);p
 .page{max-width:1280px;margin:0 auto}
 a{color:inherit}
 code{font-family:var(--mono);font-size:.92em;overflow-wrap:anywhere;background:var(--surface-2);border:1px solid var(--hair);padding:1px 4px;border-radius:3px}
-/* the code label (GUIDANCE.md §12, "Code"; dashboards-skill/42): every inline code drawn as a label of its own,
+/* the code label (GUIDANCE.md §12, "Code"): every inline code drawn as a label of its own,
    in both themes, at normal weight inside bold text; inside a chip, a pill, a tile, a badge or a tag (a label or a figure already: each
    class carries its type word, a tag's a whole part of the class, so .stage, .outage and .tags are not taken) it stays plain mono text */
 :is(b,strong,.name,.nm,dt,th) code{font-weight:400}
@@ -380,9 +380,9 @@ pre.dsl .c{color:var(--muted)} pre.dsl .k{color:var(--server);font-weight:600} p
 /* a bug is a label, not an outcome: neutral, told by its ▲ and its word (no status colour, GUIDANCE.md §1) */
 .badge.bug::before{content:"▲ ";color:var(--ink-2)}
 /* a tracking issue's chain on the roadmap (GUIDANCE.md §5): units landed of all units, and its units as a StepBar on a line of its own under
-   the roadmap item (dashboards-skill/54) */
+   the roadmap item */
 .chainprog{display:inline-flex;align-items:center;gap:6px;font:11px var(--mono);color:var(--ink-2);white-space:nowrap}
-/* The StepBar (nomenclature/ui.md, StepBar; dashboards-skill/54): the steps of a sequence in order, each a chevron with its name inside,
+/* The StepBar (docs/nomenclature/ui.md in SpartanUI, StepBar): the steps of a sequence in order, each a chevron with its name inside,
    done, current or to come. An ordered list, the current step aria-current="step", each step's state said in words to a screen reader
    (.sb-st). It stands on a line of its own and wraps inside itself at phone width, never widening the board; a long name wraps inside its
    chevron. Done: solid, the strong neutral with a faint wash; current: solid, in ink and bold; to come: dashed and muted. Each chevron is
@@ -656,7 +656,7 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
          other chip is hand-written, its label then its value. -->
     <span class="chip" id="chip-version" hidden></span>
     <span class="chip"><span class="ck">platform</span> <b>Kotlin/JVM</b></span>
-    <!-- fill: the system's visibility, the registry's (system/RULES.md §7; dashboards-skill/35): public (consumed by another organization),
+    <!-- fill: the system's visibility, the registry's (system/RULES.md §7): public (consumed by another organization),
          internal · org (only by other repositories of this organization) or internal · repo (only inside this repository); an archived
          system (registry status "archived", no longer developed) adds a chip <span class="chip" data-sys-status="archived"><span class="ck">status</span> <b>⊟ archived</b></span>,
          which turns the board's three sides neutral: an archived system holds no colour (GUIDANCE.md §1) -->
@@ -1016,7 +1016,7 @@ const pair=(n,title)=>{ const b=boardOf(n); return `<a href="${ghIssue(n)}" targ
 function linkIssues(root){ const r=root||document;
   /* a title written <a data-board="N"> is the issue's own, quoted verbatim, and keeps its mark, data-issue-title, once resolved (a link to
      its board, or plain text while it has none): a sizing named in it is a defect in the issue, flagged by check-board.js,
-     never shown as the board's (GUIDANCE.md §5; dashboards-skill/28) */
+     never shown as the board's (GUIDANCE.md §4, "An issue's title is quoted verbatim") */
   r.querySelectorAll("a[data-board]").forEach(a=>{ const n=a.dataset.board, b=boardOf(n); if(b){ a.href=b; a.title=`#${n}: its issue board`; a.dataset.issueTitle=n; } else { const t=document.createElement("span"); t.dataset.issueTitle=n; t.append(...a.childNodes); a.replaceWith(t); } });
   r.querySelectorAll("a[data-issue]").forEach(a=>{ const n=a.dataset.issue, b=boardOf(n); a.href=b||ghIssue(n); if(b) a.title=`#${n}: its issue board`; else { a.target="_blank"; a.rel="noopener"; } }); }
 window.addEventListener("DOMContentLoaded",()=>linkIssues());
@@ -1036,7 +1036,7 @@ const MODEL = {
   // Map node id → DSL element id, so the component map and the C4 tab cross-reference each other.
   c4:{sys:"repo.sys.facade",core:"repo.sys.core"},
   structure: {
-    // The map is 1000 wide and h high: 612 by default, at most 812 when the system needs the room (dashboards-skill/35); a system that
+    // The map is 1000 wide and h high: 612 by default, at most 812 when the system needs the room (system/RULES.md §2); a system that
     // needs more is split into subsystems under a supersystem board. Record the height here; the renderer sets the viewBox from it.
     h:612,
     // Lane captions: [text, x, y, anchor]. Place nodes by hand — nesting is ownership.
@@ -1367,7 +1367,7 @@ function openC4(elementId){ show("t-c4"); const vi=C4.views.findIndex(v=>v.type=
 /* ---------- Structure ---------- */
 function renderStructure(){
   const svg=$("#svg-structure"); if(svg.dataset.done) return; svg.dataset.done="1";
-  /* the canvas: 1000 wide, its height recorded on the board (MODEL.structure.h: 612 by default, at most 812; dashboards-skill/35) */
+  /* the canvas: 1000 wide, its height recorded on the board (MODEL.structure.h: 612 by default, at most 812; system/RULES.md §2) */
   const SH=Math.min(812,Math.max(200,Number(MODEL.structure.h)||612)); svg.setAttribute("viewBox",`0 0 1000 ${SH}`);
   /* a neutral band behind a lane (the wire between two sides, say), only where MODEL.structure.band asks for one: [x, y, w, h] */
   const band=MODEL.structure.band; if(Array.isArray(band)&&band.length===4) mk("rect",{x:band[0],y:band[1],width:band[2],height:band[3],rx:6,class:"band"},svg);
@@ -1526,7 +1526,7 @@ renderState();
    Generated from what each section draws, so a hand-written guarantee card or card needs no legend of its own: the system swatches present, a
    planned (dashed, faded) row, a gap, the one neutral series of the test-set bars, the badges and their meaning, a tracking issue's
    chain's StepBar. A section that draws no encoding shows no legend. */
-/* A tracking issue's chain on the roadmap (dashboards-skill/54; nomenclature/ui.md, StepBar), written <span class="chainprog"
+/* A tracking issue's chain on the roadmap (docs/nomenclature/ui.md in SpartanUI, StepBar), written <span class="chainprog"
    data-landed="n" data-total="m"> holding one <span data-unit="done|current|todo">its name</span> per unit in landing order: drawn
    "chain n of m landed" in its place and, on a line of its own under the roadmap item, a StepBar, one chevron per unit with the unit's name
    inside, done (landed), current (in progress) or to come. A state board draws no work in progress, so the current unit carries no mark.

@@ -1,4 +1,4 @@
-// The cases of "an archived system holds no colour" (system/scripts/palette.js colourSlots(); GUIDANCE.md §1; dashboards-skill/option-d-and-decisions), run by
+// The cases of "an archived system holds no colour" (system/scripts/palette.js colourSlots(); GUIDANCE.md §1), run by
 // verify-templates.js (it passes its helpers in), or on its own with no browser: node verify/cases-archived-colours.js [--out <dir>].
 // One rule in every runtime: an archived system holds no slot and is drawn neutral, solid and faded, with its tag; a live top-level system keeps the slot of its place, so archiving
 // one moves no other system's colour; what its place freed goes to the next system with none. Each group returns [title, cases].

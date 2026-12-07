@@ -22,10 +22,10 @@ function repoRoot(args, o) {
    200 ms, each with a random part so the retries never fall into step with a reader's own rhythm, for up to RENAME_BUDGET_MS in all (15 s;
    DASHBOARDS_RENAME_BUDGET_MS sets another, for the verify cases). The write stays atomic: the file is the old one or the new one, never part of
    either. Once the budget is spent the temporary file is removed and the error thrown, nothing written, as before. The old budget, 3 s, let an
-   event applied while a fill read the same board fail now and then (KotlinBottools #24, p25; verify/cases-atomic-write.js). The longer one makes
+   event applied while a fill read the same board fail now and then (verify/cases-atomic-write.js). The longer one makes
    that rarer, never impossible: a reader that reopens the file every few milliseconds can hold off a replace for longer than any budget, and
    moving the old file aside first, which would carry the write through, lets a reader without the boards' lock find no file for a moment, so
-   renameInto() does not do it (p25). Returns the retries it took.
+   renameInto() does not do it. Returns the retries it took.
    The pause alone did not keep a reader out (dashboards verify-flake): on Windows a sleeping process wakes on the system's timer tick (about
    15.6 ms by default), whatever the pause asked for, so a writer and a reader that polls the file every few milliseconds wake on the same tick,
    and the writer's every retry lands while the reader holds the file; the jitter, in whole milliseconds, moves no retry off that tick. About one
@@ -283,10 +283,10 @@ function backfillStages(w) {
    not itself such a system; tops take slots 1..6 by their place, a child takes its top-level ancestor's slot; an archived system holds no slot
    (0, neutral), and the slot its place frees goes to the next system with none, a thirteenth top-level system first; with none left it is 0 too.
    The repo entry itself, when a row names it, is neutral (slot 0). */
-/* A system's board, as the registry (docs/dashboards/systems.json) and the boards' systems entries record it (dashboards-skill/33): the key
+/* A system's board, as the registry (docs/dashboards/systems.json) and the boards' systems entries record it (plan/RULES.md §1, "Links to the shared boards"): the key
    "board"; a file written before reads "page" alike, so an older registry, plan.json or board.json still loads. */
 const boardPath = s => s && typeof s === "object" ? (typeof s.board === "string" && s.board.trim() ? s.board : typeof s.page === "string" && s.page.trim() ? s.page : null) : null;
-/* The shared links' keys (dashboards-skill/33): repoBoard and boards, read by the current template; repoPage and pages on a board whose
+/* The shared links' keys (plan/RULES.md §1, "Links to the shared boards"): repoBoard and boards, read by the current template; repoPage and pages on a board whose
    template is older (it reads only those), so an embed never takes a link from a board that is kept as it was (a landed board). */
 const LINK_KEYS = { now: { repo: "repoBoard", systems: "boards" }, old: { repo: "repoPage", systems: "pages" } };
 const linkKeys = html => typeof html === "string" && !/sharedLink\("repoBoard"\)/.test(html) && /sharedLink\("repoPage"\)/.test(html) ? LINK_KEYS.old : LINK_KEYS.now;
@@ -471,7 +471,7 @@ function refLabel(s) {
   const n = refNumberShown(s); if (n) return n.label + (n.from === "anchor" ? "?" : "");
   const r = parseRef(s && s.ref); return r ? "§ " + r.anchor : "§";
 }
-/* The section number a reference's anchor names, before its excerpt is copied (dashboards-skill/23). GitHub's anchor drops the
+/* The section number a reference's anchor names, before its excerpt is copied (plan/RULES.md §2, "Statements"). GitHub's anchor drops the
    dots of a numbered heading ("4.2 The fix" → "42-the-fix"), so "42-…" may be §4.2 or §42. When the referenced Markdown is reachable
    from the board's folder, its headings decide: the numbered heading whose number, its dots dropped, leads the anchor ("4.2" for
    "42-…"; "A-3" for "a-3-…"), the one sharing most of the anchor where several do; heading numbers win. Only when the file is not there
@@ -568,13 +568,55 @@ function resolveBoard(plan, dir, opts) { const lines = [...LV.dropWorkLevels(pla
    one laying: step null lays it not started, for the sized event to start in place (the fast path); a step lays it started (new.js).
    STEPS_BY_LEVEL, read at the laying from the level the request (or the team's local state) tells and never kept on the board (levels.js): a
    tracking issue runs its own steps up to its architecture, the Document step before its plan's land, the land's two steps, landing and merge
-   (dashboards-skill/35), then "sub-issues", its units filed after the merge; then "implementation" spans its units' runs, each on its
+   (plan/RULES.md §3), then "sub-issues", its units filed after the merge; then "implementation" spans its units' runs, each on its
    own board laid at its own sized, from the first unit's start until the last unit lands, and "landed" follows (§3). A small fix runs no research
    (nothing is sent for it), so its line has no research step and its sized names plan; a small feature's line has the interview and the research. */
 const STEPS_BY_LEVEL = {
   2: ["sizing", "plan", "branch", "implementation", "qa", "remediation", "document", "landing", "merge", "landed"],
   3: ["sizing", "interview", "research", "plan", "branch", "implementation", "qa", "remediation", "document", "landing", "merge", "landed"],
   4: ["sizing", "interview", "research", "architecture", "document", "landing", "merge", "sub-issues", "implementation", "landed"]};
+/* The route line of a tracking board (plan/RULES.md §3, "The units' own runs" and "Branches"; §4, the steps-line row): its units are filed with
+   nothing landing on the default branch first, each lands into one branch, and that branch merges into the default branch with the last unit's
+   landing, so its Document step, landing and merge come after its units' runs. Never laid: the team-raised steps-line puts a board on it, writing
+   wip.steps and wip.line { name, into, at }. oneBranch() is the one test every reader takes, so a board with neither keeps every path as before. */
+const ONE_BRANCH_STEPS = ["sizing", "interview", "research", "architecture", "sub-issues", "implementation", "document", "landing", "merge", "landed"];
+const STEPS_LINES = { "one-branch": ONE_BRANCH_STEPS };
+/* a branch's name as git takes one (git check-ref-format, its plain rules): no space or control character, none of ~ ^ : ? * [ \, no "..", "@{",
+   "//", no leading "-" or "/", no trailing "/", "." or ".lock" */
+const isBranchName = v => typeof v === "string" && v.length > 0 && v.length <= 255 && /^[\x21-\x7e]+$/.test(v) && !/[~^:?*[\\]|\.\.|@\{|\/\/|^[-/]|\/$|\.$|\.lock$/.test(v);
+function oneBranch(plan) {
+  const w = plan && plan.wip;
+  return !!plan && plan.kind === "tracking" && isObj(w) && isObj(w.line) && w.line.name === "one-branch" && Array.isArray(w.steps) && JSON.stringify(w.steps) === JSON.stringify(ONE_BRANCH_STEPS);
+}
+/* the branch a route-line board's units land into, or null */
+const lineInto = plan => oneBranch(plan) && isBranchName(plan.wip.line.into) ? plan.wip.line.into : null;
+/* on the route line, whether the board stands before its units' runs (the step shown, or `step`, before implementation): the plan's own Document
+   tasks are recorded there, inside the sub-issues step */
+const lineBeforeUnits = (plan, step) => { const L = plan.wip.steps, s = step || shownStep(plan.wip); return !s || (L.includes(s) && L.indexOf(s) < L.indexOf("implementation")); };
+/* the units a tracking board counts (dropped, deferred and left-for-later ones aside) and whether the unit of issue n is its last: counted, with every
+   other counted unit landed (plan/RULES.md §3, "The units' own runs": on the route line its landing is the merge into the default branch) */
+const countedUnits = plan => ((plan && plan.rows) || []).filter(r => r && r.unit && !["dropped", "deferred"].includes(((r.asBuilt || {}).state) || "pending") && !leftForLater(r));
+function finalUnit(plan, n) {
+  const counted = countedUnits(plan), me = counted.find(r => r.unit.issue === n);
+  return !!me && counted.every(r => r === me || UNIT_LANDED.includes(((r.asBuilt || {}).state) || "pending"));
+}
+/* The default branch as git in `root` names it (plan/RULES.md §4, the steps-line row): origin/HEAD's branch, else origin/main or origin/master where
+   the tree holds one; null where git cannot tell */
+function defaultBranchOf(root) {
+  const git = (...a) => { try { return require("child_process").spawnSync("git", ["-C", path.resolve(root), ...a], { encoding: "utf8", windowsHide: true, timeout: 8000 }); } catch (e) { return { status: 1, stdout: "" }; } };
+  const h = git("symbolic-ref", "--quiet", "--short", "refs/remotes/origin/HEAD");
+  if (h.status === 0 && /^origin\/\S+$/.test(String(h.stdout).trim())) return String(h.stdout).trim().slice("origin/".length);
+  return ["main", "master"].find(b => git("rev-parse", "--verify", "--quiet", `refs/remotes/origin/${b}`).status === 0) || null;
+}
+/* Where a merge commit sits, by git in `root`: "default" when the default branch (origin/<def>) holds it, "elsewhere" when it does not, null
+   where git cannot tell (the commit or the branch not in this tree) */
+function mergePlace(root, sha, def) {
+  if (!/^[0-9a-f]{7,40}$/i.test(String(sha || "")) || !isBranchName(def)) return null;
+  const git = (...a) => { try { return require("child_process").spawnSync("git", ["-C", path.resolve(root), ...a], { encoding: "utf8", windowsHide: true, timeout: 8000 }); } catch (e) { return { status: 2 }; } };
+  if (git("rev-parse", "--verify", "--quiet", `${sha}^{commit}`).status !== 0 || git("rev-parse", "--verify", "--quiet", `refs/remotes/origin/${def}`).status !== 0) return null;
+  const r = git("merge-base", "--is-ancestor", sha, `refs/remotes/origin/${def}`);
+  return r.status === 0 ? "default" : r.status === 1 ? "elsewhere" : null;
+}
 /* a system's entry on a board: the registry's, else (a slug the registry does not know) the slug itself, in the neutral colour, with no board */
 const systemEntry = (reg, slug) => (reg && reg.info(slug)) || { slug, name: slug, slot: 0, top: slug, status: "built", board: null };
 function foundationPlan(skeleton, o) {
@@ -660,8 +702,8 @@ function refreshSystems(plan, dir) {
     if (i.plain && s.top !== i.top) { out.push(`systems ${s.slug}: top ${s.top || null} → ${i.top}`); s.top = i.top; } });
   return out;
 }
-/* An issue board's roadmap (plan/RULES.md §5, "An issue board's Context"; dashboards-skill/34, the defect: every unit board
-   under a tracking issue kept roadmap null, and its Context said "no tracking parent"): a sub-issue's board whose plan.roadmap is unset
+/* An issue board's roadmap (plan/RULES.md §5, "An issue board's Context"; without it every unit board under a tracking issue would keep
+   roadmap null, and its Context say "no tracking parent"): a sub-issue's board whose plan.roadmap is unset
    takes the repository roadmap item that claims it, through its parent tracking issue. The first source that names it: the repository
    work board's data (docs/plans/.live/board.json of this tree, then of the main checkout, then the committed docs/plans/board.json),
    its titles the tracker's, verbatim; else the parent tracking board in the folder above (its issueTitle, its units in landing order,
@@ -669,8 +711,8 @@ function refreshSystems(plan, dir) {
    for this issue, roadmapDocItem(), the issue's own title; no other item, since the document names none by number). The item claiming the
    board carries its section of the parent's roadmap.md (ref, section) wherever that document names it. Filled once, while unset (embed.js,
    so new.js and every event). A tracking board takes one only when it is nested under another tracking issue (it has a parent), and
-   not once it is closed: its own roadmap is its units, this one names the parent's roadmap item it is (KotlinBottools #2,
-   dashboards/tracking-step-plan). Returns { roadmap, from } or null. */
+   not once it is closed: its own roadmap is its units, this one names the parent's roadmap item it is (KotlinBottools #2;
+   plan/RULES.md §2, "The Context's roadmap"). Returns { roadmap, from } or null. */
 function roadmapFor(plan, dir) {
   if (!plan || !isObj(plan.parent) || !Number.isInteger(plan.parent.issue)) return null;
   if (plan.kind === "tracking" && ["built", "abandoned"].includes(plan.status)) return null;
@@ -756,7 +798,7 @@ function writeBlock(html, id, json) {
   const b = html.indexOf("</script>", a + OPEN.length);
   if (b < 0) throw new Error(`unterminated ${id} block`);
   // "</script" inside a JSON string would end the block early; "<\/script" is the same string once parsed.
-  /* the block takes the page's line endings, its two boundaries and its lines alike, so a CRLF page stays CRLF throughout (hook-317) */
+  /* the block takes the page's line endings, its two boundaries and its lines alike, so a CRLF page stays CRLF throughout */
   const eol = /\r\n/.test(html.slice(0, a) + html.slice(b)) ? "\r\n" : "\n";
   const body = eol + json.replace(/<\/script/gi, "<\\/script").replace(/\s*$/, "").replace(/\r?\n/g, eol) + eol;
   return html.slice(0, a + OPEN.length) + body + html.slice(b);
@@ -827,7 +869,7 @@ function unitRun(sub) {
   const recon = reconstructSteps(sub); if (Object.keys(recon).length) run.recon = recon;
   return run;
 }
-/* ---------- Finished steps (plan/RULES.md §3, "Finished steps"; dashboards-skill/24) ----------
+/* ---------- Finished steps (plan/RULES.md §3, "Finished steps") ----------
    When a step ends, apply-event.js freezes the step panel's facts into wip.history.<step>, an array of the step's visits, oldest first:
    { since, ended, endedBy, to, held, event, detail, open, …the step's own facts }. A visit ends when the step the panel shows (a halt's or an
    escalation's resume step, else wip.step) changes, or, at remediation, when the qa pass it answers changes (each remediation loop is a
@@ -840,12 +882,12 @@ function unitRun(sub) {
 const HISTORY_FIELDS = { sizing: [], interview: ["interview"], research: ["research", "questions"], architecture: ["architecture"], plan: ["plan"], branch: ["branch"],
   implementation: ["stages"], qa: ["qa"], remediation: ["remediation", "qa"], "sub-issues": ["units"], boards: ["units"], document: ["document"], landing: [], "state-boards": [], merge: [] };
 const HISTORY_STEPS = Object.keys(HISTORY_FIELDS);
-/* The run's steps (dashboards-skill/35): the Document step between qa (or remediation) and the land, then the land in two steps,
+/* The run's steps (plan/RULES.md §3): the Document step between qa (or remediation) and the land, then the land in two steps,
    landing and merge, then landed. "state-boards" is no step of a new run: the state boards are the Document step's state-boards task; a
-   board that met the three landing steps of dashboards-skill/34 (landing, state-boards, merge) keeps them where its run reached its
+   board that met the older three landing steps (landing, state-boards, merge) keeps them where its run reached its
    landing before the change (documentSteps()). */
 const STEP_ORDER = ["sizing", "interview", "research", "architecture", "plan", "branch", "implementation", "qa", "remediation", "document", "landing", "merge", "landed"];
-/* The Document step's tasks (dashboards-skill/35; plan/RULES.md §3, §4, "document"): the ids the pipeline sends in facts.tasks,
+/* The Document step's tasks (plan/RULES.md §3, §4, "document"): the ids the pipeline sends in facts.tasks,
    each with the name a board shows when the event gives none, in the order a board lists them. The team raises the state-boards task
    itself when it accepts the run's state-boards request, inside the Document step, and the document-landing task, the step's last, itself
    (TEAM_TASKS): current once the state boards finish, done just before the commit, so the committed board does not read that commit as in
@@ -854,14 +896,14 @@ const DOC_TASKS = [["documentation-review", "Documentation review"], ["reconcile
   ["reconcile-plan", "Reconcile the plan and its consequences"], ["readme-changelog", "README and CHANGELOG"], ["state-boards", PN.TASK_NAME["state-boards"]], ["document-landing", PN.TASK_NAME["document-landing"]]];
 const DOC_TASK_NAMES = Object.fromEntries(DOC_TASKS);
 const DOC_LANDING_TASK = "document-landing", TEAM_TASKS = ["state-boards", DOC_LANDING_TASK];
-/* The land (dashboards-skill/34, then 35): landing (the land accepted), merge (the pull request merged), then landed; before
-   dashboards-skill/35 a third step, state-boards (the pre-merge refresh), stood between them. LANDING_STEPS keeps the three of the older
+/* The land (plan/RULES.md §3): landing (the land accepted), merge (the pull request merged), then landed; on an older line
+   a third step, state-boards (the pre-merge refresh), stood between them. LANDING_STEPS keeps the three of the older
    line, as a board that landed in it (or reached its landing in it) keeps them. */
 const LANDING_STEPS = ["landing", "state-boards", "merge"];
 /* A steps line brought up to the current one at any event of a board in flight (apply-event.js), from where its run stands (cur, the step
-   the panel shows): a line with "landing" alone, or with the three landing steps of dashboards-skill/34, takes the Document step before its
+   the panel shows): a line with "landing" alone, or with the older three landing steps, takes the Document step before its
    landing and merge after it, and loses state-boards, while its run has not reached its landing; a run already at its landing (or past it)
-   keeps the three landing steps (a line with landing alone takes state-boards and merge, as at dashboards-skill/34), so a step it visited
+   keeps the three landing steps (a line with landing alone takes state-boards and merge, as the older line had them), so a step it visited
    stays on its line. A board that landed before keeps its line. */
 function documentSteps(steps, cur) {
   if (!Array.isArray(steps)) return steps; const i = steps.indexOf("landing"); if (i < 0) return steps;
@@ -875,7 +917,7 @@ function documentSteps(steps, cur) {
   const out = steps.filter(s => s !== "state-boards" && s !== "document" && s !== "merge"), j = out.indexOf("landing");
   out.splice(j, 0, "document"); out.splice(j + 2, 0, "merge"); return out;
 }
-/* the older name: an older line brought up (dashboards-skill/34's three landing steps once the run has reached its landing, else the
+/* the older name: an older line brought up (the older three landing steps once the run has reached its landing, else the
    Document step and the two landing steps) */
 const landingSteps = (steps, cur) => documentSteps(steps, cur);
 const isObj = v => v != null && typeof v === "object" && !Array.isArray(v);
@@ -894,7 +936,7 @@ const unitCount = (plan, step) => { const units = (Array.isArray(plan.rows) ? pl
   return { done: units.filter(r => step === "sub-issues" ? Number.isInteger(r.unit.issue) && r.unit.issue > 0 : typeof r.unit.board === "string" && !!r.unit.board.trim()).length, total: units.length }; };
 const lastEnded = H => Object.values(H).flatMap(vs => Array.isArray(vs) ? vs : []).map(v => v && v.ended).filter(x => typeof x === "string" && !isNaN(Date.parse(x))).sort((x, y) => Date.parse(x) - Date.parse(y)).pop() || null;
 const openOf = w => (Array.isArray(w.open) ? w.open : []).filter(x => x && typeof x.text === "string" && x.text.trim() && !x.resolved);
-/* ---------- The waits on the user (board/timeline-waits; the user's decision q-102) ----------
+/* ---------- The waits on the user (plan/RULES.md §2, "Waits on the user are not active time") ----------
    The time the run waits on the user is waiting, not active time: no visit's duration and no Timeline figure counts it. A wait is the run
    waiting on the user, whatever event put it there: no list of event types defines one (waitsOnUser(), below). wip.waits records each wait,
    oldest first: { step, since, ended, by } — the step the run waited in, when it began to wait, when the answer came (null while it waits)
@@ -916,7 +958,7 @@ const waitsOnUser = w => isObj(w) && isStopped(w.step);
 const waitByOk = x => typeof x === "string" && /^[a-z][a-z-]*[a-z]$/.test(x);
 const waitsOf = w => (Array.isArray(w && w.waits) ? w.waits : []).filter(x => isObj(x) && isTime(x.since));
 const openWait = w => { const ws = waitsOf(w), l = ws[ws.length - 1]; return l && !isTime(l.ended) ? l : null; };
-/* ---------- A stretch when the run was not running (board/timeline-outages) ----------
+/* ---------- A stretch when the run was not running (plan/RULES.md §2, "A run not running is not active time") ----------
    A stretch when a run's session was down is neither active time nor a wait on the user: wip.outages records each, oldest first: { step,
    since, ended, reason } — the step the run was in, when it stopped, when it came back and why, in plain words. Recorded only when a restart
    is known (a request that reports one, or a run's request from a different session), raised by the team with the run-restarted event, its bounds from the facts alone; never
@@ -972,7 +1014,7 @@ function outageSteps(pre, post, O, ev) {
   lines.push(`wip.outages + ${step || "the run"}: run not running ${O.since} → ${O.ended}, not counted`);
   return { lines, step };
 }
-/* ---------- One event's recorded time corrected (the team-raised retime; dashboards/retime; plan/RULES.md §4, the retime row) ----------
+/* ---------- One event's recorded time corrected (the team-raised retime; plan/RULES.md §4, the retime row) ----------
    A run that sent a wrong time for an event (KotlinBottools #2's sizing, sent as midnight) leaves it in every place the event stamped it: the
    run's start (plan.sized), the visits it ended and started (wip.history, wip.since), the snapshots' event stamps, the waits it bounds, the
    questions it stamped, the Tests Tab's results, the foundation. retimePlan() moves every one of those that holds the old time to the new one,
@@ -984,8 +1026,9 @@ function outageSteps(pre, post, O, ev) {
    it to that sub-issue's tracking board: there the event is the unit's, so the board need not name it, and it changes nothing where the
    board holds no such time. Returns { refused } or { lines, moved, words }: the paths moved and what they are, in words, for the
    correction's entry. The board's unit rows (their mirrors, rebuilt at every embed) and its asBuilt (git's facts) are never moved. */
-/* backfill-start writes no time of its own: the unit's start it records is the unit's sized, retimed on the unit's board (its parentOf move) */
-const RETIME_NOT = ["run-restarted", "reseed", "seed", "unit-landed", "retime", "reword", "late-update", "backfill-start"];
+/* backfill-start writes no time of its own: the unit's start it records is the unit's sized, retimed on the unit's board (its parentOf move); steps-line
+   neither (its time is wip.line.at, the line's, which no visit or trail entry is bounded by) */
+const RETIME_NOT = ["run-restarted", "reseed", "seed", "unit-landed", "retime", "reword", "late-update", "backfill-start", "steps-line"];
 /* the trail entry an event writes (apply-event.js), by its label; on a tracking board, a unit's entry by its number */
 const RETIME_TRAIL = { sized: /^(?:sized|run started|re-?sized)\b/i, halted: /^halted\b/i, resumed: /^resumed\b/i, escalated: /^escalated\b/i,
   "research-planning": /^research planning\b/i, "research-started": /^research started\b/i, "research-returned": /^research returned\b/i,
@@ -1090,14 +1133,14 @@ const retimeWords = (ev, tracking) => tracking && ev === "plan-accepted" ? "The 
 const retimeWhat = (head, words) => { const w = (words || []).filter(Boolean), list = w.length < 3 ? w.join(" and ") : `${w.slice(0, -1).join(", ")} and ${w[w.length - 1]}`;
   const many = w.length > 1 || /^the visits\b|\b(?:times|results)$/.test(w[0] || "");
   return `${head}${list ? `; ${list} move${many ? "" : "s"} with it` : ""}.`; };
-/* ---------- The events whose record is the team's (dashboards-skill/reword-event; plan/RULES.md §4, the retime and reword rows) ----------
+/* ---------- The events whose record is the team's (plan/RULES.md §4, the retime and reword rows) ----------
    A run's own events are every event but these: the team raises them itself (a stretch when the run was not running, the corrections, the Document
    step's two team tasks, the land's steps, the filing of a tracking plan's units, the seedings, a unit's start backfilled). A run never retimes or rewords one of them; the
-   team, when a board correction asks for it, may retime one (not run-restarted, reseed, seed, unit-landed, backfill-start: RETIME_NOT), and rewords none (their text is
+   team, when a board correction asks for it, may retime one (not run-restarted, reseed, seed, unit-landed, backfill-start, steps-line: RETIME_NOT), and rewords none (their text is
    composed by the scripts from the team's facts, never a run's report). The
    event's name marks it the team's, as this list does, since the board stores no sender per event. */
-const TEAM_RECORDS = ["run-restarted", "retime", "reword", "state-boards", "landing", "merge", "landed", "sub-issues-filed", "reseed", "seed", "unit-landed", "backfill-start"];
-/* ---------- One event's recorded text reworded (reword; dashboards-skill/reword-event; plan/RULES.md §4, the reword row) ----------
+const TEAM_RECORDS = ["run-restarted", "retime", "reword", "state-boards", "landing", "merge", "landed", "sub-issues-filed", "reseed", "seed", "unit-landed", "backfill-start", "steps-line"];
+/* ---------- One event's recorded text reworded (reword; plan/RULES.md §4, the reword row) ----------
    A run's report, a halt's question or what it waits on, as the event wrote it, is held in several places at once: the report closing several
    stages is each of those stages' report, the remediation's steps repeat the report that closed them, the step's detail is the report, and each
    finished visit's snapshot keeps its own copy. rewordPlan() finds the event's own places by the stamps the event wrote (o.event its name, o.at
@@ -1238,7 +1281,7 @@ function waitSteps(pre, post, ev, now, facts) {
 function freezeVisit(pre, post, step, ev, now) {
   const a = (pre && pre.wip) || {}, b = (post && post.wip) || {}, H = historyOf(b);
   /* the visit began when the visit before it ended (visits follow each other: a halt inside a step is no visit of its own), or at the
-     answer that ended a wait since (board/timeline-waits); with no visit frozen before it (a board older than the snapshots),
+     answer that ended a wait since (plan/RULES.md §2, "Waits on the user are not active time"); with no visit frozen before it (a board older than the snapshots),
      when the panel's "since" says */
   const V = { since: visitStart(H, [...waitsOf(b), ...outagesOf(b)], now, a.since), ended: now, endedBy: ev, to: shownStep(b) || b.step || null };
   if (waitsOnUser(a)) V.held = true;
@@ -1246,7 +1289,10 @@ function freezeVisit(pre, post, step, ev, now) {
   if (typeof a.detail === "string" && a.detail.trim()) V.detail = a.detail;
   const open = openOf(a); if (open.length) V.open = clone(open);
   const pick = k => nonEmpty(b[k]) ? b[k] : nonEmpty(a[k]) ? a[k] : null;
-  (HISTORY_FIELDS[step] || []).forEach(k => {
+  /* on the route line the sub-issues visit also holds the plan's own Document tasks, recorded inside that step (plan/RULES.md §3, "The units'
+     own runs"); HISTORY_FIELDS itself stays as every other board reads it */
+  const fields = (HISTORY_FIELDS[step] || []).concat(step === "sub-issues" && oneBranch(post || pre) ? ["document"] : []);
+  fields.forEach(k => {
     let v = null;
     if (k === "branch") v = (post && post.branch) || (pre && pre.branch) || null;
     else if (k === "units") v = unitCount(post || pre, step);
@@ -1264,7 +1310,7 @@ function freezeSteps(pre, post, ev, now, facts) {
   const push = (step, V) => { if (!HISTORY_STEPS.includes(step)) return; b.history = historyOf(b); (b.history[step] = Array.isArray(b.history[step]) ? b.history[step] : []).push(V);
     out.push(`wip.history.${step} + visit ${b.history[step].length}${step === "qa" && V.qa && V.qa.length ? ` (qa pass ${V.qa.map(p => p.pass).join(", ")})` : step === "remediation" && V.remediation ? ` (qa pass ${V.remediation.pass})` : ""}`); };
   const ka = visitKey(a), kb = visitKey(b), sa = shownStep(a);
-  /* the waits on the user (board/timeline-waits): the event that puts a blocking question ends the visit running, held; the one
+  /* the waits on the user (plan/RULES.md §2, "Waits on the user are not active time"): the event that puts a blocking question ends the visit running, held; the one
      that brings the answer starts the next visit, the wait between them counted by neither */
   const WT = waitSteps(pre, post, ev, now, facts); out.push(...WT.lines);
   /* the run's start: a board laid before its run (or at sizing) records sizing once, ended by the sized event */
@@ -1292,7 +1338,7 @@ function freezeSteps(pre, post, ev, now, facts) {
   }
   return out;
 }
-/* ---------- The questions put to you at a halt (dashboards/halt-questions, dated dashboards-skill/45; plan/RULES.md §3, wip.asked) ----------
+/* ---------- The questions put to you at a halt (plan/RULES.md §3, wip.asked) ----------
    A halt in any step may put questions to the user, each with the options it offers (the halted event's facts.questions). An interview's go
    into wip.interview, the interview's own field; a halt in any other step records its into wip.asked, oldest first, each { step, text,
    options, answer, asked, answered }: the step it halted in, the question, the options it offers (left out when it offers none), the answer's
@@ -1382,7 +1428,7 @@ function reconstructStep(plan, step) {
     R.milestones.push({ date: m.date || null, label: m.label, ...(typeof m.ref === "string" && m.ref.trim() ? { ref: m.ref } : {}), ...(typeof m.note === "string" && m.note.trim() ? { note: m.note } : {}) }); later(m.date); });
   if (step === "sizing" && okDay(plan.sized)) { R.sized = plan.sized; later(plan.sized); }
   if (step === "interview" && nonEmpty(w.interview)) R.interview = clone(w.interview);
-  /* the questions a halt in the step put to the user (wip.asked, dashboards/halt-questions) */
+  /* the questions a halt in the step put to the user (plan/RULES.md §3, wip.asked) */
   { const a = askedOf(w).filter(q => q.step === step).map(({ step: s0, ...q }) => clone(q)); if (a.length) R.asked = a; }
   if (step === "research") { const qs = [];
     R.trail.forEach(t => { const s = t.label.replace(/\s+/g, " "), sent = /^research started:/i.test(s), back = /^research returned:/i.test(s); if (!sent && !back) return;
@@ -1482,7 +1528,7 @@ function mirrorUnitTests(plan, dir) {
   });
   return changes;
 }
-/* The units' landings (plan/RULES.md §3, "The units' landings"; dashboards-skill/53): on a tracking board each unit row whose own board has
+/* The units' landings (plan/RULES.md §3, "The units' landings"): on a tracking board each unit row whose own board has
    landed carries unit.landing { pr?, merge? }, that board's pull request and merge commit, as its own landed fact reads them: the pair from
    its asBuilt when asBuilt records either (a landed tracking board's asBuilt is its last unit's merge), else from its wip.landing (a tracking
    plan's own merge), never one from each, which the As built cell draws as the PR chip and the merge chip. Nobody writes it by hand: embed.js copies it from
@@ -1492,7 +1538,10 @@ function mirrorUnitTests(plan, dir) {
 const landingPair = s => { const pr = s && Number.isInteger(s.pr) && s.pr > 0 ? s.pr : null, merge = s && typeof s.merge === "string" && /^[0-9a-f]{7,40}$/i.test(s.merge) ? s.merge : null; return pr || merge ? { ...(pr ? { pr } : {}), ...(merge ? { merge } : {}) } : null; };
 function unitLandingOf(sub) {
   if (!sub || !LV.boardLanded(sub)) return null;
-  return landingPair(sub.asBuilt) || landingPair(sub.wip && sub.wip.landing);
+  /* a unit that landed into a branch other than the default carries that branch with its pair (plan/RULES.md §3, "The units' landings"; the route line) */
+  const own = landingPair(sub.asBuilt);
+  if (own && isBranchName(sub.asBuilt.into)) own.into = sub.asBuilt.into;
+  return own || landingPair(sub.wip && sub.wip.landing);
 }
 function unitLandings(plan, dir) {
   if (!plan || plan.kind !== "tracking") return [];
@@ -1612,9 +1661,124 @@ const landedPending = plan => notYetLanded(plan) && ((plan.wip || {}).event || {
    A summary that still reads as at the unit's filing ("Filed as #n…", "Not filed yet…") is one still to write too: applyParent() keeps a
    summary it did not write itself, so a landing would otherwise leave it as it stood before the unit's run (KotlinBottools #2's row for #27). */
 const FILING_TIME = /^(?:Filed as #\d+\b|not filed yet\b)/i;
+/* A unit's start on its tracking board (plan/RULES.md §4, the sized row, "Also on the tracking board"): once its run has started, a summary that
+   still reads as at its filing (FILING_TIME) gives way to this plain fact, which the approving review's and the landing's plain facts replace in
+   turn (apply-event.js applyParent()). A unit that is itself a tracking issue takes it at its planning run's start as every unit does, and the
+   catch-up below never gives it (unitIsTracking()): its own board moves it (trackingUnitMove()). */
+const startedSummary = n => `#${n}'s run has started; it is not merged yet.`;
+const STARTED_SUMMARY = /^#\d+'s run has started; it is not merged yet\.$/;
+/* Whether a unit of the tracking board in `dir` is itself a tracking issue: true where its Row mirrors its own units' runs (unit.runs) or its board
+   in this tree is a tracking board, false where its board in this tree is of another kind, null where nothing here tells (no board of its own here). */
+function unitIsTracking(dir, row) {
+  const u = row && row.unit; if (!u) return null;
+  if (Array.isArray(u.runs)) return true;
+  const sub = dir ? subIssuePlan(dir, u) : null;
+  return sub ? sub.kind === "tracking" : null;
+}
+/* The catch-up of the start's plain fact (plan/RULES.md §4, the sized row): on a live tracking board, every filed unit in progress (in wip.current,
+   pending or in progress) whose summary still reads as at its filing, and that is known not to be itself a tracking issue, takes the start's plain
+   fact; a summary written otherwise is kept. Returns one line per summary written. */
+function startedSummaries(plan, dir) {
+  const out = [];
+  if (!plan || plan.kind !== "tracking" || !trackingLive(plan)) return out;
+  const cur = (plan.wip || {}).current;
+  (Array.isArray(plan.rows) ? plan.rows : []).forEach(r => {
+    if (!r || !r.unit || !unitFiled(r) || !unitInRun(cur, r.id)) return;
+    const ab = r.asBuilt && typeof r.asBuilt === "object" ? r.asBuilt : null;
+    if (!["pending", "in-progress"].includes((ab && ab.state) || "pending") || !FILING_TIME.test(String((ab && ab.summary) || "").trim())) return;
+    if (unitIsTracking(dir, r) !== false) return;
+    const want = startedSummary(r.unit.issue);
+    r.asBuilt = { ...(ab || { state: "pending" }), summary: want };
+    out.push(`${r.id}: asBuilt.summary "${want}" (its run had started, its summary still read as at its filing)`);
+  });
+  return out;
+}
+/* A unit that is itself a tracking issue (plan/RULES.md §3, "Next is the next one up", "A unit that is itself a tracking issue"): started at its
+   planning run's sizing like every unit; once its plan has landed (its own board's wip.landing records the plan's merge) and while none of its own
+   units has started, pending again and out of its parent's wip.current, the plan's merge never counting as its landing; in progress again from its
+   first own unit's start. trackingUnitPhase() reads that from the unit's own board: "planning", "plan-landed" or "units". */
+function trackingUnitPhase(sub) {
+  if (!sub || sub.kind !== "tracking") return null;
+  const w = sub.wip || {}, units = (Array.isArray(sub.rows) ? sub.rows : []).filter(r => r && r.unit);
+  if (units.some(r => unitInRun(w.current, r.id) || ["in-progress", "complete", ...UNIT_LANDED].includes(((r.asBuilt || {}).state) || "pending"))) return "units";
+  const L = w.landing && typeof w.landing === "object" ? w.landing : null;
+  return L && (L.merge || L.pr) ? "plan-landed" : "planning";
+}
+/* its own first unit to start: the first "#m started" its trail records among its units, else the first started unit in Row order */
+function firstUnitOf(sub) {
+  const units = (Array.isArray(sub && sub.rows) ? sub.rows : []).filter(r => r && r.unit && Number.isInteger(r.unit.issue)), w = (sub && sub.wip) || {};
+  const started = units.filter(r => unitInRun(w.current, r.id) || ["in-progress", "complete", ...UNIT_LANDED].includes(((r.asBuilt || {}).state) || "pending"));
+  const issues = new Set(started.map(r => r.unit.issue));
+  const t = (Array.isArray(sub && sub.trail) ? sub.trail : []).map(x => (String((x && x.label) || "").match(/^#(\d+) started$/) || [])[1]).map(Number).find(n => issues.has(n));
+  return t || (started[0] ? started[0].unit.issue : null);
+}
+/* the issues as a list: "#39 to #42" for three or more in a run, else "#39 and #41", "#39, #41 and #44" */
+function issueList(ns) {
+  const a = ns.map(n => `#${n}`), run = ns.length > 2 && ns.every((n, i) => i === 0 || n === ns[i - 1] + 1);
+  return run ? `#${ns[0]} to #${ns[ns.length - 1]}` : a.length < 3 ? a.join(" and ") : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`;
+}
+/* its summary once its plan has landed, while none of its units has started: "Filed as #27; its plan landed through PR #38; its units #39 to #42
+   are filed and none has started. #39 starts first." (before its units are filed: "…; its units are filed next.") */
+function planLandedSummary(sub) {
+  const L = ((sub && sub.wip) || {}).landing || {}, how = Number.isInteger(L.pr) ? ` through PR #${L.pr}` : typeof L.merge === "string" ? ` as ${L.merge.slice(0, 7)}` : "";
+  const units = (Array.isArray(sub.rows) ? sub.rows : []).filter(r => r && r.unit), filed = units.filter(unitFiled), head = `Filed as #${sub.issue}; its plan landed${how}`;
+  if (!filed.length) return `${head}; its units are filed next.`;
+  const list = issueList(filed.map(r => r.unit.issue)), nx = nextUnit(sub);
+  return `${head}; ${filed.length === units.length ? `its units ${list} are filed` : `${filed.length} of its ${units.length} units ${filed.length === 1 ? "is" : "are"} filed (${list})`} and none has started.${nx && unitFiled(nx) ? ` #${nx.unit.issue} starts first.` : ""}`;
+}
+/* its summary from its first own unit's start */
+const firstUnitSummary = (n, m) => `#${n}'s first unit, #${m}, has started; #${n} lands with its last unit.`;
+const FIRST_UNIT_SUMMARY = /^#\d+'s first unit, #\d+, has started; #\d+ lands with its last unit\.$/;
+/* The move of such a unit's Row on its parent tracking board `plan`, from its own board `sub` as it stands: at "plan-landed" out of wip.current, its
+   summary the plan's landing; at "units" into wip.current, its summary the first unit's start. A summary is replaced only where it is one the
+   events write before (empty, as at its filing, the start's plain fact, or the plan's landing); one written otherwise is a fill's and kept. A unit
+   complete, landed, dropped or deferred is left alone. Returns one line per change. */
+function trackingUnitMove(plan, row, sub) {
+  const out = [], phase = trackingUnitPhase(sub), w = plan.wip = plan.wip || {};
+  if (!row || !row.unit || !phase || phase === "planning" || !trackingLive(plan)) return out;
+  const ab = row.asBuilt && typeof row.asBuilt === "object" ? row.asBuilt : null, st = (ab && ab.state) || "pending";
+  if (!["pending", "in-progress"].includes(st)) return out;
+  const s0 = String((ab && ab.summary) || "").trim(), cur = Array.isArray(w.current) ? w.current.map(String) : [], cell = row.id + ".built";
+  if (phase === "plan-landed") {
+    if (unitInRun(cur, row.id)) { w.current = cur.filter(a => { const p = a.split("."); return p[0] !== row.id || p[1] === "units"; }); out.push(`${row.id} pending again, out of wip.current (#${sub.issue}'s plan has landed and none of its units has started)`); }
+    const want = planLandedSummary(sub);
+    if (s0 !== want && (!s0 || FILING_TIME.test(s0) || STARTED_SUMMARY.test(s0))) { row.asBuilt = { ...(ab || { state: "pending" }), summary: want }; out.push(`${row.id}'s summary "${want}"`); }
+  } else {
+    if (!unitInRun(cur, row.id)) { w.current = [...cur, cell]; out.push(`${row.id} in progress (#${sub.issue}'s first unit has started)`); }
+    const m = firstUnitOf(sub);
+    if (m && (!s0 || FILING_TIME.test(s0) || STARTED_SUMMARY.test(s0))) { const want = firstUnitSummary(sub.issue, m); row.asBuilt = { ...(ab || { state: "pending" }), summary: want }; out.push(`${row.id}'s summary "${want}"`); }
+  }
+  return out;
+}
+/* The catch-up of that move (plan/RULES.md §3, "A unit that is itself a tracking issue"): on a live tracking board, each filed unit whose own board in
+   this tree is a tracking board moves as its board stands; wip.next follows. Returns one line per change. */
+function trackingUnitStates(plan, dir) {
+  const out = [];
+  if (!plan || plan.kind !== "tracking" || !trackingLive(plan) || !dir) return out;
+  (Array.isArray(plan.rows) ? plan.rows : []).forEach(r => {
+    if (!r || !r.unit || !unitFiled(r)) return;
+    const sub = subIssuePlan(dir, r.unit); if (!sub || sub.kind !== "tracking") return;
+    out.push(...trackingUnitMove(plan, r, sub));
+  });
+  if (out.length) { const nx = nextUnit(plan), id = nx ? nx.id : null; if (plan.wip.next !== id) { plan.wip.next = id; out.push(`wip.next ${id}`); } }
+  return out;
+}
+/* What check.js warns of such a unit (UNIT SUMMARY STALE), or null: its Row not moved as its own board in this tree stands */
+function trackingUnitStale(dir, plan, row) {
+  const sub = dir && row && row.unit ? subIssuePlan(dir, row.unit) : null, phase = trackingUnitPhase(sub);
+  if (!phase || phase === "planning" || !trackingLive(plan)) return null;
+  const st = ((row.asBuilt || {}).state) || "pending"; if (!["pending", "in-progress"].includes(st)) return null;
+  const s0 = String((row.asBuilt || {}).summary || "").trim(), inRun = unitInRun((plan.wip || {}).current, row.id), early = !s0 || FILING_TIME.test(s0) || STARTED_SUMMARY.test(s0);
+  if (phase === "plan-landed") {
+    const want = planLandedSummary(sub), bad = [inRun ? "it is in wip.current" : null, s0 !== want && (STARTED_SUMMARY.test(s0) || FIRST_UNIT_SUMMARY.test(s0)) ? "its summary says its run is under way" : null].filter(Boolean);
+    return bad.length ? `is itself a tracking issue whose plan has landed and none of whose units has started, but ${bad.join(" and ")}: it reads pending, out of wip.current, with "${want}" (the tracking board's next event writes it), or write the summary` : null;
+  }
+  const m = firstUnitOf(sub), bad = [!inRun ? "it is not in wip.current" : null, early && m ? "its summary still reads as before its units started" : null].filter(Boolean);
+  return bad.length ? `is itself a tracking issue whose first unit has started, but ${bad.join(" and ")}: it reads in progress${m ? `, with "${firstUnitSummary(sub.issue, m)}"` : ""} (the tracking board's next event writes it), or write the summary` : null;
+}
 function unitLeft(plan, row) {
   const I = plan && plan.impact && typeof plan.impact === "object" ? plan.impact : null, sum = String(((row || {}).asBuilt || {}).summary || "").trim(), id = (row || {}).id;
-  return [...(/^#\d+ landed( through PR #\d+)?( as [0-9a-f]{7,40})?\.$/.test(sum) || !sum || FILING_TIME.test(sum) ? ["summary"] : []),
+  return [...(/^#\d+ landed( through PR #\d+)?( as [0-9a-f]{7,40})?\.$/.test(sum) || !sum || FILING_TIME.test(sum) || STARTED_SUMMARY.test(sum) || FIRST_UNIT_SUMMARY.test(sum) ? ["summary"] : []),
     ...(I && !(Array.isArray(I.units) && I.units.some(e => e && e.unit === id && e.basis === "as-built")) ? ["impact entry"] : []),
     ...(I && !(Array.isArray(I.changes) && I.changes.some(c => c && c.unit === id)) ? ["effect on the initiative's impact"] : [])];
 }
@@ -1636,7 +1800,7 @@ function boardFolders(root) {
 }
 const boardLink = (from, toDir) => viewLink(from, path.relative(path.resolve(from), path.join(toDir, "dashboard.html")).split(path.sep).join("/"));
 
-/* The board of the landed issue a fix corrects (plan.fixOf; plan/RULES.md §1, "A fix to an earlier plan's work"; dashboards-skill/35),
+/* The board of the landed issue a fix corrects (plan.fixOf; plan/RULES.md §1, "A fix to an earlier plan's work"),
    seen from the fix's board in `dir`: "../dashboard.html" when the fix's folder sits inside that issue's folder (a folded-in fix), else that
    issue's board wherever it is in the tree (a fix under its own GitHub parent), else null. A link only to a file that exists. */
 function fixOfBoard(dir, fixOf) {
@@ -1806,7 +1970,7 @@ function linkIssueBoards(plan, dir) {
       plan.parent.board = want;
     }
   }
-  /* a fix to an earlier plan's work (plan/RULES.md §1, "A fix to an earlier plan's work"; dashboards-skill/35): fixOf.board, the
+  /* a fix to an earlier plan's work (plan/RULES.md §1, "A fix to an earlier plan's work"): fixOf.board, the
      landed issue's board it fixes, from the folders on disk: the enclosing folder when it is that issue's (a folded-in fix), else that
      issue's board anywhere in the tree (a fix under its own GitHub parent), else null */
   if (isObj(plan.fixOf) && Number.isInteger(plan.fixOf.issue)) {
@@ -1840,6 +2004,8 @@ function shownBranch(plan) {
   if (!plan || !plan.branch) return null;
   const w = plan.wip || {}, step = ["halted", "escalated"].includes(w.step) ? (w.resume || w.last || "") : w.step;
   if (plan.status === "built" || w.step === "landed") return null;
+  /* on the route line the branch is alive until the board lands: its units merge into it, and it merges into the default branch last */
+  if (oneBranch(plan)) return plan.branch;
   if (plan.kind === "tracking") {
     const started = (plan.rows || []).some(r => r.unit && (((r.asBuilt || {}).state || "pending") !== "pending" || unitInRun(w.current, r.id)));
     if (["building", "built"].includes(plan.status) || ["implementation", "landed"].includes(step) || (w.landing && (w.landing.pr || w.landing.merge)) || started) return null;
@@ -1911,7 +2077,7 @@ function boardlessState(n, issueState, closing, linked, prs, branches, stateReas
   if (named.length) return { status: "in-progress", tracker: { branch: named[0], pr: null } };
   return { status: "not-started", tracker: { branch: null, pr: null } };
 }
-/* ---------- QA passes shown, dependencies and what an issue holds up (dashboards-skill/30) ----------
+/* ---------- QA passes shown, dependencies and what an issue holds up (plan/RULES.md §5, "Its columns") ----------
    qaShown(w): the qa passes a run shows (plan/RULES.md §2, "The KPI tiles"; §5): every pass wip.qa records, oldest first, and the pass
    that is running. wip.qa records a running pass from its qa-pass with verdict "running" until its verdict replaces it (apply-event.js);
    with none recorded, one is derived here and added: { pass, verdict: "running" }. A pass is running while the run
@@ -1933,7 +2099,7 @@ function qaShown(w) {
   if (n && (!max || n <= max) && !qa.some(p => p.pass === n) && (!last || !Number.isInteger(last.pass) || n > last.pass)) { qa.push({ pass: n, verdict: "running" }); return qa; }
   return qaInPlace(w, qa);
 }
-/* The decision not to run another qa pass (dashboards-skill/31): the last pass shown requested changes and the route it sent
+/* The decision not to run another qa pass (plan/RULES.md §3, wip.remediation): the last pass shown requested changes and the route it sent
    the run on is on-the-spot (every fix minor, made on the spot, no new qa pass; plan/RULES.md §2, wip.remediation). The route is read
    where a board records it, and nowhere else: the pass's own route (wip.qa[].route, apply-event.js at qa-pass), else the remediation loop
    that answers that pass (wip.remediation.route), else a frozen remediation visit that answered it (wip.history.remediation[].remediation).
@@ -1959,7 +2125,7 @@ const inPlaceWords = PN.inPlaceWords;
 /* A qa pass's number as an ordinal: 1st, 2nd, 3rd, 4th, … 11th, 12th, 13th, 21st (the repository work board's QA cell, an issue board's qa pills). */
 const ordinal = n => { const k = Math.abs(parseInt(n, 10)); if (!Number.isFinite(k)) return String(n); const t = k % 100, u = k % 10; return `${n}${t >= 11 && t <= 13 ? "th" : u === 1 ? "st" : u === 2 ? "nd" : u === 3 ? "rd" : "th"}`; };
 /* A dependency's two states (the repository work board's "Depends on"; an issue board's "depends on"; a tracking board's units;
-   dashboards-skill/30, its build state redefined by dashboards-skill/35), each derived from the data, never written by hand:
+   plan/RULES.md §5, "Its columns"), each derived from the data, never written by hand:
    - its build state, depBuild(): the code is what blocks, not the GitHub issue. "blocking" while the dependency's code is not merged; "clear"
      once it is merged (its board landed, its unit landed, its issue closed as completed, or an issue still open whose pull request has
      merged: the code was the blocker, not the issue), in a plan or not; "pre-built" for a dependency outside the plan (no unit or
@@ -2036,28 +2202,28 @@ const RECON_WORDS = { planned: "planned", partial: "partly reconciled", "as-buil
                                                               rows, no stage is current, or the rows the findings touch are not known;
                                                               on a tracking board the units in progress, or none)
      filing   the label cell of each unit row not yet done    sub-issues (a unit with no issue yet), boards (a unit with no board yet):
-              in the step, <unit-id>.units                    filingGlow() below (dashboards-skill/28)
+              in the step, <unit-id>.units                    filingGlow() below
    halted and escalated keep the glow of the step they stopped in (wip.resume), drawn as a still ring. */
 const GLOW_MAP = {
   sizing: { kind: "none" }, interview: { kind: "cells" }, research: { kind: "research" },
   architecture: { kind: "columns", cols: ["considered"] }, plan: { kind: "columns", cols: ["considered", "verdict"] }, branch: { kind: "none" },
   implementation: { kind: "built" }, qa: { kind: "columns", cols: ["built"] }, remediation: { kind: "built" },
-  /* the Document step (dashboards-skill/35): its tasks reconcile the as-built record and the consequences that column 4 reads,
+  /* the Document step (plan/RULES.md §3): its tasks reconcile the as-built record and the consequences that column 4 reads,
      so the whole As built column glows, as at qa */
   document: { kind: "columns", cols: ["built"] },
   landing: { kind: "none" }, "state-boards": { kind: "none" }, merge: { kind: "none" }, landed: { kind: "none" }, cancelled: { kind: "none" },
   /* a tracking board after its plan's merge (plan/RULES.md §3): filing the units as sub-issues (an older board also creating their boards); each
-     unit row's label glows on its own while its issue is made, and stops when that one is done (dashboards-skill/28; it replaces the
-     one glow on the label column of dashboards-skill/26) */
+     unit row's label glows on its own while its issue is made, and stops when that one is done (it replaces an older single glow on the
+     whole label column) */
   "sub-issues": { kind: "filing" }, boards: { kind: "filing" }
 };
 const COLUMN_NAMES = { gap: "Gap", considered: "Considered", verdict: "Verdict", built: "As built", units: "the unit rows' label" };
-/* The filing glow (plan/RULES.md §3; dashboards-skill/28): at a tracking board's "sub-issues" step, after its plan's merge, the
+/* The filing glow (plan/RULES.md §3): at a tracking board's "sub-issues" step, after its plan's merge, the
    label cell of each unit row with no issue yet; at "boards", an older board's step, of each unit row with no board yet (unit.board, which
    embed.js sets from the folders on disk); in row order, however many. A unit stops glowing once its issue is recorded; the team raises
    sub-issues-filed per unit, one or more at a time, and a final one that closes the step. */
 const unitFiled = r => Number.isInteger(r.unit.issue) && r.unit.issue > 0, unitBoarded = r => typeof r.unit.board === "string" && !!r.unit.board.trim();
-/* A unit's blocker (plan/RULES.md §3, unit.blockedBy; dashboards/unit-blockers-before-filing): an issue number, or { unit: k }, a unit of the
+/* A unit's blocker (plan/RULES.md §3, unit.blockedBy): an issue number, or { unit: k }, a unit of the
    same tracking board by its number (unit.n) while that unit has no issue yet, so a plan's dependencies between its units are on the board
    before they are filed. sub-issues-filed, and a fill, map each { unit: k } whose unit is filed to its issue number (mapUnitBlockers()). The
    template's blockersOf() and board.js read them by the same rule. */
@@ -2149,7 +2315,7 @@ function researchRows(plan) {
    them next. The whole Considered column glows instead (the fallback) only while the rows are unknown: no question is recorded yet
    (research-planning: the questions are being drafted), none is researching, verifying or returned, a glowing question names no row
    (rows [], or only ids that are not rows of the board: a board with no rows once questions are recorded is a defect on an issue board,
-   check.js NO ROWS AT RESEARCH, and a tracking board's questions name no row before its units, so this covers both; dashboards-skill/28).
+   check.js NO ROWS AT RESEARCH, and a tracking board's questions name no row before its units, so this covers both).
    There is no count limit: the glow names exactly
    the cells being worked on. Returns { current, phase, fallback }, phase "none" (no question), "open" (a question researching),
    "verifying" (a question verifying, none researching) or "waiting" (none researching or verifying). */
@@ -2202,7 +2368,7 @@ const CHECK_RESULTS = ["accepted", "sent back"];
 const planPassIds = P => !isObj(P) ? null : P.state === "re-pass" && P.from === "parent" ? PLAN_STAGES.slice() : P.state === "writing" ? PLAN_STAGES.slice(1) : null;
 /* an issue board whose plan step runs with stages: its steps line has a research step (a small fix's has none; a board with no steps line is from before them) */
 const planStagesLine = plan => !!plan && plan.kind !== "tracking" && isObj(plan.wip) && Array.isArray(plan.wip.steps) && plan.wip.steps.includes("research");
-/* a sized detail that says the run checks the existing plan, and the plan it names (plan/RULES.md §3, wip.plan; §4, the sized row; q-73): a
+/* a sized detail that says the run checks the existing plan, and the plan it names (plan/RULES.md §3, wip.plan; §4, the sized row): a
    check or verify verb, then "the existing plan" (or draft), "Checking the existing plan, plan.md, against main"; the plan named is the first
    Markdown document the detail names. { said, named }: said false on any other detail, named null where it names none */
 const EXISTING_PLAN_RE = /\b(?:re-?)?(?:check(?:s|ed|ing)?|verif(?:y|ies|ied|ying))\s+(?:the\s+|an?\s+|its\s+)?existing\s+(?:plan|draft)\b/i;
@@ -2311,7 +2477,7 @@ function archStagesFromTrail(labels) {
    (RETIRED_EVENTS), read and drawn, which apply-event.js refuses: no unit's board is laid ahead of its run. */
 const RETIRED_EVENTS = ["boards-created"];
 const EVENTS = ["sized", "halted", "resumed", "research-planning", "research-started", "research-returned", "verification-started", "researched",
-  "architecture-signed-off", "sub-issues-filed", "boards-created", "plan-stage", "late-update", "plan-accepted", "branch-cut", "implementation-stage", "step-complete", "qa-pass", "document", "escalated", "landing", "state-boards", "merge", "landed", "cancelled", "run-restarted", "reseed", "seed", "unit-landed", "retime", "reword", "backfill-start"];
+  "architecture-signed-off", "sub-issues-filed", "boards-created", "plan-stage", "late-update", "plan-accepted", "branch-cut", "implementation-stage", "step-complete", "qa-pass", "document", "escalated", "landing", "state-boards", "merge", "landed", "cancelled", "run-restarted", "reseed", "seed", "unit-landed", "retime", "reword", "backfill-start", "steps-line"];
 /* A row's as-built state before its outcome (plan/RULES.md §2, "Before the outcome"): derived from the implementation stages while the
    run is live. On an issue board, for a row wip.stages touches: "in-progress" when a current stage touches it, "partially-built" when a
    done stage touched it and a later stage still to come touches it, "pending" when only stages to come touch it; null otherwise (no
@@ -2333,7 +2499,7 @@ function stagedState(plan, row) {
 }
 const builtState = (plan, row) => stagedState(plan, row) || recordedState(row);
 /* A unit whose run is under way (plan/RULES.md §3): an address of its row in wip.current, its label cell (<unit-id>.units) aside, which
-   glows while the unit is filed as a sub-issue or its board created, before any run of its own (dashboards-skill/28). */
+   glows while the unit is filed as a sub-issue or its board created, before any run of its own. */
 const unitInRun = (cur, id) => (Array.isArray(cur) ? cur : []).some(a => { const p = String(a).split("."); return p[0] === id && p[1] !== "units"; });
 /* The next unit in landing order (plan/RULES.md §3, "Next is the next one up"): the first unit row, in row order, that is pending, not
    in wip.current and not left for later (a unit whose written verdict leaves it as is, leftForLater()), or null when none is left.
@@ -2353,7 +2519,7 @@ function sidecarText(id, json) { const eol = /\r\n/.test(json) ? "\r\n" : "\n"; 
 /* The data a sidecar carries, parsed: { data }, or { error } (missing, not in its form, or not parsing). */
 function readSidecar(file, id) {
   let t; try { t = fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n"); } catch (e) { return { error: "missing" }; }
-  /* the head says "beside the board" (dashboards-skill/33); a sidecar written before says "beside the page", and is read alike */
+  /* the head says "beside the board"; a sidecar written before says "beside the page", and is read alike */
   const head = [sidecarHead(id), sidecarHead(id).replace("beside the board", "beside the page")].find(h => t.startsWith(h)) || sidecarHead(id);
   if (!t.startsWith(head) || !/\n\);\n?$/.test(t)) return { error: "not in its form (embed.js writes it)" };
   try { return { data: JSON.parse(t.slice(head.length).replace(/\n\);\n?$/, "")) }; } catch (e) { return { error: "its data does not parse: " + e.message }; }
@@ -2413,16 +2579,15 @@ function glowMismatch(plan) {
   return bad.length ? { step, via, want, bad } : null;
 }
 
-/* ---------- The Timeline tile (plan/RULES.md §2, "The KPI tiles"; dashboards-skill/32, in place of dashboards-skill/23's
-   four phases) ----------
+/* ---------- The Timeline tile (plan/RULES.md §2, "The KPI tiles", in place of an older tile's four phases) ----------
    A landed board's last tile carries one line per visit of a run step, in the step panel's vocabulary (sizing, interview, research,
    plan, branch, implementation, qa, remediation, landing; a tracking board's own steps), in the order the run visited them, each with
    its start → end and its duration; a step the record says nothing of is no line, and the sub-line names it. A qa visit is named by its
    pass ("Quality Review 1"), a remediation visit by its route and the pass it answers ("Correction", "Correction of Quality Review 2";
    passnames.js), any other step by its name, visited twice by its visit ("Plan · visit 2"); the parts of one pass's visit a wait or a break
    split by the pass and the part ("Quality Review 1 · visit 2"). The bar draws the visits whose both bounds carry a time, one segment each in the order
-   of the lines, sized by its time, coloured by the kind of work its step is (dashboards-skill/34, in place of
-   dashboards-skill/32's neutral ink ramp): planning, build, checking and landing, each its own hue family (TL_FAMILIES), one shade of
+   of the lines, sized by its time, coloured by the kind of work its step is (plan/RULES.md §2, "The Timeline Tile's Legend", in place of
+   an older neutral ink ramp): planning, build, checking and landing, each its own hue family (TL_FAMILIES), one shade of
    it per step with a line, lighter to darker in the steps line's order (lighter to darker on a light surface, darker to lighter on a
    dark one), a step's repeats sharing its shade; each timed line is that segment's legend entry, and every line carries its step's
    mark (outlined for a visit the bar does not draw). Bounds come from the record only:
@@ -2442,7 +2607,7 @@ function glowMismatch(plan) {
    timelineSteps(), tlSpan() and timelineTotal() are the same rule. */
 const okStamp = v => typeof v === "string" && /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?Z)?$/.test(v) && !isNaN(Date.parse(v));
 const isTime = v => okStamp(v) && v.length > 10;
-/* The kinds of work (GUIDANCE.md §1, "Steps"; dashboards-skill/34): every step of the steps line belongs to one family,
+/* The kinds of work (GUIDANCE.md §1, "Steps"): every step of the steps line belongs to one family,
    each its own hue, clear of the status colours and the accent (the template's --wk-<family>-a / -b tokens, light and dark). A tracking
    board's own steps take the family of their work: filing its units and laying their boards are the last of its planning, before its
    plan lands; its units' runs are its build. A step outside these (none today) keeps the neutral ink, as "other". */
@@ -2450,7 +2615,7 @@ const TL_FAMILIES = [
   { id: "planning", steps: ["sizing", "interview", "research", "architecture", "plan", "sub-issues", "boards"] },
   { id: "build", steps: ["branch", "implementation"] },
   { id: "checking", steps: ["qa", "remediation"] },
-  /* the Document step (dashboards-skill/35) is the land's preparation, the documents and the state boards on the branch: it takes
+  /* the Document step (plan/RULES.md §3) is the land's preparation, the documents and the state boards on the branch: it takes
      the landing family, with the land's steps; state-boards stays in it for a board on the older line */
   { id: "landing", steps: ["document", "landing", "state-boards", "merge"] },
 ];
@@ -2482,7 +2647,7 @@ function approxBounds(seq, A, adj) {
     if (after && t > Date.parse(after.t)) v[side] = { t: after.t, how: "exact", clamped: b.t };
     else if (before && t < Date.parse(before.t)) v[side] = { t: before.t, how: "exact", clamped: b.t }; }));
 }
-/* A board still in flight (dashboards-skill/34: the Timeline tab on every issue board): its steps so far, each finished
+/* A board still in flight (plan/RULES.md §2, "The Timeline Tab", on every issue board): its steps so far, each finished
    visit as on a landed board, the steps after the current one left out, and the running step one visit open-ended, from wip.since (when
    wip.step is that step) to now ({ t: now, how: "now" }); the figure is the time so far. opts.now is the time to read "now" as (the
    board: the time it is drawn; a check passes its own, so the result is deterministic). */
@@ -2507,12 +2672,12 @@ function timelineSteps(plan, opts) {
   const loop = x => x.step === "qa" || x.step === "remediation";
   recon.sort((a, b) => loop(a) && loop(b) ? ((a.pass || 0) - (b.pass || 0) || idx(a.step) - idx(b.step)) : idx(a.step) - idx(b.step));
   recon.forEach(r => { r.recon = true; let k = seq.findIndex(v => !v.recon && idx(v.step) > idx(r.step)); if (k < 0) k = seq.length; seq.splice(k, 0, r); });
-  /* the waits on the user (board/timeline-waits): never a visit, never summed; a stop from before the waits were recorded began
+  /* the waits on the user (plan/RULES.md §2, "Waits on the user are not active time"): never a visit, never summed; a stop from before the waits were recorded began
      at the stop's since */
   const WT = waitsOf(w).map(x => ({ step: typeof x.step === "string" ? x.step : null, by: waitByOk(x.by) ? x.by : null, since: x.since, ended: isTime(x.ended) ? x.ended : null }));
   if (live && isStopped(w.step) && !WT.some(x => !x.ended) && isTime(w.since)) WT.push({ step: cur, by: w.step, since: w.since, ended: null });
   const waiting = live && WT.some(x => !x.ended);
-  /* the stretches when the run was not running (board/timeline-outages): never a visit, never a wait, never summed */
+  /* the stretches when the run was not running (plan/RULES.md §2, "A run not running is not active time"): never a visit, never a wait, never summed */
   const OG = outagesOf(w).map(x => ({ step: typeof x.step === "string" ? x.step : null, since: x.since, ended: x.ended, reason: typeof x.reason === "string" ? x.reason : null })), sameT = (x, y) => Date.parse(x) === Date.parse(y);
   /* the running step, open-ended: from its since to now; while the run waits on the user, no visit runs: the one the question
      interrupted ends at the question (frozen there; on a board stopped before the waits were recorded, drawn so) */
@@ -2528,14 +2693,14 @@ function timelineSteps(plan, opts) {
      may hold an unrecorded visit */
   const adj = (a, b) => idx(b.step) - idx(a.step) <= 1;
   /* across a wait on the user a bound passes as the wait's other end: the visit before it ended at the question, the one after it began
-     at the answer (board/timeline-waits); across a stretch when the run was not running, as that stretch's other end */
+     at the answer (plan/RULES.md §2, "Waits on the user are not active time"); across a stretch when the run was not running, as that stretch's other end */
   const WC = [...WT.filter(x => x.ended), ...OG];
   const back = t => { const x = WC.find(y => sameT(y.ended, t)); return x ? x.since : t; }, fwd = t => { const x = WC.find(y => sameT(y.since, t)); return x ? x.ended : t; };
   for (let ch = true, g = 0; ch && g < 4; g++) { ch = false;
     for (let k = 0; k + 1 < seq.length; k++) { const a = seq[k], b = seq[k + 1]; if (!adj(a, b)) continue;
       if (!a.to && b.from && b.from.how === "exact") { a.to = { t: back(b.from.t), how: "exact" }; ch = true; }
       if (!b.from && a.to && a.to.how === "exact") { b.from = { t: fwd(a.to.t), how: "exact" }; ch = true; } } }
-  /* 5. an approximate bound (asBuilt.approx, a board backfilled at the user's request; dashboards-skill/34): where a bound is
+  /* 5. an approximate bound (asBuilt.approx, a board backfilled at the user's request; plan/RULES.md §2, "Its times come from the record only"): where a bound is
      still unknown, the time the step's update reached the team, marked "≈" and never read as recorded; it passes to a neighbour as
      rule 3 does, and never crosses a recorded bound of its chain: one that would lies at the recorded bound instead (clamped) */
   approxBounds(seq, A, adj);
@@ -2567,7 +2732,7 @@ function timelineSteps(plan, opts) {
      mentions neither: no line of their own, no mark, no note (time that is not counted is not mentioned) */
   return { kind, visits: seq, left, untimed: seq.filter(v => v.ms == null).map(v => v.label), families: timelineFamilies(seq) };
 }
-/* The tracers (GUIDANCE.md §12; plan/RULES.md §2, "The Timeline tab"; dashboards-skill/34): from each KPI tile up to the part of
+/* The tracers (GUIDANCE.md §12; plan/RULES.md §2, "The Timeline tab"): from each KPI tile up to the part of
    the Timeline tile it belongs to, labelled with how long that part took. An issue board: Rows (the gap) sizing and research, Options
    (considered) research, Verdicts the plan, As built the branch and implementation, QA passes every qa pass and remediation loop. A
    tracking board, its own steps: Units sizing and research, Options research and the architecture, Verdicts the architecture (it has no
@@ -2594,7 +2759,7 @@ function timelineTotal(T) { const ts = (T && Array.isArray(T.visits) ? T.visits 
 function timelineLeftOut(T) { const vs = (T && T.visits || []).filter(v => v.ms == null), o = vs.filter(v => v.order), u = vs.filter(v => !v.order);
   return [u.length ? `not summed: ${u.map(v => v.label).join(", ")} (a bound not recorded)` : "", o.length ? `not summed: ${o.map(v => v.label).join(", ")} (bounds out of order)` : "",
     T && T.left && T.left.length ? `no record of: ${T.left.map(s => PN.stepName(s)).join(", ")}` : ""].filter(Boolean).join(" · "); }
-/* the sub-line's note of the approximate bounds (asBuilt.approx, dashboards-skill/34): the visits timed with one, and the bounds where a
+/* the sub-line's note of the approximate bounds (asBuilt.approx; plan/RULES.md §2, "Its times come from the record only"): the visits timed with one, and the bounds where a
    recorded time was kept over a later or earlier arrival */
 function timelineApproxNote(T) { const vs = (T && T.visits || []), ap = vs.filter(v => v.approx).map(v => v.label), cl = [];
   vs.forEach(v => { if (v.from && v.from.clamped) cl.push(`${v.label}'s start`); if (v.to && v.to.clamped) cl.push(`${v.label}'s end`); });
@@ -2646,7 +2811,7 @@ function ghMergeTime(repo, pr, merge) {
   } catch (e) { return out; }
 }
 
-/* ---------- The carry merges (plan/RULES.md §4, "Seeding at sized", "The carry merges"; the user's decision q-419 a, p79) ----------
+/* ---------- The carry merges (plan/RULES.md §4, "Seeding at sized", "The carry merges") ----------
    A landing's view copy carried onto a tracked board (the seeding at sized and seed, and reseed) is merged into the tracked board, never written
    over it: a landing that changed a tracked board after the copy was made (a docs-only landing, which raises no board event) keeps its change.
    - What the landing owns is the copy's: status, wip, asBuilt, impact, trail (CARRY_OWNED), each Row's asBuilt (the as-built state of its part)
@@ -2659,15 +2824,19 @@ function ghMergeTime(repo, pr, merge) {
      the tracked board has removed since the landing (or, with no base, does not have), and a Row the tracked board added to a board the landing
      has built, which no landing gave an as-built state.
    The parts the embed writes again (links, issueBoards, roadmap, each unit's mirror and landing) are the tracked board's here and rewritten at the
-   embed that follows, the excerpts re-copied there from the documents in the tree (resolveBoard() with refresh). Returns { plan, conflicts, kept },
-   kept naming the tracked board's own changes it kept over the copy's, conflicts each a sentence; plan is null when there is a conflict. */
+   embed that follows, the excerpts re-copied there from the documents in the tree (resolveBoard() with refresh). Returns { plan, conflicts, kept,
+   overwritten }, kept naming the tracked board's own changes it kept over the copy's, overwritten the parts the landing owns where the tracked board
+   changed them since the landing and the copy's differ, so the copy's written over them (none with no base: nothing then tells the tracked board's
+   own change from an older state), conflicts each a sentence; plan is null when there is a conflict. */
 const CARRY_OWNED = ["status", "wip", "asBuilt", "impact", "trail"], CARRY_GENERATED = ["links", "issueBoards", "roadmap"];
 function carryMerge(copy, tracked, base) {
-  const C = clone(copy), T = clone(tracked), B = isObj(base) ? clone(base) : null, conflicts = [], kept = [];
-  if (!isObj(C) || !isObj(T)) return { plan: null, conflicts: ["the copy or the tracked board is no board's data"], kept };
+  const C = clone(copy), T = clone(tracked), B = isObj(base) ? clone(base) : null, conflicts = [], kept = [], overwritten = [];
+  if (!isObj(C) || !isObj(T)) return { plan: null, conflicts: ["the copy or the tracked board is no board's data"], kept, overwritten };
   if (C.issue !== T.issue || (C.kind || "issue") !== (T.kind || "issue") || (C.repo && T.repo && C.repo !== T.repo))
-    return { plan: null, conflicts: [`the copy is #${C.issue}'s ${C.kind || "issue"} board${C.repo ? ` of ${C.repo}` : ""}, the tracked board #${T.issue}'s ${T.kind || "issue"} board${T.repo ? ` of ${T.repo}` : ""}`], kept };
+    return { plan: null, conflicts: [`the copy is #${C.issue}'s ${C.kind || "issue"} board${C.repo ? ` of ${C.repo}` : ""}, the tracked board #${T.issue}'s ${T.kind || "issue"} board${T.repo ? ` of ${T.repo}` : ""}`], kept, overwritten };
   const same = (a, b) => JSON.stringify(a === undefined ? null : a) === JSON.stringify(b === undefined ? null : b);
+  /* a part the landing owns, taken from the copy: named as overwritten where the tracked board changed it since the landing and the copy's differs */
+  const owned = (t, c, b, at) => { if (B && !same(t, b) && !same(t, c)) overwritten.push(at); };
   /* the generated parts of a unit Row are rewritten at the embed: never compared */
   const bare = r => { if (isObj(r) && isObj(r.unit)) { delete r.unit.live; delete r.unit.landing; } return r; };
   [C, T, B].forEach(p => { if (p && Array.isArray(p.rows)) p.rows.forEach(bare); });
@@ -2685,7 +2854,7 @@ function carryMerge(copy, tracked, base) {
   };
   const out = {}, keys = [...new Set([...Object.keys(T), ...Object.keys(C)])];
   for (const k of keys) {
-    if (CARRY_OWNED.includes(k)) { if (C[k] !== undefined) out[k] = C[k]; continue; }
+    if (CARRY_OWNED.includes(k)) { owned(T[k], C[k], B ? B[k] : undefined, k); if (C[k] !== undefined) out[k] = C[k]; continue; }
     if (CARRY_GENERATED.includes(k)) { if (T[k] !== undefined) out[k] = T[k]; continue; }
     if (k === "rows" || k === "milestones") { out[k] = undefined; continue; } /* its place kept, in the tracked board's order of keys; written below */
     const v = pick(T[k], C[k], B ? B[k] : undefined, k); if (v !== undefined) out[k] = v;
@@ -2694,6 +2863,7 @@ function carryMerge(copy, tracked, base) {
   if (T.milestones !== undefined || C.milestones !== undefined) {
     const built = m => isObj(m) && m.column === "built", ms = p => p && Array.isArray(p.milestones) ? p.milestones : [];
     const other = pick(ms(T).filter(m => !built(m)), ms(C).filter(m => !built(m)), B ? ms(B).filter(m => !built(m)) : undefined, "milestones");
+    owned(ms(T).filter(built), ms(C).filter(built), B ? ms(B).filter(built) : undefined, "the Merged milestone");
     out.milestones = [...other, ...ms(C).filter(built)];
   }
   /* the Rows, in the tracked board's order: each Row's asBuilt the copy's, its other parts as any other part */
@@ -2711,6 +2881,7 @@ function carryMerge(copy, tracked, base) {
       }
       const r = pick(Object.fromEntries(Object.entries(t).filter(([k]) => k !== "asBuilt")), Object.fromEntries(Object.entries(c).filter(([k]) => k !== "asBuilt")),
         b ? Object.fromEntries(Object.entries(b).filter(([k]) => k !== "asBuilt")) : undefined, `rows.${t.id}`);
+      owned(t.asBuilt, c.asBuilt, b ? b.asBuilt : undefined, `rows.${t.id}.asBuilt`);
       if (c.asBuilt !== undefined) r.asBuilt = c.asBuilt;
       rows.push(r);
     });
@@ -2730,8 +2901,8 @@ function carryMerge(copy, tracked, base) {
     });
   }
   Object.keys(out).forEach(k => { if (out[k] === undefined) delete out[k]; });
-  return conflicts.length ? { plan: null, conflicts, kept } : { plan: out, conflicts, kept };
+  return conflicts.length ? { plan: null, conflicts, kept, overwritten } : { plan: out, conflicts, kept, overwritten };
 }
 
-module.exports = { ...LV, ...PN, PLAN_STAGES, PLAN_STAGE_NAMES, PLAN_STAGE_BRIEFS, STAGE_ROUND, CHECK_RESULTS, planPassIds, planStagesLine, existingPlanSaid, planStagesOf, seedPlanStages, planStageId, planStageName, stageRan, checkResult, planWayBack, planStageMove, planStageLine, planStageLate, planStagesClose, PLAN_STAGE_LINE, planStagesFromTrail, ARCH_STAGES, ARCH_STAGE_BRIEFS, archStagesOf, ARCH_STAGE_LINE, archStagesFromTrail, renameInto, RENAME_BUDGET_MS, stageTable, stepsBelow, stepKids, walkSteps, stepShape, settleSteps, carrySteps, stepNameOf, completeStep, planStageTable, stageKey, stageRow, stageTableFields, catchUpStageTable, stampItem, backfillStages, STAGE_KINDS, refreshSystems, atomicWrite, lockTree, RETIRED_EVENTS, STEPS_BY_LEVEL, systemEntry, foundationPlan, foundationFilling, clearFoundation, ghIssue, firstParagraph, boardPath, LINK_KEYS, linkKeys, linkOf, qaShown, qaRoute, qaInPlace, inPlaceWords, ordinal, QA_PASS_RE, DEP_STATES, ORG_PARENT, LOCALITIES, depLocality, localityKind, depBuild, HOLD_STATES, holdState, filingGlow, unitFiled, unitBoarded, isUnitRef, blockerOf, mapUnitBlockers, filedSummary, filedSummaries, HISTORY_FIELDS, HISTORY_STEPS, qAnswered, askedOf, answerQuestions, syncAsked, STEP_ORDER, LANDING_STEPS, landingSteps, documentSteps, DOC_TASKS, DOC_TASK_NAMES, DOC_LANDING_TASK, TEAM_TASKS, shownStep, visitKey, freezeVisit, freezeSteps, waitsOnUser, waitByOk, isStopped, waitsOf, openWait, waitSteps, outagesOf, hasOutage, outageSteps, retimePlan, RETIME_NOT, retimeWords, retimeWhat, TEAM_RECORDS, rewordPlan, rewordDigest, rewordWhat, docCommitDone, landSent, timelineRows, finishedSteps, trailStep, milestoneStep, reconstructStep, reconstructSteps, roadmapFor, roadmapDocItem, fillRoadmap, okStamp, isTime, tlShade, APPROX_SOURCES, approxBounds, timelineApproxNote, timelineLanded, TRACE_STEPS, timelineTracers, TL_FAMILIES, tlFamily, timelineFamilies, timelineSteps, tlSpan, timelineTotal, timelineLeftOut, tlBoundText, timelineLines, gitTimes, ghMergeTime, commitStep, refNumberOf, refNumberShown, STMT_STATES, stmtList, verdictWritten, statementOutcome, recordedState, closedDuplicate, mdHeadings, parseRef, verdictEntry, VERDICT_KINDS, OPTION_VERDICTS, sectionOf, refLabel, statementRefs, readRef, copyExcerpts, excerptDrift, resolveBoard, BUILDING_STATES, stagedState, builtState, unitInRun, nextUnit, closedNotPlanned, leftForLater, UNIT_LANDED, BOARDLESS_STATES, namesIssue, boardlessState, GLOW_MAP, glowFor, glowMismatch, researchGlow, Q_STATES, Q_NEEDS_FINDINGS, qState, R_PHASES, researchRows, EVENTS, SIDECAR, sidecarText, readSidecar, PANEL_FIELDS, panelFacts, reconciliation, isNoChange, RECON_WORDS, signedOffParent,shownBranch, unitBranch,repoRoot, opt, flag, registry, headingSlugs, openTag, readBlock, writeBlock, findPlans, subIssueBoard, linkSubIssueBoards,
-  trackingLive, unitRun, subIssuePlan, unitRuns, mirrorUnitRuns, unitTests, mirrorUnitTests, unitLandingOf, unitLandings, mirrorUnitLandings, parentFolder, staleUnitRuns, stampMs, treeRoot, VIEW, viewParts, viewSource, viewBaseFolder, viewBaseHref, viewDirOf, VIEW_BASE_RE, withViewBase, planStamp, viewOf, notYetLanded, landedPending, unitLeft, FILING_TIME, setViewLinks, viewedFolder, viewLink, landVisit, boardFolders, boardLink, parentBoard, fixOfBoard, foldedIn, issueRefs, otherBoards, linkIssueBoards, sharedLinks, linkShared, SUB_BOARD_MARKER, ISSUE_BOARD_MARKER, linkRule, skillDir, carryMerge, CARRY_OWNED };
+module.exports = { ...LV, ...PN, PLAN_STAGES, PLAN_STAGE_NAMES, PLAN_STAGE_BRIEFS, STAGE_ROUND, CHECK_RESULTS, planPassIds, planStagesLine, existingPlanSaid, planStagesOf, seedPlanStages, planStageId, planStageName, stageRan, checkResult, planWayBack, planStageMove, planStageLine, planStageLate, planStagesClose, PLAN_STAGE_LINE, planStagesFromTrail, ARCH_STAGES, ARCH_STAGE_BRIEFS, archStagesOf, ARCH_STAGE_LINE, archStagesFromTrail, renameInto, RENAME_BUDGET_MS, stageTable, stepsBelow, stepKids, walkSteps, stepShape, settleSteps, carrySteps, stepNameOf, completeStep, planStageTable, stageKey, stageRow, stageTableFields, catchUpStageTable, stampItem, backfillStages, STAGE_KINDS, refreshSystems, atomicWrite, lockTree, RETIRED_EVENTS, STEPS_BY_LEVEL, ONE_BRANCH_STEPS, STEPS_LINES, isBranchName, oneBranch, lineInto, lineBeforeUnits, countedUnits, finalUnit, defaultBranchOf, mergePlace, isObj, systemEntry, foundationPlan, foundationFilling, clearFoundation, ghIssue, firstParagraph, boardPath, LINK_KEYS, linkKeys, linkOf, qaShown, qaRoute, qaInPlace, inPlaceWords, ordinal, QA_PASS_RE, DEP_STATES, ORG_PARENT, LOCALITIES, depLocality, localityKind, depBuild, HOLD_STATES, holdState, filingGlow, unitFiled, unitBoarded, isUnitRef, blockerOf, mapUnitBlockers, filedSummary, filedSummaries, HISTORY_FIELDS, HISTORY_STEPS, qAnswered, askedOf, answerQuestions, syncAsked, STEP_ORDER, LANDING_STEPS, landingSteps, documentSteps, DOC_TASKS, DOC_TASK_NAMES, DOC_LANDING_TASK, TEAM_TASKS, shownStep, visitKey, freezeVisit, freezeSteps, waitsOnUser, waitByOk, isStopped, waitsOf, openWait, waitSteps, outagesOf, hasOutage, outageSteps, retimePlan, RETIME_NOT, retimeWords, retimeWhat, TEAM_RECORDS, rewordPlan, rewordDigest, rewordWhat, docCommitDone, landSent, timelineRows, finishedSteps, trailStep, milestoneStep, reconstructStep, reconstructSteps, roadmapFor, roadmapDocItem, fillRoadmap, okStamp, isTime, tlShade, APPROX_SOURCES, approxBounds, timelineApproxNote, timelineLanded, TRACE_STEPS, timelineTracers, TL_FAMILIES, tlFamily, timelineFamilies, timelineSteps, tlSpan, timelineTotal, timelineLeftOut, tlBoundText, timelineLines, gitTimes, ghMergeTime, commitStep, refNumberOf, refNumberShown, STMT_STATES, stmtList, verdictWritten, statementOutcome, recordedState, closedDuplicate, mdHeadings, parseRef, verdictEntry, VERDICT_KINDS, OPTION_VERDICTS, sectionOf, refLabel, statementRefs, readRef, copyExcerpts, excerptDrift, resolveBoard, BUILDING_STATES, stagedState, builtState, unitInRun, nextUnit, closedNotPlanned, leftForLater, UNIT_LANDED, BOARDLESS_STATES, namesIssue, boardlessState, GLOW_MAP, glowFor, glowMismatch, researchGlow, Q_STATES, Q_NEEDS_FINDINGS, qState, R_PHASES, researchRows, EVENTS, SIDECAR, sidecarText, readSidecar, PANEL_FIELDS, panelFacts, reconciliation, isNoChange, RECON_WORDS, signedOffParent,shownBranch, unitBranch,repoRoot, opt, flag, registry, headingSlugs, openTag, readBlock, writeBlock, findPlans, subIssueBoard, linkSubIssueBoards,
+  trackingLive, unitRun, subIssuePlan, unitRuns, mirrorUnitRuns, unitTests, mirrorUnitTests, unitLandingOf, unitLandings, mirrorUnitLandings, parentFolder, staleUnitRuns, stampMs, treeRoot, VIEW, viewParts, viewSource, viewBaseFolder, viewBaseHref, viewDirOf, VIEW_BASE_RE, withViewBase, planStamp, viewOf, notYetLanded, landedPending, unitLeft, FILING_TIME, startedSummary, STARTED_SUMMARY, unitIsTracking, startedSummaries, trackingUnitPhase, firstUnitOf, planLandedSummary, firstUnitSummary, FIRST_UNIT_SUMMARY, trackingUnitMove, trackingUnitStates, trackingUnitStale, setViewLinks, viewedFolder, viewLink, landVisit, boardFolders, boardLink, parentBoard, fixOfBoard, foldedIn, issueRefs, otherBoards, linkIssueBoards, sharedLinks, linkShared, SUB_BOARD_MARKER, ISSUE_BOARD_MARKER, linkRule, skillDir, carryMerge, CARRY_OWNED };

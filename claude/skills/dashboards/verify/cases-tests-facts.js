@@ -167,7 +167,7 @@ module.exports = function casesTestsFacts(X) {
   });
 
   /* 6. an open board written before the sets were stored by name: written by name at its next rewrite; a closed board keeps what it holds */
-  guard("testslib.js storeSets(), embed.js, check.js: an open board's testLevel and counts by an old number written by the sets' names at a rewrite; a closed board keeps them, read for good (q-149 (b))", c => {
+  guard("testslib.js storeSets(), embed.js, check.js: an open board's testLevel and counts by an old number written by the sets' names at a rewrite; a closed board keeps them, read for good", c => {
     const old = () => ({ base: "master", updated: "2026-11-02T00:00:00Z", added: [{ class: "S1 branch", module: "plan procedure", testLevel: "1", path: PROC, tests: 4, stage: "S1" }, { class: "com.acme.testing.integration.HandshakeTest", module: "core", testLevel: "3", tests: 2 }], amended: [], relevant: [], other: { byModule: { core: { "1": 5, "2": { classes: 3, tests: 12 }, none: 2 } } } });
     const open = { status: "building", wip: { step: "implementation" }, tests: old() }, lines = TL.storeSets(open), a = open.tests.added;
     c.push(["an open board: each testLevel becomes testSet where it stood, by name (gating, integration), and one line says so", lines.length === 1 && /test sets stored by name, no longer by an old number \(testLevel\): 2 classes, the other tests' counts of 1 module$/.test(lines[0]) && a[0].testSet === "gating" && a[1].testSet === "integration" && !a.some(e => "testLevel" in e) && Object.keys(a[0]).join() === "class,module,testSet,path,tests,stage", js([lines, a])]);

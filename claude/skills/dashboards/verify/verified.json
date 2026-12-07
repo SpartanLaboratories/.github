@@ -2,7 +2,7 @@
   "$comment": "Written by verify/verify-templates.js: each template's sha256 (line endings normalised to LF) at its last verification, when every check that needs no browser passed (its modes: \"--auto --no-browser\"; a run with --browser, made only when a person asks for it, lists the browser passes instead). check-board.js --auto and check.js --auto trust a template only while its hash matches. Each template's history lists every verified version, its text kept in verify/history/<file> for system/scripts/splice.js's three-way merge. verify/history/ is a local cache, kept out of the .github mirror: a version whose file is missing (or no longer hashes to its sha256) is rebuilt on demand by system/scripts/history.js from the mirror's git history (SpartanLaboratories/.github, claude/skills/dashboards/<template path>; a local clone with --history-repo, else gh api), matched by this sha256 and written back; a version nothing matches is warned on, and with none left the splice is two-way.",
   "templates": {
     "templates/work/dashboard.html": {
-      "sha256": "cb0b57df8facab34233da891d81dfc5311273d78a7d4801f5f98952399a123a2",
+      "sha256": "ae0e13bb5706a39735d0c553f37255586d95ce02138343ffc35fe7e5dbdba7af",
       "verified": "2026-12-06",
       "fixtures": [
         "plan",
@@ -471,11 +471,21 @@
           "sha256": "cb0b57df8facab34233da891d81dfc5311273d78a7d4801f5f98952399a123a2",
           "verified": "2026-12-04",
           "file": "dashboard/cb0b57df8fac.html"
+        },
+        {
+          "sha256": "3bb9b72f933c685c77e539d0a578ef3083420e147866bb8fcf52cf47836c0ed4",
+          "verified": "2026-12-06",
+          "file": "dashboard/3bb9b72f933c.html"
+        },
+        {
+          "sha256": "ae0e13bb5706a39735d0c553f37255586d95ce02138343ffc35fe7e5dbdba7af",
+          "verified": "2026-12-06",
+          "file": "dashboard/ae0e13bb5706.html"
         }
       ]
     },
     "templates/work/board.html": {
-      "sha256": "1dada87833702671ee67a73c88e02749bcccb0f2214c95b7eaa091f714adca03",
+      "sha256": "4a8e462ad5a8feba79c09708aaa3139411020d2b06faf200cf5ecddec925015c",
       "verified": "2026-12-06",
       "fixtures": [
         "work-board",
@@ -753,11 +763,16 @@
           "sha256": "1dada87833702671ee67a73c88e02749bcccb0f2214c95b7eaa091f714adca03",
           "verified": "2026-12-04",
           "file": "board/1dada8783370.html"
+        },
+        {
+          "sha256": "4a8e462ad5a8feba79c09708aaa3139411020d2b06faf200cf5ecddec925015c",
+          "verified": "2026-12-06",
+          "file": "board/4a8e462ad5a8.html"
         }
       ]
     },
     "templates/state/system.html": {
-      "sha256": "7228a0325deb9f3a11634422ec4ca61e285f5fc098809e59e7e31d95ef600ef6",
+      "sha256": "2b00738b867e17568575eeb0ebb7b9ff8a1ba684a3e2e10eb51c1085748dfc16",
       "verified": "2026-12-06",
       "fixtures": [
         "placeholder"
@@ -948,11 +963,16 @@
           "sha256": "7228a0325deb9f3a11634422ec4ca61e285f5fc098809e59e7e31d95ef600ef6",
           "verified": "2026-12-04",
           "file": "system/7228a0325deb.html"
+        },
+        {
+          "sha256": "2b00738b867e17568575eeb0ebb7b9ff8a1ba684a3e2e10eb51c1085748dfc16",
+          "verified": "2026-12-06",
+          "file": "system/2b00738b867e.html"
         }
       ]
     },
     "templates/state/supersystem.html": {
-      "sha256": "b144d980fc3c834de976bd17053568474aafc63d2b70284ca3d4556a85217366",
+      "sha256": "799a6909013e64f859b2c36b6bc1d74ede3a660ddddde9d658e280f346b34f7e",
       "verified": "2026-12-06",
       "fixtures": [
         "placeholder"
@@ -1179,11 +1199,16 @@
           "sha256": "b144d980fc3c834de976bd17053568474aafc63d2b70284ca3d4556a85217366",
           "verified": "2026-12-04",
           "file": "supersystem/b144d980fc3c.html"
+        },
+        {
+          "sha256": "799a6909013e64f859b2c36b6bc1d74ede3a660ddddde9d658e280f346b34f7e",
+          "verified": "2026-12-06",
+          "file": "supersystem/799a6909013e.html"
         }
       ]
     },
     "templates/work/org-board.html": {
-      "sha256": "26664d1fa8c5bf1b50077ed29e4e8da48ba7feb42a77d34f8824c93bab5b2735",
+      "sha256": "2be1f9b6342d43232e650ebb0e8bb9dfc5d2c774fe3cad6c0ee064015c672c47",
       "verified": "2026-12-06",
       "fixtures": [
         "org-work-board",
@@ -1272,6 +1297,11 @@
           "sha256": "26664d1fa8c5bf1b50077ed29e4e8da48ba7feb42a77d34f8824c93bab5b2735",
           "verified": "2026-12-04",
           "file": "org-board/26664d1fa8c5.html"
+        },
+        {
+          "sha256": "2be1f9b6342d43232e650ebb0e8bb9dfc5d2c774fe3cad6c0ee064015c672c47",
+          "verified": "2026-12-06",
+          "file": "org-board/2be1f9b6342d.html"
         }
       ]
     }

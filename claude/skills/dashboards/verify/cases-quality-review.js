@@ -1,4 +1,4 @@
-// The cases of "a qa pass is named Quality Review N" (plan/scripts/passnames.js; dated dashboards-skill/40 in the feature probes), run by
+// The cases of "a qa pass is named Quality Review N" (plan/scripts/passnames.js; GUIDANCE.md §4, "A qa pass is named "Quality Review N""), run by
 // verify-templates.js (it passes its helpers in), or on its own with no browser: node verify/cases-quality-review.js [--out <dir>].
 // The name comes from the scripts and the template, never from free text: the fast path names every pass it composes "Quality Review N" and rewords
 // every fact text it writes; every rewrite of a board (embed.js, apply-event.js, fill.js) rewords what the board already holds; board.js rewords
@@ -30,7 +30,7 @@ module.exports = function casesQualityReview(X) {
     c.push(["each older form reads \"Quality Review N\", and the reworded text names no older form", !bad.length, js(bad.map(([a, b]) => [a, PN.renamePassText(a), b]))]);
     const keep = ["the `qa pass 1` field", "<code>qa pass 2</code>", "the qa-pass event", "1st pass · approved", "qa · 2nd pass", "pass 2 passed"];
     const moved = keep.filter(s => PN.renamePassText(s) !== s || PN.passRefs(s).length);
-    c.push(["code and the event's id are left as written (the qa pass with no number reads \"review\" since dashboards-skill/41: verify/cases-board-wording.js)", !moved.length, js(moved)]);
+    c.push(["code and the event's id are left as written (the qa pass with no number reads \"review\": verify/cases-board-wording.js)", !moved.length, js(moved)]);
     c.push(["passName(), passNames(): the one name", PN.passName(2) === "Quality Review 2" && PN.passNames([1, 2]) === "Quality Reviews 1, 2" && PN.passNames([3]) === "Quality Review 3" && PN.PASS_NAME === "Quality Review", PN.passNames([1, 2])]);
     const plan = { schema: "plan-board/1", issueTitle: "Fix qa pass 2 crash", $comment: "qa pass 1", wip: { step: "qa", detail: "QA pass 1 running.", qa: [{ pass: 1, verdict: "running" }], event: { name: "qa-pass" }, history: { qa: [{ endedBy: "qa-pass", detail: "qa pass 1 fixes" }] } },
       trail: [{ label: "QA pass 1: changes requested" }], rows: [{ id: "a", unit: { title: "qa pass 3 title" }, asBuilt: { summary: "fixed after qa pass 1" } }] };

@@ -38,7 +38,7 @@ const DUE = [/\b(?:due|deadline|by|before|until)\b\s*[:=]?\s*(?:\d{4}-\d{2}-\d{2
   /\b(?:eod|eow|eom|asap)\b/i, /\b\d{4}-\d{2}-\d{2}\b/];
 const ownerOf = t => { for (const re of OWNER) { const m = re.exec(t); if (m) return m[0].trim(); } return null; };
 const dueOf = t => { for (const re of DUE) { const m = re.exec(t); if (m) return m[0].trim(); } return null; };
-/* The kind a note's words say (hook-85/P1b): a proposed fix, something to explore, something for later, a new feature, else an improvement */
+/* The kind a note's words say (GUIDANCE.md §13, "The ideas files"): a proposed fix, something to explore, something for later, a new feature, else an improvement */
 function kindOf(text) {
   const t = String(text).toLowerCase();
   if (/\b(?:fix|bug|broken|breaks|wrong|fails?|failing|error|crash(?:es)?|regression|defect)\b/.test(t)) return "fix";

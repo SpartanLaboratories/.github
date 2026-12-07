@@ -18,14 +18,14 @@
 // The forms are those of the sizing word alone (internal-names.md §3), so no other kind of level is taken for one: an old test level a
 // landed plan document keeps and a board quotes ("Level 2 — the class and the claim", "L1 gating"), a documentation level ("level-1
 // KDoc") and a C4 level ("Level 1 · System Context") are left as they are. Tests are called by their set, never by a number
-// (vocabulary.md, "set"): nameTestLevels() below writes a test set written by its old number by its set's name (dashboards-skill/35).
+// (vocabulary.md, "set"): nameTestLevels() below writes a test set written by its old number by its set's name (GUIDANCE.md §4).
 // Used by plan/scripts/check.js (every string of plan.json and board.json) and by check-board.js (the rendered text of every tab).
-// scrubLevels() rewords a pipeline fact that names a sizing so that it names none (dashboards-skill/23): the scope phrase becomes
+// scrubLevels() rewords a pipeline fact that names a sizing so that it names none (GUIDANCE.md §4, "No grades"): the scope phrase becomes
 // the unit's or the issue's scope, a numbered sizing before a noun is elided, a sizing label is
 // dropped with its punctuation; apply-event.js and apply-state.js write the reworded text, never the sizing.
 // A quotation (a plan excerpt, lib.js sectionOf()) keeps its "…" elision instead: a quote is never reworded. An issue's title is quoted
 // verbatim and never reworded or elided either: one that names a sizing is a defect in the issue, flagged by the issue-title flag
-// (issueTitleRefs(), titleDefect(); dashboards-skill/28), never a failure of the board. A slug made from the title (a plan folder's
+// (issueTitleRefs(), titleDefect(); GUIDANCE.md §4, "An issue's title is quoted verbatim"), never a failure of the board. A slug made from the title (a plan folder's
 // name, where a path puts it) is left out of the scan as the title is, and flagged nowhere (maskSlugs()), and so is the slug inside a
 // branch's name.
 // The wordings scrubLevels() writes are this file's own until the list carries a wording to say instead for each form; from then on a
@@ -38,7 +38,7 @@ const GRADES = ["internal-names §3"];
    case-sensitive: each letter becomes a class of both its cases. */
 const anyCase = w => w.replace(/[a-z]/gi, c => `[${c.toLowerCase()}${c.toUpperCase()}]`);
 const TEST_LEVEL_NAMES = ["gating", "component", "integration", "deterministic", "e2e", "non-?functional", "uat"].map(n => n.includes("?") ? n.split("-?").map(anyCase).join("-?") : anyCase(n)).join("|");
-/* A test word beside a bare "Ln" (dashboards-skill/35): "L2 test", "L1 regression tests", "tests (L3)", "regression test (L2)"
+/* A test word beside a bare "Ln" (GUIDANCE.md §4):"L2 test", "L1 regression tests", "tests (L3)", "regression test (L2)"
    is a test set written by its old number, which nameTestLevels() writes by its set's name ("component test", "tests (integration)"; "L4
    tests", the three project-wide sets together, "project-wide tests"). A test word follows the level (after up to two qualifying words) or
    stands right before it, with at most a bracket, a colon or a dash between. */
@@ -168,7 +168,7 @@ function levelRefsIn(v, at, found, skip) {
   return found;
 }
 
-/* Issue titles (GUIDANCE.md §4, §5; dashboards-skill/28). An issue's title is quoted verbatim: never reworded, never elided.
+/* Issue titles (GUIDANCE.md §4, §5).An issue's title is quoted verbatim: never reworded, never elided.
    A sizing is internal to the pipeline and never part of an issue, so a title that names one is a defect in the issue, not in the board:
    the checks flag it with the issue-title flag (TITLE_DEFECT), without failing the board (the team brings it to the user to
    retitle on GitHub), and the sizing rule above leaves the title's text alone. The fields that quote an issue's title, by data file
@@ -240,7 +240,7 @@ function scrubLevels(text, opts) {
   if (cap && /^[a-z]/.test(s)) s = s[0].toUpperCase() + s.slice(1);
   return s && !levelRefs(s).length ? s : null;
 }
-/* A test set written by its old number, written by its set's name (dashboards-skill/35; vocabulary.md, "set": a set is
+/* A test set written by its old number, written by its set's name (GUIDANCE.md §4; vocabulary.md, "set": a set is
    called by its name, never by a number). A short form its set's name follows drops the number ("L2 component test" → "component test",
    "L3 · integration" → "integration", "L4a deterministic" → "deterministic", "L1 per-type gating" → "per-type gating"); a bare one next to
    a test word takes its set's name ("L2 test" → "component test", "regression test (L2)" → "regression test (component)", "L1 tests" →

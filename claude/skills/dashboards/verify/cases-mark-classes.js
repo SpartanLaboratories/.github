@@ -7,13 +7,13 @@
 //    .col-fullpulse and .colcell-fullpulse), in their CSS and in the class strings their renderers write, and none of the older classes.
 // 2. The feature probe (mark-classes) passes both templates and fails a board drawn before (the older classes), naming them.
 // 3. check-board.js's browser pass counts the FullPulse marks, a board drawn before included (.fullpulse, .glow).
-// 4. The visible wording (dashboards/visible-glow-wording): no "glow" a reader sees on any template or the worked example,
+// 4. The visible wording (GUIDANCE.md §11): no "glow" a reader sees on any template or the worked example,
 //    only the identifiers IDS lists; the Legend entries name the FullPulse and the Ring, the repository work board's Active now Tile says
 //    "in a FullPulse below", the research StepBar's aria-label names a StepBar, the supersystem sample note the Context Panel.
 // 5. The mark-class browser fixture, verify/fixtures/mark-classes/ (index.html: the issue and tracking boards' marks; work-board.html: the
 //    repository work board's): static and offline, each template's own <style> copied verbatim so it draws what a board draws, every mark
 //    class on an element beside the Legend entries as the template words them, the progress strip's StepBar with its current step's marks
-//    and a tracking issue's chain unmarked among them (dashboards-skill/54), the research StepBar and a tracking board's own chain among them. A case fails it once it no longer matches the templates.
+//    and a tracking issue's chain unmarked among them (GUIDANCE.md §11, "The StepBar"), the research StepBar and a tracking board's own chain among them. A case fails it once it no longer matches the templates.
 // Each group returns [title, cases], a case [name, ok, detail].
 "use strict";
 const fs = require("fs"), path = require("path"), os = require("os");
@@ -85,7 +85,7 @@ ${[2, 3].map(n => `<div class="rowlab" style="--c:var(--sys-${n - 1});grid-colum
 </div></div>`;
   const bcards = cls => `<div class="bcards colbox${cls}"><div class="bcard st-pending" style="--c:var(--sys-1)"><b>an As built Card</b> (<code>${cls.trim()}</code> round the Cards)</div><div class="bcard st-pending" style="--c:var(--sys-2)"><b>another</b></div></div>`;
   const svgUnit = (x, cls, label, sys) => `<g class="unit ${cls}" transform="translate(${x},10)" style="--c:var(--sys-${sys})"><rect class="box" width="168" height="46" rx="5"/><rect class="bar" width="5" height="46" rx="2"/><text class="t" x="12" y="19">${label}</text><text class="s" x="12" y="37">${cls.split(" ").pop()}</text></g>`;
-  /* a StepBar as the templates write it (dashboards-skill/54): the issue board's stepsLine(), a chain's chainBar() and chainBars(); mark "" for none */
+  /* a StepBar as the templates write it (GUIDANCE.md §11, "The StepBar"): the issue board's stepsLine(), a chain's chainBar() and chainBars(); mark "" for none */
   const sbar = (label, mark, names) => { const ns = names || ["sizing", "research", "plan", "implementation", "Quality Review", "landing"], at = names && !mark ? 1 : 2, W = mark ? { done: "done", cur: "current", todo: "to come" } : { done: "landed", cur: "in progress", todo: "to come" };
     return `<ol class="stepbar" aria-label="${label}">${ns.map((n, i) => { const st = i < at ? "done" : i === at ? "cur" : "todo"; return `<li class="${st}${st === "cur" && mark ? " " + mark : ""}"${st === "cur" ? ' aria-current="step"' : ""}>${n}<span class="sb-st">, ${W[st]}</span></li>`; }).join("")}</ol>`; };
   const live = `<div class="row"><span class="livechip on fillpulse"><span class="ld" aria-hidden="true">●</span>LIVE · updated 3 s ago</span><span class="livechip on"><span class="ld" aria-hidden="true"></span>LIVE · no change for 4 min</span><span class="livechip off"><span class="ld" aria-hidden="true"></span>not live</span></div>`;

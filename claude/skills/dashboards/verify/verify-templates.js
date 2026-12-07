@@ -53,43 +53,43 @@
 // every type (the verdict's kind chip, the model chip, the Source legend, the link button: solid), the As built tile's count of built
 // rows (dropped and deferred out of both figures), and a work-board entry's recorded "no system" (plan/RULES.md §2, §5). And
 // no dash but planned or pending (lifelines, returns and C4 frames solid; check-board.js's DASHED NOT PLANNED, every C4
-// view included), rows left for later out of the As built count, and boardless work-board rows taking their state from the tracker. And the changes of
-// dashboards-skill/17: the step panel beside the WIP strip, research-state rings, the charging arrow, the strip's open research questions, the
-// work board's still ring, live updates through the plan.js and board.js sidecars, and the theme switch on every type. And the changes of
-// dashboards-skill/18: no glow cap (the exact cells; the returned questions' rows before the verification), "closed · not planned" on the work
+// view included), rows left for later out of the As built count, and boardless work-board rows taking their state from the tracker. And
+// the step panel beside the WIP strip, research-state rings, the charging arrow, the strip's open research questions, the
+// work board's still ring, live updates through the plan.js and board.js sidecars, and the theme switch on every type. And
+// no glow cap (the exact cells; the returned questions' rows before the verification), "closed · not planned" on the work
 // board, wip.next skipping units left for later, release.unreleased, the plan verification re-pass, the richer event facts (interview options,
 // qa severity and route, the remediation's route), the as-built states before the outcome (in progress, partially built) and open points
-// (wip.open). And the fast path of dashboards-skill/20 (plan/scripts/apply-event.js): each event kind applied to a fixture, the same
+// (wip.open). And the fast path (plan/scripts/apply-event.js; plan/RULES.md §4, "The fast path"): each event kind applied to a fixture, the same
 // event twice changing nothing, the enrich flag, atomic failure, the re-render of an older-template board by an ordinary event, a stage
-// that touches no rows glowing the whole As built column, and its time. And the changes of dashboards-skill/19: statements in the
+// that touches no rows glowing the whole As built column, and its time. And statements in the
 // Verdict and As built cells with their plan excerpts, "closed · duplicate", the column glow, the KPI bars, and the real #62 events the
-// fast path misapplied (a remediation step naming a test level; a remediation report carrying the stages). And the changes of
-// dashboards-skill/21: the header's two halves and its labelled tags on every type, a tracking board's WIP row in fixed shares (35 / 25 / 40),
+// fast path misapplied (a remediation step naming a test level; a remediation report carrying the stages). And
+// the header's two halves and its labelled tags on every type, a tracking board's WIP row in fixed shares (35 / 25 / 40),
 // and the step panel's title alone with its facts as info cards, each a small card. And the state boards on a branch, data only
-// (dashboards-skill/25): system/scripts/apply-state.js, the state block, planned from the data, check-board.js --no-browser. And the changes
-// of dashboards-skill/26 (verify/cases-26.js): the feature probes, the splice and the template history it reads (verified.json "history",
+// (system/RULES.md §10): system/scripts/apply-state.js, the state block, planned from the data, check-board.js --no-browser. And
+// (verify/cases-26.js) the feature probes, the splice and the template history it reads (verified.json "history",
 // verify/history/), the legends of Guarantees and Context, links only to files that exist and the live views first, the tablists' keys, the
 // theme remembered across boards, no issue above Context, the Markdown copies, the unit boards and a tracking board's two steps, the
-// progress notes, built or planned from the code. And the changes of dashboards-skill/22 (verify/cases-22.js): the KPI tiles' legends
+// progress notes, built or planned from the code. And (verify/cases-22.js) the KPI tiles' legends
 // inside each tile, the larger charging arrow, the landing event, the header, "unassigned" kept from every checkout, the research-planning
-// glow, the Tests tab and this run's feature probes. And the changes of dashboards-skill/23 (verify/cases-23.js): the Timeline tile's
+// glow, the Tests tab and their feature probes. And (verify/cases-23.js) the Timeline tile's
 // phases, the run's start and the qa passes' times, a reference's section number before its excerpt, a sizing in the facts reworded
-// and this run's feature probes. And the changes of dashboards-skill/24 (verify/cases-24.js): the finished steps on an issue board's progress
+// and their feature probes. And (verify/cases-24.js) the finished steps on an issue board's progress
 // strip clickable, each step's snapshot frozen into wip.history by the fast path (each remediation loop and each qa pass apart), check.js on
-// it, a step with no snapshot reconstructed, a tracking board's unit through its mirror and its own steps, and this run's feature probe. And
-// verify/history/ as a local cache, kept out of the .github mirror (dashboards-skill/27, verify/cases-27.js): a recorded version missing from
+// it, a step with no snapshot reconstructed, a tracking board's unit through its mirror and its own steps, and their feature probe. And
+// verify/history/ as a local cache, kept out of the .github mirror (verify/cases-27.js): a recorded version missing from
 // it rebuilt on demand from the mirror's git history (system/scripts/history.js; the case groups read the old versions through it too, from a
-// local clone with --history-repo, else through gh api), and the splice's warning and two-way fallback when nothing matches. And the changes
-// of dashboards-skill/28 (verify/cases-28.js): the Timeline tile's figure the sum of its phases, an issue's title quoted verbatim and one naming
+// local clone with --history-repo, else through gh api), and the splice's warning and two-way fallback when nothing matches. And
+// (verify/cases-28.js) the Timeline tile's figure the sum of its phases, an issue's title quoted verbatim and one naming
 // a sizing flagged (the issue-title flag, levelrefs.js titleDefect()) on every type, NO ROWS AT RESEARCH, each unit row's label glowing on its own while
-// it is filed and its board created, and this run's feature probes. And the defects of dashboards-skill/29 (verify/cases-29.js): splice.js
+// it is filed and its board created, and their feature probes. And the defects of verify/cases-29.js: splice.js
 // onto the recorded verified version (--verified) and a cached version as --template keeping its template's history, apply-state.js keeping
-// a verbatim lastAmended.title, and a planned supersystem's card linking its built parts' board. And the repository work board's columns of
-// dashboards-skill/30 (verify/cases-30.js): every qa pass and the one running as ordinals, no branch or board column, "Depends on" with
+// a verbatim lastAmended.title, and a planned supersystem's card linking its built parts' board. And the repository work board's columns
+// (verify/cases-30.js): every qa pass and the one running as ordinals, no branch or board column, "Depends on" with
 // each dependency's build state and locality, "Blocks · enables", and their spread to the issue and tracking boards. And the
-// Timeline tile of dashboards-skill/32 (verify/cases-32.js): one legend entry per visit of a run step, its times from the record only. The
-// changes of dashboards-skill/33 (verify/cases-33.js): the element vocabulary, boards never pages, no internal names, the landing flow's
-// pre-merge stamp, the open points on every event. The changes of dashboards-skill/34 (verify/cases-34.js): the Timeline tile coloured
+// Timeline tile's visits (verify/cases-32.js): one legend entry per visit of a run step, its times from the record only. And
+// (verify/cases-33.js) the element vocabulary, boards never pages, no internal names, the landing flow's
+// pre-merge stamp, the open points on every event. And (verify/cases-34.js) the Timeline tile coloured
 // by kind of work, approximate bounds, the landing in three steps, a sub-issue's roadmap, the Design tab. The live view of a landing
 // (verify/cases-live-view.js): apply-event.js --view (landed, and the land's landing and merge, before the merge and after it), the view copies and their <base> line, board.js --live opening them. The waits on
 // the user (verify/cases-timeline-waits.js): not active time and not mentioned, the step split into visits around each wait, the signals on the fast path. A
@@ -106,7 +106,7 @@
 // (verify/cases-mark-classes.js): .fullpulse, .col-fullpulse, .colcell-fullpulse, .upnext-ring and .fillpulse, never the older .glow,
 // .glow-soft, .colglow, .upnext and .pulse, the mark-classes probe and check-board.js's count; no "glow" a reader sees on any template or
 // the worked example (the Legend entries name the FullPulse and the Ring); the mark-class browser fixture, verify/fixtures/mark-classes/,
-// current with the templates. The StepBar (verify/cases-stepbar.js, dashboards-skill/54): the progress strip, the WIP strip and a tracking
+// current with the templates. The StepBar (verify/cases-stepbar.js): the progress strip, the WIP strip and a tracking
 // issue's chain on the state boards' roadmap and the repository work board's rows, each labelled chevrons in order, done, current or to
 // come. The boards' companions (verify/cases-companions.js, GUIDANCE.md §13): the Whiteboards' generated parts read from git at a commit, the
 // refresh's plan and the batch check, the links list, the ideas writer and its check, the Ideas Card and the Ideas Panel, the publish step. The
@@ -493,7 +493,7 @@ if (runs()) targets.filter(t => t.block === "plan").forEach(t => {
 
 /* Conventions on the plan-board template, rendered through headless Chrome where a board is involved:
    - test levels are no sizing (GUIDANCE.md §4): levelrefs.js passes "L1 gating" … "L5 UAT", "Level 2 — component" and the C4
-     levels, and no longer finds the sizing's old forms, the work level's (the transition's end, L12);
+     levels, and finds none of the sizing's old forms, the work level's;
    - Impact colours are compatibility first (GUIDANCE.md §1; plan/RULES.md §2): breaking entries red, deprecations and other
      non-breaking changes worth noting yellow, the rest in their system's colour, the badges alike; the tab shows no planning
      information: every card solid whatever the basis, no standing pill, no changes-from-the-plan list, and check-board.js fails a
@@ -527,7 +527,7 @@ if (runs()) targets.filter(t => t.block === "plan").forEach(t => {
   const testLabels = ["L1 gating", "L2 component", "L3 integration", "L4a deterministic", "L4b e2e", "L4c non-functional", "L5 UAT", "L3 · integration", "L1 GATING", "L4C NON-FUNCTIONAL", "Level 2 — component", "Level 1 · System Context", "the Level-4c suite", "tests at levels 1 to 4c"];
   const workForms = ["L3", "a level-3 change", "level: 2", "(#61, level 3)", "escalated to level 4", "the work level"];
   nc.push(["levelrefs.js passes every test level's and C4 level's label", testLabels.every(s => !levelRefs(s).length), testLabels.filter(s => levelRefs(s).length).join(", ")]);
-  nc.push(["levelrefs.js finds none of the grade's old forms, the work level's, any longer (the transition's end, L12)", workForms.every(s => !levelRefs(s).length), workForms.filter(s => levelRefs(s).length).join(", ")]);
+  nc.push(["levelrefs.js finds none of the grade's old forms, the work level's", workForms.every(s => !levelRefs(s).length), workForms.filter(s => levelRefs(s).length).join(", ")]);
 
   /* check.js on compat: a "compat" that lowers an entry fails; one that raises it passes */
   { const dir = path.join(sc, "docs", "plans", ex.slug); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
@@ -794,7 +794,7 @@ if (runs()) targets.filter(t => t.block === "plan").forEach(t => {
     ["plan", ["considered", "verdict"], null, false], ["plan", ["verdict"], null, true, /considered missing/],
     ["branch", [], null, false], ["branch", ["verdict"], null, true, /map glows nothing/],
     ["implementation", [`${r0}.built`, `${r1}.built`], null, false], ["implementation", [`${r0}.verdict`], null, true, /off the map: [^ ]*\.verdict/],
-    // no stage is current (none recorded): the whole As built column glows (dashboards-skill/20), and an empty glow is off the map
+    // no stage is current (none recorded): the whole As built column glows, and an empty glow is off the map
     ["implementation", ["built"], null, false], ["implementation", [], null, true, /nothing named \(the whole column, \["built"\], glows\)/],
     ["qa", ["built"], null, false], ["qa", [`${r1}.built`], null, true, /As built \("built"\) column/],
     ["remediation", [`${r1}.built`], null, false], ["remediation", ["built"], null, false], ["remediation", [`${r1}.verdict`], null, true, /qa findings touch/],
@@ -822,7 +822,7 @@ if (runs()) targets.filter(t => t.block === "plan").forEach(t => {
   { const d = copy(trk); d.wip.current = [String(unitCur).split(".")[0] + ".verdict"]; const c = put(d, tdir); gc.push(["a tracking board glowing a unit's Verdict in implementation: check.js warns, naming the units in progress", GW.test(c.stdout) && /As built cells of the units in progress/.test(c.stdout), gwLine(c)]); }
   /* new.js: the foundation's wip.current is its step's columns */
   const nroot = path.join(scratch, "new"); fs.mkdirSync(path.join(nroot, "docs", "plans"), { recursive: true });
-  /* research: nothing, since a new board has no rows (dashboards-skill/22: research planning on a rowless board glows nothing) */
+  /* research: nothing, since a new board has no rows (research planning on a rowless board glows nothing) */
   const born = [["research", []], ["plan", ["considered", "verdict"]], ["interview", []]].map(([step, want], i) => {
     const r = cp.spawnSync(process.execPath, [path.join(SKILL, "plan", "scripts", "new.js"), String(900 + i), `glow-${step}`, "--root", nroot, "--step", step, "--grade", "3", "--repo", "owner/name"], { encoding: "utf8", cwd: nroot });
     let got = null; try { const pw = JSON.parse(fs.readFileSync(path.join(nroot, "docs", "plans", `${900 + i}-glow-${step}`, "plan.json"), "utf8")).wip; got = Array.isArray(pw.questions) && !pw.questions.length ? pw.current : "no empty wip.questions"; } catch (e) { /* reported below */ }
@@ -964,7 +964,7 @@ if (runs()) targets.filter(t => t.block === "board" && t.file === "board.html").
     /* the tracking issue's state cell shows its chain's progress in place of a bare "building" (plan/RULES.md §3) */
     const trow = trow0, cell = (trow.match(/<div class="chainsum">[\s\S]*?<\/div>/) || [""])[0];
     cases.push([`#${track.issue}'s state cell reads its chain, not "building"`, /1 of 11 landed/.test(cell) && /#47<\/a> in progress \(implementation\)/.test(cell) && /#62<\/a> up next, blocked by <a /.test(cell) && !/>building</.test(trow), cell.slice(0, 500) || trow.slice(0, 500)]);
-    /* …and its units as a StepBar on a row of their own under it (dashboards-skill/54), in place of the thin bar */
+    /* …and its units as a StepBar on a row of their own under it, in place of the thin bar */
     cases.push([`#${track.issue}'s units drawn as a StepBar on a row of their own under its row, no thin bar`, !/class="cbar"/.test(cell) && dom.includes(trow + '<tr class="chainrow"><td colspan="6"><ol class="stepbar"'), (dom.slice(dom.indexOf(trow) + trow.length, dom.indexOf(trow) + trow.length + 200)) || "no row"]);
   } else cases.push(["the rendered work board (no browser found: set CHROME)", false, "no Chrome or Edge"]);
   setup(tpl.replace("const ISSUE_BOARDS=", "const SUB_BOARDS=")); c = node(checkJs, dir, "--root", scratch);
@@ -1020,7 +1020,7 @@ if (runs()) targets.filter(t => !t.block || (t.block === "board" && t.file === "
       cc.push(["with a board in BOARDS, the title <a data-board> opens it", /<a data-board="7" href="boards\/7\/dashboard\.html"[^>]*>Issue with a board<\/a>/.test(ctx), (ctx.match(/.{0,120}Issue with a board.{0,20}/) || ["no title"])[0]]);
       cc.push(["with a board in BOARDS, a lone <a data-issue> opens the board", /<a data-issue="7" href="boards\/7\/dashboard\.html"/.test(ctx), (ctx.match(/<a data-issue="7"[^>]*>/) || ["no lone #7"])[0]]);
       cc.push(["with no board, a title stays plain text and a lone #n opens the GitHub issue", !/data-board="N"/.test(ctx) && /Issue mapped to the item/.test(ctx) && /<a data-issue="N" href="https:\/\/github\.com\/ORG\/REPO\/issues\/N"/.test(inner(pl, '<section class="context">', "section")), (ctx.match(/.{0,80}Issue mapped to the item.{0,10}/) || ["no title"])[0]]);
-      /* no issue number above Context (dashboards-skill/26): the planned card links its issue board by that name */
+      /* no issue number above Context: the planned card links its issue board by that name */
       if (sup) cc.push(["the Systems tab's planned card links its issue board, naming no issue", /planned · <a href="boards\/7\/dashboard\.html">its plan<\/a>/.test(inner(dl, '<div id="syscards">', "div")) && !/#7/.test(text(inner(dl, '<div id="syscards">', "div"))), text(inner(dl, '<div id="syscards">', "div")).slice(0, 200)]);
       const ok = cp.spawnSync(process.execPath, [checker, f, "--out", sc], { encoding: "utf8" });
       cc.push(["check-board.js passes a BOARDS entry whose board is there", ok.status === 0 && /board links: 1 in BOARDS, 0 dead/.test(ok.stdout || ""), (ok.stdout || "").split(/\r?\n/).filter(x => /board links|FAIL/.test(x)).join(" | ")]);
@@ -1047,7 +1047,7 @@ if (runs()) targets.filter(t => t.block === "plan").forEach(t => {
   const text = h => (h || "").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
   const click = id => `<script>window.addEventListener("load",()=>setTimeout(()=>{const c=document.querySelector('.cell.verdict[data-row="${id}"]');if(c)c.click();},600));</script>`;
   const render = (name, d, id) => { const f = path.join(sc, name + ".html"); fs.writeFileSync(f, withData(tpl, "plan", JSON.stringify(d, null, 2)).replace("</body>", (id ? click(id) : "") + "</body>")); return dumpDom(f); };
-  /* the tile's figures, its own legend left out (each tile carries one since dashboards-skill/22) */
+  /* the tile's figures, its own legend left out (each tile carries one) */
   const tile = dom => (text(inner(dom, '<div class="kpis" id="kpis">', "div").replace(/<div class="tracer-lab[^"]*"[^>]*>[\s\S]*?<\/div>/g, "").replace(/<div class="legend">[\s\S]*?<\/div>/g, "")).match(/Verdicts (.*?) As built/) || ["", "no Verdicts tile"])[1];
   const vcell = (dom, id) => (dom.match(new RegExp(`<div class="cell verdict[^"]*"[^>]*data-row="${id}"[^>]*><div class="kick">[\\s\\S]*?</div><div class="sum">[\\s\\S]*?</div>`)) || [""])[0];
   const kicker = dom => text((inner(dom, '<aside class="inspector"[^>]*>', "aside").match(/<div class="kicker">([\s\S]*?)<\/div>/) || ["", ""])[1]);
@@ -1142,7 +1142,7 @@ if (runs()) { const dc = [], sc = path.join(out, "dashed-and-counts"); fs.rmSync
     else { const b = borders(dE), key = inner(dE, '<div class="legend" id="design-key">', "div"), src = inner(dumpDom(path.join(sc, "example.html"), "source"), '<div class="legend" id="source-key">', "div");
       dc.push(["the verdict's kind chip is solid, \"leave as is\" included", solid(b[".cell.verdict .kick .kind"]) && solid(b[".cell.verdict.leave .kick .kind"]) && /class="kind">leave as is</.test(dE), JSON.stringify(b)]);
       dc.push(["the Timeline legend names the kind chips it drew, solid: the verdict's (build, leave as is) and the gap's", /<b class="kind">build<\/b> <b class="kind">leave as is<\/b> the verdict's kind: build it, or leave it as is/.test(key) && /<b class="kind">bug<\/b>[\s\S]*? the gap's kind/.test(key) && solid(b["#design-key .kind"]), text(key).slice(0, 300)]);
-      dc.push(["the header draws no \"board\" tag (dashboards-skill/22: it repeated the tiles), and the Source legend draws no dashed swatch", !(b[".chip.model"] || []).length && !/<span class="ck">board<\/span>/.test(dE) && /this copy is replaced on every/.test(src) && !/class="pln"/.test(src), `${JSON.stringify(b[".chip.model"])} · ${src.slice(0, 160)}`]);
+      dc.push(["the header draws no \"board\" tag (it would repeat the tiles), and the Source legend draws no dashed swatch", !(b[".chip.model"] || []).length && !/<span class="ck">board<\/span>/.test(dE) && /this copy is replaced on every/.test(src) && !/class="pln"/.test(src), `${JSON.stringify(b[".chip.model"])} · ${src.slice(0, 160)}`]);
       dc.push(["the example's As built tile reads \"9 / 9 rows built\", its two rows left for later named under it, not counted", tile(dE).startsWith("9 / 9 rows built") && /4 as planned · 5 amended · 2 left for later/.test(tile(dE)) && ex.rows.length === 11, tile(dE)]);
       const v = copy(ex); v.rows[0].asBuilt = { state: "dropped", summary: "Verification case.", reason: "Verification case." }; v.rows[1].asBuilt = { state: "deferred", summary: "Verification case.", issue: 999 };
       const n = v.rows.filter(r => BUILT.includes(st(r)) && !leftForLater(r)).length, m = v.rows.filter(r => !["dropped", "deferred"].includes(st(r)) && !leftForLater(r)).length, tv = tile(render("dropped", v));
@@ -1159,7 +1159,7 @@ if (runs()) { const dc = [], sc = path.join(out, "dashed-and-counts"); fs.rmSync
     const dW = dumpDom(put("work-board/index.html", withData(tpl, "board", JSON.stringify(un, null, 2)).replace("</body>", probe([".chip.model"]) + "</body>")));
     if (dW == null) dc.push(["the rendered work board (no browser found: set CHROME)", false, "no Chrome or Edge"]);
     else { const bw = borders(dW), src = inner(dW, '<div class="legend" id="source-key">', "div"), row = (dW.match(/<tr class="run[^"]*"[^>]*><td><span class="t"><a [^>]*>#71<[\s\S]*?<\/tr>/) || [""])[0];
-      dc.push(["the repository work board's header draws no \"board\" tag (dashboards-skill/22), and its Source legend draws no dashed swatch", !(bw[".chip.model"] || []).length && !/<span class="ck">board<\/span>/.test(dW) && /this copy is replaced on every/.test(src) && !/class="pln"/.test(src), `${JSON.stringify(bw[".chip.model"])} · ${src.slice(0, 160)}`]);
+      dc.push(["the repository work board's header draws no \"board\" tag, and its Source legend draws no dashed swatch", !(bw[".chip.model"] || []).length && !/<span class="ck">board<\/span>/.test(dW) && /this copy is replaced on every/.test(src) && !/class="pln"/.test(src), `${JSON.stringify(bw[".chip.model"])} · ${src.slice(0, 160)}`]);
       dc.push(["a row recorded \"unassigned\": true reads \"no system\", not \"no system recorded\"", /<\/span>no system<\/div>/.test(row) && !/no system recorded/.test(row), text(row).slice(0, 200)]); }
     const dir = path.join(sc, "tree", "docs", "plans"), chk = d => { fs.rmSync(path.join(sc, "tree"), { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
       (d.rows || []).filter(r => r.board).forEach(r => stub(path.join(dir, path.dirname(r.board))));
@@ -1176,7 +1176,7 @@ if (runs()) { const dc = [], sc = path.join(out, "dashed-and-counts"); fs.rmSync
   report("dashed means planned, the As built count and \"no system\" on every dashboard type", dc);
 }
 
-/* The changes of dashboards-skill/16, on every dashboard type they fit (GUIDANCE.md §11):
+/* Dashes, rows left for later and boardless work-board rows, on every dashboard type they fit (GUIDANCE.md §11):
    - dashed means only planned or pending, no exception (GUIDANCE.md §1; system/RULES.md §4, §9): the system and supersystem
      templates draw their lifelines, returns and C4 frames solid, so check-board.js's dash scan (every tab, every C4 view) passes them;
      the same template with a dashed lifeline, a dashed boundary frame or a DSL style dashing a tag other than Planned fails
@@ -1267,7 +1267,8 @@ if (runs()) { const xc = [], sc = path.join(out, "decisions-16"); fs.rmSync(sc, 
   report("dashed means only planned (solid furniture), rows left for later, boardless rows from the tracker", xc);
 }
 
-/* The changes of dashboards-skill/17, on every dashboard type they fit (GUIDANCE.md §11), rendered from the
+/* The step panel, the research rings, the charging arrow, live updates and the theme switch, on every dashboard type they fit
+   (GUIDANCE.md §11), rendered from the
    live issue fixture (verify/fixtures/live-issue.plan.json, a run mid-research) and its variants at each step:
    A. the step panel beside the half-width WIP strip: interview (answered, waiting), research (the planning → research → verification
       timeline, each question's state, the returned count), plan (writing, re-pass, verdicts written), implementation (stages done,
@@ -1414,7 +1415,7 @@ if (runs()) { const lc = [], sc = path.join(out, "decisions-17"); fs.rmSync(sc, 
     lc.push(["F: the committed repository work board does not poll: not live · as of its generated time", /not live · as of/.test(text(inner(dC, '<span class="livechip[^"]*" id="live"[^>]*>', "span"))), text(inner(dC, '<span class="livechip[^"]*" id="live"[^>]*>', "span"))]);
   } else lc.push(["the rendered work board (no browser found: set CHROME)", false, "no Chrome or Edge"]);
   /* G. the theme switch on every dashboard type: a click picks the other palette and remembers it; a later page applies the choice before
-     its first paint; before any click the board follows the system setting (the switch says which: since dashboards-skill/39 a switch,
+     its first paint; before any click the board follows the system setting (the switch says which: a switch,
      role=switch, its knob at the palette shown and aria-checked while night) */
   if (chrome) {
     const probe = `<script>window.addEventListener("load",()=>setTimeout(()=>{ const b=document.getElementById("theme"), r=document.documentElement; const st=()=>b.getAttribute("role")+":"+b.getAttribute("aria-checked")+(b.querySelector(".switch-track .switch-knob")?"":"(no knob)"); const before=(r.dataset.theme||"none")+"/"+(b?st():"no switch"); if(b) b.click(); const after=r.dataset.theme+"/"+localStorage.getItem("dashboards-theme")+"/"+st(); if(b) b.click(); document.body.dataset.theme=[before,after,r.dataset.theme+"/"+localStorage.getItem("dashboards-theme")].join("|"); },500));</script>`;
@@ -1424,10 +1425,11 @@ if (runs()) { const lc = [], sc = path.join(out, "decisions-17"); fs.rmSync(sc, 
       const d = dumpDom(f), got = ((d || "").match(/data-theme="([^"]*)"/g) || []).map(x => x.slice(12, -1)).pop() || "";
       lc.push([`G: ${what}: the theme switch follows the system setting until clicked, then picks the other palette and remembers it`, /^none\/switch:false\|dark\/dark\/switch:true\|light\/light$/.test(got) && /<head>[\s\S]*?localStorage\.getItem\("dashboards-theme"\)[\s\S]*?<\/head>/.test(html), got || "no probe result"]); });
   } else lc.push(["the theme switch (no browser found: set CHROME)", false, "no Chrome or Edge"]);
-  report("the step panel, research rings, the charging arrow, live updates and the theme switch (dashboards-skill/17)", lc);
+  report("the step panel, research rings, the charging arrow, live updates and the theme switch", lc);
 }
 
-/* The changes of dashboards-skill/18, on every dashboard type they fit (GUIDANCE.md §11):
+/* No glow cap, closed as not planned, next skips left for later, unreleased artifacts, the plan verification, the richer event facts,
+   the as-built states before the outcome and open points, on every dashboard type they fit (GUIDANCE.md §11):
    1. no glow cap: the exact cells being worked on glow however many (check.js and check-board.js set no count limit); between the last
       research-returned and verification-started the returned questions' rows glow (the glow-map cases above);
    2. a boardless work-board row closed as not planned reads "closed · not planned", never landed (lib.js boardlessState(), check.js,
@@ -1521,7 +1523,7 @@ if (runs()) { const yc = [], sc = path.join(out, "decisions-18"); fs.rmSync(sc, 
     yc.push(["6: an interview question lists its options", /<ul class="sp-opts"><li>Refuse with a reason<\/li><li>Trim and accept<\/li><\/ul>/.test(pI), text(pI).slice(0, 260)]);
     const pQ = panel(D.qa), pS = panel(D.spot);
     yc.push(["6: a qa pass shows its severity (minor, other) and its route; a re-plan-then-remediation remediation (its older id read alike) lists its loop", /4 findings \(3 minor, 1 other; 2 documentation, 1 test, 1 code\)/.test(pQ) && /route: a remediation pass: a plan re-pass, then the fixes, then the next qa pass/.test(text(pQ)) && /Plan re-pass for qa pass 1/.test(pQ) && /Fixes · to come/.test(text(pQ)) && !/rookie-dev|[Pp]lanner/.test(text(pQ)) && /qa pass 2/.test(pQ), text(pQ).slice(0, 400)]);
-    yc.push(["6: an on-the-spot remediation: its sub-steps by name, next the Document step with no new qa pass (dashboards-skill/35)", /Verification case: the wording fixes · in progress/.test(text(pS)) && /<span class="l">next<\/span>document \(no new qa pass\)/.test(pS) && /fixed on the spot, no new qa pass/.test(text(pS)), text(pS).slice(0, 300)]);
+    yc.push(["6: an on-the-spot remediation: its sub-steps by name, next the Document step with no new qa pass", /Verification case: the wording fixes · in progress/.test(text(pS)) && /<span class="l">next<\/span>document \(no new qa pass\)/.test(pS) && /fixed on the spot, no new qa pass/.test(text(pS)), text(pS).slice(0, 300)]);
     const dS = D.staged, st = id => (cellOf(dS, "built", id).match(/<span class="verdict-pill ([^"]*)"><i aria-hidden="true">([^<]*)<\/i>([^<]*)/) || []).slice(1).join("|");
     yc.push(["7: the stages decide the state: a done row as planned, one with a stage to come partially built, the current one in progress, one only to come pending", st(ids[0]) === "good|✓|as planned" && st(ids[1]) === "ink|◑|partially built" && st(ids[2]) === "accent|▶|in progress" && st(ids[3]) === "neutral dashed|…|pending", [0, 1, 2, 3].map(i => st(ids[i])).join(" ; ")]);
     yc.push(["7: in progress and partially built are solid, each with its legend entry; the tile does not count them built", !/dashed/.test(cellTag(dS, "built", ids[1])) && !/dashed/.test(cellTag(dS, "built", ids[2])) && /in progress<\/span> being built: a current stage works on it/.test(inner(dS, '<div class="legend" id="design-key">', "div")) && /partially built<\/span> a finished stage built part of it/.test(inner(dS, '<div class="legend" id="design-key">', "div")) && /^1 \/ /.test((text(inner(dS, '<div class="kpis" id="kpis">', "div")).match(/As built (.*?) (QA passes|Timeline)/) || ["", ""])[1]), text(inner(dS, '<div class="kpis" id="kpis">', "div")).slice(0, 200)]);
@@ -1547,7 +1549,7 @@ if (runs()) { const yc = [], sc = path.join(out, "decisions-18"); fs.rmSync(sc, 
     yc.push(["8: check.js warns on a resolved open point the trail does not record", /is resolved, but the trail records no entry for it/.test(c2.stdout), lines(c2, /open/)]);
     const run = lib.unitRun({ status: "building", wip: { step: "implementation", open: V.staged.wip.open }, rows: [] });
     yc.push(["8: a unit's mirror carries its open points (lib.js panelFacts())", Array.isArray(run.open) && run.open.length === 2, JSON.stringify(run.open || null).slice(0, 80)]); }
-  report("no glow cap, closed as not planned, next skips left for later, unreleased artifacts, plan verification, the richer event facts, the as-built states before the outcome, open points (dashboards-skill/18)", yc);
+  report("no glow cap, closed as not planned, next skips left for later, unreleased artifacts, plan verification, the richer event facts, the as-built states before the outcome, open points", yc);
 }
 
 /* The fast path (plan/scripts/apply-event.js; plan/RULES.md §4, "The fast path"), in a scratch repository holding an issue board (the
@@ -1630,17 +1632,17 @@ if (runs()) { const ac = [], sc = path.join(out, "apply-event"); fs.rmSync(sc, {
     { const c = node(checkJs, fdir(ISSUE), "--root", tree);
       ac.push(["a stage that touches no rows glows the whole As built column, [\"built\"], and check.js keeps quiet on the glow", c.status === 0 && /keeps the step-to-column map at "implementation"/.test(c.stdout) && !/does not match wip\.step/.test(c.stdout), lines(c, /glow|step-to-column|does not match/)]); }
     step("issue board", ISSUE, "implementation-stage", { stage: "C", stages: SG("done", "done", "done"), open: [{ text: "Verification case: the plan's two stages disagree on the reply's wording.", resolved: "plan.md amended to one wording." }] }, true,
-      d => d.wip.step === "implementation" && cur(d) === '["built"]' && d.wip.open[0].resolved && d.trail.some(t => /^Open point resolved/.test(t.label))); /* every stage done moves no step (dashboards-skill/explicit-step) */
+      d => d.wip.step === "implementation" && cur(d) === '["built"]' && d.wip.open[0].resolved && d.trail.some(t => /^Open point resolved/.test(t.label))); /* every stage done moves no step: only an explicit signal from the run does (verify/cases-explicit-step.js) */
     step("issue board", ISSUE, "qa-pass", { qa: { pass: 1, verdict: "running" } }, false,
       d => d.wip.step === "qa" && cur(d) === '["built"]' && d.wip.qa[0].verdict === "running");
     step("issue board", ISSUE, "qa-pass", { qa: { pass: 1, verdict: "changes-requested", doc: 2, test: 1, code: 0, severity: { minor: 2, other: 1 }, route: "rookie-dev" }, rows: ["routing"] }, true,
       d => d.wip.step === "remediation" && cur(d) === '["routing.built"]' && d.wip.qa[0].route === "remediation" && d.wip.qa[0].severity.other === 1 && d.wip.qa[0].findings.documentation === 2 && d.wip.remediation.pass === 1 && d.wip.qaMax === 3);
     step("issue board", ISSUE, "implementation-stage", { remediation: { pass: 1, route: "rookie-dev", steps: [{ name: "Verification case: the fixes", state: "current" }] } }, false,
       d => d.wip.step === "remediation" && d.wip.remediation.steps[0].state === "current" && cur(d) === '["routing.built"]');
-    /* an approving pass carries no facts.tests here: the Tests tab's results are a fill's (dashboards-skill/22), so it enriches */
+    /* an approving pass carries no facts.tests here: the Tests tab's results are a fill's, so it enriches */
     step("issue board", ISSUE, "qa-pass", { qa: { pass: 2, verdict: "approved", doc: 0, test: 0, code: 0 } }, true,
-      d => d.wip.step === "document" && JSON.stringify(d.wip.current) === '["built"]' && d.wip.remediation === null && d.wip.qa.length === 2 && !d.wip.qa[1].route); /* the Document step follows an approving pass since dashboards-skill/35 */
-    step("issue board, parts unresolved", ISSUE, "landed", { merge: "abcdef1", pr: 99, date: "2026-10-25" }, true, d => d.wip.step === "merge" && d.status === "building" && d.asBuilt.sha === "abcdef1" && d.asBuilt.pr === 99); /* at the merge since dashboards-skill/34: its steps line brought up to the three landing steps */
+      d => d.wip.step === "document" && JSON.stringify(d.wip.current) === '["built"]' && d.wip.remediation === null && d.wip.qa.length === 2 && !d.wip.qa[1].route); /* the Document step follows an approving pass */
+    step("issue board, parts unresolved", ISSUE, "landed", { merge: "abcdef1", pr: 99, date: "2026-10-25" }, true, d => d.wip.step === "merge" && d.status === "building" && d.asBuilt.sha === "abcdef1" && d.asBuilt.pr === 99); /* at the merge: its steps line brought up to the three landing steps */
     edit(ISSUE, d => { d.rows.forEach(r => { r.asBuilt = { state: "as-planned", summary: "Verification case: built as decided." }; }); });
     step("issue board, every part resolved", ISSUE, "landed", { merge: "abcdef2", pr: 99, date: "2026-10-25" }, false, d => d.wip.step === "landed" && d.status === "built" && !d.wip.current.length && d.asBuilt.sha === "abcdef2");
     /* the other kinds, each on a fresh copy of the fixture */
@@ -1700,11 +1702,11 @@ if (runs()) { const ac = [], sc = path.join(out, "apply-event"); fs.rmSync(sc, {
       const r2 = ev(ISSUE, "research-started", { researching: [{ question: "wire-compat", rows: ["protocol-doc"] }] }, { live: false });
       ac.push([`timing: one event with the live repository work board in ${r.ms} ms, without it in ${r2.ms} ms (limits 5000 and 2500)`, r.status === 0 && r2.status === 0 && r.ms < 5000 && r2.ms < 2500, `${r.ms} ms · ${r2.ms} ms`]); }
   } catch (e) { ac.push(["the cases run to the end", false, String(e.stack).split(String.fromCharCode(10)).slice(0, 3).join(" ")]); }
-  report("the fast path, apply-event.js: each event kind, idempotence, the enrich flag, atomic failure, the re-render onto the current template, timing (dashboards-skill/20)", ac);
+  report("the fast path, apply-event.js: each event kind, idempotence, the enrich flag, atomic failure, the re-render onto the current template, timing", ac);
 }
 
-/* The changes of dashboards-skill/19 (plan/RULES.md §2 "Statements" and "The KPI tiles", §3, §5; GUIDANCE.md §1, §2), and the fast
-   path's defect it fixed:
+/* Statements, closed as a duplicate, the column glow and the KPI bars (plan/RULES.md §2 "Statements" and "The KPI tiles", §3, §5;
+   GUIDANCE.md §1, §2), and a defect of the fast path:
    A. statements: lib.js's rules (written, the derived outcome, the recorded state), sectionOf() and its elided sizing, embed.js
       copying each excerpt once and --refresh-excerpts, check.js's failures and warnings (the section changed since the copy, a board
       still in one paragraph), the rendered list (bullets, numbered, the as-built marks), the reference opening its excerpt in the
@@ -1787,7 +1789,7 @@ if (runs()) { const kc = [], sc = path.join(out, "decisions-19"); fs.rmSync(sc, 
     if (chrome) {
       const dE = render("ex", EX), dR = render("ex-ref", EX, "routing.verdict.s1"), dS = render("sub", SUB);
       const v = cellOf(dE, "verdict", "validity-rule"), b = cellOf(dE, "built", "validity-rule"), n = cellOf(dE, "verdict", "test-housekeeping");
-      kc.push(["A: a Verdict cell lists its statements, each ending with its section chip (dashboards-skill/53), a link to the plan section", /<ul class="stmts">/.test(v) && (v.match(/<li>/g) || []).length === 4 && /<a class="section-chip" href="plan\.md#5-design"[^>]*>§5<\/a>/.test(v), text(v).slice(0, 240)]);
+      kc.push(["A: a Verdict cell lists its statements, each ending with its section chip, a link to the plan section", /<ul class="stmts">/.test(v) && (v.match(/<li>/g) || []).length === 4 && /<a class="section-chip" href="plan\.md#5-design"[^>]*>§5<\/a>/.test(v), text(v).slice(0, 240)]);
       kc.push(["A: a verdict whose order matters is numbered", /<ol class="stmts">/.test(n), text(n).slice(0, 160)]);
       kc.push(["A: the As built cell answers each statement, marked with the as-built titles' glyph and word", /<ol class="stmts marked">/.test(b) && /vp warning"><i aria-hidden="true">\+<\/i>amended/.test(b) && /vp good"><i aria-hidden="true">✓<\/i>as planned/.test(b) && /final-implementation\.md#code/.test(b), text(b).slice(0, 240)]);
       kc.push(["A: the timeline legend names the adaptation marks drawn", /amended<\/span> built as decided, plus changes/.test(inner(dE, '<div class="legend" id="design-key">', "div")), "legend"]);
@@ -1797,13 +1799,13 @@ if (runs()) { const kc = [], sc = path.join(out, "decisions-19"); fs.rmSync(sc, 
       ["ex", "sub"].forEach(k => { const r = light(k); kc.push([`A: the ${k} rendering passes check-board.js`, r.status === 0, lines(r, /FAIL|DASHED|ERROR|NO LEGEND/)]); });
       /* F. the KPI bars and their legend */
       const K = kpis(dE), bars = K.match(/<div class="seg-bar"/g) || [];
-      /* since dashboards-skill/34 the five KPI tiles stand under the Timeline tile, in the Timeline tab; each opens with its tracer label */
+      /* the five KPI tiles stand under the Timeline tile, in the Timeline tab; each opens with its tracer label */
       const tiles = K.split(/<div class="kpi-tile"[^>]*>/).slice(1), keyed = tiles.filter(t => /<div class="seg-bar"/.test(t) && /<\/div><div class="legend">/.test(t));
-      /* dashboards-skill/32: a landed board's Timeline carries a bar of its timed step visits, its legend one entry per visit; the example
+      /* a landed board's Timeline carries a bar of its timed step visits, its legend one entry per visit; the example
          records no time (its trail and qa passes are dated only), so its Timeline draws no bar, and its legend lists every visit with "—"
          (verify/cases-32.js covers a timed run) */
       const tlTile = inner(dE, '<div class="tl-tile" id="tl-tile">', "div");
-      kc.push(["F: every tile that counts carries a segmented bar and, inside the tile, its legend; the example's Timeline, with no time recorded, no bar and a legend of its visits, each \"—\" (dashboards-skill/22: no shared row; dashboards-skill/32: the Timeline's step visits)", bars.length === 5 && keyed.length === 5 && /<div class="v">—<\/div>/.test(tlTile) && /<div class="legend tl-steps">/.test(tlTile) && !/<div class="seg-bar"/.test(tlTile) && !/same day/.test(tlTile) && !/kpi-key|kpikey/.test(K), `${bars.length} bars · ${keyed.length} tile legends · ${text(tlTile).slice(0, 160)}`]);
+      kc.push(["F: every tile that counts carries a segmented bar and, inside the tile, its legend; the example's Timeline, with no time recorded, no bar and a legend of its visits, each \"—\" (no shared legend row; the Timeline's legend its step visits)", bars.length === 5 && keyed.length === 5 && /<div class="v">—<\/div>/.test(tlTile) && /<div class="legend tl-steps">/.test(tlTile) && !/<div class="seg-bar"/.test(tlTile) && !/same day/.test(tlTile) && !/kpi-key|kpikey/.test(K), `${bars.length} bars · ${keyed.length} tile legends · ${text(tlTile).slice(0, 160)}`]);
       const rowsBar = inner(K, '<div class="seg-bar" role="img" aria-label="Rows by group', "div");
       kc.push(["F: Rows: one segment per group, in its system's colour", (rowsBar.match(/<i /g) || []).length === 5 && /background:var\(--sys-1\)/.test(rowsBar), (rowsBar.match(/<i /g) || []).length + " segments"]);
       const optBar = inner(K, '<div class="seg-bar" role="img" aria-label="Options weighed', "div");
@@ -1856,7 +1858,7 @@ if (runs()) { const kc = [], sc = path.join(out, "decisions-19"); fs.rmSync(sc, 
     /* G. the template plan.json's comment on the implementation glow */
     { const t = J("templates/work/plan.json"); kc.push(["G: the template plan.json says an implementation stage with no rows glows the As built column, drawn as one glow on the column", /an implementation stage that touches no rows/.test(t.wip.$comment) && /drawn as one glow on the column itself/.test(t.wip.$comment) && Array.isArray(t.rows[0].verdict.statements) && Array.isArray(t.rows[0].asBuilt.statements), "template"]); }
     /* the real qa-pass event the fast path refused (WebTools #62, pass 1) */
-    { kc.push(["levelrefs.js: a test level qualified by a word or two (\"L1 per-type gating\") is not a grade, nor any longer is \"L3\" alone (the transition's end, L12)", !levelRefs("L1 per-type gating").length && !levelRefs("L2 value-type component").length && !levelRefs("an L3 change").length, "rule"]);
+    { kc.push(["levelrefs.js: a test level qualified by a word or two (\"L1 per-type gating\") is not a grade, nor is \"L3\" alone", !levelRefs("L1 per-type gating").length && !levelRefs("L2 value-type component").length && !levelRefs("an L3 change").length, "rule"]);
       const req = J("verify/fixtures/qa-pass-62.request.json"), qdir = path.join(sc, "qtree"), folder = "docs/plans/70-live-verification", bdir = path.join(qdir, ...folder.split("/"));
       fs.mkdirSync(bdir, { recursive: true }); const L = copy(LIVE); L.status = "building"; Object.assign(L.wip, { step: "qa", current: ["built"], questions: [], research: null, qa: [], event: { name: "implementation-stage", at: "2026-10-25T11:00:00Z" } });
       L.rows.forEach(r => { r.verdict = { kind: "build", summary: "Verification case: written.", steps: [{ id: "A", what: "x" }] }; });
@@ -1884,7 +1886,7 @@ if (runs()) { const kc = [], sc = path.join(out, "decisions-19"); fs.rmSync(sc, 
       kc.push(["the same remediation report twice is a duplicate", r5.status === 0 && s5.result === "duplicate", `${s5.result} · ${s5.error || ""}`]);
       const req3 = { ...req2, issue: 70, folder, $comment: undefined, facts: { ...req2.facts, stage: undefined, at: "2026-10-25T12:40:00Z", remediation: { ...req2.facts.remediation, steps: [{ name: "rookie-dev fixes", state: "done" }, { name: "planner reconciles", state: "current" }] } } }, rq3 = path.join(sc, "rem62b.json");
       fs.writeFileSync(rq3, JSON.stringify(req3)); const r6 = cp.spawnSync(process.execPath, [sk("plan/scripts/apply-event.js"), "--event", rq3, "--worktree", qdir, "--no-live", "--json"], { encoding: "utf8" }), d6 = JSON.parse(fs.readFileSync(path.join(bdir, "plan.json"), "utf8"));
-      kc.push(["with no facts.stage, the wording names the step by its route (\"Correction\") and the sub-steps done and current, a barred name in a sub-step's name elided and named (the user's decision of 2026-11-13)", r6.status === 0 && (d6.trail || []).slice(-1)[0].label === "Correction: 1 sub-step done; … reconciles current" && (s6r => (s6r.why || []).some(x => /"planner reconciles"|planner/.test(x)))(JSON.parse((r6.stdout || "{}").trim().split(/\r?\n/).pop() || "{}")), ((d6.trail || []).slice(-1)[0] || {}).label]);
+      kc.push(["with no facts.stage, the wording names the step by its route (\"Correction\") and the sub-steps done and current, a barred name in a sub-step's name elided and named", r6.status === 0 && (d6.trail || []).slice(-1)[0].label === "Correction: 1 sub-step done; … reconciles current" && (s6r => (s6r.why || []).some(x => /"planner reconciles"|planner/.test(x)))(JSON.parse((r6.stdout || "{}").trim().split(/\r?\n/).pop() || "{}")), ((d6.trail || []).slice(-1)[0] || {}).label]);
       /* the real qa-pass event the fast path refused (WebTools #63, pass 1): two remediation sub-steps current at once, run in parallel
          (the minor fixes and the plan's ruling), and an open point whose ref is a build output that is never committed */
       fs.writeFileSync(path.join(bdir, "plan.json"), JSON.stringify(L, null, 2) + "\n"); fs.writeFileSync(path.join(bdir, "dashboard.html"), PT); node(embedJs, bdir);
@@ -1908,10 +1910,11 @@ if (runs()) { const kc = [], sc = path.join(out, "decisions-19"); fs.rmSync(sc, 
       if (chrome) { const dom = dumpDom(path.join(bdir, "dashboard.html")), sp = inner(dom || "", '<div class="sp[ "]', "div"), curLis = (sp.match(/<li class="cur"/g) || []).length;
         kc.push(["the step panel shows both current sub-steps, each in progress with its breathing dot, and the two to come", curLis === 2 && (sp.match(/<span class="verdict-pill accent">/g) || []).length === 2 && (sp.match(/<li class="todo"/g) || []).length === 2 && /the 27 minor fixes/.test(sp) && /Amendment 3/.test(sp), `${curLis} current · ${(sp.match(/<li class="todo"/g) || []).length} to come`]); } }
   } catch (e) { kc.push(["the cases run to the end", false, String(e.stack).split(String.fromCharCode(10)).slice(0, 3).join(" ")]); }
-  report("statements with their plan excerpts, closed as a duplicate, the column glow, the KPI bars, the implementation glow's comment, the #62 qa-pass event, the #63 qa-pass event with its parallel remediation sub-steps (dashboards-skill/19)", kc);
+  report("statements with their plan excerpts, closed as a duplicate, the column glow, the KPI bars, the implementation glow's comment, the #62 qa-pass event, the #63 qa-pass event with its parallel remediation sub-steps", kc);
 }
 
-/* The changes of dashboards-skill/21 (GUIDANCE.md §6, "The header"; plan/RULES.md §3, "The step panel" and the tracking strip), on
+/* The header's two halves and its tags, the tracking strip's fixed shares, the step panel's title and info cards (GUIDANCE.md §6,
+   "The header"; plan/RULES.md §3, "The step panel" and the tracking strip), on
    every dashboard type they fit (GUIDANCE.md §11), measured in headless Chrome at 1920 x 1080 and at 520 px:
    A. the header's two halves: the intro (title, issue line, function) in the left half and the tags in the right half beside it, on
       an issue board, a tracking board, the repository work board, the system and supersystem templates and the system example; stacked under
@@ -1958,7 +1961,7 @@ if (runs()) { const hc = [], sc = path.join(out, "decisions-21"); fs.rmSync(sc, 
     const tagsI = chipsI.match(/<span class="chip[^"]*">/g) || [], cksI = chipsI.match(/<span class="chip[^"]*"><span class="ck">/g) || [];
     hc.push(["B: every tag is its label and its value", tagsI.length > 0 && tagsI.length === cksI.length, `${cksI.length} of ${tagsI.length} labelled`]);
     const h1I = inner(dI, '<h1 id="h1">', "h1");
-    hc.push(["B: the board's own #n is the title's link to its GitHub issue, the issue line the issue's GitHub title alone (dashboards-skill/22); no issue chip", h1I.includes(`href="https://github.com/${LIVE.repo}/issues/${LIVE.issue}"`) && text(il) === LIVE.issueTitle && !/github\.com/.test(il) && !/<span class="ck">issue<\/span>/.test(chipsI) && !/<span class="chip">issue /.test(chipsI), text(h1I) + " | " + text(il)]);
+    hc.push(["B: the board's own #n is the title's link to its GitHub issue, the issue line the issue's GitHub title alone; no issue chip", h1I.includes(`href="https://github.com/${LIVE.repo}/issues/${LIVE.issue}"`) && text(il) === LIVE.issueTitle && !/github\.com/.test(il) && !/<span class="ck">issue<\/span>/.test(chipsI) && !/<span class="chip">issue /.test(chipsI), text(h1I) + " | " + text(il)]);
     hc.push(["B: the systems are one tag, each system with its swatch", (chipsI.match(/<span class="ck">systems?<\/span>/g) || []).length === 1 && /<span class="sysl"><span class="sw" data-sys=/.test(chipsI) && !/<span class="chip" data-sys=/.test(chipsI), text(chipsI).slice(0, 300)]);
     /* A, B, C, E: a tracking board, its unit halted (phase, unit, its panel, waiting on you) */
     const fT = plan("tracking", TRK), dT = wide(fT), RT = rects(dT), nT = rects(narrow(fT)), chipsT = inner(dT, '<div class="chips" id="chips">', "div");
@@ -2001,7 +2004,7 @@ if (runs()) { const hc = [], sc = path.join(out, "decisions-21"); fs.rmSync(sc, 
       const t = ch.match(/<span class="chip[^"]*">/g) || [];
       hc.push([`B: ${what}'s tags are each a label and its value`, t.length > 0 && t.length === (ch.match(/<span class="chip[^"]*"><span class="ck">/g) || []).length, text(ch).slice(0, 200)]); });
   } catch (e) { hc.push(["the cases run to the end", false, String(e.stack).split(String.fromCharCode(10)).slice(0, 3).join(" ")]); }
-  report("the header's two halves and its tags, the tracking strip's fixed shares, the step panel's title and info cards (dashboards-skill/21)", hc);
+  report("the header's two halves and its tags, the tracking strip's fixed shares, the step panel's title and info cards", hc);
 }
 
 /* State boards on a branch, data only (system/RULES.md §2 and §10; system/scripts/apply-state.js), in a scratch repository holding a
@@ -2038,7 +2041,7 @@ if (runs()) { const vc = [], sc = path.join(out, "apply-state"); fs.rmSync(sc, {
     const stTxt = (slug, version) => L.stateText({ slug, version, asIs: { ...stamp }, lastAmended: { issue: 5, title: "five", sha: "1111111" }, written: { sha: "1111111" } });
     const build = () => {
       fs.rmSync(tree, { recursive: true, force: true }); fs.mkdirSync(A, { recursive: true }); fs.mkdirSync(path.join(tree, "docs", "plans", "9-next-part"), { recursive: true });
-      /* the code the registry's paths name (built or planned is the code's, dashboards-skill/26): the two built systems are there */
+      /* the code the registry's paths name (built or planned is the code's): the two built systems are there */
       ["system-alpha", "system-beta"].forEach(d => fs.mkdirSync(path.join(tree, d), { recursive: true }));
       const reg = JSON.parse(L.blockText(sup, "systems")); reg.repo = "acme/widgets";
       reg.systems.forEach(e => { if (e.status === "built") { e.asIs = { ...stamp }; e.lastAmended = { issue: 5, sha: "1111111" }; } });
@@ -2163,105 +2166,105 @@ if (runs()) { const vc = [], sc = path.join(out, "apply-state"); fs.rmSync(sc, {
     vc.push(["--no-browser fails a part reference that names nothing", r.status === 1 && /PART UNKNOWN: repo\.sys\.gone/.test(r.stdout), (r.stdout || "").split(/\r?\n/).filter(l => /PART|FAIL/.test(l)).join(" | ")]);
     r = cp.spawnSync(process.execPath, [checker, path.join(A, "index.html"), "--no-browser"], { encoding: "utf8" });
     vc.push(["--no-browser needs --auto (exit 2)", r.status === 2, (r.stderr || "").trim().split(/\r?\n/).pop()]);
-    /* the title is the issue's, quoted verbatim (dashboards-skill/28, in place of dashboards-skill/23's rewording): one that names a
+    /* the title is the issue's, quoted verbatim, never reworded: one that names a
        sizing is a defect in the issue, written as it stands and flagged in the summary, and the boards still pass */
     build(); const sT = apply(stage("3333333abcdef0", { systems: ["system-alpha"], title: "Next part, inside grade 3 (grade 3)" })), stT = J("system-alpha/state.json");
-    vc.push(["a title that names a grade is quoted verbatim as the last amendment, flagged as a defect in the issue (dashboards-skill/28)", sT.status === 0 && stT.lastAmended.title === "Next part, inside grade 3 (grade 3)" && (sT.notes || []).some(x => /^ISSUE TITLE NAMES A GRADE: #\d+ \(facts\.title: /.test(x)) && (sT.defects || []).length === 1 && /pass/.test(String(sT.check)), JSON.stringify([sT.result, stT.lastAmended, sT.notes, sT.defects, sT.check, sT.error])]);
+    vc.push(["a title that names a grade is quoted verbatim as the last amendment, flagged as a defect in the issue", sT.status === 0 && stT.lastAmended.title === "Next part, inside grade 3 (grade 3)" && (sT.notes || []).some(x => /^ISSUE TITLE NAMES A GRADE: #\d+ \(facts\.title: /.test(x)) && (sT.defects || []).length === 1 && /pass/.test(String(sT.check)), JSON.stringify([sT.result, stT.lastAmended, sT.notes, sT.defects, sT.check, sT.error])]);
     build(); const sU = apply(stage("4444444abcdef0", { systems: ["system-alpha"], title: "Label grade: 3" })), stU = J("system-alpha/state.json");
-    vc.push(["a title that is nothing but a grade is quoted as it stands too, never replaced by the folder's slug (dashboards-skill/28)", sU.status === 0 && stU.lastAmended.title === "Label grade: 3" && (sU.defects || []).length === 1, JSON.stringify([sU.result, stU.lastAmended, sU.error])]);
+    vc.push(["a title that is nothing but a grade is quoted as it stands too, never replaced by the folder's slug", sU.status === 0 && stU.lastAmended.title === "Label grade: 3" && (sU.defects || []).length === 1, JSON.stringify([sU.result, stU.lastAmended, sU.error])]);
   } catch (e) { vc.push(["the cases run to the end", false, String(e.stack).split(String.fromCharCode(10)).slice(0, 3).join(" ")]); }
   report("state boards on a branch, data only: apply-state.js, the state block, planned from the data, check-board.js --no-browser", vc);
 }
 
-/* The changes of dashboards-skill/26 (verify/cases-26.js): the feature probes, the splice, the legends of Guarantees and Context,
+/* The feature probes and the splice (verify/cases-26.js), the legends of Guarantees and Context,
    links only to files that exist and the live view first, the work-board link on the state boards, the tablists' keys, the clean-ups, the
    theme remembered across boards, no issue above Context, the rendered Markdown copies, the tracking issue's unit boards and its two steps,
    the agents' progress notes, built or planned from the code. */
 if (runs()) try { require("./cases-26.js")({ sk, out, targets, dumpDom, inner, chrome, checker, embedJs, checkJs, node, stub, withData, historyRepo, NEEDS_BROWSER, notRun }).forEach(([what, cases]) => report(what, cases)); }
-catch (e) { report("the dashboards-skill/26 cases", [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); }
+catch (e) { report("the feature probes, the splice, the legends, the links and the unit boards cases", [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); }
 
-/* The changes of dashboards-skill/22 (verify/cases-22.js): the KPI tiles' legends inside each tile, the larger charging arrow, the
+/* The KPI tiles' legends inside each tile (verify/cases-22.js), the larger charging arrow, the
    team-raised landing event, the header (no "board" tag, the title's #n, the issue line, "since" said once), board.js keeping "unassigned"
-   from every checkout, the research-planning glow with and without rows, the Tests tab, and this run's feature probes. */
+   from every checkout, the research-planning glow with and without rows, the Tests tab, and their feature probes. */
 if (runs()) try { require("./cases-22.js")({ sk, out, targets, dumpDom, inner, chrome, checker, embedJs, checkJs, node, stub, withData, historyRepo, NEEDS_BROWSER, notRun }).forEach(([what, cases]) => report(what, cases)); }
-catch (e) { report("the dashboards-skill/22 cases", [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); }
+catch (e) { report("the KPI tiles, the header, the landing event and the Tests tab cases", [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); }
 
-/* The changes of dashboards-skill/23 (verify/cases-23.js): the Timeline tile's bar on a landed board (the time per phase in
+/* The Timeline tile's bar on a landed board (verify/cases-23.js; the time per phase in
    neutral ink shades, a phase with no bound named; a tracking board's own phases), the run's start and the qa passes' times stamped, a
-   reference's section number before its excerpt, a sizing in the pipeline's facts reworded, and this run's feature probes. */
+   reference's section number before its excerpt, a sizing in the pipeline's facts reworded, and their feature probes. */
 if (runs()) try { require("./cases-23.js")({ sk, out, targets, dumpDom, inner, chrome, checker, embedJs, checkJs, node, stub, withData, historyRepo, NEEDS_BROWSER, notRun }).forEach(([what, cases]) => report(what, cases)); }
-catch (e) { report("the dashboards-skill/23 cases", [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); }
+catch (e) { report("the Timeline tile's phases, the run's times and the section numbers cases", [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); }
 
-/* The changes of dashboards-skill/24 (verify/cases-24.js): the finished steps on an issue board's progress strip clickable: the
+/* The finished steps on an issue board's progress strip clickable (verify/cases-24.js): the
    snapshots apply-event.js freezes into wip.history (each remediation loop and each qa pass apart; deterministic, idempotent), new.js's sizing,
    the standing rule's on a tracking board, check.js on wip.history, the reconstruction of a step with no snapshot, the template's buttons,
-   panel, viewing line and selection across the live redraw, a tracking board's unit and own steps, and this run's feature probe; beside
+   panel, viewing line and selection across the live redraw, a tracking board's unit and own steps, and their feature probe; beside
    them, an entry picked on Who feels it or Consequences across the live redraw, a numbered As built statement's number set apart, and a
    long version in the release line's .badge wrapping on a narrow page. */
 if (runs()) try { require("./cases-24.js")({ sk, out, targets, dumpDom, inner, chrome, checker, embedJs, checkJs, node, stub, withData, historyRepo, NEEDS_BROWSER, notRun }).forEach(([what, cases]) => report(what, cases)); }
-catch (e) { report("the dashboards-skill/24 cases", [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); }
+catch (e) { report("the finished steps' snapshots on the progress strip cases", [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); }
 
-/* The changes of dashboards-skill/27 (verify/cases-27.js): verify/history/ is a local cache, kept out of the .github mirror; a
+/* The template history as a local cache (verify/cases-27.js): verify/history/ is a local cache, kept out of the .github mirror; a
    recorded version missing from it is rebuilt on demand from the mirror's git history (history.js; a fixture clone, and gh api through a
    stand-in), a damaged copy rebuilt over, and a version nothing matches warned on, the splice two-way when none is left. */
 if (runs()) try { require("./cases-27.js")({ sk, out, targets, dumpDom, inner, chrome, checker, embedJs, checkJs, node, stub, withData, historyRepo, NEEDS_BROWSER, notRun }).forEach(([what, cases]) => report(what, cases)); }
-catch (e) { report("the dashboards-skill/27 cases", [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); }
+catch (e) { report("the template history's local cache cases", [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); }
 
-/* The changes of dashboards-skill/28 (verify/cases-28.js): the Timeline tile's figure the sum of the phases its bar draws; an
+/* The Timeline tile's figure the sum of the phases its bar draws (verify/cases-28.js); an
    issue's title quoted verbatim, one that names a sizing flagged as the issue's defect on every type, never a failure; an issue board at
    research with no rows a defect (NO ROWS AT RESEARCH); each unit row's label glowing on its own while it is filed, then while its board is
-   created (per-unit events, a final one closing each step); and this run's feature probes. */
+   created (per-unit events, a final one closing each step); and their feature probes. */
 if (runs()) try { require("./cases-28.js")({ sk, out, targets, dumpDom, inner, chrome, checker, embedJs, checkJs, node, stub, withData, historyRepo, NEEDS_BROWSER, notRun }).forEach(([what, cases]) => report(what, cases)); }
-catch (e) { report("the dashboards-skill/28 cases", [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); }
+catch (e) { report("the Timeline's sum, the issue's title quoted verbatim and the unit rows' labels cases", [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); }
 
-/* The defects fixed by dashboards-skill/29 (verify/cases-29.js): splice.js onto the recorded verified version (--verified), a
+/* Defects of the splice, apply-state.js and the supersystem's card (verify/cases-29.js): splice.js onto the recorded verified version (--verified), a
    cached version as --template spliced with its template's history; apply-state.js keeping a verbatim lastAmended.title for the same
    issue, taking facts.title, the folder's name only when neither exists; a planned supersystem's card linking its built parts' board. */
 if (runs()) try { require("./cases-29.js")({ sk, out, targets, dumpDom, inner, chrome, checker, embedJs, checkJs, node, stub, withData, historyRepo, NEEDS_BROWSER, notRun }).forEach(([what, cases]) => report(what, cases)); }
-catch (e) { report("the dashboards-skill/29 cases", [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); }
+catch (e) { report("the splice onto the verified version, the verbatim lastAmended.title and the planned card's link cases", [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); }
 
-/* The repository work board's columns of dashboards-skill/30 (verify/cases-30.js): every qa pass and the one running, as ordinals (the
+/* The repository work board's columns (verify/cases-30.js): every qa pass and the one running, as ordinals (the
    defect: a pass in progress shown nowhere, a unit's passes read from the tracking board's own wip); no branch or board column, the branch in
    the state cell; "Depends on" with each dependency's build state and locality, none where no rule fits; "Blocks · enables"; check.js on
-   the new fields; the issue board's QA tile and WIP strip and a tracking unit's inspector; and this run's feature probes. */
+   the new fields; the issue board's QA tile and WIP strip and a tracking unit's inspector; and their feature probes. */
 if (runs()) try { require("./cases-30.js")({ sk, out, targets, dumpDom, inner, chrome, checker, embedJs, checkJs, node, stub, withData, historyRepo, NEEDS_BROWSER, notRun }).forEach(([what, cases]) => report(what, cases)); }
-catch (e) { report("the dashboards-skill/30 cases", [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); }
+catch (e) { report("the repository work board's columns cases", [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); }
 
-/* The changes of dashboards-skill/31 (verify/cases-31.js): the decision not to run another qa pass shown, a neutral mark beside
+/* A qa pass fixed in place (verify/cases-31.js): the decision not to run another qa pass shown, a neutral mark beside
    the pass fixed in place (lib.js qaShown(), qaInPlace(), from the recorded route only), on the repository work board, an issue board's WIP strip and QA
    tile and a tracking unit's run; apply-event.js recording the route on the pass; check.js refusing a stored inPlace; the repository work board's Runs
-   tab larger but Now, a labelled card per run under 880 px; and this run's feature probes. */
+   tab larger but Now, a labelled card per run under 880 px; and their feature probes. */
 if (runs()) try { require("./cases-31.js")({ sk, out, targets, dumpDom, inner, chrome, checker, embedJs, checkJs, node, stub, withData, historyRepo, NEEDS_BROWSER, notRun }).forEach(([what, cases]) => report(what, cases)); }
-catch (e) { report("the dashboards-skill/31 cases", [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); }
+catch (e) { report("a qa pass fixed in place and the Runs tab cases", [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); }
 
-/* The changes of dashboards-skill/32 (verify/cases-32.js): the Timeline tile of a landed board as one legend entry per visit
+/* The Timeline's step visits (verify/cases-32.js): the Timeline tile of a landed board as one legend entry per visit
    of a run step (start → end, duration), in place of the four phases in calendar days; its bounds from the record only (the snapshots,
    plan.sized, the qa passes, the merge's time and the step commits from git, a neighbour's bound), "—" where none; spans in minutes, hours
    and minutes, or days and hours; the bar and its neutral ramp; a landed board's Timeline across the KPI row; gitTimes(), timeline.js
-   --from-git and apply-event.js at landed; check.js; and this run's feature probe. */
+   --from-git and apply-event.js at landed; check.js; and their feature probe. */
 if (runs()) try { require("./cases-32.js")({ sk, out, targets, dumpDom, inner, chrome, checker, embedJs, checkJs, node, stub, withData, historyRepo, NEEDS_BROWSER, notRun }).forEach(([what, cases]) => report(what, cases)); }
-catch (e) { report("the dashboards-skill/32 cases", [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); }
+catch (e) { report("the Timeline's step visits cases", [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); }
 
-/* The changes of dashboards-skill/33 (verify/cases-33.js; the global conventions: boards never pages, no internal names in committed content, the pre-merge landing flow): the
+/* The element vocabulary and the global conventions (verify/cases-33.js; boards never pages, no internal names in committed content, the pre-merge landing flow): the
    element vocabulary of GUIDANCE.md §12 ("bubble" retired), boards never pages (check-board.js, the labels, the data keys read beside their
    older names), no internal names on a board (namerefs.js, apply-event.js's scrub, the neutral route ids, the progress notes, the
    INTERNAL NAME warnings, the splice's migration), an unnumbered mention of a sizing, the open points on every event, the pre-merge stamp
    and the state-boards action, and the probes reading the older wording alike. */
 if (runs()) try { require("./cases-33.js")({ sk, out, targets, dumpDom, inner, chrome, checker, embedJs, checkJs, node, stub, withData, historyRepo, NEEDS_BROWSER, notRun }).forEach(([what, cases]) => report(what, cases)); }
-catch (e) { report("the dashboards-skill/33 cases", [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); }
+catch (e) { report("the element vocabulary, boards never pages and no internal names cases", [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); }
 
-/* The changes of dashboards-skill/34 (verify/cases-34.js): the Timeline tile coloured by kind of work (planning, build, checking,
+/* The Timeline tile coloured by kind of work (verify/cases-34.js; planning, build, checking,
    landing), approximate bounds (asBuilt.approx, "≈"), the landing in three steps (landing, state-boards, merge), a sub-issue's roadmap filled
-   from the repository roadmap and its card naming the parent while unset, the four columns' tab named Design, and this run's feature probes. */
+   from the repository roadmap and its card naming the parent while unset, the four columns' tab named Design, and their feature probes. */
 if (runs()) try { require("./cases-34.js")({ sk, out, targets, dumpDom, inner, chrome, checker, embedJs, checkJs, node, stub, withData, historyRepo, NEEDS_BROWSER, notRun }).forEach(([what, cases]) => report(what, cases)); }
-catch (e) { report("the dashboards-skill/34 cases", [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); }
+catch (e) { report("the Timeline by kind of work, the landing in three steps and the Design tab cases", [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); }
 
-/* The changes of dashboards-skill/35 (verify/cases-35.js): a dependency's build state from its code (dropped, a duplicate's
+/* A dependency's build state from its code (verify/cases-35.js; dropped, a duplicate's
    canonical state), remediation sub-steps in parallel, an open point's report copied for the live view and none committed open, a bare "Ln",
    consequences.md, a fix to an earlier plan's work, the Document step, the state boards stamped in it, seeding at sized, the test report's
-   neutral path, the structure map's recorded height, and this run's feature probes. */
+   neutral path, the structure map's recorded height, and their feature probes. */
 if (runs()) try { require("./cases-35.js")({ sk, out, targets, dumpDom, inner, chrome, checker, embedJs, checkJs, node, stub, withData, historyRepo, NEEDS_BROWSER, notRun }).forEach(([what, cases]) => report(what, cases)); }
-catch (e) { report("the dashboards-skill/35 cases", [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); }
+catch (e) { report("the dependencies' build state, the Document step and seeding at sized cases", [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); }
 
 /* The live view of a landing (verify/cases-live-view.js; plan/RULES.md §4): the post-merge refresh's landed raised with apply-event.js --view
    into view copies under docs/plans/.live/view/, no tracked file written; a copy's <base> line, no difference to deviation.js; embed.js and
@@ -2277,26 +2280,26 @@ catch (e) { report("the live view cases", [["the cases run to the end", false, S
 if (runs()) try { require("./cases-timeline-fast-path.js")({ sk, out, targets, dumpDom, inner, chrome, checker, embedJs, checkJs, node, stub, withData, historyRepo, NEEDS_BROWSER, notRun }).forEach(([what, cases]) => report(what, cases)); }
 catch (e) { report("the Timeline's fast path cases", [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); }
 
-/* The waits on the user (verify/cases-timeline-waits.js; board/timeline-waits): the time from a blocking question to its answer
+/* The waits on the user (verify/cases-timeline-waits.js; plan/RULES.md §2, "Waits on the user are not active time"): the time from a blocking question to its answer
    counted by no visit and no figure and mentioned nowhere on the Timeline, the step split into visits around it; the signals on the fast path (a stop until the event that ends
    it, a resumed answering the open points of the event before it), "implement" read as the implementation step, check.js on wip.waits,
    and the template's copy of the rule. It needs no browser, and runs on its own too (node verify/cases-timeline-waits.js). */
 if (runs()) try { require("./cases-timeline-waits.js")({ sk, out, targets, dumpDom, inner, chrome, checker, embedJs, checkJs, node, stub, withData, historyRepo, NEEDS_BROWSER, notRun }).forEach(([what, cases]) => report(what, cases)); }
 catch (e) { report("the waits on the user cases", [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); }
 
-/* A qa verdict's step (verify/cases-qa-step.js; board/qa-step): a returned verdict sent with facts.step "qa", the step the pass
+/* A qa verdict's step (verify/cases-qa-step.js; plan/RULES.md §4, the qa-pass row): a returned verdict sent with facts.step "qa", the step the pass
    ran in, moves the board on to remediation (its glow the rows the findings touch, the qa visit frozen) or the Document step, a running
    pass stays at qa; the pass's test report is read from facts.documents. It needs no browser, and runs on its own too. */
 if (runs()) try { require("./cases-qa-step.js")({ sk, out, targets, dumpDom, inner, chrome, checker, embedJs, checkJs, node, stub, withData, historyRepo, NEEDS_BROWSER, notRun }).forEach(([what, cases]) => report(what, cases)); }
 catch (e) { report("a qa verdict's step cases", [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); }
 
-/* A row a remediation stage reopens (verify/cases-remediation-row.js; board/remediation-row): facts.tests.drop of a class on no
+/* A row a remediation stage reopens (verify/cases-remediation-row.js; plan/RULES.md §4, "facts.tests"; §2, "Before the outcome"): facts.tests.drop of a class on no
    list named in the summary, a run named with its module one entry with its own count, and a partially built row's summary drawn above
    the as-built statements it already has. Its rendering needs a browser; the rest runs on its own too. */
 if (runs()) try { require("./cases-remediation-row.js")({ sk, out, targets, dumpDom, inner, chrome, checker, embedJs, checkJs, node, stub, withData, historyRepo, NEEDS_BROWSER, notRun }).forEach(([what, cases]) => report(what, cases)); }
 catch (e) { report("a row a remediation stage reopens cases", [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); }
 
-/* A stretch when the run was not running (verify/cases-timeline-outages.js; board/timeline-outages): mentioned nowhere (no line, mark, note or trail entry), never a bar
+/* A stretch when the run was not running (verify/cases-timeline-outages.js; plan/RULES.md §2, "A run not running is not active time"): mentioned nowhere (no line, mark, note or trail entry), never a bar
    segment, never summed, never a wait on the user; the team-raised run-restarted event, its bounds from the facts alone, idempotent, in the
    running visit, a closed one, a wait or a gap; check.js on wip.outages, the template's copy of the rule, and a step's bar segment floor (a quarter
    of the old: 0.75 % of the figure, 1 px); the first part of a closed visit a stretch cuts keeping what names its pass, a qa visit's
@@ -2305,21 +2308,21 @@ catch (e) { report("a row a remediation stage reopens cases", [["the cases run t
 if (runs()) try { require("./cases-timeline-outages.js")({ sk, out, targets, dumpDom, inner, chrome, checker, embedJs, checkJs, node, stub, withData, historyRepo, NEEDS_BROWSER, notRun }).forEach(([what, cases]) => report(what, cases)); }
 catch (e) { report("a stretch when the run was not running cases", [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); }
 
-/* Only an explicit signal from the run moves the board's step (verify/cases-explicit-step.js; dashboards-skill/explicit-step): an
+/* Only an explicit signal from the run moves the board's step (verify/cases-explicit-step.js): an
    implementation-stage's facts.step has no effect and every stage done implies nothing; remediation alone stays recognised, a "qa" after one
    ignored; qa-pass with verdict "running" opens the qa visit at its time and the verdict closes that same visit; a returned verdict with no
    running before it applies as it stands, and says so. It needs no browser, and runs on its own too (node verify/cases-explicit-step.js). */
 if (runs()) try { require("./cases-explicit-step.js")({ sk, out, targets, dumpDom, inner, chrome, checker, embedJs, checkJs, node, stub, withData, historyRepo, NEEDS_BROWSER, notRun }).forEach(([what, cases]) => report(what, cases)); }
 catch (e) { report("an explicit signal moves the step cases", [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); }
 
-/* Two defects of KotlinBottools #24's run (verify/cases-stage-revision.js; dashboards/stage-revision): every stage event after
+/* Two defects of KotlinBottools #24's run (verify/cases-stage-revision.js; plan/RULES.md §3, "The stage table"): every stage event after
    branch-cut brings the stages to the plan's stage table as it stands, or to the event's steps where the table names no such stage, so a plan
    revised during a Correction reaches them, a finished visit's record keeping what it ran to; and a late report on a board already at qa or past
    it moves nothing back, a remediation's included. It needs no browser, and runs on its own too (node verify/cases-stage-revision.js). */
 if (runs()) try { require("./cases-stage-revision.js")({ sk, out, targets, dumpDom, inner, chrome, checker, embedJs, checkJs, node, stub, withData, historyRepo, NEEDS_BROWSER, notRun }).forEach(([what, cases]) => report(what, cases)); }
 catch (e) { report("the stage table after a plan revision; a late report at Quality Review cases", [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); }
 
-/* A board file's atomic write while a reader holds it (verify/cases-atomic-write.js; KotlinBottools #24, p25): the rename a Windows reader refuses
+/* A board file's atomic write while a reader holds it (verify/cases-atomic-write.js; KotlinBottools #24): the rename a Windows reader refuses
    is retried with a growing, jittered pause for up to 15 s, the write still atomic, and fails as before once that is spent. It needs no browser,
    and runs on its own too (node verify/cases-atomic-write.js). */
 if (runs()) try { require("./cases-atomic-write.js")({ sk, out, targets, dumpDom, inner, chrome, checker, embedJs, checkJs, node, stub, withData, historyRepo, NEEDS_BROWSER, notRun }).forEach(([what, cases]) => report(what, cases)); }
@@ -2332,34 +2335,34 @@ catch (e) { report("a board file's atomic write while a reader holds it cases", 
 if (runs()) try { require("./cases-tests-facts.js")({ sk, out, targets, dumpDom, inner, chrome, checker, embedJs, checkJs, node, stub, withData, historyRepo, NEEDS_BROWSER, notRun }).forEach(([what, cases]) => report(what, cases)); }
 catch (e) { report("an event's facts.tests read as sent cases", [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); }
 
-/* A tracking issue's run sending plan-accepted and branch-cut (verify/cases-tracking-plan-events.js; dashboards/tracking-plan-events,
+/* A tracking issue's run sending plan-accepted and branch-cut (verify/cases-tracking-plan-events.js; plan/RULES.md §4, the plan-accepted and branch-cut rows;
    KotlinBottools #2): both keep a tracking board in its own line, its units not yet filed passing the check; branch-cut records the branch and
    writes no stages. It needs no browser, and runs on its own too (node verify/cases-tracking-plan-events.js). */
 if (runs()) try { require("./cases-tracking-plan-events.js")({ sk, out, targets, dumpDom, inner, chrome, checker, embedJs, checkJs, node, stub, withData, historyRepo, NEEDS_BROWSER, notRun }).forEach(([what, cases]) => report(what, cases)); }
 catch (e) { report("a tracking issue's plan-accepted and branch-cut cases", [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); }
 
-/* A tracking board's unit dependencies before its units are filed (verify/cases-unit-blockers.js; dashboards/unit-blockers-before-filing,
+/* A tracking board's unit dependencies before its units are filed (verify/cases-unit-blockers.js; plan/RULES.md §3, unit.blockedBy;
    dated 49, KotlinBottools #2): unit.blockedBy names a unit not filed yet by its number ({ unit: k }), check.js accepts it, sub-issues-filed and
    fill.js write it as the issue number once that unit is filed, the template draws it (the Landing Order's arrows, "depends on", "blocked by")
    and the repository work board names it by its slug. It needs no browser, and runs on its own too (node verify/cases-unit-blockers.js). */
 if (runs()) try { require("./cases-unit-blockers.js")({ sk, out, targets, dumpDom, inner, chrome, checker, embedJs, checkJs, node, stub, withData, historyRepo, NEEDS_BROWSER, notRun }).forEach(([what, cases]) => report(what, cases)); }
 catch (e) { report("a tracking board's unit dependencies before filing cases", [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); }
 
-/* A tracking board's "plan" step and a nested tracking board's roadmap item (verify/cases-tracking-step-plan.js; dashboards/tracking-step-plan,
+/* A tracking board's "plan" step and a nested tracking board's roadmap item (verify/cases-tracking-step-plan.js;
    KotlinBottools #2): facts.step "plan" or "planning" on a tracking board reads as its architecture step (or the step it stands at past it) and opens no
    plan pass, an issue board unchanged; a tracking board with a parent takes plan.roadmap, the item carrying its section of the parent's roadmap.md,
    nothing invented where no source names it. Its rendered Card needs a browser; it runs on its own too (node verify/cases-tracking-step-plan.js). */
 if (runs()) try { require("./cases-tracking-step-plan.js")({ sk, out, targets, dumpDom, inner, chrome, checker, embedJs, checkJs, node, stub, withData, historyRepo, NEEDS_BROWSER, notRun }).forEach(([what, cases]) => report(what, cases)); }
 catch (e) { report("a tracking board's plan step and its parent's roadmap item cases", [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); }
 
-/* The team-raised retime (verify/cases-retime.js; dashboards/retime, KotlinBottools #2's sizing sent as midnight): one event's recorded time
+/* The team-raised retime (verify/cases-retime.js; plan/RULES.md §4, the retime row; KotlinBottools #2's sizing sent as midnight): one event's recorded time
    corrected in every place the record holds it, with one notes.corrections entry; refused, nothing written, where the old time is not on record, another
    event is named at it, it bounds a stretch when the run was not running, or the new one crosses a neighbouring bound; a day change moving its trail
    entry; a landed board kept as it closed; a sub-issue's tracking board moving with it; --view; raised again, a duplicate. It needs no browser, and runs
    on its own too (node verify/cases-retime.js). */
 if (runs()) try { require("./cases-retime.js")({ sk, out, targets, dumpDom, inner, chrome, checker, embedJs, checkJs, node, stub, withData, historyRepo, NEEDS_BROWSER, notRun }).forEach(([what, cases]) => report(what, cases)); }
 catch (e) { report("the retime cases", [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); }
-/* reword, one event's recorded text reworded, and a run's own retime and reword (verify/cases-reword.js; dashboards-skill/reword-event,
+/* reword, one event's recorded text reworded, and a run's own retime and reword (verify/cases-reword.js;
    KotlinBottools #25's four texts): every place the event's record holds the passage reworded, one notes.corrections
    entry, the refusals, the duplicate, the tracking board's mirror, --view, and the run's limits. Runs on its own too (node verify/cases-reword.js). */
 if (runs()) try { require("./cases-reword.js")({ sk, out, targets }).forEach(([what, cases]) => report(what, cases)); }
@@ -2375,74 +2378,74 @@ catch (e) { report("the reword cases", [["the cases run to the end", false, Stri
 if (runs()) try { require("./cases-arrival.js")({ sk, out, targets, dumpDom, inner, chrome, checker, embedJs, checkJs, node, stub, withData, historyRepo, NEEDS_BROWSER, notRun }).forEach(([what, cases]) => report(what, cases)); }
 catch (e) { report("the event's time held to its arrival cases", [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); }
 
-/* The progress notes' index (verify/cases-progress-index.js; board/progress-index): every note a run writes reaches the step panel, its slug
+/* The progress notes' index (verify/cases-progress-index.js; plan/RULES.md §3, "Progress notes"): every note a run writes reaches the step panel, its slug
    its writer's own; the watcher needs no event, runs only where .live is git-ignored and stops by itself. It needs no browser. */
 if (runs()) try { require("./cases-progress-index.js")({ sk, out, targets, dumpDom, inner, chrome, checker, embedJs, checkJs, node, stub, withData, historyRepo, NEEDS_BROWSER, notRun }).forEach(([what, cases]) => report(what, cases)); }
 catch (e) { report("the progress notes' index cases", [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); }
 
-/* The Document step's last task, a view copy followed and left until it has landed, the fill's impact lists, the landed summary's enrich (verify/cases-doc-landing.js;
-   dashboards-skill/doc-landing-and-view-follow). It needs no browser, and runs on its own too (node verify/cases-doc-landing.js); the follow in a browser is
+/* The Document step's last task, a view copy followed and left until it has landed, the fill's impact lists, the landed summary's enrich (verify/cases-doc-landing.js).
+   It needs no browser, and runs on its own too (node verify/cases-doc-landing.js); the follow in a browser is
    verify/browser-view-follow.js, run only when a person asks for it. */
 if (runs()) try { require("./cases-doc-landing.js")({ sk, out, targets, dumpDom, inner, chrome, checker, embedJs, checkJs, node, stub, withData, historyRepo, NEEDS_BROWSER, notRun }).forEach(([what, cases]) => report(what, cases)); }
 catch (e) { report("the document-landing and view-copy cases", [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); }
 
-/* The team-raised seed (verify/cases-seed.js; dashboards-skill/level-1-seed): the seeding of a sized alone, board-less, so a level-1 branch carries the
+/* The team-raised seed (verify/cases-seed.js): the seeding of a sized alone, board-less, so a level-1 branch carries the
    repository's pending corrections, its unit on its tracking board marked complete; no board laid; raised again, nothing; its refusals. It needs no browser, and runs
    on its own too (node verify/cases-seed.js). */
 if (runs()) try { require("./cases-seed.js")({ sk, out, targets, dumpDom, inner, chrome, checker, embedJs, checkJs, node, stub, withData, historyRepo, NEEDS_BROWSER, notRun }).forEach(([what, cases]) => report(what, cases)); }
 catch (e) { report("the seed cases", [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); }
 
-/* The team-raised unit-landed (verify/cases-unit-landed.js; dashboards-skill/level-1-landed): after the merge of a unit with no board, with --view, the
+/* The team-raised unit-landed (verify/cases-unit-landed.js): after the merge of a unit with no board, with --view, the
    standing rule's landed move on its tracking board's view copy alone; at the tracking issue's last unit (by unit-landed or a sub-issue's landed) the tracking board
    lands once its impact is reconciled; the seeding gate on the unit's merge, the copy kept for its enrichment, reseed; its refusals. It needs no browser, and runs on
    its own too (node verify/cases-unit-landed.js). */
 if (runs()) try { require("./cases-unit-landed.js")({ sk, out, targets, dumpDom, inner, chrome, checker, embedJs, checkJs, node, stub, withData, historyRepo, NEEDS_BROWSER, notRun }).forEach(([what, cases]) => report(what, cases)); }
 catch (e) { report("the unit-landed cases", [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); }
 
-/* The built milestone on the fast path (verify/cases-built-milestone.js; dashboards/built-milestone-fast-path): landed writes it from the landing's
+/* The built milestone on the fast path (verify/cases-built-milestone.js): landed writes it from the landing's
    record, once, a built milestone already there kept, none without a merge sha; the tracking board's own landing at its last unit is in verify/cases-unit-landed.js.
    It needs no browser, and runs on its own too (node verify/cases-built-milestone.js). */
 if (runs()) try { require("./cases-built-milestone.js")({ sk, out, targets, dumpDom, inner, chrome, checker, embedJs, checkJs, node, stub, withData, historyRepo, NEEDS_BROWSER, notRun }).forEach(([what, cases]) => report(what, cases)); }
 catch (e) { report("the built-milestone cases", [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); }
 
-/* A foundation on the fast path (verify/cases-foundation.js; board/foundation-fast-path): a sized with no board lays it, applies the
+/* A foundation on the fast path (verify/cases-foundation.js; plan/RULES.md §4, "The foundation"): a sized with no board lays it, applies the
    event, re-embeds the parent tracking board and regenerates the live repository work board; its facts each from the first source that tells
    it; a slug the registry does not know; a failure leaves nothing; the fill read from the data, a board past its plan's acceptance with its Gap
    unwritten refused. It needs no browser, and runs on its own too (node verify/cases-foundation.js). */
 if (runs()) try { require("./cases-foundation.js")({ sk, out, targets, dumpDom, inner, chrome, checker, embedJs, checkJs, node, stub, withData, historyRepo, NEEDS_BROWSER, notRun }).forEach(([what, cases]) => report(what, cases)); }
 catch (e) { report("a foundation on the fast path cases", [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); }
 
-/* The changes of dashboards-skill/option-d-and-decisions: a tracking plan lands, then files (verify/cases-option-d.js); a fill merges onto the latest board, event and
+/* A tracking plan lands, then files (verify/cases-option-d.js); a fill merges onto the latest board, event and
    fill at once losing neither (verify/cases-fill.js); a board keeps no sizing, the "waiting on you" labels and the event notes (verify/cases-work-levels.js); an archived system
    holds no colour (verify/cases-archived-colours.js); a qa pass is named "Quality Review N" by the scripts and the template, never by free text
    (verify/cases-quality-review.js); every name a board shows from passnames.js and the templates' names block, the older wording reworded
    and failed in flight (BOARD WORDING), the classes that carry their element's type, the worked example's state-only record
-   (verify/cases-board-wording.js, dashboards-skill/board-wording, dated 41). The defects found in the Design tab's review
+   (verify/cases-board-wording.js, dated 41). The defects found in the Design tab's review
    (verify/cases-design-tab-defects.js): a row's name through codeOnly() at every site and nameText() in its attributes, a letter-prefixed
    section number ("§R2"), a count and its noun agreeing on every template, a step's file list one path per line, and the scripts' messages in
    the current vocabulary. The code label on every template and an option's signature drawn beneath its short name (verify/cases-code-label.js,
-   dashboards/code-label-and-sigblock, dated 42). A step's files, and the As built inspector's Files, nested by their folders, every folder line a
-   toggle (verify/cases-file-tree.js, dashboards/step-file-tree, dated 43). The Gap cell's marks, the evidence count label, the bold
+   dated 42). A step's files, and the As built inspector's Files, nested by their folders, every folder line a
+   toggle (verify/cases-file-tree.js, dated 43). The Gap cell's marks, the evidence count label, the bold
    lead, the where chip and the baseline chip, and a row's where drawing its code spans as code (verify/cases-gap-marks.js,
-   dashboards/gap-marks, dated 44). The questions a halt puts to the user in any step, with their options, on the visit the halt
-   ended and answered when it ends (verify/cases-halt-questions.js, dashboards/halt-questions, dated 45). A halt during a fix step
+   dated 44). The questions a halt puts to the user in any step, with their options, on the visit the halt
+   ended and answered when it ends (verify/cases-halt-questions.js, dated 45). A halt during a fix step
    named by its route alone, "Halted at Correction", "Halted at Resolution", never its pass (verify/cases-halt-fix-step.js,
-   dashboards/call-3, dated 50). The internal-names list's one home: nomenclature/internal-names.md read by the finding
+   dated 50). The internal-names list's one home: nomenclature/internal-names.md read by the finding
    tool, and namerefs.js's finds on it, each name at its strength and each approval-flow form (verify/cases-internal-names.js).
    A Quality Review's findings line, the count, then the severities, then the kinds ("18 findings (2 minor, 16 other; 3
    documentation, 15 code)"), and a run's step by its name in the waiting card's "resumes at" and the chain summaries
-   (verify/cases-findings-line.js, dashboards/call-5, dated 51). A Quality Review's checks labelled "documentation check", "code
-   check", "test check", the older "documentation review" reworded and failed in flight (verify/cases-check-labels.js, dashboards-skill/52).
+   (verify/cases-findings-line.js, dated 51). A Quality Review's checks labelled "documentation check", "code
+   check", "test check", the older "documentation review" reworded and failed in flight (verify/cases-check-labels.js).
    The Design tab's changes: a Verdict statement's section chip, the Verdict cell's count labels, a unit's PR and merge chips copied
-   from its own board (unit.landing), and check.js's UNQUOTED PATH warning (verify/cases-design-tab-proposals.js, dashboards-skill/53).
+   from its own board (unit.landing), and check.js's UNQUOTED PATH warning (verify/cases-design-tab-proposals.js).
    A change that touches no published artifact, release.nothingPublished: check.js's fails and warnings on an issue board and on a
    tracking board's unit entries, the Consequences Tab's version Badge reading "nothing published", its probe and the fixture boards for a
    browser check (verify/cases-nothing-published.js, dated 59). A halt in the Document step applying the
    tasks it carries, as a document event does, a halt raised again with them bringing its visit's snapshot to them, and the facts an event
-   carries and does not read named in the fast path's summary (verify/cases-halt-tasks.js, dashboards-skill/halt-tasks and
-   /unread-facts, KotlinBottools #24). A Document task's recorded start or finish corrected by a fill (fill.js wip.document), on the board and the
+   carries and does not read named in the fast path's summary (verify/cases-halt-tasks.js,
+   KotlinBottools #24). A Document task's recorded start or finish corrected by a fill (fill.js wip.document), on the board and the
    saved visit copies holding it, with one notes.corrections entry, and refused, nothing written, where it would move a state, cross a bound or
-   name what it may not (verify/cases-task-times.js, dashboards-skill/task-times, KotlinBottools #24).
+   name what it may not (verify/cases-task-times.js, KotlinBottools #24).
    A stage's steps nested to any depth (verify/cases-nested-steps.js; dated 61): the plan's
    "below" list, the step-complete event on the fast path, the records through a revised table, the numbers, marks and count Labels.
    A researched that names no documents read as nothing to research, a small fix's line with
@@ -2458,7 +2461,7 @@ catch (e) { report("a foundation on the fast path cases", [["the cases run to th
    written on the fast path, a row's entry whole or not at all, the rows left to the fill named, the stage's end after it applying at once, written
    once, never a failed event, a tracking board's unit rows, and a fill that replaces the statements named.
    The wait rule, the late update of an implementation stage and a fix pass the user finished (verify/cases-late-implementation.js; plan/RULES.md §2,
-   "Waits on the user are not active time", §3, "The late update of an implementation stage"; q-102 and scheme/noimpl): a wait opened and ended by
+   "Waits on the user are not active time", §3, "The late update of an implementation stage"): a wait opened and ended by
    whatever event leaves the board recording what the run waits on, by that event; a stage built while the run was halted recorded done with no
    time, the stage made current unstamped, the step unmoved, the refusals; the fixes' sub-step closed by the run's report after the wait; the
    template's Pill and finish chip, run in a vm with no browser.
@@ -2468,19 +2471,19 @@ catch (e) { report("a foundation on the fast path cases", [["the cases run to th
   try { require(file)({ sk, out, targets, dumpDom, inner, chrome, checker, embedJs, checkJs, node, stub, withData, historyRepo, NEEDS_BROWSER, notRun }).forEach(([what, cases]) => report(what, cases)); }
   catch (e) { report(`${what0} cases`, [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); } });
 
-/* The header's switches (verify/cases-switches.js; dashboards-skill/theme-switch and /inspector-switch, dated 39): the theme switch drawn as a
+/* The header's switches (verify/cases-switches.js; dated 39): the theme switch drawn as a
    switch on every type and on the Markdown copies, the inspector switch where there is an inspector, both run against a stand-in for the DOM, the splice
    carrying the head's script, and the decision path's legend naming planned only where drawn. Its rendered cases need --browser; it runs on its own too. */
 if (runs()) try { require("./cases-switches.js")({ sk, out, targets, dumpDom, inner, chrome, checker, embedJs, checkJs, node, stub, withData, historyRepo, NEEDS_BROWSER, notRun }).forEach(([what, cases]) => report(what, cases)); }
 catch (e) { report("the header's switches cases", [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); }
 
-/* The inspector's Hide button (verify/cases-inspector-hide.js; dashboards/inspector-hide-button, dated 46): in each template's
+/* The inspector's Hide button (verify/cases-inspector-hide.js; dated 46): in each template's
    inspector, one state with the inspector switch, the focus moved to the switch, added to an inspector drawn before it, its probe and the
    splice. Its rendered cases need --browser; it runs on its own too. */
 if (runs()) try { require("./cases-inspector-hide.js")({ sk, out, targets, dumpDom, inner, chrome, checker, embedJs, checkJs, node, stub, withData, historyRepo, NEEDS_BROWSER, notRun }).forEach(([what, cases]) => report(what, cases)); }
 catch (e) { report("the inspector's Hide button cases", [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); }
 
-/* The C4 DSL reader's keyword identifiers (verify/cases-dsl-keyword-id.js; dashboards/dsl-keyword-id, a defect, dated 47): each
+/* The C4 DSL reader's keyword identifiers (verify/cases-dsl-keyword-id.js; a defect, dated 47): each
    board's parseDsl() and statelib.js dslElements() read "model = component …" as the element, and check-board.js fails, without a browser,
    an element named by a block keyword and a reference to an element the model does not define. It runs on its own too. */
 if (runs()) try { require("./cases-dsl-keyword-id.js")({ sk, out, targets, dumpDom, inner, chrome, checker, embedJs, checkJs, node, stub, withData, historyRepo, NEEDS_BROWSER, notRun }).forEach(([what, cases]) => report(what, cases)); }
@@ -2493,7 +2496,7 @@ catch (e) { report("the C4 DSL reader's keyword identifiers cases", [["the cases
 if (runs()) try { require("./cases-mark-classes.js")({ sk, out, targets, dumpDom, inner, chrome, checker, embedJs, checkJs, node, stub, withData, historyRepo, NEEDS_BROWSER, notRun }).forEach(([what, cases]) => report(what, cases)); }
 catch (e) { report("the marks' classes cases", [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); }
 
-/* The StepBar (verify/cases-stepbar.js; dashboards-skill/54): the issue board's progress
+/* The StepBar (verify/cases-stepbar.js): the issue board's progress
    strip and the tracking board's WIP strip, a tracking issue's chain on the state boards' roadmap and on the repository work board's rows,
    each a StepBar of labelled chevrons, done, current or to come, the current step's marks where it carried them; one CSS block in the four
    templates, board.js writing chain.units, the stepbar probe, and the fixture boards for a browser check. It runs on its own too. */
@@ -2510,31 +2513,37 @@ catch (e) { console.log(`FAILED   the org work board's cases: ${e.message}`); li
 if (runs()) try { require("./cases-companions.js")({ sk, out, NEEDS_BROWSER, notRun }).forEach(([what, cases]) => report(what, cases)); }
 catch (e) { console.log(`FAILED   the companions' cases: ${e.message}`); linkFailures++; }
 
-/* The private repositories (verify/cases-private-names.js; plan/RULES.md §1, "Private repositories"; the user's decision q-380): the one rule
+/* The private repositories (verify/cases-private-names.js; plan/RULES.md §1, "Private repositories"): the one rule
    (system/scripts/privaterefs.js) and its list, every board writer cutting a quoted name to "…" and refusing any other text that names one, both
    checkers failing a board that still names one, the verification reading no live GitHub. It needs no browser, and runs on its own too. */
 if (runs()) try { require("./cases-private-names.js")({ sk, out, NEEDS_BROWSER, notRun }).forEach(([what, cases]) => report(what, cases)); }
 catch (e) { console.log(`FAILED   the private repositories' cases: ${e.message}`); linkFailures++; }
 
 /* The sweep of a rule that can fail boards and its warning stage (verify/cases-sweep.js; GUIDANCE.md §11, "A rule that can fail boards: the sweep and
-   its warning stage"; the user's decision q-411): the record and the stage (system/scripts/sweeplib.js), the sweep (system/scripts/sweep.js), the
+   its warning stage"): the record and the stage (system/scripts/sweeplib.js), the sweep (system/scripts/sweep.js), the
    checks warning and the writers refusing only a text newly written while the stage stands, a seeding carrying a view copy's kept text, and the
    stage's end at the fixes' landing. It needs no browser, and runs on its own too. */
 if (runs()) try { require("./cases-sweep.js")({ sk, out, targets, NEEDS_BROWSER, notRun }).forEach(([what, cases]) => report(what, cases)); }
 catch (e) { console.log(`FAILED   the sweep's cases: ${e.message}`); linkFailures++; }
 
-/* The carry merges (verify/cases-carry-merge.js; plan/RULES.md §4, "The carry merges"; the user's decision q-419 a, p79): lib.js carryMerge() (what the landing
+/* The carry merges (verify/cases-carry-merge.js; plan/RULES.md §4, "The carry merges"): lib.js carryMerge() (what the landing
    owns the copy's, what the tracked board changed since the landing its own, any other conflict refused), the seeding keeping a later docs landing's changes and
    re-copying the excerpts, a conflict carrying neither copy of the landing, the seeding order (a tracking board written after the copies inside it, so its unit
-   keeps unit.landing), and lib.js writeBlock() in the page's line endings (hook-317). It needs no browser, and runs on its own too. */
+   keeps unit.landing), and lib.js writeBlock() in the page's line endings. It needs no browser, and runs on its own too. */
 if (runs()) try { require("./cases-carry-merge.js")({ sk, out, targets, NEEDS_BROWSER, notRun }).forEach(([what, cases]) => report(what, cases)); }
 catch (e) { console.log(`FAILED   the carry merge cases: ${e.message}`); linkFailures++; }
 
-/* The team-raised backfill-start (verify/cases-backfill-start.js; plan/RULES.md §4, its row; the user's decision q-418 1a): a tracking board laid after its units
+/* The team-raised backfill-start (verify/cases-backfill-start.js; plan/RULES.md §4, its row): a tracking board laid after its units
    started, not started (new.js --step none), each unit's start recorded at its recorded time in the order the units started, a unit whose board has landed landed
    at its merge by the standing rule, one correction entry each, a duplicate raised again, its refusals. It needs no browser, and runs on its own too. */
 if (runs()) try { require("./cases-backfill-start.js")({ sk, out, targets, NEEDS_BROWSER, notRun }).forEach(([what, cases]) => report(what, cases)); }
 catch (e) { console.log(`FAILED   the backfill-start cases: ${e.message}`); linkFailures++; }
+
+/* The mark of a board being updated (verify/cases-updating.js; plan/RULES.md §3, "Live updates"; GUIDANCE.md §11, "A board being updated"):
+   plan/scripts/updating.js sets wip.updating { since } and clears it, embedded; check.js warns while it stands; the issue-board template's live indicator
+   reads "LIVE · updating", its dot still. It needs no browser, and runs on its own too. */
+if (runs()) try { require("./cases-updating.js")({ sk, out, targets, NEEDS_BROWSER, notRun }).forEach(([what, cases]) => report(what, cases)); }
+catch (e) { console.log(`FAILED   the updating mark's cases: ${e.message}`); linkFailures++; }
 
 /* The display build's case files (verify/cases-prp-*.js; verify/slots.json): each its own section, in name order, so every part counts the same
    sections wherever the tree holds the same files; each is given the helpers every case group is given, and runs on its own too. */

@@ -1,4 +1,4 @@
-// The cases of dashboards-skill/level-1-landed, run by verify-templates.js (it passes its helpers in), or on its own with no browser:
+// The cases of the team-raised unit-landed for a unit with no board, run by verify-templates.js (it passes its helpers in), or on its own with no browser:
 // node verify/cases-unit-landed.js [--out <dir>]. The team-raised unit-landed (plan/RULES.md §4, "The live view of a landing"): after the merge of a
 // tracking issue's unit that has no board (a level-1 unit, marked complete at its seed), raised with --view from the main checkout, naming no board,
 // it makes the standing rule's landed move on the tracking board's view copy alone (the unit landed with the plain fact of its landing, out of
@@ -8,7 +8,7 @@
 // and until then stays at implementation, the summary naming the reconciliation; the next sized seeds the copy, board.js --live keeps a tied copy
 // whose board-less unit's record is unfinished, and reseed brings the finished record to a board a sized seeded unfinished. A tracking issue
 // that is itself a sub-issue lands with its board: its unit lands on the tracking board above it, by a sub-issue's landed or by unit-landed, in
-// the live view, the seeding and reseed (hook-204); a landed unit whose summary still reads as at its filing is still to write.
+// the live view, the seeding and reseed (plan/RULES.md §3, "A sub-issue lands"); a landed unit whose summary still reads as at its filing is still to write.
 // Each group returns [title, cases], a case [name, ok, detail].
 "use strict";
 const fs = require("fs"), path = require("path"), cp = require("child_process"), os = require("os");
@@ -133,7 +133,7 @@ module.exports = function casesUnitLanded(X) {
     const r2 = ev(B, B.main, "unit-landed", LANDED(B), "2026-10-26T10:30:00Z", ["--view"]), w = P(B.vT);
     c.push(["raised again: the tracking board lands at #70's merge (status built, wip.step landed, nothing glowing)", r2.a.status === 0 && r2.S.result === "ok" && w.status === "built" && w.wip.step === "landed" && !(w.wip.current || []).length && w.wip.next === null, js([r2.S.result, r2.S.error, r2.S.check, w.status, w.wip.step])]);
     c.push(["…asBuilt the last unit's merge, its PR and its time", (w.asBuilt || {}).merge === B.M && w.asBuilt.sha === B.M && w.asBuilt.pr === 97 && w.asBuilt.at === "2026-10-26T10:00:00Z" && w.asBuilt.date === "2026-10-26", js(w.asBuilt)]);
-    c.push(["…the built milestone at that merge, on the fast path (admin-team/dashboards/built-milestone-fast-path)", (w.milestones || []).filter(m => m && m.column === "built").length === 1 && w.milestones.some(m => m.column === "built" && m.label === "Merged" && m.ref === "PR #97" && m.note === `merged as ${B.M.slice(0, 7)}` && m.date === "2026-10-26"), js((w.milestones || []).filter(m => m && m.column === "built"))]);
+    c.push(["…the built milestone at that merge, on the fast path", (w.milestones || []).filter(m => m && m.column === "built").length === 1 && w.milestones.some(m => m.column === "built" && m.label === "Merged" && m.ref === "PR #97" && m.note === `merged as ${B.M.slice(0, 7)}` && m.date === "2026-10-26"), js((w.milestones || []).filter(m => m && m.column === "built"))]);
     c.push(["…the implementation visit ends at that merge, the detail and the trail say it landed", ((w.wip.history || {}).implementation || []).slice(-1).map(x => x.ended).join() === "2026-10-26T10:00:00Z" && /^Landed: 11 of 11 units, the last #70 in PR #97\.$/.test(w.wip.detail) && w.trail.some(t => /^Landed: every unit, the last #70 in PR #97, merge /.test(t.label)) && (w.wip.event || {}).name === "landed", js([(w.wip.history || {}).implementation, w.wip.detail, w.trail.slice(-2), w.wip.event])]);
     c.push(["…check.js passes on the landed copy, with nothing left to enrich", failsOf(B.vT).length === 0 && r2.S.enrich === "no", js([failsOf(B.vT).slice(0, 3), r2.S.why])]);
     const r3 = ev(B, B.main, "unit-landed", LANDED(B), "2026-10-26T10:40:00Z", ["--view"]);
@@ -177,7 +177,7 @@ module.exports = function casesUnitLanded(X) {
     c.push(["…and leaves the main checkout's tracked board alone", rd(path.join(B.tdir, "plan.json")) === (git(B.main, "show", "HEAD:" + TF + "/plan.json").stdout || "").replace(/\r\n/g, "\n") || !(git(B.main, "status", "--porcelain", "--", TF).stdout || "").trim(), js(git(B.main, "status", "--porcelain").stdout)]);
   });
 
-  /* A tracking issue that lands inside another (plan/RULES.md §3, "A sub-issue lands"; KotlinBottools #27 inside #2, hook-204): #55's board in the folder of
+  /* A tracking issue that lands inside another (plan/RULES.md §3, "A sub-issue lands"; KotlinBottools #27 inside #2): #55's board in the folder of
      #50, a tracking board whose unit #55 is in progress, its row's summary as the filing wrote it; every unit of #55 landed and its impact reconciled but the
      last, complete: #69 with a board of its own (its landed lands #55), or #70 with none (its unit-landed lands #55). #55's landing lands its unit on #50 too. */
   const GF = "docs/plans/50-roadmap", TF2 = `${GF}/55-http-client-stack`, VIEWD = (m, f) => path.join(m, "docs", "plans", ".live", "view", ...f.replace(/^docs\/plans\//, "").split("/"));
@@ -215,7 +215,7 @@ module.exports = function casesUnitLanded(X) {
   const failsAt = (d, root) => (run(CHECK, [d, "--root", root], { env }).stdout || "").split(/\r?\n/).filter(l => /^FAIL/.test(l));
   const gRow = d => { const p = P(d); return { p, row: p.rows.find(r => r.id === "http-core") }; };
 
-  guard("a tracking issue that lands inside another: its unit landed on the tracking board above it, in the live view, the seeding and reseed (hook-204)", c => {
+  guard("a tracking issue that lands inside another: its unit landed on the tracking board above it, in the live view, the seeding and reseed", c => {
     const B = nested("ul-nested", false), clean = () => !(git(B.main, "status", "--porcelain").stdout || "").trim();
     const q = wr(path.join(sc, `rq-${++n}.json`), js({ v: 1, action: "plan-board", github: B.repo, issue: 69, event: "landed", folder: `${TF2}/69-feeds`, facts: { pr: 99, sha: B.M, merge: B.M, date: "2026-10-26", mergedAt: "2026-10-26T11:00:00Z" } }));
     const l = parse(run(APPLY, ["--event", q, "--worktree", B.main, "--main", B.main, "--no-gh", "--at", "2026-10-26T11:05:00Z", "--json", "--view"], { env }));
@@ -244,7 +244,7 @@ module.exports = function casesUnitLanded(X) {
     c.push(["…#50 there passes its check, and the main checkout's tracked boards are left alone", failsAt(path.join(wt2, ...GF.split("/")), wt2).length === 0 && clean(), js([failsAt(path.join(wt2, ...GF.split("/")), wt2).slice(0, 3), git(B.main, "status", "--porcelain").stdout])]);
   });
 
-  guard("a tracking issue whose last unit has no board lands inside another: unit-landed lands its unit on the tracking board above it (hook-204)", c => {
+  guard("a tracking issue whose last unit has no board lands inside another: unit-landed lands its unit on the tracking board above it", c => {
     const B = nested("ul-nested-boardless", true);
     const r = ev(B, B.main, "unit-landed", { tracking: TF2, unit: 70, merge: B.M, pr: 97, mergedAt: "2026-10-26T10:00:00Z" }, "2026-10-26T10:05:00Z", ["--view"]);
     const t = fs.existsSync(path.join(B.vT, "plan.json")) ? P(B.vT) : {}, G = fs.existsSync(path.join(B.vG, "plan.json")) ? gRow(B.vG) : { p: {}, row: {} };
@@ -255,7 +255,7 @@ module.exports = function casesUnitLanded(X) {
     c.push(["raised again: nothing (#55 has landed)", r2.a.status === 0 && r2.S.result === "nothing", js([r2.S.result, r2.S.applied])]);
   });
 
-  guard("a complete or landed unit whose summary still reads as at its filing (hook-204)", c => {
+  guard("a complete or landed unit whose summary still reads as at its filing", c => {
     const L = require(sk("plan/scripts/lib.js")), row = { id: "u", unit: { issue: 27 }, asBuilt: { state: "landed", summary: "Filed as #27; none has started; #39 starts first." } };
     c.push(["lib.js unitLeft(): the summary is still to write", L.unitLeft({ impact: null }, row).includes("summary"), js(L.unitLeft({ impact: null }, row))]);
     c.push(["…and a summary written from the documents is not", !L.unitLeft({ impact: null }, { ...row, asBuilt: { state: "landed", summary: "Landed through PR #48: the rewrite." } }).includes("summary"), "written"]);

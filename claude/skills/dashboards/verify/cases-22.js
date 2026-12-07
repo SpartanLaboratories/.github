@@ -1,8 +1,8 @@
-// The case groups of dashboards-skill/22, run by verify-templates.js (it passes its helpers in): the KPI tiles' legends inside
+// The case groups run by verify-templates.js (it passes its helpers in): the KPI tiles' legends inside
 // each tile, the larger charging arrow, the team-raised "landing" event, the header (no "board" tag, the title's #n the GitHub link, the
 // issue line the GitHub title alone, "since" said once beside a step panel), board.js keeping "unassigned": true from every checkout, the
 // research-planning glow on a board with and without rows, the Tests tab (data, fast path, checks, the tracking mirror, the board), and the
-// feature probes of this run. Each group returns [title, cases], a case [name, ok, detail].
+// feature probes of these changes. Each group returns [title, cases], a case [name, ok, detail].
 "use strict";
 const fs = require("fs"), path = require("path"), cp = require("child_process");
 
@@ -13,7 +13,7 @@ module.exports = function cases22(X) {
   const lib = require(sk("plan/scripts/lib.js")), TL = require(sk("plan/scripts/testslib.js")), F = require(sk("system/scripts/features.js"));
   const tp = name => (targets.find(t => t.name === name) || {}).path;
   const PB = tp("templates/work/dashboard.html"), WB = tp("templates/work/board.html");
-  if (!PB || !WB) return [["the dashboards-skill/22 cases (both plan-set templates under test)", [["both plan-set templates are under test", false, "a repository template set without them skips these groups"]]]];
+  if (!PB || !WB) return [["the KPI tiles, the header, the landing event and the Tests tab cases (both plan-set templates under test)", [["both plan-set templates are under test", false, "a repository template set without them skips these groups"]]]];
   const rd = f => fs.readFileSync(f, "utf8"), wr = (f, t) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, t); return f; };
   const J = n => JSON.parse(rd(sk(n))), copy = x => JSON.parse(JSON.stringify(x));
   const text = h => (h || "").replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
@@ -41,18 +41,18 @@ module.exports = function cases22(X) {
   const building = () => { const d = copy(EX); Object.assign(d, { status: "building", asBuilt: { ref: "master", sha: d.baseline.sha, date: d.baseline.date } }); d.rows.forEach(r => { r.asBuilt = { state: "pending" }; }); d.milestones = d.milestones.filter(m => m.column !== "built"); return d; };
 
   /* 1. the KPI tiles: each tile's legend inside the tile; no shared row under them, so every tile keeps its share of the row */
-  guard("the KPI tiles' legends inside each tile, the tiles at their full width (dashboards-skill/22)", c => {
+  guard("the KPI tiles' legends inside each tile, the tiles at their full width", c => {
     if (!chrome) { c.push(["the rendered pages (no browser found: set CHROME)", false, "no Chrome or Edge"]); return; }
-    /* since dashboards-skill/34 the KPI tiles stand in the Timeline tab (t-steps), under the Timeline tile: the probe opens it first */
+    /* the KPI tiles stand in the Timeline tab (t-steps), under the Timeline tile: the probe opens it first */
     const js = 'const st=document.getElementById("t-steps");if(st)st.click();const K=document.querySelector(".kpis"),ts=[...K.querySelectorAll(":scope>.kpi-tile")],tle=document.querySelector("#tl-tile>.kpi-tile");document.body.dataset.r=JSON.stringify({tl:tle?[Math.round(tle.getBoundingClientRect().width),Math.round(tle.getBoundingClientRect().top),!!tle.querySelector(".legend.tl-steps")]:null,w:Math.round(K.getBoundingClientRect().width),t:ts.map(t=>{const b=t.getBoundingClientRect();return [Math.round(b.width),Math.round(b.top),!!t.querySelector(".seg-bar"),!!t.querySelector(":scope>.legend")];}),shared:!!K.querySelector(":scope>.legend")});';
     [["the live fixture (research)", LIVE], ["the tracking fixture", TRK]].forEach(([w, d], i) => {
       const r = got(wide(planPage("kpi-" + i, d, js))) || {};
       const ok = r.t && r.t.length === 5 && !r.shared && r.t.every(x => x[0] >= r.w * 0.18 && x[1] === r.t[0][1]) && r.t.every(x => x[2] === x[3]);
       c.push([`${w}: five tiles in one row, each over a sixth of it, each bar with its own legend inside its tile, no shared legend row (1920 px)`, !!ok, JSON.stringify(r)]); });
-    /* a landed board (dashboards-skill/32): four tiles in one row, each over a fifth of it, and the Timeline across the row below it; the
+    /* a landed board: four tiles in one row, each over a fifth of it, and the Timeline across the row below it; the
        example records no time, so its Timeline has a legend (its visits) and no bar */
     { const r = got(wide(planPage("kpi-landed", EX, js))) || {}, t = r.t || [], four = t.slice(0, 4), tl = t[4];
-      /* since dashboards-skill/34: the five KPI tiles in one row under the Timeline tile, which stands across the tab above them */
+      /* the five KPI tiles in one row under the Timeline tile, which stands across the tab above them */
       const ok = t.length === 5 && !r.shared && t.every(x => x[0] >= r.w * 0.18 && x[1] === t[0][1] && x[2] === x[3]) && r.tl && r.tl[0] >= r.w * 0.98 && r.tl[1] < t[0][1] && r.tl[2];
       c.push(["the example (landed): five tiles in one row, each bar with its legend inside its tile, under the Timeline tile across the tab with its legend, no shared legend row (1920 px)", !!ok, JSON.stringify(r)]); }
     const rw = got(dumpDom(wr(path.join(sc, "kpi-work", "index.html"), probeAt(withData(T.work, "board", JSON.stringify(WBJ, null, 2)), js)), "", "1920,1080", 6000)) || {};
@@ -61,7 +61,7 @@ module.exports = function cases22(X) {
   });
 
   /* 2. the larger charging arrow, during the plan step */
-  guard("the larger charging arrow (dashboards-skill/22)", c => {
+  guard("the larger charging arrow", c => {
     if (!chrome) { c.push(["the rendered page (no browser found: set CHROME)", false, "no Chrome or Edge"]); return; }
     const d = copy(LIVE); Object.assign(d.wip, { step: "plan", current: ["considered", "verdict"], questions: [], research: null, plan: { state: "writing", since: "2026-10-25T05:00:00Z" } });
     const js = 'const c=document.querySelector(".cell.verdict.charging"),s=c?getComputedStyle(c,"::before"):null,k=document.querySelector(".legend i.chg");document.body.dataset.r=JSON.stringify({n:document.querySelectorAll(".cell.verdict.charging").length,h:s&&s.height,w:s&&parseFloat(s.width),gap:parseFloat(getComputedStyle(document.querySelector(".board")).columnGap),kw:k&&getComputedStyle(k).width,kh:k&&getComputedStyle(k).height});';
@@ -75,7 +75,7 @@ module.exports = function cases22(X) {
     const ex = copy(EX); Object.assign(ex, { status: "building", asBuilt: { ref: "master", sha: ex.baseline.sha, date: ex.baseline.date } });
     ex.wip = { ...ex.wip, step: "landing", current: [], event: { name: "qa-pass", at: "2026-10-25T09:00:00Z" } }; ex.rows.forEach(r => { r.asBuilt.state = "pending"; }); ex.milestones = ex.milestones.filter(m => m.column !== "built");
     const root = tree("landing", [ex]), F0 = ex.folder, rq = req(path.join(sc, "landing.json"), { github: ex.repo, issue: ex.issue, event: "landing", folder: F0, facts: { pr: 59 } });
-    c.push(["lib.js EVENTS names landing, state-boards and merge, between escalated and landed (dashboards-skill/34: the landing in three steps)", lib.EVENTS.indexOf("landing") === lib.EVENTS.indexOf("escalated") + 1 && lib.EVENTS.indexOf("merge") === lib.EVENTS.indexOf("landed") - 1 && lib.EVENTS.indexOf("state-boards") === lib.EVENTS.indexOf("landing") + 1, lib.EVENTS.join(", ")]);
+    c.push(["lib.js EVENTS names landing, state-boards and merge, between escalated and landed (the landing in three steps)", lib.EVENTS.indexOf("landing") === lib.EVENTS.indexOf("escalated") + 1 && lib.EVENTS.indexOf("merge") === lib.EVENTS.indexOf("landed") - 1 && lib.EVENTS.indexOf("state-boards") === lib.EVENTS.indexOf("landing") + 1, lib.EVENTS.join(", ")]);
     const a = apply(root, rq, "2026-10-25T10:00:00Z"), p = planOf(root, F0);
     c.push(["applied: step landing, wip.event landing with its note, the detail and the trail entry, no enrichment", a.status === 0 && a.s.result === "ok" && p.wip.step === "landing" && p.wip.event.name === "landing" && /PR #59/.test(p.wip.event.note || "") && p.wip.detail === "Landing: the branch brought up to date; the code, the version bump and the reconciled documents committed on it." && p.trail.some(t => t.label === "Landing: the land accepted in PR #59" && t.ref === "PR #59") && !/admin team/.test(JSON.stringify(p.wip) + JSON.stringify(p.trail)) && a.s.enrich === "no" && p.status === "building", JSON.stringify(a.s).slice(0, 300)]);
     const b = apply(root, rq, "2026-10-25T10:05:00Z");
@@ -100,7 +100,7 @@ module.exports = function cases22(X) {
   });
 
   /* 4. the header: no "board" tag, the title's #n the GitHub link, the issue line the GitHub title alone; "since" said once */
-  guard("the header and the strip: no \"board\" tag, the title's #n, the issue line, \"since\" said once (dashboards-skill/22)", c => {
+  guard("the header and the strip: no \"board\" tag, the title's #n, the issue line, \"since\" said once", c => {
     if (!chrome) { c.push(["the rendered pages (no browser found: set CHROME)", false, "no Chrome or Edge"]); return; }
     const dI = wide(planPage("hdr-issue", LIVE)), h1 = inner(dI, '<h1 id="h1">', "h1"), il = inner(dI, '<p class="issueline" id="issueline">', "p"), chips = inner(dI, '<div class="chips" id="chips">', "div");
     c.push(["the title's #n opens the GitHub issue", new RegExp(`<a class="ghn" href="https://github\\.com/${LIVE.repo}/issues/${LIVE.issue}"[^>]*>#${LIVE.issue}</a>`).test(h1) && text(h1) === `#${LIVE.issue} · ${LIVE.title}`, h1.slice(0, 200)]);
@@ -120,7 +120,7 @@ module.exports = function cases22(X) {
   });
 
   /* 5. board.js keeps "unassigned": true across live regenerations from any checkout (the decision read from every board it knows) */
-  guard("board.js keeps \"unassigned\": true from every checkout's boards (dashboards-skill/22)", c => {
+  guard("board.js keeps \"unassigned\": true from every checkout's boards", c => {
     const base = path.join(sc, "unassigned"), main = path.join(base, "main"), wt = path.join(base, "wt"), git = (cwd, ...a) => cp.spawnSync("git", ["-c", "user.name=verify", "-c", "user.email=verify@example.invalid", ...a], { cwd, encoding: "utf8" });
     fs.mkdirSync(path.join(main, "docs", "plans"), { recursive: true });
     if (git(main, "init", "-q", "-b", "master").status !== 0) { c.push(["git is available", false, "git init failed"]); return; }
@@ -170,7 +170,7 @@ module.exports = function cases22(X) {
   });
 
   /* 7. the Tests tab: the data and the fast path (testslib.js, apply-event.js) */
-  guard("the Tests tab's data: facts.tests through apply-event.js, the checks, the tracking mirror (dashboards-skill/22)", c => {
+  guard("the Tests tab's data: facts.tests through apply-event.js, the checks, the tracking mirror", c => {
     const d = building(), F0 = d.folder; d.branch = "fix/issue-38-live";
     d.wip = { ...d.wip, step: "implementation", questions: [], research: null, current: ["validity-rule.built"], stages: [{ id: "S1", name: "the parse outcome", state: "current", rows: ["validity-rule"] }, { id: "S2", name: "the routing", state: "todo", rows: ["routing"] }], event: { name: "branch-cut", at: "2026-10-25T05:00:00Z" } };
     const root = tree("tests-fast", [d]), U = "webtools-udp/src/test/kotlin/com/spartanlabs/testing";
@@ -232,7 +232,7 @@ module.exports = function cases22(X) {
   });
 
   /* 7. the Tests tab: the board */
-  guard("the Tests tab on the board: four sub-Tabs, by test set, results, rows, Other's counts, a tracking board's sum (dashboards-skill/22)", c => {
+  guard("the Tests tab on the board: four sub-Tabs, by test set, results, rows, Other's counts, a tracking board's sum", c => {
     if (!chrome) { c.push(["the rendered pages (no browser found: set CHROME)", false, "no Chrome or Edge"]); return; }
     const tabsOf = dom => (inner(dom, '<div class="tabs" role="tablist" aria-label="Views">', "div").match(/id="t-[a-z-]+"/g) || []).map(x => x.slice(6, -1));
     const fS = planPage("tests-sub", SUB), dS = wide(fS, "tests.amended");
@@ -274,18 +274,18 @@ module.exports = function cases22(X) {
     c.push(["check-board.js passes the rendering, every sub-Tab with its legend", cp1.status === 0 && ["added", "amended", "relevant", "other"].every(k => new RegExp(`CHECK tab t-tests-${k}: visible · \\d+ drawn nodes · legend`).test(cp1.stdout)), notRun(cp1) ? NEEDS_BROWSER : (cp1.stdout || "").split(/\r?\n/).filter(l => /t-tests|FAIL|DASHED|NO LEGEND/.test(l)).join(" | ").slice(0, 400)]);
   });
 
-  /* 8. this run's feature probes */
-  guard("the feature probes of dashboards-skill/22: on the templates, and missed by the templates dashboards-skill/26 left", c => {
+  /* 8. the feature probes of these changes */
+  guard("the feature probes of the KPI tiles, the header, the landing event and the Tests tab: on the templates, and missed by an older recorded version", c => {
     const ids = ["kpi-tile-legends", "no-model-tag", "title-issue-link", "panel-since-once", "charging-arrow-large", "landing-event", "tests-tab"];
     const mine = F.FEATURES.filter(f => f.since === 22);
-    c.push(["features.js holds this run's seven detectors, tagged dashboards-skill/22", JSON.stringify(mine.map(f => f.id).sort()) === JSON.stringify(ids.slice().sort()), mine.map(f => f.id).join(", ")]);
+    c.push(["features.js holds the seven detectors of these changes, each with its since 22", JSON.stringify(mine.map(f => f.id).sort()) === JSON.stringify(ids.slice().sort()), mine.map(f => f.id).join(", ")]);
     c.push(["the plan-board template carries each", !F.probe(T.plan, "plan-board").length, F.probe(T.plan, "plan-board").map(F.line).join(" | ")]);
     c.push(["the work-board template carries each it takes (the tiles' legends, no board tag)", !F.probe(T.work, "work-board").length && F.applicable("work-board").filter(f => f.since === 22).map(f => f.id).sort().join(",") === "kpi-tile-legends,no-model-tag", F.probe(T.work, "work-board").map(F.line).join(" | ")]);
     /* a recorded version, from verify/history/ or rebuilt from the mirror's git history (system/scripts/history.js) */
     const hist = (n, note) => require(sk("system/scripts/history.js")).readVersion(sk(n), x => new RegExp(note).test(x.note || ""), { historyRepo: X.historyRepo });
     const oldP = hist("templates/work/dashboard.html", "dashboards-skill/26"), oldW = hist("templates/work/board.html", "dashboards-skill/26");
-    c.push(["the plan-board template as dashboards-skill/26 left it misses all seven", !!oldP && ids.every(id => F.probe(oldP, "plan-board").some(m => m.id === id)), oldP ? F.probe(oldP, "plan-board").map(m => m.id).join(", ") : "no recorded history"]);
-    c.push(["the work-board template as dashboards-skill/26 left it misses the board tag's removal", !!oldW && F.probe(oldW, "work-board").some(m => m.id === "no-model-tag") && !F.probe(oldW, "work-board").some(m => m.id === "kpi-tile-legends"), oldW ? F.probe(oldW, "work-board").map(m => m.id).join(", ") : "no recorded history"]);
+    c.push(["the older recorded plan-board version, selected by its note, misses all seven", !!oldP && ids.every(id => F.probe(oldP, "plan-board").some(m => m.id === id)), oldP ? F.probe(oldP, "plan-board").map(m => m.id).join(", ") : "no recorded history"]);
+    c.push(["the older recorded work-board version, selected by its note, misses the board tag's removal", !!oldW && F.probe(oldW, "work-board").some(m => m.id === "no-model-tag") && !F.probe(oldW, "work-board").some(m => m.id === "kpi-tile-legends"), oldW ? F.probe(oldW, "work-board").map(m => m.id).join(", ") : "no recorded history"]);
     ["system", "supersystem"].forEach(k => c.push([`none of them is held to a ${k} page (each names why it does not fit)`, mine.every(f => !f.types.includes(k) && f.notFor && f.notFor[k]), mine.map(f => f.id + ": " + (f.notFor || {})[k]).join(" | ").slice(0, 300)]));
   });
   return groups;

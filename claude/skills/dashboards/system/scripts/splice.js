@@ -11,7 +11,7 @@
 //     they do not touch; where they do, the board's part is left as it is and the conflict is reported for the enrichment; with no recorded
 //     base, an undeclared difference takes the template's part (it is undone, and reported) and a declared one is left and reported;
 //   - the board-filled lines of the script before MODEL (REPO, SRC, BOARDS, WORK_BOARD and any const the template marks "// fill:", or
-//     the older role-named mark on a version older than dashboards-skill/33)
+//     the older role-named mark on an older version)
 //     keep the board's values; a new one takes the template's default and is reported for the enrichment to fill; the renderer's
 //     DEFAULT_INSPECT line stays the board's;
 //   - the header: a chip without its label is relabelled where its content says what it is (version, as-is, the C4 model, systems), the
@@ -21,10 +21,10 @@
 //     placeholder (one that holds more is reported, for the enrichment to split);
 //   - the head's script before the first paint (the theme switch's choice, and the inspector switch's) is the template's;
 //   - a board with no state block gets one, from its registry entry (state.json written beside it when there is none);
-//   - the names of dashboards-skill/33 on what the board owns, outside its data blocks: the Guarantees' classes (bubbles, bubble →
+//   - the older names on what the board owns, outside its data blocks (GUIDANCE.md §12; system/RULES.md §8): the Guarantees' classes (bubbles, bubble →
 //     guarantee-cards, guarantee-card, in its HTML and its own CSS, and the word in its comments) and the placeholder marks (the older role-named ones, in an HTML comment and on a script line, →
 //     "fill:"), so a board brought onto the template keeps its Guarantees' look and carries no internal name in its comments; and the
-//     classes of dashboards-skill/41 (kpi → kpi-tile, vp → verdict-pill, key → legend, in its HTML and its own CSS), so its own tiles and
+//     classes renamed to carry their element's type (kpi → kpi-tile, vp → verdict-pill, key → legend, in its HTML and its own CSS), so its own tiles and
 //     legends keep their look on the template that renamed them.
 // An issue board or the repository work board is its template plus its data: the splice copies the template over the board and embeds the board's
 // data block; one that declares a divergence is merged three ways as above, the board outside its data block as one part.
@@ -99,7 +99,7 @@ const comparable = (kind, text, filled) => kind === "pre" ? splitL(text).filter(
    from the mirror's git history (history.js) */
 const H = require("./history.js");
 
-/* The names of dashboards-skill/33 on a state board's own parts (GUIDANCE.md §12; no internal names, §4), outside its data blocks: each
+/* The older names on a state board's own parts (GUIDANCE.md §12; no internal names, §4), outside its data blocks: each
    rename is counted in report.renamed. */
 const MIGRATE = [
   [/(\bclass="(?:[^"]*\s)?)bubbles(?=[\s"])/g, "$1guarantee-cards", "class bubbles → guarantee-cards"],
@@ -107,10 +107,10 @@ const MIGRATE = [
   [/\.bubbles\b/g, ".guarantee-cards", "selector .bubbles → .guarantee-cards"],
   [/\.bubble\b/g, ".guarantee-card", "selector .bubble → .guarantee-card"],
   [/<!--(\s*)presenter:/g, "<!--$1fill:", "comment mark presenter: → fill:"],
-  /* the template's own comment above the embedded DSL, as boards made before dashboards-skill/33 carry it */
+  /* the template's own comment above the embedded DSL, as boards made on an older template carry it */
   [/A verbatim copy of workspace\.dsl: the presenter re-embeds the file here on every run,/g, "A verbatim copy of workspace.dsl, re-embedded here on every run,", "the DSL block's comment reworded"],
   [/\/\/(\s*)presenter:/g, "//$1fill:", "line mark // presenter: → // fill:"],
-  /* the classes renamed to carry their element's type (dashboards-skill/41): .kpi → .kpi-tile, .vp → .verdict-pill,
+  /* the classes renamed to carry their element's type (GUIDANCE.md §12): .kpi → .kpi-tile, .vp → .verdict-pill,
      .key → .legend, in the board's own HTML and CSS (its hand-written tiles and legends, a declared divergence's rules); a property access
      (x.key) is no selector and is left alone */
   [/(\bclass(?:Name)?="(?:[^"]*\s)?)kpi(?=[\s"])/g, "$1kpi-tile", "class kpi → kpi-tile"],
@@ -141,7 +141,7 @@ function main() {
   const raw = fs.readFileSync(page, "utf8"), eol = raw.includes("\r\n") ? "\r\n" : "\n";
   let h = norm(raw); const kind = dev.kindOf(h); report.kind = kind;
   /* the template: the board's, or --template's; a --template in a history folder is a cached version of its template, whose recorded
-     history is the merge bases (dashboards-skill/29) */
+     history is the merge bases (system/RULES.md §1, scripts/splice.js) */
   let template = opt("template") ? path.resolve(opt("template")) : dev.templateFor(page, kind), ontoText = null;
   if (opt("template") && !fs.existsSync(template)) { console.error(`no such template: ${opt("template")}`); process.exit(2); }
   const cachedOf = opt("template") ? H.ofCached(template) : null;
@@ -202,8 +202,8 @@ function main() {
     /* write the parts back, from the end of the board to its start */
     const edits = [[P.renderer.a, P.renderer.b, ren], [P.pre.a, P.pre.b, pre], ...P.styles.map((s, i) => i < css.length ? [s.a, s.b, css[i]] : null).filter(Boolean)].sort((x, y) => y[0] - x[0]);
     edits.forEach(([a, b, t]) => { h = h.slice(0, a) + t + h.slice(b); });
-    /* the head's script before the first paint: the template's (the theme switch's choice, and since dashboards-skill/39 the inspector
-       switch's), in place of the board's, or added before the first style block of a head that has none */
+    /* the head's script before the first paint: the template's (the theme switch's choice and, on a template that carries it, the inspector
+       switch's; GUIDANCE.md §1, §6), in place of the board's, or added before the first style block of a head that has none */
     const prepaint = x => { const hd = (/<head>[\s\S]*?<\/head>/.exec(x) || [""])[0], m = /<script>[^<]*dashboards-theme[^<]*<\/script>/.exec(hd); return m ? m[0] : null; };
     const tpp = prepaint(tpl), bpp = prepaint(h);
     if (tpp && bpp !== tpp) {

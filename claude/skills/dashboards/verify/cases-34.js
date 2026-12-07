@@ -1,4 +1,5 @@
-// The case groups of dashboards-skill/34, run by verify-templates.js (it passes its helpers in): the Timeline tile coloured by
+// The case groups of the Timeline's kinds of work, the landing's steps and the Design and Timeline tabs (plan/RULES.md §2, "The KPI
+// Tiles", "The Timeline Tab" and "The Tabs"), run by verify-templates.js (it passes its helpers in): the Timeline tile coloured by
 // kind of work (planning, build, checking, landing; a shade per step, a mark before each step line, a legend of the families, the colours
 // clear of the status hues and the accent and at least 3:1 in both themes); approximate bounds (asBuilt.approx: "≈", never read as
 // recorded, clamped onto a recorded bound, summed, check.js's form); the landing in three steps (landing, state-boards, merge: lib.js,
@@ -6,7 +7,7 @@
 // sub-issue's board (lib.js fillRoadmap() from the repository work board's data or the parent tracking board, the template's card naming
 // the parent where it is unset, board.js's units without the tracker); the four columns' tab named Design (#timeline still opening it);
 // the Timeline tab (the Timeline tile, the KPI tiles below it with their tracers, a board in flight its steps so far); and the feature
-// probes of this run. Each group returns [title, cases], a case [name, ok, detail].
+// probes of these groups. Each group returns [title, cases], a case [name, ok, detail].
 "use strict";
 const fs = require("fs"), path = require("path"), cp = require("child_process");
 
@@ -15,7 +16,7 @@ module.exports = function cases34(X) {
   const lib = require(sk("plan/scripts/lib.js")), F = require(sk("system/scripts/features.js"));
   const tp = name => (targets.find(t => t.name === name) || {}).path;
   const PB = tp("templates/work/dashboard.html"), WB = tp("templates/work/board.html");
-  if (!PB || !WB) return [["the dashboards-skill/34 cases (both plan-set templates under test)", [["both plan-set templates are under test", false, "a repository template set without them skips these groups"]]]];
+  if (!PB || !WB) return [["the Timeline kinds-of-work, landing-step and tab cases (both plan-set templates under test)", [["both plan-set templates are under test", false, "a repository template set without them skips these groups"]]]];
   const rd = f => fs.readFileSync(f, "utf8"), wr = (f, t) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, t); return f; };
   const J = n => JSON.parse(rd(sk(n))), copy = x => JSON.parse(JSON.stringify(x)), js = x => JSON.stringify(x);
   const run = (f, a, o) => cp.spawnSync(process.execPath, [f, ...a], { encoding: "utf8", ...(o || {}) });
@@ -45,7 +46,7 @@ module.exports = function cases34(X) {
   const L = T => T.visits.map(v => `${v.label}|${v.from ? ({ by: "by ", approx: "≈" }[v.from.how] || "") + v.from.t : "-"}|${v.to ? ({ approx: "≈" }[v.to.how] || "") + v.to.t + (v.to.merge ? "M" : "") : "-"}|${v.ms != null ? (v.approx ? "≈" : "") + lib.tlSpan(v.ms) : "-"}`);
 
   /* 1. the kinds of work */
-  guard("lib.js: every step's kind of work (planning, build, checking, landing) and its shade within it (dashboards-skill/34)", c => {
+  guard("lib.js: every step's kind of work (planning, build, checking, landing) and its shade within it", c => {
     const fam = s => lib.tlFamily(s);
     c.push(["planning: sizing, interview, research, architecture, plan, and a tracking board's sub-issues and boards", ["sizing", "interview", "research", "architecture", "plan", "sub-issues", "boards"].every(s => fam(s) === "planning"), "families"]);
     c.push(["build: branch, implementation; checking: qa, remediation; landing: landing, state-boards, merge", fam("branch") === "build" && fam("implementation") === "build" && fam("qa") === "checking" && fam("remediation") === "checking" && ["landing", "state-boards", "merge"].every(s => fam(s) === "landing"), "families"]);
@@ -61,7 +62,7 @@ module.exports = function cases34(X) {
   });
 
   /* 2. approximate bounds */
-  guard("lib.js and check.js: approximate bounds (asBuilt.approx), never read as recorded (dashboards-skill/34)", c => {
+  guard("lib.js and check.js: approximate bounds (asBuilt.approx), never read as recorded", c => {
     const d = run63(); d.asBuilt.approx = copy(APPROX63); const T = lib.timelineSteps(d), got63 = L(T);
     const want = ["Sizing|-|≈2026-10-25T11:54:26Z|-", "Research|≈2026-10-25T12:13:51Z|≈2026-10-25T13:46:13Z|≈1 h 32 min", "Plan|≈2026-10-25T13:46:13Z|2026-10-25T14:21:18Z|≈35 min", "Branch|2026-10-25T14:21:18Z|2026-10-25T14:21:18Z|under 1 min"];
     c.push(["#63 backfilled: the arrivals fill the unknown bounds, marked approximate; an arrival after a recorded time lies on it (plan's end, branch's start)", js(got63.slice(0, 4)) === js(want), js(got63.slice(0, 4))]);
@@ -84,7 +85,7 @@ module.exports = function cases34(X) {
   });
 
   /* 3. the board: the families on the tile */
-  guard("the board: the Timeline tile's kinds of work, its marks and its legends, in light and dark; approximate bounds shown \"≈\" (dashboards-skill/34)", c => {
+  guard("the board: the Timeline tile's kinds of work, its marks and its legends, in light and dark; approximate bounds shown \"≈\"", c => {
     if (!chrome) { c.push(["the rendered pages (no browser found: set CHROME)", false, "no Chrome or Edge"]); return; }
     const TILE = 'const k=document.querySelector("#tl-tile>.kpi-tile"),segs=[...k.querySelectorAll(".seg-bar i")],es=[...k.querySelectorAll(".legend.tl-steps>.tl-step")],fs=[...k.querySelectorAll(".legend.tl-fams>.tl-fam")];const surf=()=>getComputedStyle(k).backgroundColor;const col=()=>({segs:segs.map(i=>getComputedStyle(i).backgroundColor),marks:es.map(e=>{const i=e.querySelector("i.segk");return [i.className,getComputedStyle(i).backgroundColor,getComputedStyle(i).boxShadow,e.dataset.family]}),surf:surf()});const light=col();document.documentElement.dataset.theme="dark";const dark=col();document.body.dataset.r=JSON.stringify({light,dark,fams:fs.map(f=>[f.dataset.family,f.textContent.trim(),f.querySelector("i").style.background.length>0]),v:k.querySelector(".v").textContent,s:k.querySelector(".s").textContent,note:(k.querySelector(".tl-note")||{}).textContent||"",durs:es.map(e=>e.querySelector(".tl-dur").textContent),whens:es.map(e=>e.querySelector(".tl-when").textContent)});';
     const chans = x => { const m = String(x).match(/[\d.]+/g) || [], v = m.slice(0, 3).map(Number); return /color\(/.test(x) ? v : v.map(y => y / 255); };
@@ -107,10 +108,10 @@ module.exports = function cases34(X) {
   });
 
   /* 4. the landing in three steps */
-  guard("the landing in three steps: landing, state-boards, merge (lib.js, apply-event.js, the step panel, the Timeline; dashboards-skill/34)", c => {
-    /* since dashboards-skill/35 the Document step stands before the land, which is two steps (cases-35.js); the three landing steps stay on a board
-       that reached its landing in them */
-    c.push(["STEP_ORDER: …, remediation, document, landing, merge, landed (lib.js and the template; dashboards-skill/35)", js(lib.STEP_ORDER.slice(-4)) === js(["document", "landing", "merge", "landed"]) && /const STEP_ORDER=\[[^\]]*"remediation","document","landing","merge","landed"\]/.test(rd(PB)), js(lib.STEP_ORDER)]);
+  guard("the landing in three steps: landing, state-boards, merge (lib.js, apply-event.js, the step panel, the Timeline)", c => {
+    /* the Document step stands before the land, which is two steps (cases-35.js; plan/RULES.md §3); the three landing steps
+       stay on a board that reached its landing in them */
+    c.push(["STEP_ORDER: …, remediation, document, landing, merge, landed (lib.js and the template)", js(lib.STEP_ORDER.slice(-4)) === js(["document", "landing", "merge", "landed"]) && /const STEP_ORDER=\[[^\]]*"remediation","document","landing","merge","landed"\]/.test(rd(PB)), js(lib.STEP_ORDER)]);
     c.push(["landingSteps(): an older line at its landing takes state-boards and merge after it; a line that has them is kept", js(lib.landingSteps(["qa", "remediation", "landing", "landed"], "landing")) === js(["qa", "remediation", "landing", "state-boards", "merge", "landed"]) && js(lib.landingSteps(["boards", "landing", "implementation", "landed"], "implementation")) === js(["boards", "landing", "state-boards", "merge", "implementation", "landed"]) && lib.landingSteps(lib.STEP_ORDER) === lib.STEP_ORDER, "landingSteps"]);
     /* a board in flight at an approving qa pass, its steps line written before the three steps (the example, as cases-22.js builds it) */
     const building = () => { const x = copy(EX); Object.assign(x, { status: "building", asBuilt: { ref: "master", sha: x.baseline.sha, date: x.baseline.date } }); x.rows.forEach(r => { r.asBuilt.state = "pending"; }); x.milestones = x.milestones.filter(m => m.column !== "built");
@@ -119,7 +120,7 @@ module.exports = function cases34(X) {
     wr(path.join(dir, "plan.json"), JSON.stringify(b, null, 2) + "\n"); wr(path.join(dir, "dashboard.html"), rd(PB)); run(EMBED, [dir]);
     const ev = (name, at, facts) => { const rq = wr(path.join(sc, `split-${name}.json`), JSON.stringify({ v: 1, action: "plan-board", github: b.repo, issue: b.issue, event: name, folder, facts: facts || {} })); const a = run(APPLY, ["--event", rq, "--worktree", root, "--no-live", "--no-gh", "--at", at, "--json"]); return { a, p: JSON.parse(rd(path.join(dir, "plan.json"))) }; };
     const e1 = ev("landing", "2026-10-26T09:05:00Z", { pr: 90 });
-    c.push(["landing: the step, its since; the older steps line brought up (the Document step before it, merge after: dashboards-skill/35)", e1.a.status === 0 && e1.p.wip.step === "landing" && e1.p.wip.since === "2026-10-26T09:05:00Z" && js(e1.p.wip.steps.slice(-4)) === js(["document", "landing", "merge", "landed"]), js([e1.a.status, e1.p.wip.step, e1.p.wip.steps, (e1.a.stderr || "").slice(0, 200)])]);
+    c.push(["landing: the step, its since; the older steps line brought up (the Document step before it, merge after)", e1.a.status === 0 && e1.p.wip.step === "landing" && e1.p.wip.since === "2026-10-26T09:05:00Z" && js(e1.p.wip.steps.slice(-4)) === js(["document", "landing", "merge", "landed"]), js([e1.a.status, e1.p.wip.step, e1.p.wip.steps, (e1.a.stderr || "").slice(0, 200)])]);
     const e2 = ev("state-boards", "2026-10-26T09:12:00Z");
     c.push(["state-boards: the step, and the landing frozen with its end", e2.a.status === 0 && e2.p.wip.step === "state-boards" && ((e2.p.wip.history || {}).landing || []).some(v => v.since === "2026-10-26T09:05:00Z" && v.ended === "2026-10-26T09:12:00Z"), js([e2.a.status, e2.p.wip.step, (e2.p.wip.history || {}).landing])]);
     const e3 = ev("merge", "2026-10-26T09:20:00Z", { pr: 90 });
@@ -136,7 +137,7 @@ module.exports = function cases34(X) {
     wr(path.join(e6dir, "plan.json"), JSON.stringify(old, null, 2) + "\n"); wr(path.join(e6dir, "dashboard.html"), rd(PB)); run(EMBED, [e6dir]);
     const rq6 = wr(path.join(sc, "split-old.json"), JSON.stringify({ v: 1, action: "plan-board", github: old.repo, issue: old.issue, event: "resumed", folder: old.folder, facts: {} }));
     const a6 = run(APPLY, ["--event", rq6, "--worktree", root6, "--no-live", "--no-gh", "--at", "2026-10-26T10:00:00Z", "--json"]), p6 = JSON.parse(rd(path.join(e6dir, "plan.json")));
-    c.push(["any event on a board in flight brings an older steps line up (the panel shows the Document step and the land ahead, dashboards-skill/35)", a6.status === 0 && js(p6.wip.steps.slice(-4)) === js(["document", "landing", "merge", "landed"]), js([a6.status, p6.wip.steps, (a6.stdout || "").slice(-200)])]);
+    c.push(["any event on a board in flight brings an older steps line up (the panel shows the Document step and the land ahead)", a6.status === 0 && js(p6.wip.steps.slice(-4)) === js(["document", "landing", "merge", "landed"]), js([a6.status, p6.wip.steps, (a6.stdout || "").slice(-200)])]);
     if (!chrome) { c.push(["the rendered step panel (no browser found: set CHROME)", false, "no Chrome or Edge"]); return; }
     const SP = 'document.body.dataset.r=JSON.stringify({steps:[...document.querySelectorAll(".steps li")].map(l=>l.textContent.trim()),t:(document.querySelector(".sp-t")||{}).textContent||"",p:(document.querySelector(".sp")||{}).textContent||""});';
     const rs = got(dumpDom(planPage("split-panel", e2.p, SP), "", "1600,1000", 6000)) || {};
@@ -144,7 +145,7 @@ module.exports = function cases34(X) {
   });
 
   /* 5. the roadmap of a sub-issue's board */
-  guard("the roadmap of a sub-issue's board: filled from the repository roadmap, else the parent tracking board; the card names the parent while unset (dashboards-skill/34)", c => {
+  guard("the roadmap of a sub-issue's board: filled from the repository roadmap, else the parent tracking board; the card names the parent while unset", c => {
     const root = path.join(sc, "roadmap"), up = path.join(root, "docs", "plans", "55-http-client-stack"), me = path.join(up, "64-url-policy");
     const t = copy(TRK); wr(path.join(up, "plan.json"), JSON.stringify(t, null, 2) + "\n"); wr(path.join(up, "dashboard.html"), rd(PB));
     const u = copy(LIVE); Object.assign(u, { issue: 64, folder: "docs/plans/55-http-client-stack/64-url-policy", parent: { issue: 55, board: "../dashboard.html" }, roadmap: null, issueTitle: "webtools-http: outbound-URL policies" });
@@ -180,7 +181,7 @@ module.exports = function cases34(X) {
   });
 
   /* 6. the Design tab */
-  guard("the four columns' tab named Design, #timeline still opening it (dashboards-skill/34)", c => {
+  guard("the four columns' tab named Design, #timeline still opening it", c => {
     if (!chrome) { c.push(["the rendered tabs (no browser found: set CHROME)", false, "no Chrome or Edge"]); return; }
     const TB = 'const s=document.querySelector(".tab[aria-selected=\\"true\\"]");document.body.dataset.r=JSON.stringify({tabs:[...document.querySelectorAll(".tab")].map(t=>t.textContent.trim()),sel:s?s.id:"",h:(document.querySelector("#p-design h2")||{}).textContent||"",tile:[...document.querySelectorAll("#tl-tile .kpi-tile .l, #kpis .kpi-tile .l")].map(l=>l.textContent)});';
     const r = got(dumpDom(planPage("design", run63(), TB), "", "1600,1000", 6000)) || {};
@@ -193,7 +194,7 @@ module.exports = function cases34(X) {
   });
 
   /* 7. the Timeline tab and its tracers */
-  guard("the Timeline tab: the Timeline tile, the KPI tiles below it with their tracers, on every issue board, a board in flight its steps so far (dashboards-skill/34)", c => {
+  guard("the Timeline tab: the Timeline tile, the KPI tiles below it with their tracers, on every issue board, a board in flight its steps so far", c => {
     const live = () => { const d = run63(); d.status = "building"; d.wip.step = "qa"; d.wip.since = "2026-10-25T19:58:08Z"; d.wip.current = ["built"];
       d.wip.qa = [d.wip.qa[0]]; d.wip.history.qa = [d.wip.history.qa[0]]; d.wip.history.remediation = [d.wip.history.remediation[0]]; delete d.wip.history.landing; delete d.asBuilt.at; return d; };
     const T = lib.timelineSteps(live(), { now: "2026-10-25T20:30:00Z" }), ls = L(T);
@@ -222,7 +223,7 @@ module.exports = function cases34(X) {
   });
 
   /* 8. the feature probes */
-  guard("the feature probes of this run: the plan template carries each, one without it does not (dashboards-skill/34)", c => {
+  guard("the feature probes of these groups: the plan template carries each, one without it does not", c => {
     const T = rd(PB), ids = ["timeline-families", "timeline-approx", "landing-split", "roadmap-parent", "design-tab", "timeline-tab"];
     c.push(["the plan template carries every feature of this run", !F.probe(T, "plan-board").some(m => ids.includes(m.id)), js(F.probe(T, "plan-board").map(m => m.id))]);
     const strip = { "timeline-families": T.replace("const TL_FAMILIES=", "const TL_FAMILIEZ="), "timeline-approx": T.replace("function approxBounds(", "function approxBoundz("), "landing-split": T.replace('"document","landing","merge","landed"]', '"landing","landed"]'), "roadmap-parent": T.replace("else if(PLAN.parent&&", "else if(PLAN.parentz&&"), "design-tab": T.replace('id="t-design" aria-controls="p-design" aria-selected="true">Design<', 'id="t-timeline" aria-controls="p-timeline" aria-selected="true">Timeline<'), "timeline-tab": T.replace("function drawTracers(", "function drawTracerz(") };

@@ -2,7 +2,7 @@
 // The data-only path for state boards (system/RULES.md §10): restamps the system, supersystem and repository state boards a branch touches,
 // marks system parts built or planned, updates docs/dashboards/systems.json, re-embeds and checks without a browser pass —
 // deterministically and with no reasoning, so the team runs it itself inside a landing, at the
-// Document step's state-boards task (facts.document, dashboards-skill/35: on the issue's branch, at the code-landing sha the request gives; facts.premerge, the older pre-merge refresh, read alike). What needs the code read and the prose written is left to the enrichment: the summary's "enrich" line says
+// Document step's state-boards task (facts.document: on the issue's branch, at the code-landing sha the request gives; facts.premerge, the older pre-merge refresh, read alike). What needs the code read and the prose written is left to the enrichment: the summary's "enrich" line says
 // whether, and why.
 //   node apply-state.js --event <request.json> --worktree <path> [--repo <owner/repo>] [--at <ISO time>] [--json]
 // --event      the request: a state-boards request, or the protocol's plan-board request of a landed event (the older flow)
@@ -23,11 +23,11 @@
 //                          takes the folder's name less its number, noted as not the issue's own; one
 //                          that names a sizing is a defect in the issue, written as it stands and flagged by the issue-title flag
 //                          (levelrefs.js titleDefect()) in the notes
-//                document  true for the Document step's state-boards task (dashboards-skill/35): every board the branch stamped,
+//                document  true for the Document step's state-boards task (system/RULES.md §10): every board the branch stamped,
 //                          and every board in scope, stamped "<ref> @ <sha>": ref the branch (facts.ref, else the
 //                          request's branch), sha the code-landing sha the request gives (facts.sha, required: the branch's last code
 //                          commit, after the sync and the bump); only documents change after it, so the boards land with the merge as stamped
-//                premerge  the older name (dashboards-skill/33's pre-merge refresh), read alike; there facts.sha defaults to the worktree's HEAD
+//                premerge  the older name (of the older pre-merge refresh), read alike; there facts.sha defaults to the worktree's HEAD
 //                landed    true for a state-boards request that restamps at a landing, after the merge (as the landed event does): the
 //                          older flow, kept for a landing that refreshes no state board before its merge
 //                enrich    reasons the team already knows enrichment is needed for (passed through)
@@ -47,7 +47,7 @@
 // is put back: exit 1, nothing changed. Exit 0 when applied, when already applied (the same request twice changes nothing), and when
 // there is nothing to apply (an event that moves no code, a repository with no docs/dashboards/systems.json); exit 2 on a usage error.
 "use strict";
-/* a system's board in the registry: "board", or "page" in a registry written before dashboards-skill/33 */
+/* a system's board in the registry: "board", or "page" in an older registry (system/RULES.md §7) */
 const boardOf = e => e && (typeof e.board === "string" && e.board.trim() ? e.board : typeof e.page === "string" && e.page.trim() ? e.page : null);
 const T0 = Date.now();
 const fs = require("fs"), path = require("path"), cp = require("child_process");
@@ -136,7 +136,7 @@ async function main() {
 
   /* the stamp: the branch and its commit; at the Document step's state boards the branch and the head the team names; at a
      restamp after the merge the default branch and the merge commit */
-  /* the Document step's state-boards task (facts.document, dashboards-skill/35; facts.premerge, its older name, read alike): the
+  /* the Document step's state-boards task (facts.document; facts.premerge, its older name, read alike; system/RULES.md §10): the
      boards stamped "<branch> @ <sha>", at the code-landing sha the request gives (the branch's last code commit,
      after the sync and the bump); only documents change after it, so nothing is restamped at the land */
   const document = facts.document === true, premerge = facts.premerge === true || document, landed = ev === "landed" || facts.landed === true || premerge;
@@ -156,10 +156,10 @@ async function main() {
   S.stamp = `${ref} @ ${sha} · ${date}`;
   const folder = typeof req.folder === "string" ? req.folder.replace(/\\/g, "/").replace(/\/+$/, "") : null;
   if (folder && (folder.split("/").includes("..") || !/^docs\/plans\//.test(folder))) refuse(`the request's folder ${JSON.stringify(folder)} is not under docs/plans/`);
-  /* the title is the issue's, quoted verbatim: never reworded, never elided (GUIDANCE.md §4, §5; dashboards-skill/28). A sizing
+  /* the title is the issue's, quoted verbatim: never reworded, never elided (GUIDANCE.md §4, §5). A sizing
      is never part of an issue, so a title that names one is a defect in the issue: written as it stands and flagged by the issue-title
      flag (levelrefs.js titleDefect()), in the summary's notes, for the team to bring to the user to retitle on GitHub */
-  /* which title a board's last amendment takes (dashboards-skill/29): facts.title when the event carries it; else the verbatim title the
+  /* which title a board's last amendment takes (system/RULES.md §2, state.json): facts.title when the event carries it; else the verbatim title the
      board's state.json already holds for the same issue (never overwritten by a folder name); else one another board in scope holds for it;
      else the issue board's own issueTitle (the request's folder's plan.json, for the same issue: quoted from GitHub when the board was laid);
      only with none of these the folder's name less its number, which is not the issue's own and is noted so */
@@ -251,7 +251,7 @@ async function main() {
 
   /* the registry */
   const edits = {};
-  /* A planned supersystem whose board shows its built parts (dashboards-skill/29: "built in part") is stamped with them: the board names the
+  /* A planned supersystem whose board shows its built parts ("built in part"; system/RULES.md §10, "Built or planned, from the code") is stamped with them: the board names the
      supersystem in its state, and a touched part that is built and shares the board restamps it, as the board now shows that part's code.
      So does a touched built part with a board of its own that the supersystem's board draws too (its registry c4 names an element of the
      supersystem's DSL): the supersystem's board shows that part's code as well (WebTools #67, the call budget under webtools-http). */

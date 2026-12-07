@@ -1,4 +1,4 @@
-// The cases of a foundation laid on the fast path (board/foundation-fast-path; plan/RULES.md §4, "The foundation"), run by
+// The cases of a foundation laid on the fast path (plan/RULES.md §4, "The foundation"), run by
 // verify-templates.js (it passes its helpers in), or on its own with no browser: node verify/cases-foundation.js [--out <dir>].
 // The defect (WebTools #66): apply-event.js answered no-board at a sized with no board, and an enrichment run laid the foundation and wrote Gap and
 // Considered before anything showed: ten minutes of a run working with no board to open. A sized now lays the foundation itself, applies the
@@ -177,9 +177,10 @@ module.exports = function casesFoundation(X) {
     const R = tree(); fs.mkdirSync(path.join(R, "docs", "plans", ".live", "board.json"), { recursive: true });
     const before = snap(R), L = lay(R, "docs/plans/90-a-case", { step: "plan", baseline: "abc1234" }), after = snap(R);
     c.push(["a live board that cannot be written: exit 1, the laid board taken back, its folder gone", L.a.status === 1 && same(before, after) && !fs.existsSync(path.dirname(L.f)), js([L.a.status, L.S.error, L.S.restored, same(before, after)])]);
-    /* a template not verified since it changed (a repository's own, with no record of it): never a laying from it */
+    /* a template not verified since it changed (a repository's own, with no record of it): no verified version to lay the board from, so never a
+       laying (a recorded verified version is laid from instead: verify/cases-prp-wc-unverified-template.js) */
     const U = tree(); wr(path.join(U, "docs", "plans", "_template", "dashboard.html"), rd(PB) + "<!-- changed -->\n");
-    bad("a template changed since it was verified", U, "docs/plans/90-a-case", { step: "plan", baseline: "abc1234" }, {}, /the template is not verified/);
+    bad("a template changed since it was verified, with no verified version to lay from", U, "docs/plans/90-a-case", { step: "plan", baseline: "abc1234" }, {}, /the template is not verified: .*has no verified record/);
     /* the failure comes after the writes and the live board's regeneration: the check refuses it. The live markers go back too */
     const Q = tree(); const q0 = snap(Q), QL = lay(Q, "docs/plans/90-a-case", { step: "plan", baseline: "abc1234" }, { github: "not-a-slug" }), q1 = snap(Q);
     c.push(["a board the check refuses: exit 1, the laid board, its folder, the live board and its markers all taken back", QL.a.status === 1 && same(q0, q1), js([QL.a.status, QL.S.error, QL.S.check, Object.keys(q1).filter(k => !(k in q0)).map(k => path.relative(Q, k))])]);

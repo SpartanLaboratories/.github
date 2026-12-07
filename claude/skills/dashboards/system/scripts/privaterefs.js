@@ -24,11 +24,18 @@
 //   pageRefs(text, set)         each line of a page's own text (its data blocks emptied, sweeplib.js stripBlocks()) that names one: [{ line, keys, h }]
 //   sweepFind / sweepFix / sweepPage   this rule's finder for a sweep (sweeplib.js RULES, "private-repositories"): every text of a board's data that
 //                               names one, a quotation marked quoted (the writers cut it to "…"); the quotations cut in place; the page's own lines
+//   WIDENINGS                   the widenings of what this rule matches, each by its id: a sweep of a widened rule keeps only the texts the widening
+//                               newly fails (GUIDANCE.md §11, "A rule that can fail boards"), so privateRefs(), refsIn(), pageRefs(), sweepFind() and
+//                               sweepPage() take { without: [id, …] }, which leaves those widenings out; with none given, they match as the rule does
 // What names a repository: its owner/name and its name#n wherever they stand, a JSON value that is its name under a repo, repository or name
-// key, and on its own a name in CamelCase (a CamelCase name with a suffix, such as SomeTool-old, counts as well) or a name in lower case with
-// hyphens (some-tool, some-tool-old; the user's decision q-412, 2a). A name that is a plain word (a repository named after an ordinary word,
-// with no hyphen) names the repository only beside one of those forms in the same text: alone it reads as the word, and is left. Case matters:
-// a plain-word name in lower case is never the name, and a lower-case name with hyphens is found only as it is written.
+// key, and on its own a name in CamelCase (a CamelCase name with a suffix, such as SomeTool-old, counts as well), a name in lower case with
+// hyphens (some-tool, some-tool-old; the widening "lower-case-hyphened"), or any other name in lower case that can't be read as a word or a
+// number (the widening "lower-case-joined-or-digit"; plan/RULES.md §1, "Private repositories"): either two or more parts of lower-case letters
+// and digits joined by "-", "_" or ".", with a letter somewhere in the name (some_tool, some.tool, kit_2024), or a single part that holds both
+// a lower-case letter and a digit (tool2). A name of letters alone, of digits alone, or of digits and separators alone stays a plain word for
+// that widening. A name made only of letters, in lower case or capitalised, is a plain word (a repository named after an ordinary word): it
+// names the repository only beside one of those forms in the same text, and alone it reads as the word and is left. Case and spelling matter: a plain-word name in lower case is never the name, every lower-case form is found only exactly as it is
+// written, and a name written in another spelling than its own (some_tool for some-tool) is no find.
 "use strict";
 const fs = require("fs"), path = require("path"), os = require("os"), cp = require("child_process");
 const SKILL = path.resolve(__dirname, "..", "..");
@@ -43,17 +50,30 @@ const cacheFile = () => process.env.DASHBOARDS_PRIVATES_CACHE ? path.resolve(pro
 /* ---------- What names a private repository ---------- */
 const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const camel = n => /[a-z][A-Z]/.test(n);
-/* a name in lower case with hyphens (letters and digits, a hyphen between each two parts): found on its own, as a CamelCase name is */
+/* a name in lower case with hyphens (letters and digits, a hyphen between each two parts): found on its own, as a CamelCase name is
+   (plan/RULES.md §1, "Private repositories") */
 const hyphened = n => /^[a-z0-9]+(?:-[a-z0-9]+)+$/.test(n);
+/* any other name in lower case that can't be read as a word or a number: either two or more parts of lower-case letters and digits joined by
+   "-", "_" or ".", at least one join an underscore or a dot, with a letter somewhere in the name; or a single part that holds both a
+   lower-case letter and a digit. A name of letters alone, of digits alone, or of digits and separators alone stays a plain word. Found on its
+   own as well (plan/RULES.md §1, "Private repositories") */
+const joined = n => !hyphened(n) && (/^(?=[a-z0-9._-]*[a-z])[a-z0-9]+(?:[-_.][a-z0-9]+)+$/.test(n) || /^(?=[a-z0-9]*[a-z])(?=[a-z0-9]*\d)[a-z0-9]+$/.test(n));
+/* The widenings of what the rule matches, by id (sweeplib.js RULES lists them with the option that leaves each out). Left out, a name of that
+   form reads as a plain-word name does: found only in its other forms, or beside one of them. */
+const WIDENINGS = {
+  "lower-case-hyphened": "a name in lower case with hyphens, found on its own (plan/RULES.md §1, \"Private repositories\")",
+  "lower-case-joined-or-digit": "a name in lower case in parts joined by an underscore or a dot, with a letter somewhere in the name, or in one part that holds both a lower-case letter and a digit, found on its own (plan/RULES.md §1, \"Private repositories\")"
+};
+const leftOut = (opts, id) => !!(opts && Array.isArray(opts.without) && opts.without.includes(id));
 /* a name that names the repository on its own, wherever it stands */
-const distinct = n => camel(n) || hyphened(n);
+const distinct = (n, opts) => camel(n) || (hyphened(n) && !leftOut(opts, "lower-case-hyphened")) || (joined(n) && !leftOut(opts, "lower-case-joined-or-digit"));
 /* a name standing on its own: no name character before it, and none after it but a full stop that ends the sentence ("… owner/name.") */
 const alone = n => `(?<![\\w.-])${esc(n)}(?![\\w-]|\\.[\\w-])`;
 const pairs = privates => [...(privates || [])].map(k => String(k).split("/")).filter(p => p.length === 2 && p[0] && p[1]);
-const strongForms = ([o, n]) => [`(?<![\\w.-])${esc(o)}/${esc(n)}#\\d+`, `(?<![\\w.-])${esc(o)}/${esc(n)}(?![\\w-]|\\.[\\w-])`, `(?<![\\w.-])${esc(n)}#\\d+`, ...(distinct(n) ? [alone(n)] : [])];
+const strongForms = ([o, n], opts) => [`(?<![\\w.-])${esc(o)}/${esc(n)}#\\d+`, `(?<![\\w.-])${esc(o)}/${esc(n)}(?![\\w-]|\\.[\\w-])`, `(?<![\\w.-])${esc(n)}#\\d+`, ...(distinct(n, opts) ? [alone(n)] : [])];
 /* A quoted text (an issue's title, an excerpt) with each private repository's name elided with "…", as a quotation elides a name it cannot
-   show: owner/name#n, owner/name, name#n and a CamelCase name or a lower-case name with hyphens wherever they stand, and with them in the same text a name that is a plain
-   word, which alone reads as the word and is left ("GitHub <word>", GitHub's own, is left beside them too). Longer names first, so a name that begins another (a name and the same name with a suffix) never leaves a piece. */
+   show: owner/name#n, owner/name, name#n and a CamelCase name or a lower-case name in parts or with a digit (distinct()) wherever they stand, and with them in the same
+   text a name that is a plain word, which alone reads as the word and is left ("GitHub <word>", GitHub's own, is left beside them too). Longer names first, so a name that begins another (a name and the same name with a suffix) never leaves a piece. */
 function elidePrivate(text, privates) {
   if (typeof text !== "string" || !text) return { text, n: 0 };
   const names = pairs(privates).sort((a, b) => b[1].length - a[1].length || b[0].length - a[0].length);
@@ -65,11 +85,12 @@ function elidePrivate(text, privates) {
   return { text: s, n };
 }
 /* The private repositories a text names: its owner/name, its name#n, a JSON value that is its name under a repo, repository or name key, or
-   a CamelCase name or a lower-case name with hyphens on its own; a plain-word name is a word of its own, and its forms above are what identify the repository. */
-function privateRefs(text, privates) {
+   a CamelCase name or a lower-case name in parts or with a digit (distinct()) on its own; a plain-word name is a word of its own, and its forms above are what identify the repository.
+   opts.without leaves widenings out (WIDENINGS). */
+function privateRefs(text, privates, opts) {
   const out = [], t = String(text == null ? "" : text);
   pairs(privates).forEach(([o, n]) => {
-    const forms = [...strongForms([o, n]), `"(?:repo|repository|name)":\\s*"${esc(n)}"`];
+    const forms = [...strongForms([o, n], opts), `"(?:repo|repository|name)":\\s*"${esc(n)}"`];
     if (new RegExp(forms.join("|")).test(t)) out.push(`${o}/${n}`);
   });
   return out;
@@ -92,9 +113,9 @@ function isQuoted(kind, at) {
 }
 const kindOf = data => require("./levelrefs.js").dataKind(data);
 /* the private repositories one string of a board's data names, its key read with it (a value that is a name under repo, repository or name) */
-function stringRefs(v, key, privates) {
-  const hits = new Set(privateRefs(v, privates));
-  if (["repo", "repository", "name"].includes(key)) privateRefs(`"${key}": ${JSON.stringify(v)}`, privates).forEach(h => hits.add(h));
+function stringRefs(v, key, privates, opts) {
+  const hits = new Set(privateRefs(v, privates, opts));
+  if (["repo", "repository", "name"].includes(key)) privateRefs(`"${key}": ${JSON.stringify(v)}`, privates, opts).forEach(h => hits.add(h));
   return [...hits];
 }
 function walk(v, at, key, fn) {
@@ -122,20 +143,20 @@ function guardData(data, kind, privates, skip) {
   return { elided, named };
 }
 /* Every text of a board's data that names a private repository, a quotation included (a writer elides one): [{ at, keys, h }], h the text's mark
-   (sweeplib.js textHash()), by which a sweep's warning stage knows a text already on a board */
-function refsIn(data, privates) {
+   (sweeplib.js textHash()), by which a sweep's warning stage knows a text already on a board; opts.without leaves widenings out (WIDENINGS) */
+function refsIn(data, privates, opts) {
   const out = [];
   if (!privates || !privates.size || data == null || typeof data !== "object") return out;
   const k = kindOf(data);
-  walk(JSON.parse(JSON.stringify(data)), "", null, (s, at, key) => { const keys = stringRefs(s, key, privates); if (keys.length) out.push({ at, keys, h: SW().textHash(s), ...composedMark(k, at, s) }); return undefined; });
+  walk(JSON.parse(JSON.stringify(data)), "", null, (s, at, key) => { const keys = stringRefs(s, key, privates, opts); if (keys.length) out.push({ at, keys, h: SW().textHash(s), ...composedMark(k, at, s) }); return undefined; });
   return out;
 }
 /* Each line of a page's own text that names a private repository (the page with its data blocks emptied, sweeplib.js stripBlocks(); a state board's
-   hand-written panels, its DSL and registry copies, its links): [{ line, keys, h }] */
-function pageRefs(text, privates) {
+   hand-written panels, its DSL and registry copies, its links): [{ line, keys, h }]; opts.without leaves widenings out (WIDENINGS) */
+function pageRefs(text, privates, opts) {
   const out = [];
   if (!privates || !privates.size) return out;
-  String(text == null ? "" : text).split(/\r?\n/).forEach((l, i) => { const keys = privateRefs(l, privates); if (keys.length) out.push({ line: i + 1, at: "its page", keys, h: SW().lineHash(l) }); });
+  String(text == null ? "" : text).split(/\r?\n/).forEach((l, i) => { const keys = privateRefs(l, privates, opts); if (keys.length) out.push({ line: i + 1, at: "its page", keys, h: SW().lineHash(l) }); });
   return out;
 }
 const SW = () => require("./sweeplib.js");
@@ -157,14 +178,15 @@ function guardBoard(data, kind, where, opts) {
 }
 /* ---------- This rule's finder for a sweep (sweeplib.js RULES, "private-repositories") ---------- */
 const RULE = "private-repositories";
-/* every text of a board's data that names one, a quotation marked quoted: the board's own writers cut it to "…" (a fix), any other is listed */
-function sweepFind(data, kind) {
+/* every text of a board's data that names one, a quotation marked quoted: the board's own writers cut it to "…" (a fix), any other is listed;
+   opts.without leaves widenings out (WIDENINGS), for a sweep of a widened rule */
+function sweepFind(data, kind, opts) {
   const P = privatesOf(), k = kind === undefined ? kindOf(data) : kind;
-  return refsIn(data, P).map(x => ({ ...x, quoted: isQuoted(k, x.at) }));
+  return refsIn(data, P, opts).map(x => ({ ...x, quoted: isQuoted(k, x.at) }));
 }
 /* the fixes the board's own writers make, in place: each quotation that names one cut to "…"; returns how many texts changed */
 function sweepFix(data, kind) { return guardData(data, kind === undefined ? kindOf(data) : kind, privatesOf()).elided.length; }
-const sweepPage = text => pageRefs(text, privatesOf());
+const sweepPage = (text, opts) => pageRefs(text, privatesOf(), opts);
 
 /* ---------- The list: a fixture, this machine's cache, GitHub ---------- */
 function ownersOf() {
@@ -239,4 +261,4 @@ function remember(privates, owners) {
 const forget = () => { memo.clear(); lastSource = null; };
 const source = () => lastSource;
 
-module.exports = { SCHEMA, FRESH_MS, DEFAULT_CACHE, RULE, cacheFile, ownersOf, privatesOf, remember, forget, source, elidePrivate, privateRefs, elideAll, isQuoted, guardData, refsIn, pageRefs, guardBoard, privateLine, keptLine, sweepFind, sweepFix, sweepPage };
+module.exports = { SCHEMA, FRESH_MS, DEFAULT_CACHE, RULE, WIDENINGS, cacheFile, ownersOf, privatesOf, remember, forget, source, elidePrivate, privateRefs, elideAll, isQuoted, guardData, refsIn, pageRefs, guardBoard, privateLine, keptLine, sweepFind, sweepFix, sweepPage };

@@ -86,7 +86,7 @@ if(v===undefined)process.exit(1);process.stdout.write(typeof v==="string"?v:JSON
     c.push(["a folder that is not there is a usage error, exit 2", bad.status === 2 && /is not a folder/.test(bad.stderr), `exit ${bad.status}`]);
   });
 
-  guard("a private repository is named nowhere; the parent organization has no container (the user's decisions)", c => {
+  guard("a private repository is named nowhere; the parent organization has no container", c => {
     const all = a.html + b.html + rd(path.join(snap, "board.json")) + rd(path.join(liv, "board.json"));
     c.push(["secret-vault appears in neither form, not in Not shown, not as a dependency", !/secret-vault/.test(all), "named in the output"]);
     c.push(["a public issue's title naming a private repository elides each name, its plain-word one with it, and leaves the word elsewhere", ((wg.board || {}).rows || [])[0] && wg.board.rows[0].title === "Rewrite widgets, … and …, and replace the … clone" && wg.board.rows[2].detail === "Stage 1 of 2, the Hidden cost named." && !/SecretVault/.test(all), js(((wg.board || {}).rows || [])[0] && wg.board.rows[0].title)]);
@@ -95,7 +95,7 @@ if(v===undefined)process.exit(1);process.stdout.write(typeof v==="string"?v:JSON
     c.push(["the parent organization's repositories are the board's own repositories; only the sub-organization is an organizations entry", (a.j.repositories || []).length === 2 && (a.j.organizations || []).length === 1 && a.j.organizations[0].owner === "acme-games" && a.j.organizations[0].parent === "acme", js((a.j.organizations || []).map(o => o.owner))]);
   });
 
-  guard("a board's link: its default branch, else its run's branch once the branch and the file are on GitHub, else none (the user's decisions)", c => {
+  guard("a board's link: its default branch, else its run's branch once the branch and the file are on GitHub, else none", c => {
     const B = wg.boards || {}; const ul = (wg.unlinked || []).map(u => u.issue).sort((x, y) => x - y);
     c.push(["#7, on the default branch, links there", B[7] && B[7].path === "docs/plans/7-parser/dashboard.html" && B[7].ref === "main", js(B[7])]);
     c.push(["#8, on a branch on GitHub whose tree holds the board, links its branch copy", B[8] && B[8].ref === "feat/8-cache", js(B[8])]);
@@ -124,7 +124,7 @@ if(v===undefined)process.exit(1);process.stdout.write(typeof v==="string"?v:JSON
     c.push(["the committed data holds no plan.json's path", !/plan\.json/.test(rd(path.join(rt, "docs", "plans", "org-work-board", "board.json"))), "a plan.json path in board.json"]);
   });
 
-  guard("the board's text goes through the writers' one path (the user's decision on internal names)", c => {
+  guard("the board's text goes through the writers' one path, internal names reworded or withheld", c => {
     const r = ((wg.board || {}).rows || []);
     c.push(["a halted row's detail naming a name no rewording removes gives way to \"Waiting on you.\"", r[1] && r[1].detail === "Waiting on you.", r[1] && r[1].detail]);
     c.push(["a pass's note is reworded", r[0] && r[0].qa[0].note === "reviewed by the fixes", r[0] && r[0].qa[0].note]);

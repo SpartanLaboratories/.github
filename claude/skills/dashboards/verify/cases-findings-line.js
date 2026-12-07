@@ -1,4 +1,4 @@
-// The cases of dashboards/call-5 (dated 51 in the feature probes), run by
+// The cases of a Quality Review's findings line (plan/RULES.md §3, the qa row; GUIDANCE.md §4), run by
 // verify-templates.js (it passes its helpers in), or on its own with no browser: node verify/cases-findings-line.js [--out <dir>].
 // A Quality Review's findings line orders the count, then the severities, then the kinds: "18 findings (2 minor, 16 other; 3 documentation,
 // 15 code)". Severities minor, then other (a qa report's own words after them); kinds documentation, test, code; a zero count left out. And
@@ -41,9 +41,9 @@ module.exports = function casesFindingsLine(X) {
 
   guard("passnames.js findingsWords(): the count, then the severities, then the kinds, each zero left out", c => {
     const got = PROBES.map(([f, s, z, w]) => [w, PN.findingsWords(f, s, z)]);
-    c.push([`the line in the user's form: "${LINE}"`, got[0][1] === LINE, got[0][1]]);
+    c.push([`the line in its order, count, severities, kinds: "${LINE}"`, got[0][1] === LINE, got[0][1]]);
     c.push(["every probe: the kinds documentation, test, code; the severities minor, other, a qa report's own words after them; zeros left out; \"0 findings\" only where asked", got.every(([w, g]) => w === g), js(got.filter(([w, g]) => w !== g))]);
-    c.push(["its orders are the decision's (FINDING_KINDS, FINDING_SEVERITIES), and lib.js carries them", js(PN.FINDING_KINDS) === js(["documentation", "test", "code"]) && js(PN.FINDING_SEVERITIES) === js(["minor", "other"]) && lib.findingsWords === PN.findingsWords, js([PN.FINDING_KINDS, PN.FINDING_SEVERITIES, typeof lib.findingsWords])]);
+    c.push(["its orders are passnames.js's (FINDING_KINDS, FINDING_SEVERITIES), and lib.js carries them", js(PN.FINDING_KINDS) === js(["documentation", "test", "code"]) && js(PN.FINDING_SEVERITIES) === js(["minor", "other"]) && lib.findingsWords === PN.findingsWords, js([PN.FINDING_KINDS, PN.FINDING_SEVERITIES, typeof lib.findingsWords])]);
   });
 
   /* a board in flight at implementation, from the example */
@@ -178,9 +178,9 @@ module.exports = function casesFindingsLine(X) {
     c.push(["the issue-board template has both", !miss(PB, "plan-board", "findings-line") && !miss(PB, "plan-board", "run-step-names"), js(F.probe(PB, "plan-board").map(F.line))]);
     c.push(["the work-board template has run-step-names", !miss(WB, "work-board", "run-step-names"), js(F.probe(WB, "work-board").map(F.line))]);
     const oldFl = PB.replace(/fl=findingsWords\(p\.findings,p\.severity,true\);/g, "f=p.findings||{};"), m1 = miss(oldFl, "plan-board", "findings-line");
-    c.push(["findings-line is missed on a template that draws the findings without findingsWords() (FEATURE MISSING, since dashboards-skill/51)", oldFl !== PB && !!m1 && /dashboards-skill\/51/.test(F.line(m1)), m1 ? F.line(m1) : "not missed"]);
+    c.push(["findings-line is missed on a template that draws the findings without findingsWords() (FEATURE MISSING, naming the step the feature dates from)", oldFl !== PB && !!m1 && /dashboards-skill\/51/.test(F.line(m1)), m1 ? F.line(m1) : "not missed"]);
     const oldRa = PB.replace("const resumeAt=(s,c)=>haltLabel(s,c);", 'const resumeAt=(s,c)=>s==="remediation"?haltLabel(s,c):s;'), m2 = miss(oldRa, "plan-board", "run-step-names");
-    c.push(["run-step-names is missed on a template whose resumes-at shows the step's id; halt-fix-step still found on it (dashboards-skill/50 holds)", oldRa !== PB && !!m2 && !miss(oldRa, "plan-board", "halt-fix-step"), m2 ? F.line(m2) : "not missed"]);
+    c.push(["run-step-names is missed on a template whose resumes-at shows the step's id; halt-fix-step still found on it (its probe holds)", oldRa !== PB && !!m2 && !miss(oldRa, "plan-board", "halt-fix-step"), m2 ? F.line(m2) : "not missed"]);
     const oldWb = WB.replace("stepLabel(u.step,{route:u.route||null})", "stepLabel(u.step)"), m3 = miss(oldWb, "work-board", "run-step-names");
     c.push(["…and on a work-board template whose chain summary names a fix step without its route", oldWb !== WB && !!m3, m3 ? F.line(m3) : "not missed"]);
     const f1 = F.FEATURES.find(x => x.id === "findings-line") || {}, f2 = F.FEATURES.find(x => x.id === "run-step-names") || {};

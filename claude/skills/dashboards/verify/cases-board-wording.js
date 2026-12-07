@@ -1,5 +1,5 @@
-// The cases of the board's names (dashboards-skill/board-wording; dated dashboards-skill/41 in
-// the feature probes), run by verify-templates.js (it passes its helpers in), or on its own: node verify/cases-board-wording.js [--out <dir>].
+// The cases of the board's names (GUIDANCE.md §4, "A qa pass is named "Quality Review N""; the feature probes board-ui-classes and
+// board-wording), run by verify-templates.js (it passes its helpers in), or on its own: node verify/cases-board-wording.js [--out <dir>].
 // Every name a board shows has one home: plan/scripts/passnames.js for the scripts, and the templates' names block (names:begin), held equal
 // here. The qa step reads "Quality Review", a pass "Quality Review N" (never an ordinal), one not numbered "review", what it returns its
 // findings; the remediation step "Correction" (on-the-spot, remediation) or "Resolution" (re-plan-then-remediation), the first bare, a later
@@ -116,7 +116,7 @@ module.exports = function casesBoardWording(X) {
     const r6 = ev("implementation-stage", "2026-10-26T16:00:00Z", { remediation: { pass: 2, route: "re-plan-then-remediation", steps: [{ name: "The plan re-pass", state: "current" }] } });
     c.push(["a later one names the pass it answers, by its route: \"Resolution of Quality Review 2\"", r6.a.status === 0 && r6.p.wip.detail === "Resolution of Quality Review 2: The plan re-pass." && /^Resolution of Quality Review 2: /.test(last(r6.p).label || ""), js([r6.S.error, r6.p.wip.detail, last(r6.p).label])]);
     const r7 = ev("halted", "2026-10-26T16:30:00Z", { waitingOn: "an answer" });
-    /* a halt names its fix step by its route alone, never the pass (dashboards/call-3; verify/cases-halt-fix-step.js) */
+    /* a halt names its fix step by its route alone, never the pass (verify/cases-halt-fix-step.js) */
     c.push(["a halt there names the fix step by its route alone: \"Halted at Resolution\", never \"of Quality Review 2\"", last(r7.p).label === "Halted at Resolution: waiting on you (an answer)", last(r7.p).label]);
     c.push(["the board in flight holds no older wording, and checks clean on it", !old(r7.p).length && !/BOARD WORDING/.test(run(CHECK, [T.dir]).stdout), js(old(r7.p))]);
     const r8 = ev("document", "2026-10-27T09:00:00Z", { tasks: [{ id: "documentation-review", state: "current" }] });
@@ -147,7 +147,7 @@ module.exports = function casesBoardWording(X) {
     T.forEach(([f, k]) => { const h = rd(tp(f)), css = [...h.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(m => m[1]).join("\n"), cls = [...h.matchAll(/class(?:Name)?="([^"]*)"/g)].map(m => m[1].split(/\s+/)).flat();
       const oldCss = css.match(/\.(?:kpi|vp|key|c4key)(?![-\w])/g) || [], oldCls = cls.filter(x => ["kpi", "vp", "key", "c4key"].includes(x));
       c.push([`${f}: no .kpi, .vp, .key or .c4key, in its CSS or its markup; .legend styled`, !oldCss.length && !oldCls.length && /\.legend\{/.test(css), js([[...new Set(oldCss)], [...new Set(oldCls)]])]);
-      const miss = F.probe(h, k).filter(m => ["board-ui-classes", "board-wording"].includes(m.id)); c.push([`${f}: the probes of dashboards-skill/41 hold it`, !miss.length, js(miss)]); });
+      const miss = F.probe(h, k).filter(m => ["board-ui-classes", "board-wording"].includes(m.id)); c.push([`${f}: the probes board-ui-classes and board-wording hold it`, !miss.length, js(miss)]); });
     /* a state board drawn before them, brought onto the template by the splice: its own tiles and legends renamed */
     const H = require(sk("system/scripts/history.js")), V = (H.versions ? H.versions(sk("templates/state/system.html")) : []) || [];
     const base = path.join(sc, "splice", "index.html"); wr(base, rd(sk("system/examples/webtools-udp/index.html")).replace(/class="kpi-tile"/g, 'class="kpi"').replace(/<div class="legend"/g, '<div class="key"').replace(/class="c4-legend"/g, 'class="c4key"'));

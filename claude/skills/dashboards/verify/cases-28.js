@@ -1,5 +1,5 @@
-// The case groups of dashboards-skill/28, run by verify-templates.js (it passes its helpers in): (the Timeline tile's figure the
-// sum of what its bar draws, since dashboards-skill/32 the visits of its run's steps: verify/cases-32.js); an issue's title quoted verbatim, one that names a sizing flagged as a
+// The case groups run by verify-templates.js (it passes its helpers in): (the Timeline tile's figure the
+// sum of what its bar draws, now the visits of its run's steps: verify/cases-32.js); an issue's title quoted verbatim, one that names a sizing flagged as a
 // defect in the issue (the issue-title flag, levelrefs.js titleDefect()) by check.js, check-board.js, apply-event.js and apply-state.js and never a failure
 // of the board, on every type; a slug or a folder name made from the title left out of the sizing check as the title is,
 // the slug inside a branch's name too; an issue board at research with no rows a defect (NO ROWS AT RESEARCH), research planning on a rowless board
@@ -16,7 +16,7 @@ module.exports = function cases28(X) {
   const lib = require(sk("plan/scripts/lib.js")), F = require(sk("system/scripts/features.js")), LR = require(sk("system/scripts/levelrefs.js"));
   const tp = name => (targets.find(t => t.name === name) || {}).path;
   const PB = tp("templates/work/dashboard.html"), WB = tp("templates/work/board.html"), SYS = tp("templates/state/system.html"), SUP = tp("templates/state/supersystem.html");
-  if (!PB || !WB || !SYS || !SUP) return [["the dashboards-skill/28 cases (every template under test)", [["every template is under test", false, "a repository template set without all four skips these groups"]]]];
+  if (!PB || !WB || !SYS || !SUP) return [["the issue's title quoted verbatim, no rows at research and the unit rows' labels cases (every template under test)", [["every template is under test", false, "a repository template set without all four skips these groups"]]]];
   const rd = f => fs.readFileSync(f, "utf8"), wr = (f, t) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, t); return f; };
   const J = n => JSON.parse(rd(sk(n))), copy = x => JSON.parse(JSON.stringify(x));
   const run = (js, a, o) => cp.spawnSync(process.execPath, [js, ...a], { encoding: "utf8", ...(o || {}) });
@@ -40,10 +40,10 @@ module.exports = function cases28(X) {
   const fails = r => (r.stdout || "").split(/\r?\n/).filter(l => /^FAIL/.test(l));
   const LV = "Retry budget for the cache (grade: 2)", LV2 = "A grade-3 change to the transport";
 
-  /* 1. the Timeline tile's figure, the sum of what its bar draws: since dashboards-skill/32 the visits of its run's steps (verify/cases-32.js) */
+  /* 1. the Timeline tile's figure, the sum of what its bar draws: the visits of its run's steps (verify/cases-32.js) */
 
   /* 2. an issue's title quoted verbatim; one that names a sizing flagged as the issue's defect, never the board's failure */
-  guard("an issue's title quoted verbatim; one naming a grade flagged ISSUE TITLE NAMES A GRADE: #n, never a failure, on every type (dashboards-skill/28)", c => {
+  guard("an issue's title quoted verbatim; one naming a grade flagged ISSUE TITLE NAMES A GRADE: #n, never a failure, on every type", c => {
     /* levelrefs.js */
     const pd = { schema: "plan-board/1", issue: 70, issueTitle: LV, function: "Checks the handshake.", followUps: [{ issue: 81, title: LV2, note: "Left for later." }], roadmap: { issue: 55, title: "HTTP client stack", items: [{ issue: 62, title: "inside grade 3" }] }, rows: [{ id: "a", name: "Row a", unit: { issue: 63, title: "Label grade: 3" } }] };
     const hits = LR.issueTitleRefs(pd).map(x => [x.at, x.issue]);
@@ -102,14 +102,14 @@ module.exports = function cases28(X) {
 
   /* 2b. a slug or a folder name made from an issue's title: left out of the sizing check as the title is, the title itself still flagged
      (levelrefs.js maskSlugs()) */
-  guard("a slug or a folder name made from an issue's title left out of the grade check as the title is; the title itself still flagged (batch-8/q-54)", c => {
+  guard("a slug or a folder name made from an issue's title left out of the grade check as the title is; the title itself still flagged", c => {
     const masked = ["70-grade-reader", "docs/plans/70-grade-reader", "docs/plans/55-http-client-stack/70-grade-reader/plan.md#3-design", "71-grade-check/", "../70-grade-reader/dashboard.html",
       "see 70-grade-reader/plan.md", "`docs/plans/70-grade-reader`", "\"slug\": \"70-grade-reader\"", "\"folder\": \"docs/plans/55-http-client-stack/70-grade-reader\"", "55-http-client-stack/70-grade-reader/2f43cfc3/tests/index.html"].filter(t => LR.levelRefs(t).length);
     c.push(["levelRefs() leaves a slug out where a path puts it: alone, the plan folder, a board's path and link, a report's copy, a path a text cites, a Source view's quoted slug and folder", !masked.length, JSON.stringify(masked.map(t => [t, LR.levelRefs(t)]))]);
     /* the slug inside a branch's name */
     const branches = ["feat/issue-70-grade-reader", "fix/70-grade-reader", "issue-70-grade-reader", "\"branch\": \"feat/issue-70-grade-reader\"", "as-is at `feat/issue-70-grade-reader` @ 2f43cfc", "origin/feat/issue-70-grade-reader",
       "the run's branch docs/issue-39-grade-tools.", "(chore/issue-24-grade-hygiene)"].filter(t => LR.levelRefs(t).length);
-    c.push(["levelRefs() leaves out the slug inside a branch's name: after its issue (<type>/issue-<n>-<slug>, issue-<n>-<slug>) or its type (<type>/<n>-<slug>), wherever the branch stands, ending a sentence included (batch-8/branch-slug)", !branches.length, JSON.stringify(branches.map(t => [t, LR.levelRefs(t)]))]);
+    c.push(["levelRefs() leaves out the slug inside a branch's name: after its issue (<type>/issue-<n>-<slug>, issue-<n>-<slug>) or its type (<type>/<n>-<slug>), wherever the branch stands, ending a sentence included", !branches.length, JSON.stringify(branches.map(t => [t, LR.levelRefs(t)]))]);
     const kept = ["a grade-3 change", "docs/plans/70-x/plan.md#a-grade-3-change", "the 70-grade-reader board", "docs/70-grade-reader.md", "docs/plans/production-grade/plan.md", "docs/plans/70-grade-reader/ in grade 3",
       "feat/issue-70-grade-reader in grade 3", "grade/issue-70-tools", "docs/grade-wording", "fix/70-grade-reader.md", "feat/issue-70-grade-reader#a-grade-3-change"].filter(t => !LR.levelRefs(t).length);
     c.push(["…and still finds a grade anywhere else: an anchor, the token in prose with no path around it, a file's name, a folder not named <number>-<slug>, a grade beside a slug or a branch, a branch's type, a branch with no issue number", !kept.length, JSON.stringify(kept)]);
@@ -140,7 +140,7 @@ module.exports = function cases28(X) {
   });
 
   /* 3. rows before research: an issue board at research with no rows is a defect */
-  guard("an issue board at research with no rows a defect (NO ROWS AT RESEARCH); research planning on a rowless board and a tracking board's research left alone (dashboards-skill/28)", c => {
+  guard("an issue board at research with no rows a defect (NO ROWS AT RESEARCH); research planning on a rowless board and a tracking board's research left alone", c => {
     const F0 = LIVE.folder, msg = /^FAIL\s+NO ROWS AT RESEARCH: /m;
     const B = f => { const d = copy(LIVE); d.rows = []; delete d.tests; d.impact = null; f(d); return d; };
     const at = B(() => {}), k1 = run(checkJs, [path.join(tree("norows-research", [at]), ...F0.split("/"))]);
@@ -168,7 +168,7 @@ module.exports = function cases28(X) {
   });
 
   /* 4. a tracking board files its units after its plan's merge: each unit row's label glows on its own */
-  guard("each unit row's label glowing on its own while it is filed; per-unit events, a final one closing the step (dashboards-skill/28)", c => {
+  guard("each unit row's label glowing on its own while it is filed; per-unit events, a final one closing the step", c => {
     const root = path.join(sc, "filing"), F0 = "docs/plans/55-http-client-stack", tdir = path.join(root, ...F0.split("/"));
     fs.rmSync(root, { recursive: true, force: true }); fs.mkdirSync(tdir, { recursive: true });
     const p = copy(TRK); p.rows.forEach(r => { if (r.unit) { r.unit.board = null; r.unit.folder = null; delete r.unit.live; r.asBuilt = { state: "pending", summary: "Not started." }; if (r.unit.n > 2) delete r.unit.issue; } });
@@ -206,8 +206,8 @@ module.exports = function cases28(X) {
     c.push(["the old one glow on the label column (\"units\") is off the map now: a warning that names it", /^warn\s+wip\.current \["units"\] does not match wip\.step "sub-issues"[^\n]*units \(the one glow on the label column of dashboards-skill\/26/m.test(k3.stdout), (k3.stdout || "").split(/\r?\n/).filter(l => /does not match/.test(l)).join(" | ").slice(0, 300)]);
   });
 
-  /* 5. the feature probes of this run */
-  guard("the feature probes of this run: each template carries them, a template without the feature does not (dashboards-skill/28)", c => {
+  /* 5. the feature probes of these changes */
+  guard("the unit-filing-glow, timeline-sum and issue-title-quoted feature probes: each template carries them, a template without the feature does not", c => {
     const ids = ["unit-filing-glow", "timeline-sum", "issue-title-quoted"];
     [["plan-board", T.plan], ["work-board", T.work], ["system", T.system], ["supersystem", T.supersystem]].forEach(([k, h]) => {
       const miss = F.probe(h, k).filter(m => ids.includes(m.id)), want = F.applicable(k).filter(f => ids.includes(f.id)).map(f => f.id);

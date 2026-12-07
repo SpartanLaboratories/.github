@@ -1,5 +1,4 @@
-// The cases of the inspector's Hide button (dashboards/inspector-hide-button, dated 46;
-// GUIDANCE.md §6, "The inspector switch"), run by verify-templates.js (it passes its helpers in), or on its own with no browser:
+// The cases of the inspector's Hide button (GUIDANCE.md §6, "The inspector switch"), run by verify-templates.js (it passes its helpers in), or on its own with no browser:
 // node verify/cases-inspector-hide.js [--out <dir>].
 // The Hide button sits in the inspector's head, right of its heading: an eye struck through and the word "Hide", a button
 // (docs/nomenclature/ui.md in SpartanUI, Button) in the boards' neutrals, its accessible name "Hide the inspector". It drives the inspector
@@ -10,7 +9,7 @@
 // 2. The script, run against a stand-in for the DOM: the button hides the inspector and keeps the switch in step; the focus moves to the
 //    switch; a write into the inspector during the button's own gesture leaves it hidden; Enter on the button hides it too; the switch and
 //    an item clicked bring it back; an inspector drawn before the button (its heading alone) gets the button, its heading wrapped with it.
-// 3. The feature probe (inspector-hide): found on the three templates, missed without it (since dashboards-skill/46), not on the
+// 3. The feature probe (inspector-hide): found on the three templates, missed without it, not on the
 //    repository work board, with the reason; check.js --auto passes an issue board made from the template and fails one without it.
 // 4. A state board brought onto the template from a recorded version without the button carries it (splice.js), and the worked example too.
 // 5. The fixture boards for a browser check, kept under <out>/inspector-hide/. Its rendered case needs --browser.
@@ -150,7 +149,7 @@ module.exports = function casesInspectorHide(X) {
       c.push([`${NAME[k]}: the probe finds it`, !miss.length, js(miss)]);
       const old = T[k].replace(/  if\(hb\)\{[^\n]*\n[^\n]*\n[^\n]*\n[^\n]*\n/, "");
       const m = F.probe(old, k).find(x => x.id === "inspector-hide");
-      c.push([`${NAME[k]}: …and misses it where the renderer wires no Hide button (FEATURE MISSING, since dashboards-skill/46)`, old !== T[k] && !!m && /FEATURE MISSING: the inspector's Hide button/.test(F.line(m)) && /dashboards-skill\/46/.test(F.line(m)), m ? F.line(m) : "not missed"]);
+      c.push([`${NAME[k]}: …and misses it where the renderer wires no Hide button (FEATURE MISSING, naming the step the feature dates from)`, old !== T[k] && !!m && /FEATURE MISSING: the inspector's Hide button/.test(F.line(m)) && /dashboards-skill\/46/.test(F.line(m)), m ? F.line(m) : "not missed"]);
     });
     c.push(["it applies to every board with an inspector, and not to the repository work board, with the reason", js(f.types) === js(["system", "supersystem", "plan-board"]) && !!(f.notFor || {})["work-board"] && F.applicable("work-board").every(x => x.id !== "inspector-hide"), js({ types: f.types, notFor: f.notFor })]);
     /* an issue board in flight, made from the template, and one made from the template without the button's wiring */

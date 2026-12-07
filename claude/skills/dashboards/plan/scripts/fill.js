@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// A fill: the enrichment's fields written on top of the latest plan.json (plan/RULES.md §4, "The fast path"; dashboards-skill/option-d-and-decisions).
+// A fill: the enrichment's fields written on top of the latest plan.json (plan/RULES.md §4, "The fast path").
 // Composing a fill takes minutes and events keep applying meanwhile, so a fill never writes the file it read: it hands this script the fields it
 // wrote, and the script merges them onto the board as it stands now, under the boards' short lock (lib.js lockTree()), through a rename (lib.js
 // atomicWrite()), then embeds, checks, and on a new failure puts every file back.
@@ -8,8 +8,15 @@
 // <fields.json> a partial plan.json holding only what this fill writes:
 //   Any plan field but the ones the events own: function, title, issueTitle, systems, baseline, parent, fixOf, rows, milestones, impact, tests, roadmap, followUps,
 //   documents, notes, issueBoards.
-//   Merge: an object merges key by key; a list of objects with an identity (rows and options by id, systems by slug, issue lists by issue, tests by class,
-//   ...) merges item by item, a new item appended, an item not named left alone, { "$remove": true } removing one; when every item is named the fill's order wins.
+//   Merge: an object merges key by key; a list of objects with an identity (rows and options by id, systems by slug, issue lists by issue, test entries by
+//   module and class, ...) merges item by item, a new item appended, an item not named left alone, { "$remove": true } removing one; when every item is named
+//   the fill's order wins.
+//   Test entries (tests.added, tests.amended, tests.relevant, and a row's unit.tests lists) are identified as every reader of the board identifies them, by
+//   module and class (testslib.js testKey()), so one class held under two modules is two entries. An entry the fill names with no module matches the one
+//   entry of its class in that list; where two modules hold the class there, the fill is refused, exit 2 and nothing written, naming the class and its
+//   modules: it names the module and fills again. An entry the fill names with a module, where the list holds its class under no module only, once,
+//   updates that entry, which takes the module, as the events' merge (testslib.js mergeTests()) does, so a board whose older entries carry no module
+//   grows no second entry of the class; with that entry held twice, or taken by another entry of the fill, it is appended as its own.
 //   impact.units merges by unit; impact.changes and a unit entry's changes merge by what each names (unit, entry, what, none), so a concurrent entry is kept: an
 //   item the fill does not name stays, { ..., "$remove": true } removes one, and an empty list there adds nothing (null clears the list).
 //   Any other list and any other value replaces what is there. null clears a field.
@@ -19,7 +26,7 @@
 //   A row's verdict statements are written once: a fill that replaces statements the row already holds (those plan-accepted wrote from its facts among them) is named in
 //   notes, a factual correction noted under notes.corrections being the one reason to (plan/RULES.md §4, "The verdicts at plan acceptance").
 //   Refused, exit 2 and nothing written: wip, trail, status, sized, branch, asBuilt, kind and the board's identity (schema, repo, issue, slug, folder), foundation
-//   and links (embed.js clears and writes them): the events own them. A sizing (level, unit.level, proposedLevel, the size word's own key, proposedGrade) is dropped and named, never written (levels.js).
+//   and links (embed.js clears and writes them): the events own them, asBuilt but for its "into" below. A sizing (level, unit.level, proposedLevel, the size word's own key, proposedGrade) is dropped and named, never written (levels.js).
 //   A qa pass the fields name "qa pass N" is written "Quality Review N" (passnames.js), and so is one the board already holds, before the merge; named in notes.
 //   An internal name (GUIDANCE.md §4; namerefs.js cleanWritten()) in the fields' text is reworded where a safe rewording exists, and named in notes; a text that
 //   would still name a barred one is refused, exit 2 and nothing written, the field and the name said: it is reworded and sent again. A wait on the user reads
@@ -29,6 +36,11 @@
 //   rule (lib.js resolveBoard()), so a fill that leaves a text naming one in place fails, every file put back. While a sweep of the rule is in its
 //   warning stage (GUIDANCE.md §11, "A rule that can fail boards"; system/scripts/sweeplib.js), a text the sweep lists as already on a board is
 //   warned in notes, naming the sweep, and only a text newly written is refused.
+//   "asBuilt": { "into": "<branch>" } and nothing else of asBuilt writes the branch a unit's merge went into, on a sub-issue's board that has landed
+//   (status built or step landed) and whose asBuilt records its merge, a board that landed before its tracking board was put on the route line
+//   (plan/RULES.md §3, "The units' landings"): the value a branch name (lib.js isBranchName()); it writes asBuilt.into and one notes.corrections
+//   entry { what, when, into: { from, to } }, and the same branch again writes nothing; every other key of asBuilt, any other board, a board with no
+//   merge recorded or a value that is no branch name is refused, exit 2 and nothing written.
 //   Two narrow ways into what the events own, each by what it names, so neither undoes an event:
 //   "trailAdd": [{ date, column, label, ref? }] appends trail entries, one already there skipped;
 //   "trailFix": [{ "label": "<the entry as it reads>", "to": "<as it should read>" }] rewords trail entries already there, each found by its label; a label not there is
@@ -61,6 +73,7 @@
 "use strict";
 const fs = require("fs"), path = require("path"), cp = require("child_process");
 const lib = require("./lib.js");
+const { TEST_LISTS, testKey } = require("./testslib.js");
 const { titleSkip, levelRefs } = require(path.resolve(__dirname, "..", "..", "system", "scripts", "levelrefs.js"));
 const { cleanWritten, nameRefs, unambiguous } = require(path.resolve(__dirname, "..", "..", "system", "scripts", "namerefs.js"));
 /* why a brief of the plan's stage table cannot be shown (apply-event.js stageNope()), or null */
@@ -109,8 +122,35 @@ function withoutNames(v, at, skip, notes) {
    may not hold an entry written meanwhile, so these lists are never replaced whole. */
 const changeKey = c => JSON.stringify([c.unit == null ? null : c.unit, c.entry == null ? null : c.entry, c.what == null ? null : c.what, c.none === true]);
 const KEPT_LISTS = { "impact.units": x => x.unit, "impact.changes": changeKey, "impact.units[].changes": changeKey };
+/* The test lists, on the board and in a row's unit.tests (a row merges from its own root, so its lists read unit.tests.<list>) */
+const TEST_AT = new Set(TEST_LISTS.flatMap(k => [`tests.${k}`, `unit.tests.${k}`]));
+const hasClass = e => typeof e.class === "string" && !!e.class;
+/* A test list merged by module and class (testslib.js testKey(), the key check.js, embed.js and apply-event.js read a class by): an entry the
+   fill names with no module takes the key of the one entry of its class in the list; with the class under two modules there, refused.
+   An entry the fill names with a module, where the list holds no entry of its class under that module, matches the one entry of its class
+   there that has no module, as testslib.js mergeTests() matches an event's class, and the merged entry takes the module the fill names; with
+   no such entry, or more than one, or that entry already matched by another entry of the fill (the first in the fill's order takes it, as the
+   events' merge applies its classes one by one), it is appended as its own entry. An entry of the class under another module is no match. */
+function mergeTestList(cur, next, at) {
+  const own = new Map();
+  next.forEach(n => { if (n.module) return;
+    const keys = [...new Set(cur.filter(x => x.class === n.class).map(testKey))];
+    if (keys.length > 1) {
+      const mods = keys.map(k => k.slice(0, k.length - n.class.length - 2) || "no module");
+      throw new Refused(`${at}: the fill names ${n.class} with no module, and the board holds it under ${mods.slice(0, -1).join(", ")} and ${mods[mods.length - 1]}: name its module and fill again`);
+    }
+    if (keys.length === 1) own.set(n, keys[0]); });
+  const curKeys = new Set(cur.map(testKey));
+  const taken = new Set([...own.values(), ...next.filter(n => n.module && curKeys.has(testKey(n))).map(testKey)]);
+  next.forEach(n => { if (!n.module || curKeys.has(testKey(n))) return;
+    const bare = cur.filter(x => x.class === n.class && !x.module);
+    if (bare.length !== 1 || taken.has(testKey(bare[0]))) return;
+    own.set(n, testKey(bare[0])); taken.add(testKey(bare[0])); });
+  return mergeList(cur, next, x => own.get(x) || testKey(x), mergeValue);
+}
 function mergeValue(cur, next, at = "") {
   if (isObj(cur) && isObj(next)) { const out = { ...cur }; Object.keys(next).forEach(k => { out[k] = mergeValue(cur[k], next[k], at ? `${at}.${k}` : k); }); return out; }
+  if (TEST_AT.has(at) && Array.isArray(cur) && Array.isArray(next) && next.length && [...cur, ...next].every(x => isObj(x) && hasClass(x))) return mergeTestList(cur, next, at);
   const kept = KEPT_LISTS[at];
   if (kept && Array.isArray(next) && next.every(x => isObj(x) && kept(x) != null) && (cur == null || (Array.isArray(cur) && cur.every(x => isObj(x) && kept(x) != null)))) {
     if (!next.length) return cur == null ? next : cur;
@@ -132,7 +172,9 @@ function mergeList(cur, next, key, mergeItem) {
   return kept;
 }
 function mergeRow(cur, next, notes, plan) {
-  const out = mergeValue(cur, next), id = cur.id;
+  const id = cur.id;
+  /* a refusal inside the row (a test entry of its unit.tests named with no module, its class under two modules) names the row */
+  let out; try { out = mergeValue(cur, next); } catch (e) { if (e instanceof Refused) throw new Refused(`rows ${id}: ${e.message}`); throw e; }
   if (isObj(cur.asBuilt) && isObj(next.asBuilt) && typeof cur.asBuilt.state === "string" && typeof next.asBuilt.state === "string" && next.asBuilt.state !== cur.asBuilt.state) {
     /* an event's state stands against a fill's that is no outcome; a complete or landed unit stays so */
     const partStored = next.asBuilt.state === "partially-built" && !cur.unit && !["dropped", "deferred"].includes(cur.asBuilt.state) && typeof out.asBuilt.summary === "string" && !!out.asBuilt.summary.trim() && [null, "partially-built"].includes(lib.stagedState(plan, cur));
@@ -223,6 +265,29 @@ function correctTaskTimes(plan, w, list, merged) {
   plan.notes.corrections.push({ what, when: new Date().toISOString().slice(0, 10), taskTimes: moved.map(({ id, field, from, to }) => ({ id, field, from, to })) });
   merged.push(`wip.document ${moved.map(m => `${m.id} ${m.field} ${m.from || "none"} → ${m.to}`).join(", ")} (${vs.length} saved cop${vs.length === 1 ? "y" : "ies"})`, "notes.corrections +1");
 }
+/* The branch a unit's merge went into, written by a fill on a board that landed before its tracking board's route line was set (plan/RULES.md §3, "The
+   units' landings"; §4, the steps-line row): fields.asBuilt is { into: "<branch>" } and nothing else, on a sub-issue's issue board that has landed (status
+   built or step landed) and whose asBuilt records its merge; the value a branch name (lib.js isBranchName()). It writes asBuilt.into and one
+   notes.corrections entry { what, when, into: { from, to } }; the same branch again writes nothing. Anything else is refused, as any field the events own.
+   Returns true when the fields take this way (written or already so); throws Refused otherwise. */
+function landedInto(plan, A, merged) {
+  const own = "asBuilt: the events own it, and a fill writes none of it but { \"into\": \"<branch>\" } on a landed unit's board (fill.js's head says what it may write)";
+  if (!isObj(A) || Object.keys(A).length !== 1 || !("into" in A)) throw new Refused(own);
+  const B = isObj(plan.asBuilt) ? plan.asBuilt : null, m = B && [B.merge, B.sha].find(s => typeof s === "string" && /^[0-9a-f]{7,40}$/.test(s));
+  if (plan.kind === "tracking" || !plan.parent || !(plan.status === "built" || ((plan.wip || {}).step === "landed")) || !B || typeof B.merge !== "string" || !m)
+    throw new Refused(`asBuilt.into: written by a fill only on a sub-issue's board that has landed and whose asBuilt records its merge; this board ${plan.kind === "tracking" ? "is a tracking board" : !plan.parent ? "is no sub-issue's" : !(B && typeof B.merge === "string") ? "records no merge" : "has not landed"}`);
+  const to = typeof A.into === "string" ? A.into.trim() : A.into;
+  if (!lib.isBranchName(to)) throw new Refused(`asBuilt.into ${JSON.stringify(A.into)} is no branch name`);
+  if (B.into === to) { merged.push(`asBuilt.into ${to} (already so: nothing written)`); return true; }
+  const from = lib.isBranchName(B.into) ? B.into : null;
+  plan.asBuilt = { ...B, into: to };
+  plan.notes = isObj(plan.notes) ? plan.notes : {};
+  plan.notes.corrections = Array.isArray(plan.notes.corrections) ? plan.notes.corrections : [];
+  plan.notes.corrections.push({ what: `The branch #${plan.issue}'s merge ${String(B.merge).slice(0, 7)} went into, \`${to}\`, is written as asBuilt.into: ${from ? `the landing recorded \`${from}\`` : "the landing recorded none"}.`,
+    when: new Date().toISOString().slice(0, 10), into: { from, to } });
+  merged.push(`asBuilt.into ${to}`, "notes.corrections +1");
+  return true;
+}
 /* The fill onto a board, in memory. Returns { plan, merged, notes, dropped }; throws Refused on a field the events own. */
 function mergeFill(board, fields, planDir) {
   if (!isObj(fields)) throw new Refused("the fields are not a JSON object");
@@ -242,11 +307,14 @@ function mergeFill(board, fields, planDir) {
   /* the qa passes by name, "Quality Review N" (passnames.js): the fill's own text and the board's, so an item named by its text still matches */
   { const fr = lib.renamePassesIn(F, titleSkip(null, "plan-board")), br = lib.renamePasses(plan);
     if (fr.length) notes.push(`the fill's ${fr.slice(0, 4).join(", ")}${fr.length > 4 ? ", …" : ""}: a qa pass written "${lib.PASS_NAME} N"`); br.forEach(l => notes.push(`the board: ${l}`)); }
-  const bad = Object.keys(F).filter(k => OWNED.includes(k) && k !== "wip");
+  /* the branch a unit landed into, on its landed board (plan/RULES.md §3, "The units' landings"; §4, the steps-line row): asBuilt.into alone, the rest
+     of asBuilt the events' */
+  const into = F.asBuilt !== undefined ? landedInto(plan, F.asBuilt, merged) : null;
+  const bad = Object.keys(F).filter(k => OWNED.includes(k) && k !== "wip" && !(k === "asBuilt" && into));
   if (bad.length) throw new Refused(`${bad.join(", ")}: the events own ${bad.length === 1 ? "it" : "them"}, and a fill writes none (fill.js's head says what it may write)`);
   if (F.wip !== undefined) { const off = isObj(F.wip) ? Object.keys(F.wip).filter(k => !WIP_KEYS.includes(k)) : ["(not an object)"]; if (off.length) throw new Refused(`wip.${off.join(", wip.")}: the events own ${off.length === 1 ? "it" : "them"}; a fill's wip names only ${WIP_KEYS.join(", ")}`); }
   const hadUnits = (plan.rows || []).some(r => r && r.unit);
-  Object.keys(F).filter(k => !["wip", "trailAdd", "trailFix"].includes(k)).forEach(k => {
+  Object.keys(F).filter(k => !["wip", "trailAdd", "trailFix", "asBuilt"].includes(k)).forEach(k => {
     if (k === "rows" && Array.isArray(F.rows)) {
       if (F.rows.some(r => !isObj(r) || typeof r.id !== "string" || !r.id)) throw new Refused("rows: every row names its id");
       plan.rows = mergeList(Array.isArray(plan.rows) ? plan.rows : [], F.rows, "id", (c, n) => mergeRow(c, n, notes, plan));

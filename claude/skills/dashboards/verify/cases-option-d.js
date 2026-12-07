@@ -1,4 +1,4 @@
-// The cases of "a tracking plan lands, then files" (dashboards-skill/option-d-and-decisions; plan/RULES.md §3, §4), run by verify-templates.js (it passes its
+// The cases of "a tracking plan lands, then files" (plan/RULES.md §3, §4), run by verify-templates.js (it passes its
 // helpers in), or on its own with no browser: node verify/cases-option-d.js [--out <dir>].
 // A tracking board's steps are its architecture, its plan's document step and land, then sub-issues after the merge, then its units' runs. No unit's board is laid ahead
 // of its run: boards-created is refused and new.js has no batch mode. An older board that recorded the boards step is still read and drawn. Each group returns [title, cases].
@@ -79,8 +79,9 @@ module.exports = function casesOptionD(X) {
     c.push(["a late sub-issues-filed on a board at its units' runs leaves the step where it stands", late.a.status === 0 && P(Bz).wip.step === "implementation" && P(Bz).wip.current.includes(ids[0] + ".built"), js([late.S.error, P(Bz).wip.step, P(Bz).wip.current])]);
   });
 
-  /* p23: a tracking board's plan's merge gates its copy only while it files its units; past the filing a landed unit's copy carries it (cases-seed.js) */
-  guard("a filing's copy is still held to its plan's merge: not seeded while the branch lacks it, seeded once it holds it (p23)", c => {
+  /* a tracking board's plan's merge gates its copy only while it files its units; past the filing a landed unit's copy carries it (cases-seed.js;
+     plan/RULES.md §4, "Seeding at sized") */
+  guard("a filing's copy is still held to its plan's merge: not seeded while the branch lacks it, seeded once it holds it", c => {
     const B = tree(before()); ev(B, "architecture-signed-off", {}, T(1)); ev(B, "document", {}, T(2)); const M = commit(B.root, "the plan's merge"), ids = units(P(B)).map(r => r.id);
     ev(B, "landing", { pr: 60 }, T(3), ["--view"]); ev(B, "merge", { pr: 60 }, T(4), ["--view"]); ev(B, "landed", { pr: 60, merge: M, date: "2026-11-03" }, T(5), ["--view"]);
     ev(B, "sub-issues-filed", { final: true, units: ids.map((id, i) => ({ unit: id, issue: 62 + i })) }, T(6), ["--view"]);
@@ -102,7 +103,7 @@ module.exports = function casesOptionD(X) {
     c.push(["lib.js splits what a board may have recorded from what a request may raise", lib.EVENTS.includes("boards-created") && lib.RETIRED_EVENTS.includes("boards-created"), js(lib.RETIRED_EVENTS)]);
     const nb = run(NEW, ["--batch", F0.split("/").slice(2).join("/"), "--root", B.root], { env });
     c.push(["new.js has no batch mode: --batch is an unknown option, exit 2", nb.status === 2, (nb.stderr || nb.stdout).slice(0, 160)]);
-    /* an older board, its line and record as dashboards-skill/28 left them */
+    /* an older board, its line and record with the boards step, as boards were laid before their runs */
     const old = before(); units(old).forEach((r, i) => { r.unit.issue = 62 + i; });
     Object.assign(old.wip, { next: units(old)[0].id, step: "boards", since: T(2), current: units(old).map(r => r.id + ".units"), steps: ["sizing", "interview", "research", "architecture", "sub-issues", "boards", "document", "landing", "merge", "implementation", "landed"], event: { name: "boards-created", at: T(2) } });
     const Bo = tree(old), ck = run(CHECK, [Bo.dir], { env });

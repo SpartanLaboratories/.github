@@ -33,7 +33,7 @@ let root; try { root = repoRoot(args, { make: true }); } catch (e) { console.err
 const tpl = path.resolve(__dirname, "..", "..", "templates", "work");
 const name = slug.startsWith(issue + "-") ? slug : `${issue}-${slug}`;
 const parent = opt(args, "parent", "");
-/* --fix-of <n>: a fix to the work of an earlier, landed issue (plan/RULES.md §1, "A fix to an earlier plan's work"; dashboards-skill/35):
+/* --fix-of <n>: a fix to the work of an earlier, landed issue (plan/RULES.md §1, "A fix to an earlier plan's work"):
    with --parent it sits under its own GitHub parent, else inside the landed issue's folder (a folded-in fix); plan.fixOf names that issue,
    and embed.js links its board */
 const fixOf = opt(args, "fix-of", null), fixN = fixOf ? parseInt(String(fixOf).replace(/^#/, ""), 10) : null;

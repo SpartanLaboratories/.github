@@ -1,5 +1,4 @@
-// The cases of the questions a halt puts to the user in any step (dashboards/halt-questions,
-// dated 45; plan/RULES.md §3, wip.asked, §4, the halted / resumed row), run by verify-templates.js (it passes its helpers in), or on its own with
+// The cases of the questions a halt puts to the user in any step (plan/RULES.md §3, wip.asked, §4, the halted / resumed row), run by verify-templates.js (it passes its helpers in), or on its own with
 // no browser: node verify/cases-halt-questions.js [--out <dir>]. The trigger: WebTools #69 halted in research with three questions and their
 // options, and its board showed what it waited on and three open points, not the questions.
 // 1. apply-event.js: a halt in research with facts.questions records each, with its options, into wip.asked (the step it halted in, asked at
@@ -171,7 +170,7 @@ module.exports = function casesHaltQuestions(X) {
     c.push(["the probe finds it on the issue-board template", !miss.length, js(miss)]);
     const old = PB.replace(line(/^  if\(S!=="interview"\) h\+=askedBlock\(askedShown\(R,S\)\.filter\(q=>!qAnsweredOf\(q\)\),keys\);\n/m), "");
     const m = F.probe(old, "plan-board").find(x => x.id === "halt-questions");
-    c.push(["the probe misses it on a template whose step panel draws no halt's questions (FEATURE MISSING, since dashboards-skill/45)", old !== PB && !!m && /FEATURE MISSING: the questions a halt puts to you/.test(F.line(m)) && /dashboards-skill\/45/.test(F.line(m)), m ? F.line(m) : "not missed"]);
+    c.push(["the probe misses it on a template whose step panel draws no halt's questions (FEATURE MISSING, naming the step the feature dates from)", old !== PB && !!m && /FEATURE MISSING: the questions a halt puts to you/.test(F.line(m)) && /dashboards-skill\/45/.test(F.line(m)), m ? F.line(m) : "not missed"]);
     const f = F.FEATURES.find(x => x.id === "halt-questions") || {};
     c.push(["it applies to issue and tracking boards only, each other type with its reason", js(f.types) === js(["plan-board"]) && ["system", "supersystem", "work-board"].every(k => f.notFor && f.notFor[k] && F.applicable(k).every(x => x.id !== "halt-questions")), js(f.notFor || null)]);
     const plan = atResearch(), ok = run(CHECK, [lay("probe-ok", plan).dir, "--auto"]);

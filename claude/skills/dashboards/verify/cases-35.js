@@ -1,11 +1,12 @@
-// The case groups of dashboards-skill/35, run by verify-templates.js (it passes its helpers in): a dependency's build state from its
+// The case groups of the Document step, the open points, dependencies' build states and fixes to earlier work (plan/RULES.md §1 to §5;
+// the Systems tab, system/RULES.md §3), run by verify-templates.js (it passes its helpers in): a dependency's build state from its
 // code (blocking until merged, clear once merged, an open issue with a merged pull request clear, pre-built, dropped when closed as not
 // planned, a duplicate taking its canonical issue's state); remediation sub-steps in parallel; the open points (a build output's copy for the
 // live view, none committed open); a bare "Ln" (named beside a test word, left as it is elsewhere since L12); consequences.md (impact.md read
 // alike, the Consequences tab); a fix to an earlier plan's work (fixOf, new.js --fix-of, the "fix to" chip and row); the Document step (the
 // document event and its tasks, state-boards as its task, the land in two steps, the older line kept where its landing began); the state
 // boards stamped in the Document step (apply-state.js facts.document); seeding at sized from the live view; the test report's neutral path;
-// the structure map's recorded height; and the feature probes of this run. Each group returns [title, cases], a case [name, ok, detail].
+// the structure map's recorded height; and the feature probes of these groups. Each group returns [title, cases], a case [name, ok, detail].
 "use strict";
 const fs = require("fs"), path = require("path"), cp = require("child_process");
 
@@ -14,7 +15,7 @@ module.exports = function cases35(X) {
   const lib = require(sk("plan/scripts/lib.js")), F = require(sk("system/scripts/features.js")), LR = require(sk("system/scripts/levelrefs.js"));
   const tp = name => (targets.find(t => t.name === name) || {}).path;
   const PB = tp("templates/work/dashboard.html"), WB = tp("templates/work/board.html"), SB = tp("templates/state/system.html");
-  if (!PB || !WB) return [["the dashboards-skill/35 cases (both plan-set templates under test)", [["both plan-set templates are under test", false, "a repository template set without them skips these groups"]]]];
+  if (!PB || !WB) return [["the Document step, open-point and dependency cases (both plan-set templates under test)", [["both plan-set templates are under test", false, "a repository template set without them skips these groups"]]]];
   const rd = f => fs.readFileSync(f, "utf8"), wr = (f, t) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, t); return f; };
   const J = n => JSON.parse(rd(sk(n))), copy = x => JSON.parse(JSON.stringify(x)), js = x => JSON.stringify(x);
   const run = (f, a, o) => cp.spawnSync(process.execPath, [f, ...a], { encoding: "utf8", ...(o || {}) });
@@ -37,7 +38,7 @@ module.exports = function cases35(X) {
     const a = run(APPLY, ["--event", rq, "--worktree", T.root, "--no-live", "--no-gh", "--at", at, "--json", ...(extra || [])]); let S = {}; try { S = JSON.parse(a.stdout); } catch (e) { /* below */ } return { a, S, p: JSON.parse(rd(path.join(T.dir, "plan.json"))) }; };
 
   /* 1. lib.js */
-  guard("lib.js: a dependency's build state from its code, the Document step's steps and tasks, its glow and its kind of work (dashboards-skill/35)", c => {
+  guard("lib.js: a dependency's build state from its code, the Document step's steps and tasks, its glow and its kind of work", c => {
     const B = o => lib.depBuild(o).build;
     c.push(["blocking until the code is merged, clear once it is, in a plan or not", B({ inPlan: true, merged: false }) === "blocking" && B({ inPlan: true, merged: true }) === "clear" && B({ inPlan: false, merged: false }) === "blocking" && B({ inPlan: false, merged: true, mergedAt: "2026-11-01", planStart: "2026-10-20" }) === "clear", "blocking · clear"]);
     c.push(["pre-built: outside the plan and merged before it started, taking precedence over clear", B({ inPlan: false, merged: true, mergedAt: "2026-10-01T00:00:00Z", planStart: "2026-10-20" }) === "pre-built" && B({ inPlan: true, merged: true, mergedAt: "2026-10-01", planStart: "2026-10-20" }) === "clear", "pre-built"]);
@@ -55,7 +56,7 @@ module.exports = function cases35(X) {
   });
 
   /* 2. the Document step on the fast path */
-  guard("apply-event.js: the Document step (document, its tasks in parallel, state-boards as its task), open points resolved at the land, the land in two steps (dashboards-skill/35)", c => {
+  guard("apply-event.js: the Document step (document, its tasks in parallel, state-boards as its task), open points resolved at the land, the land in two steps", c => {
     const T = tree("doc", building()), ev = evIn(T);
     fs.mkdirSync(path.join(T.root, "build", "reports", "tests"), { recursive: true }); wr(path.join(T.root, "build", "reports", "tests", "index.html"), "<html><body>Verification case: a test report.</body></html>");
     const e1 = ev("qa-pass", "2026-10-26T09:00:00Z", { qa: { pass: 1, verdict: "approved", report: "build/reports/tests/index.html" }, open: [{ text: "Verification case: a point to settle", ref: "build/reports/tests/index.html" }] });
@@ -80,14 +81,14 @@ module.exports = function cases35(X) {
     /* the older flow: a board already at its landing keeps the three landing steps */
     const old = building(); Object.assign(old.wip, { step: "landing", since: "2026-10-26T09:00:00Z", current: [], steps: ["qa", "remediation", "landing", "state-boards", "merge", "landed"], event: { name: "landing", at: "2026-10-26T09:00:00Z" } });
     const O = tree("doc-old", old), o1 = evIn(O)("state-boards", "2026-10-26T09:10:00Z");
-    c.push(["a board that reached its landing on the older line: state-boards is its step of dashboards-skill/34", o1.a.status === 0 && o1.p.wip.step === "state-boards" && js(o1.p.wip.steps) === js(["qa", "remediation", "landing", "state-boards", "merge", "landed"]), js([o1.a.status, o1.p.wip.step, o1.p.wip.steps, o1.S.error])]);
+    c.push(["a board that reached its landing on the older line: state-boards is its step of the three-step landing", o1.a.status === 0 && o1.p.wip.step === "state-boards" && js(o1.p.wip.steps) === js(["qa", "remediation", "landing", "state-boards", "merge", "landed"]), js([o1.a.status, o1.p.wip.step, o1.p.wip.steps, o1.S.error])]);
     const rm = building(); Object.assign(rm.wip, { step: "remediation", current: ["built"], qa: [{ pass: 1, verdict: "changes-requested", date: "2026-10-26", at: "2026-10-26T08:30:00Z", route: "re-plan-then-remediation" }] });
     const R = tree("remed", rm), r1 = evIn(R)("implementation-stage", "2026-10-26T09:00:00Z", { step: "remediation", remediation: { pass: 1, route: "re-plan-then-remediation", steps: [{ name: "the fixes", state: "current" }, { name: "a plan re-pass", state: "current" }, { name: "qa pass 2", state: "todo" }] } });
     c.push(["remediation sub-steps may run in parallel: two current, accepted and checked", r1.a.status === 0 && (r1.p.wip.remediation.steps || []).filter(s => s.state === "current").length === 2, js([r1.a.status, r1.S.check, r1.p.wip.remediation])]);
   });
 
   /* 3. a bare "Ln" */
-  guard("levelrefs.js: a test set written by number, written by its set's name; a bare Ln with no test word left as it is (dashboards-skill/35; L12)", c => {
+  guard("levelrefs.js: a test set written by number, written by its set's name; a bare Ln with no test word left as it is (L12)", c => {
     c.push(["\"L2 test\", \"tests (L3)\", \"regression test (L2)\" name no grade, nor any longer does a bare \"L3\" (L12)", ["L2 test", "tests (L3)", "regression test (L2)", "L1 regression tests", "L3 alone"].every(t => !LR.levelRefs(t).length), js(["L2 test", "tests (L3)", "L3 alone"].map(t => LR.levelRefs(t)))]);
     const n = t => LR.nameTestLevels(t).text;
     c.push(["nameTestLevels(): component test, tests (integration), regression test (component), gating tests, uat test, project-wide tests", n("L2 test") === "component test" && n("tests (L3)") === "tests (integration)" && n("regression test (L2)") === "regression test (component)" && n("L1 tests") === "gating tests" && n("L5 test") === "uat test" && n("the L4 tests") === "the project-wide tests" && n("L4b tests") === "e2e tests", js([n("L2 test"), n("tests (L3)"), n("regression test (L2)"), n("L5 test"), n("the L4 tests")])]);
@@ -114,7 +115,7 @@ module.exports = function cases35(X) {
   });
 
   /* 4. consequences.md */
-  guard("consequences.md, impact.md read alike in an older folder; the Consequences tab (dashboards-skill/35)", c => {
+  guard("consequences.md, impact.md read alike in an older folder; the Consequences tab", c => {
     const b = building(); b.impact = null; const T = tree("conseq", b);
     fs.rmSync(path.join(T.dir, "impact.md"), { force: true }); wr(path.join(T.dir, "consequences.md"), "# Consequences\n");
     const k1 = run(CHECK, [T.dir]);
@@ -126,7 +127,7 @@ module.exports = function cases35(X) {
   });
 
   /* 5. a fix to an earlier plan's work */
-  guard("a fix to an earlier plan's work: new.js --fix-of inside the landed issue's folder, fixOf.board, the chip and the work board's row (dashboards-skill/35)", c => {
+  guard("a fix to an earlier plan's work: new.js --fix-of inside the landed issue's folder, fixOf.board, the chip and the work board's row", c => {
     const root = path.join(sc, "fix"), host = copy(EX); const hdir = path.join(root, ...host.folder.split("/"));
     wr(path.join(hdir, "plan.json"), JSON.stringify(host, null, 2) + "\n"); wr(path.join(hdir, "dashboard.html"), rd(PB)); run(EMBED, [hdir]);
     const n = run(NEW, ["91", "refusal-wording-fix", "--root", root, "--fix-of", String(host.issue), "--title", "Refusal wording fix", "--issue-title", "Verification case #91", "--function", "Verification case: a fix to #38's work.", "--baseline", "abcdef1", "--date", "2026-10-26", "--repo", host.repo, "--systems", (host.systems[0] || {}).slug || "x", "--grade", "2"]);
@@ -146,7 +147,7 @@ module.exports = function cases35(X) {
   });
 
   /* 6. board.js: dependencies from the code */
-  guard("board.js: a dependency clear once its pull request merged though its issue is open, dropped when closed as not planned, a duplicate its canonical's state (dashboards-skill/35)", c => {
+  guard("board.js: a dependency clear once its pull request merged though its issue is open, dropped when closed as not planned, a duplicate its canonical's state", c => {
     const root = path.join(sc, "deps"), plans = path.join(root, "docs", "plans"), tdir = path.join(plans, "55-http-client-stack");
     fs.mkdirSync(plans, { recursive: true }); if (git(root, "init", "-q", "-b", "master").status !== 0) { c.push(["git is available", false, "git init failed"]); return; }
     git(root, "remote", "add", "origin", `https://github.com/${TRK.repo}.git`);
@@ -172,7 +173,7 @@ module.exports = function cases35(X) {
   });
 
   /* 7. apply-state.js in the Document step */
-  guard("apply-state.js: the Document step's state boards stamped at the code-landing sha, no \"not yet landed\"; refused without the sha (dashboards-skill/35)", c => {
+  guard("apply-state.js: the Document step's state boards stamped at the code-landing sha, no \"not yet landed\"; refused without the sha", c => {
     const root = path.join(sc, "state"), dash = path.join(root, "docs", "dashboards"); fs.mkdirSync(path.join(root, "docs", "plans"), { recursive: true });
     const reg = { repo: "acme/widgets", systems: [{ slug: "repo", name: "widgets", kind: "repo", status: "built", board: "index.html", dsl: "workspace.dsl" }] };
     wr(path.join(dash, "systems.json"), JSON.stringify(reg, null, 2) + "\n");
@@ -192,7 +193,7 @@ module.exports = function cases35(X) {
   });
 
   /* 8. seeding at sized */
-  guard("apply-event.js at sized: a worktree branched after a landing seeds the landed board and its tracking board from the live view (dashboards-skill/35)", c => {
+  guard("apply-event.js at sized: a worktree branched after a landing seeds the landed board and its tracking board from the live view", c => {
     const main = path.join(sc, "seed-main"), wt = path.join(sc, "seed-wt"); fs.rmSync(wt, { recursive: true, force: true });
     const tdir = path.join(main, "docs", "plans", "55-http-client-stack"), sdir = path.join(tdir, "47-java-23-bytecode");
     if (git(sc, "init", "-q", "-b", "master", main).status !== 0) { c.push(["git is available", false, "git init failed"]); return; }
@@ -272,7 +273,7 @@ module.exports = function cases35(X) {
   });
 
   /* 9. the structure map's height, check-board.js */
-  guard("the structure map: 1000 wide, its height recorded (MODEL.structure.h, at most 812), a taller one failed (dashboards-skill/35)", c => {
+  guard("the structure map: 1000 wide, its height recorded (MODEL.structure.h, at most 812), a taller one failed", c => {
     if (!SB) { c.push(["the system template is under test", false, "skipped"]); return; }
     const t = rd(SB); c.push(["the template records h:612 and the renderer reads it", /\bh:612,/.test(t) && /Number\(MODEL\.structure\.h\)/.test(t), "h:612"]);
     const tall = wr(path.join(sc, "tall", "index.html"), t.replace(/\bh:612,/, "h:900,")), r = run(CB, [tall, "--auto", "--no-browser"]);
@@ -282,7 +283,7 @@ module.exports = function cases35(X) {
   });
 
   /* 10. the rendered issue board */
-  guard("the rendered issue board: the Document step's panel, the Consequences tab, a dropped dependency, a build output's live copy (dashboards-skill/35)", c => {
+  guard("the rendered issue board: the Document step's panel, the Consequences tab, a dropped dependency, a build output's live copy", c => {
     if (!chrome) { c.push(["a headless browser is available", false, "no Chrome or Edge"]); return; }
     const b = building(); Object.assign(b.wip, { step: "document", current: ["built"], steps: ["sizing", "interview", "research", "plan", "branch", "implementation", "qa", "remediation", "document", "landing", "merge", "landed"],
       document: { tasks: [{ id: "documentation-review", name: "Documentation review", state: "done" }, { id: "dokka-check", name: "Dokka check", state: "current" }, { id: "state-boards", name: "State boards", state: "current" }] },
@@ -301,7 +302,7 @@ module.exports = function cases35(X) {
   });
 
   /* 11. the feature probes */
-  guard("the feature probes of this run: the templates carry each, one without it does not (dashboards-skill/35)", c => {
+  guard("the feature probes of these groups: the templates carry each, one without it does not", c => {
     const ids = ["document-step", "dependency-dropped", "consequences-tab", "build-output-copies", "fix-of", "structure-height"];
     ids.forEach(id => { const f = F.FEATURES.find(x => x.id === id); c.push([`${id}: defined, since 35`, !!f && f.since === 35, f ? f.types.join(", ") : "missing"]); });
     const P = rd(PB), W = rd(WB), S0 = SB ? rd(SB) : "";
@@ -314,7 +315,7 @@ module.exports = function cases35(X) {
   });
 
   /* 12. the Systems tab by visibility, a system's parts inside its panel, archived (convention 13) */
-  guard("the Systems tab: grouped by visibility (far to near, unset last), a supersystem's subsystems inside its panel, an Archived group apart; the registry checked (dashboards-skill/35)", c => {
+  guard("the Systems tab: grouped by visibility (far to near, unset last), a supersystem's subsystems inside its panel, an Archived group apart; the registry checked", c => {
     const SUP = tp("templates/state/supersystem.html"); if (!SUP) { c.push(["the supersystem template is under test", false, "skipped"]); return; }
     const L = require(sk("system/scripts/statelib.js"));
     const reg = { repo: "acme/widgets", updated: "2026-10-26", systems: [

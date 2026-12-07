@@ -1,4 +1,4 @@
-// The cases of the defects found in the Design-tab review (dashboards-skill/design-tab-defects), run by verify-templates.js (it
+// The cases of the defects found in the Design-tab review (plan/RULES.md §2; GUIDANCE.md §9), run by verify-templates.js (it
 // passes its helpers in), or on its own with no browser: node verify/cases-design-tab-defects.js [--out <dir>].
 // 1. A row's name (and an option's) is drawn through codeOnly() at every site of the issue-board template — the row's title, the inspector,
 //    the Decisions table's Row column, the As built card, the Tests tab's "verifies" links, the roadmap, the step panel's row lists — and
@@ -7,10 +7,10 @@
 // 2. A heading's leading section number may be a letter before a number ("R2", "R2.1"): the reference reads "(§R2)" (lib.js HEAD_NUM and
 //    the template's stmtLabel(), the one form), and embed.js reads it from the file's headings for an anchor "r2-…".
 // 3. A count and its noun agree: "1 step", "1 change", "1 commit", on every template that writes a count (plural()).
-// 4. A step's file list: each file its own <code>, never run on with a separator; since dashboards/step-file-tree (dated 43) the
-//    list is nested by its folders (verify/cases-file-tree.js), which replaced the one-path-per-line list that scrolled in itself.
+// 4. A step's file list: each file its own <code>, never run on with a separator; the list is nested by its folders
+//    (plan/RULES.md §2, "A step's files") (verify/cases-file-tree.js), which replaced the one-path-per-line list that scrolled in itself.
 // 5. The scripts' messages in the current vocabulary: check-board.js asks for a .legend; features.js says the work board is held to the
-//    board-wording feature; namerefs.js scrubNames() writes "code check", "test check", "documentation check" (since dashboards-skill/52),
+//    board-wording feature; namerefs.js scrubNames() writes "code check", "test check", "documentation check" (plan/RULES.md §3),
 //    "the review's test check", "the review approved".
 // Each group returns [title, cases], a case [name, ok, detail].
 "use strict";
@@ -78,7 +78,7 @@ module.exports = function casesDesignTabDefects(X) {
       const s = code(h), left = (s.match(/\$\{[^{}`]*(?:length|\bqmax|\bM|\bm|\bchanges|\.tests|total)\}\s(?:steps|tests|risks|changes|commits|stages|units|parts|events|slots|elements|relationships|views|styles)\b/g) || []);
       c.push([`${n}: no count written with a fixed plural noun`, !left.length, js(left)]);
     });
-    /* the Verdict cell's counts are count labels since dashboards-skill/53 (verify/cases-design-tab-proposals.js), their nouns agreeing as plural()'s do */
+    /* the Verdict cell's counts are count labels (verify/cases-design-tab-proposals.js; plan/RULES.md §2, "Statements"), their nouns agreeing as plural()'s do */
     const CL = helpers(PB, ["esc", "countLabel"]);
     c.push(["the Verdict cell's counts through countLabel(), the As built cell's through countLabel() too", /\$\{countLabel\(\(v\.steps\|\|\[\]\)\.length,"step"\)\} · \$\{countLabel\(\(v\.tests\|\|\[\]\)\.length,"test"\)\} · \$\{countLabel\(\(v\.risks\|\|\[\]\)\.length,"risk"\)\}/.test(PB) && /\$\{countLabel\(\(b\.changes\|\|\[\]\)\.length,"change"\)\} · \$\{countLabel\(\(b\.commits\|\|\[\]\)\.length,"commit"\)\}/.test(PB) && /<b>1<\/b> step<\/span>$/.test(CL.countLabel(1, "step")) && /<b>2<\/b> steps<\/span>$/.test(CL.countLabel(2, "step")), "dashboard.html"]);
     c.push(["apply-event.js: a remediation's sub-steps counted as \"1 of 1 sub-step done\"", /`\$\{dn\.length\} of \$\{plural\(ss\.length, "sub-step"\)\} done`/.test(rd(sk("plan/scripts/apply-event.js"))), "apply-event.js"]);
@@ -98,7 +98,7 @@ module.exports = function casesDesignTabDefects(X) {
     const want = [["Relevant is what qa's test-inspector ran", "Relevant is what the review's test check ran"], ["the test-inspector report", "the test check report"], ["a code-reviewer pass", "a code check pass"],
       ["the documentation-reviewer pass", "the documentation check pass"], ["qa approved it", "the review approved it"], ["qa has approved", "the review has approved"], ["code-reviewer: no findings", "no findings"]];
     const bad = want.filter(([s, w]) => { const r = N.scrubNames(s); return r.text !== w || r.left.length; });
-    c.push(["scrubNames(): \"code check\", \"test check\", \"documentation check\" (dashboards-skill/52), \"the review's test check\", \"the review approved\", each naming nothing left", !bad.length, js(bad.map(([s, w]) => [s, N.scrubNames(s), w]))]);
+    c.push(["scrubNames(): \"code check\", \"test check\", \"documentation check\", \"the review's test check\", \"the review approved\", each naming nothing left", !bad.length, js(bad.map(([s, w]) => [s, N.scrubNames(s), w]))]);
     const PN = require(sk("plan/scripts/passnames.js"));
     c.push(["…in the progress notes' own words (passnames.js NOTE_WORK) and with no older pass wording for the renaming to catch", /"test-inspector": "test check"/.test(rd(sk("plan/scripts/passnames.js"))) && /"code-reviewer": "code check"/.test(rd(sk("plan/scripts/passnames.js"))) && want.every(([s]) => { const t = N.scrubNames(s).text; return PN.renamePassText(t) === t; }), "passnames.js"]);
   });

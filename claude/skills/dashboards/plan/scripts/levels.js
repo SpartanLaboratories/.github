@@ -1,4 +1,4 @@
-// Sizing and the boards (dashboards-skill/option-d-and-decisions): a sizing is never kept in plan.json. Not a command.
+// Sizing and the boards (GUIDANCE.md §4, "No grades"): a sizing is never kept in plan.json. Not a command.
 // A board's kind and its wip.steps answer what a script asks (tracking or not; a line with an interview or not); where a script needs the sizing at
 // the moment of an event it comes from the request (its own size field, or its facts'), else from the team's local state (its state.json,
 // sizings keyed "owner/repo#n"), never from the board. A board written before this may still carry the fields, under a sizing's old keys:

@@ -1,5 +1,5 @@
-// The cases of a tracking board's unit dependencies before its units are filed (dashboards/unit-blockers-before-filing, dated 49;
-// plan/RULES.md §3, unit.blockedBy; §4, the sub-issues-filed row; §8), run by verify-templates.js (it passes its helpers in), or on its own with
+// The cases of a tracking board's unit dependencies before its units are filed
+// (plan/RULES.md §3, unit.blockedBy; §4, the sub-issues-filed row; §8), run by verify-templates.js (it passes its helpers in), or on its own with
 // no browser: node verify/cases-unit-blockers.js [--out <dir>].
 // The trigger: KotlinBottools #2, whose eight units were planned with their dependencies in the architecture and filed after the plan's merge;
 // unit.blockedBy took issue numbers only, so its unit rows carried none and the board drew the units as independent, filed and unfiled alike.

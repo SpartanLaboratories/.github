@@ -1,4 +1,5 @@
-// The case groups of dashboards-skill/31, run by verify-templates.js (it passes its helpers in): the decision not to run another
+// The case groups of the in-place mark and the larger Runs tab (plan/RULES.md §5), run by verify-templates.js (it passes its helpers
+// in): the decision not to run another
 // qa pass shown (a pass whose findings were fixed in place, its on-the-spot route read from the pass, the remediation loop answering it, or
 // a frozen remediation visit; never from prose), derived by lib.js qaShown() / qaInPlace() and drawn as a small neutral mark beside the
 // pass on the repository work board's QA column, an issue board's QA tile and WIP strip and a tracking unit's run line; apply-event.js recording a
@@ -13,7 +14,7 @@ module.exports = function cases31(X) {
   const lib = require(sk("plan/scripts/lib.js")), F = require(sk("system/scripts/features.js"));
   const tp = name => (targets.find(t => t.name === name) || {}).path;
   const PB = tp("templates/work/dashboard.html"), WB = tp("templates/work/board.html");
-  if (!PB || !WB) return [["the dashboards-skill/31 cases (both plan-set templates under test)", [["both plan-set templates are under test", false, "a repository template set without them skips these groups"]]]];
+  if (!PB || !WB) return [["the cases of the in-place mark and the larger Runs tab (both plan-set templates under test)", [["both plan-set templates are under test", false, "a repository template set without them skips these groups"]]]];
   const rd = f => fs.readFileSync(f, "utf8"), wr = (f, t) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, t); return f; };
   const J = n => JSON.parse(rd(sk(n))), copy = x => JSON.parse(JSON.stringify(x)), js = x => JSON.stringify(x);
   const text = h => (h || "").replace(/<script[\s\S]*?<\/script>/g, "").replace(/<style[\s\S]*?<\/style>/g, "").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
@@ -29,11 +30,11 @@ module.exports = function cases31(X) {
   const v = w => js(lib.qaShown(w).map(p => `${p.pass}:${p.verdict}${p.inPlace ? ":" + p.inPlace : ""}`));
 
   /* 1. the rule in lib.js */
-  guard("lib.js: qaShown() marks the pass fixed in place with no further pass, from the recorded route only (dashboards-skill/31)", c => {
+  guard("lib.js: qaShown() marks the pass fixed in place with no further pass, from the recorded route only", c => {
     c.push(["#62's record: pass 1 changes requested, route on-the-spot, the run landed: fixed in place", v({ step: "landed", qa: [CR(1, { route: "on-the-spot" })] }) === js(["1:changes-requested:fixed"]), v({ step: "landed", qa: [CR(1, { route: "on-the-spot" })] })]);
     const w63 = { step: "remediation", qa: [CR(1, { route: "planner-then-rookie-dev" }), CR(2, { route: "on-the-spot" })], qaMax: 3, remediation: { pass: 2, route: "on-the-spot", steps: [{ name: "rookie-dev: the minor fixes", state: "current" }] } };
     c.push(["#63's record: pass 2 on-the-spot while the run is at remediation: fixing; only the last pass is marked", v(w63) === js(["1:changes-requested", "2:changes-requested:fixing"]), v(w63)]);
-    c.push(["…its words: \"fixing in place · no additional review\"; \"fixed in place · no additional review\" for #62 (the names of dashboards-skill/41)", lib.inPlaceWords(lib.qaShown(w63)[1]) === "fixing in place · no additional review" && lib.inPlaceWords(lib.qaShown({ step: "landing", qa: [CR(1, { route: "on-the-spot" })] })[0]) === "fixed in place · no additional review", lib.inPlaceWords(lib.qaShown(w63)[1])]);
+    c.push(["…its words: \"fixing in place · no additional review\"; \"fixed in place · no additional review\" for #62", lib.inPlaceWords(lib.qaShown(w63)[1]) === "fixing in place · no additional review" && lib.inPlaceWords(lib.qaShown({ step: "landing", qa: [CR(1, { route: "on-the-spot" })] })[0]) === "fixed in place · no additional review", lib.inPlaceWords(lib.qaShown(w63)[1])]);
     c.push(["halted to resume at remediation: still fixing", v({ step: "halted", resume: "remediation", qa: [CR(1, { route: "on-the-spot" })] }) === js(["1:changes-requested:fixing"]), "halted"]);
     c.push(["the route read from the remediation loop answering the pass when the pass records none", v({ step: "landing", qa: [CR(1)], remediation: { pass: 1, route: "on-the-spot" } }) === js(["1:changes-requested:fixed"]) && v({ step: "landing", qa: [CR(1)], remediation: { pass: 2, route: "on-the-spot" } }) === js(["1:changes-requested"]), "the loop's pass must match"]);
     c.push(["…else from a frozen remediation visit that answered it (wip.history.remediation)", v({ step: "landed", qa: [CR(1)], remediation: null, history: { remediation: [{ remediation: { pass: 1, route: "on-the-spot" } }] } }) === js(["1:changes-requested:fixed"]), "history"]);
@@ -50,7 +51,7 @@ module.exports = function cases31(X) {
   const apply = (root, rq, at) => { const r = cp.spawnSync(process.execPath, [APPLY, "--event", rq, "--worktree", root, "--no-live", "--at", at, "--json"], { encoding: "utf8" }); let s = {}; try { s = JSON.parse((r.stdout || "{}").trim().split(/\r?\n/).pop() || "{}"); } catch (e) { s = { error: (r.stdout || "") + (r.stderr || "") }; } return { status: r.status, s }; };
   const planOf = (root, folder) => JSON.parse(rd(path.join(root, ...folder.split("/"), "plan.json")));
   const built = d => { d.status = "building"; d.rows.forEach(r => { r.verdict = { kind: "build", summary: "Verification case: written.", steps: [{ id: "A", what: "x" }] }; }); Object.assign(d.wip, { questions: [], research: null }); return d; };
-  guard("apply-event.js records a remediation's route on the pass it answers; check.js refuses a stored inPlace (dashboards-skill/31)", c => {
+  guard("apply-event.js records a remediation's route on the pass it answers; check.js refuses a stored inPlace", c => {
     const Q = built(copy(LIVE)); Object.assign(Q.wip, { step: "qa", current: ["built"], qa: [], qaMax: 3 });
     const root = tree("ae", [Q]);
     const a = apply(root, req(path.join(sc, "qa.json"), { github: Q.repo, issue: Q.issue, event: "qa-pass", folder: Q.folder, facts: { qa: { pass: 1, verdict: "changes-requested", findings: { documentation: 2 } } } }), "2026-10-25T12:00:00Z");
@@ -66,7 +67,7 @@ module.exports = function cases31(X) {
   });
 
   /* 3. board.js writes the mark into the row, and the work-board page draws it, with its legend; an older board.json is derived */
-  guard("the repository work board: the mark beside the pass in the QA column, its legend, from board.js and from an older board.json (dashboards-skill/31)", c => {
+  guard("the repository work board: the mark beside the pass in the QA column, its legend, from board.js and from an older board.json", c => {
     const root = path.join(sc, "wbtree"), plans = path.join(root, "docs", "plans"); fs.mkdirSync(plans, { recursive: true });
     const git = (...a) => cp.spawnSync("git", ["-c", "user.name=verify", "-c", "user.email=verify@example.invalid", ...a], { cwd: root, encoding: "utf8" });
     if (git("init", "-q", "-b", "master").status !== 0) { c.push(["git is available", false, "git init failed"]); return; }
@@ -92,7 +93,7 @@ module.exports = function cases31(X) {
   });
 
   /* 4. the issue board's WIP strip and QA tile, and a tracking unit's run line */
-  guard("issue boards: the mark on the WIP strip's qa pill and in the QA tile; a tracking unit's run line (dashboards-skill/31)", c => {
+  guard("issue boards: the mark on the WIP strip's qa pill and in the QA tile; a tracking unit's run line", c => {
     const Q = built(copy(LIVE)); Object.assign(Q.wip, { step: "remediation", current: ["built"], qa: [CR(1, { route: "on-the-spot" })], qaMax: 3, remediation: { pass: 1, route: "on-the-spot", steps: [{ name: "minor fixes on the spot", state: "current" }] } });
     const page = wr(path.join(sc, "pb", "dashboard.html"), withData(rd(PB), "plan", JSON.stringify(Q, null, 2)));
     const dom = dumpDom(page); if (dom == null) { c.push(["a headless browser is available", true, "skipped: no browser"]); return; }
@@ -108,7 +109,7 @@ module.exports = function cases31(X) {
   });
 
   /* 5. the Runs tab larger but Now; a labelled card per run under 880 px */
-  guard("the repository work board's Runs tab: every column larger but Now; each run a labelled card at phone width, no sideways scroll (dashboards-skill/31)", c => {
+  guard("the repository work board's Runs tab: every column larger but Now; each run a labelled card at phone width, no sideways scroll", c => {
     const page = wr(path.join(sc, "wb-size", "index.html"), probeAt(withData(rd(WB), "board", JSON.stringify(WBJ, null, 2)),
       'const fz=s=>{const e=document.querySelector(s);return e?parseFloat(getComputedStyle(e).fontSize):null;};const r=[...document.querySelectorAll("#runs tr.run")];const first=sel=>{for(const t of r){const e=t.querySelector(sel);if(e)return parseFloat(getComputedStyle(e).fontSize);}return null;};' +
       'const tr=r[0],sc=document.querySelector(".scroll");document.body.dataset.r=JSON.stringify({t:first("td:nth-child(1) .t"),state:first("td:nth-child(2) .verdict-pill"),qa:first("td:nth-child(4) .verdict-pill"),dep:first("td:nth-child(5) .dep-item .verdict-pill"),now:first("td:nth-child(3)"),key:fz("#runs-key .verdict-pill"),thead:getComputedStyle(document.querySelector("#runs thead")).display,row:getComputedStyle(tr).display,label:getComputedStyle(tr.querySelector("td:nth-child(2)"),"::before").content,page:document.documentElement.scrollWidth-window.innerWidth,inner:sc.scrollWidth-sc.clientWidth});'));
@@ -121,12 +122,15 @@ module.exports = function cases31(X) {
   });
 
   /* 6. the feature probes */
-  guard("the feature probes of dashboards-skill/31: the in-place mark, the larger Runs tab", c => {
+  guard("the feature probes of the in-place mark and the larger Runs tab", c => {
     const pb = rd(PB), wb = rd(WB), miss = (h, k) => F.probe(h, k).map(m => m.id);
     c.push(["both plan-set templates carry the in-place mark; the repository work board the larger Runs tab", !miss(pb, "plan-board").includes("qa-in-place") && !miss(wb, "work-board").some(x => ["qa-in-place", "runs-larger"].includes(x)), js([miss(pb, "plan-board"), miss(wb, "work-board")])]);
     c.push(["a repository work board without the mark, or with the small table, misses them", miss(wb.replace("const inPlaceMark=", "const gone="), "work-board").includes("qa-in-place") && miss(wb.replace(".tbl{font-size:14.5px", ".tbl{font-size:12.5px"), "work-board").includes("runs-larger"), "probes"]);
     c.push(["runs-larger fits the repository work board only, its reason given for each other type", F.FEATURES.filter(f => f.id === "runs-larger").every(f => js(f.types) === js(["work-board"]) && f.notFor.system && f.notFor.supersystem && f.notFor["plan-board"]) && !F.applicable("plan-board").some(f => f.id === "runs-larger"), "notFor"]);
-    c.push(["the example board (landed, made before) lacks the mark: reported for a landed board, never re-rendered", miss(rd(sk("plan/examples/38-handshake-empty-name/dashboard.html")), "plan-board").includes("qa-in-place"), "example"]);
+    /* a board drawn before the mark: a recorded version of the issue-board template from before it, selected by its sha256 in
+       verify/verified.json and read from verify/history/, rebuilt from the mirror if it must be (system/scripts/history.js) */
+    const before = require(sk("system/scripts/history.js")).readVersion(sk("templates/work/dashboard.html"), v => v.sha256 === "2d86258847b9edc6e00f349afc6533d7a5d5838e8506eb1d8f7653c86334e2b3", { historyRepo: X.historyRepo });
+    c.push(["a board drawn before the in-place mark lacks it: reported for a landed board, never re-rendered", !!before && miss(before, "plan-board").includes("qa-in-place"), before ? js(miss(before, "plan-board")) : "the recorded version 2d86258847b9 is not readable"]);
   });
   return groups;
 };

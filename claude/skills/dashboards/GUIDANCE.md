@@ -574,6 +574,9 @@ over the fixtures covering its states and, when they pass, records the template'
 `verify/verified.json` (a repository's `_template/` records its own beside it). Run it after
 every template change; until it has run, a changed template counts as a divergence on every
 board made from it.
+It also runs in parts, so that no one command runs longer than a caller may wait on it: `verify-templates.js --part k/n --parts <dir>`
+runs the k-th of n shares of its checks, each part one command of its own, and `--parts <dir>` alone then records the template, as a whole
+run does, only once every part has passed on the same files (the fingerprint of the skill's files and of the templates under test).
 
 **No placeholder is recorded.** A Tab label still undecided holds a placeholder in a working copy, `⟦T-n⟧`, which cannot pass for a
 name; `verify-templates.js` records no template that holds one, and `verify/slots.js labels --check` fails on one, so none reaches a
@@ -601,7 +604,7 @@ gets a browser pass before landing only when it diverges from its template:
 |---|---|
 | any board | its data and its rules (`check.js`), the embedded copy matching its data file (on an issue board and the repository work board, its live sidecar too), no dead `href="#"`, no external resource, no grade in its text (§4: its data, and its rendered text on a browser pass), no system colour in a status spectrum (§1); a warning, never a failure, on an internal name left in its data, its comments or its text (§4, `INTERNAL NAME`) and on an element name the glossary does not hold (§12, "The names, checked": `TERM BANNED WORD`, `TERM UNKNOWN NAME`, `TERM CLASS`) |
 | a board that is a verified template plus its data: an issue board, the repository work board or the org work board, or a system, supersystem or repository state board whose CSS, Tabs and script — before `MODEL` (less its board-filled lines, such as `REPO` and `SRC`) and after it — are the verified template's | nothing more: no browser pass |
-| a board that diverges — declared, undeclared, made from an older template — or whose template changed since it was verified | the full pass: light, dark, 520 px, a 390 px frame, a 1920 x 1080 desktop |
+| a board that diverges — declared, undeclared, made from an older template — or whose template changed since it was verified, save a work board that declares no divergence and is its template's last verified version plus its data, read from the local cache: `check.js` warns on the unverified template and gives that board no browser pass (R-1202 (8. What `check.js` enforces) [1202-T6]) | the full pass: light, dark, 520 px, a 390 px frame, a 1920 x 1080 desktop |
 
 While a sweep of a rule that can fail boards is in its warning stage in a repository, that rule's check warns, naming the sweep, on a text
 the sweep found already on a board, and fails only a text it did not (§11, "A rule that can fail boards").
@@ -658,6 +661,13 @@ Nothing committed carries a credential, a machine-local path, a user name or per
 Dashboards live in public repositories. Nothing the presenter hands out of a repository carries one either:
 a published copy, a Whiteboard's generated part, what a harvest writes (§13).
 
+A comment in this skill's code (its scripts, its templates, its verify files and its JSON files' `$comment` keys) says what the code does
+and cites the rule it rests on by file and section (`plan/RULES.md` §4, `GUIDANCE.md` §8), never a reference a reader cannot open: a job
+id, written with the team's prefix or without it, a dated decision, a question, hook, predicted-issue or ledger id (a ledger id of the
+team's own work written bare among them), a step of that work by its number, or wording that credits a decision to the user; a test's label says
+what it checks, with none of them; an id that is data (a note selector, a `since` value, a checker's message) stays, as the data list of
+`verify/commentscan.js`, the scanner `verify/cases-prp-wc-comments.js` runs over the skill, names it.
+
 ## 11. One change, every dashboard type
 {"name":"11. One change, every dashboard type","code":"G-S-DB-O","id":1192}
 
@@ -680,10 +690,20 @@ other:
 | an issue's board that is in flight, and its tracking board | at **its own events** (`apply-event.js` re-renders a board that is not the verified template plus its data) |
 | a closed work board: an issue board or a tracking board whose issue is closed | **never** (R-1179 (Diverging, checking, fixing) [1179-T3], "Closed work boards") |
 
+**A board being updated.** Whenever the presenter applies a template, or a template or convention change, to an issue board or a tracking
+board (a re-render that brings an old board onto new rules, a splice, a rebuild after a sync, and the like), the update runs uninterrupted: the
+presenter holds that board alone through the team's desk before it starts (`desk.js hold --boards <owner/repo#issue> --why <why>`), marks it
+(`plan/scripts/updating.js <folder> --on`, so its live indicator reads `LIVE · updating`, plan/RULES.md §3, "Live updates"), does the update,
+clears the mark (`--off`) and releases the hold (`desk.js release --boards <owner/repo#issue>`) once the board's update is complete. Only the
+board being updated is held. Its run's live events are acknowledged at once and held, the run that sends them is never blocked, and they are
+applied in their order on release. A board with no live label (a state board, the repository and org work boards, regenerated whole) is updated
+without a mark.
+
 **A rule that can fail boards: the sweep and its warning stage** (the user's decision, q-411). A rule that can fail boards is one whose check
 fails a board that breaks it or whose writers refuse to write one, a failure and not a warning. Such a rule is placed with its sweep, in the
 same job, and the sweep reaches every board type the rule applies to: issue boards, tracking boards, the repository work board, the org work
-board, and system, supersystem and repository state boards.
+board, and system, supersystem and repository state boards. Widening what an existing rule matches is a new placement, with a sweep of its
+own (below, "A widening's sweep").
 
 - **What the sweep checks.** Every committed board and every view copy of the repositories on the org work board (R-1204 (10. The org work board) [1204-T6], its
   repositories less every private one): each repository's tracked boards, read in a checkout of its default branch, and the view copies in
@@ -695,20 +715,33 @@ board, and system, supersystem and repository state boards.
   them. Everything else it finds it lists for the user's decision, each by its board and where it stands, with why. The fixes in a
   repository's tracked boards land through a docs-only landing of that repository, through the team's version control; a view copy is
   git-ignored, and its fixes need no landing.
-- **The warning stage.** From the sweep until its fixes land in a repository, the rule's writers refuse only a text they would newly write: a
+- **The warning stage.** From the sweep until its stage ends in a repository, the rule's writers refuse only a text they would newly write: a
   text already on a board is written, with a warning that names the sweep, and the checks warn on it, naming the sweep, where they would fail
   it. A text is already on a board when the sweep found it there: the same text, wherever a writer now puts it (a view copy's, carried
-  onto a run's branch by a seeding, among them), known by its mark in the sweep's record, never by the text itself. Once the fixes land,
-  the stage ends, and the rule refuses and fails every text that breaks it again. A repository where the sweep found nothing has no stage.
+  onto a run's branch by a seeding, among them), known by its mark in the sweep's record, never by the text itself. A repository where the
+  sweep found nothing has no stage.
+- **How the stage ends.** By a sweep of the repository's default branch after its docs-only landing that finds nothing, neither a text the
+  writers fix nor a listed one; a sweep that still finds either keeps the stage standing, for the texts it found. Only where that sweep cannot
+  be run is the stage ended by hand, with its reason, which the record keeps beside the time. Once the stage ends, the rule refuses and fails
+  every text that breaks it again.
 - **Closed boards.** Each such rule says whether it binds closed boards: an issue board or a tracking board whose issue is closed, which is
-  otherwise kept as it closed (above). Where a rule does not bind them, its sweep skips them.
+  otherwise kept as it closed (above). It says so in one line of its own section, which the sweep reads: `- **Binds closed boards: yes.**`
+  (or `no.`); where that line cannot be read, the sweep is refused and writes nothing. Where a rule does not bind them, its sweep skips them.
+- **A widening's sweep.** It keeps only the texts the widening newly fails: the finder runs with the widening and without it, and a text it
+  finds without the widening, which the rule refused before, is listed apart as refused before the widening and never kept, so the writers
+  go on refusing it. It runs at the widening's own placement, never while the repository's stage of another placement of the rule stands.
 - **The tools.** A rule that can fail boards gives its finder to `system/scripts/sweeplib.js` (`RULES`) when it is placed: the texts of a
-  board's data that break it, which of them its writers fix in place, and the lines of a page's own text outside its data. Its writers and
-  its checks split their finds by the sweep's record (`sweeplib.js` `split()`). `system/scripts/sweep.js` runs a sweep for one repository
-  (`run`, with `--fix` for the fixes, `--binds-closed` as the rule says, `--main` for the view copies, `--run` for a run's checkout), records that its fixes landed
-  (`landed`), lists the sweeps and each repository's stage (`status`) and the repositories on the org work board (`repos`). The record is
-  this machine's, outside every mirrored path (`~/.claude/cache/dashboards/sweeps.json`); under the verification only a case's own. The
-  finders given so far: the private repositories' (R-1195 (1. Files) [1195-T5], "Private repositories"). Verified by `verify/cases-sweep.js`.
+  board's data that break it, which of them its writers fix in place, and the lines of a page's own text outside its data; the section whose
+  line says whether it binds closed boards; and each widening of what it matches, with the option that leaves the widening out. Its writers
+  and its checks split their finds by the sweep's record (`sweeplib.js` `split()`). `system/scripts/sweep.js` runs a sweep for one
+  repository (`run`, with `--fix` for the fixes, `--main` for the view copies, `--run` for a run's checkout, `--widening <id>` for a
+  widening's sweep, and `--binds-closed` optional, refused where it disagrees with the rule's line), ends a stage by hand with its reason
+  (`landed --reason <why>`), lists the sweeps and each repository's stage, standing, ended (by a sweep, or by hand with its reason) or none
+  (`status`), and the repositories on the org work board (`repos`). The record is this machine's, outside every mirrored path
+  (`~/.claude/cache/dashboards/sweeps.json`); under the verification only a case's own. The finders given so far: the private repositories'
+  (R-1195 (1. Files) [1195-T5], "Private repositories"), whose widenings are a name in lower case with hyphens on its own
+  (`lower-case-hyphened`) and any other lower-case name on its own, in parts joined by an underscore or a dot with a letter somewhere in
+  the name or in one part that holds both a lower-case letter and a digit (`lower-case-joined-or-digit`). Verified by `verify/cases-sweep.js` and `verify/cases-prp-wc-sweep.js`.
 
 Weighed for every type: the sweep checks every board type a rule applies to, as above. It fixes in place on issue boards, tracking boards,
 the repository work board, the org work board and view copies, whose data a writer rewrites with its embedded copy and sidecar. On a

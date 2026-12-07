@@ -1,10 +1,10 @@
 // The cases of a board file's atomic write while a reader holds it (plan/scripts/lib.js renameInto(), atomicWrite(); system/scripts/apply-state.js;
-// KotlinBottools #24, p25), run by verify-templates.js (it passes its helpers in), or on its own with no browser: node verify/cases-atomic-write.js [--out <dir>].
+// KotlinBottools #24; plan/RULES.md §4), run by verify-templates.js (it passes its helpers in), or on its own with no browser: node verify/cases-atomic-write.js [--out <dir>].
 // The defect: on Windows a rename over a file another process holds open is refused (EPERM, EBUSY or EACCES), and the write gave up after 3 s
 // (apply-state.js's after half a second), so an event applied while a fill read the same board could fail and was then not applied; the case
 // "event and fill at the same time" met it about once in five runs. The rename is now retried with a growing, jittered pause for up to 15 s,
 // the write still atomic (the file is always there, the old one or the new one), and fails as before once that is spent. A reader that reopens
-// the file every few milliseconds still held off about one replace in twenty-five past the budget (p25; dashboards verify-flake): on Windows the
+// the file every few milliseconds still held off about one replace in twenty-five past the budget: on Windows the
 // writer's pauses and the reader's wake on the same timer tick (about 15.6 ms), so every retry met the reader. After each pause the rename is
 // now tried for a few milliseconds without sleeping, off the tick; the group "a reader polling the file" holds 60 writes against such a reader.
 // The cases hold the file open on purpose, from another process, for longer than the old budget, and show the retry carrying the write through;
@@ -32,7 +32,7 @@ module.exports = function casesAtomicWrite(X) {
     wait(800); return r; })();
   const leftovers = dir => fs.readdirSync(dir).filter(f => /\.tmp$/.test(f));
 
-  guard("lib.js atomicWrite(): a rename refused while a reader holds the board file is retried until it goes through (KotlinBottools #24, p25)", c => {
+  guard("lib.js atomicWrite(): a rename refused while a reader holds the board file is retried until it goes through (KotlinBottools #24)", c => {
     c.push(["the platform refuses a rename over a held file (else the retries are not exercised here)", true, refuses ? "refused: EPERM, EBUSY or EACCES" : "never refused on this platform"]);
     const dir = path.join(sc, "plan"); fs.mkdirSync(dir, { recursive: true }); const f = path.join(dir, "plan.json"); fs.writeFileSync(f, '{"v":"old"}');
     /* held for 4 s, past the old 3 s budget */
@@ -51,7 +51,7 @@ module.exports = function casesAtomicWrite(X) {
     c.push(["another error is not retried: a missing folder throws at once", (() => { const t = Date.now(); try { lib.atomicWrite(path.join(dir, "no-such", "x.json"), "x"); return false; } catch (e) { return e.code === "ENOENT" && Date.now() - t < 1000; } })(), "ENOENT"]);
   });
 
-  /* the reader on the timer's tick (dashboards verify-flake): another process reading the file every 2 ms, as the "event and fill at the same
+  /* the reader on the timer's tick: another process reading the file every 2 ms, as the "event and fill at the same
      time" case's reader does. Before the probe about one write in twenty-five was starved for the whole 15 s budget, its retries waking on the
      reader's own tick; 60 writes met at least one such starvation in most runs. Each write here has a 3 s budget, far past what the probe needs */
   guard("lib.js atomicWrite(): a reader polling the file every few milliseconds never starves a write (the retry probes off the timer's tick)", c => {

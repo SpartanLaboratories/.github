@@ -1,4 +1,4 @@
-// The case groups of dashboards-skill/24, run by verify-templates.js (it passes its helpers in): the finished steps on a plan
+// The case groups run by verify-templates.js (it passes its helpers in): the finished steps on a plan
 // board's progress strip are clickable. apply-event.js freezes each step's panel facts into wip.history.<step> as the step ends (each
 // remediation loop and each qa pass a visit of its own; deterministic, idempotent, the fast path), new.js lays the sizing visit, the
 // standing rule freezes a tracking board's own step; check.js holds wip.history to its form; the template shows a finished step's snapshot
@@ -6,7 +6,7 @@
 // redraw), a step with no snapshot reconstructed from what survives (labelled "reconstructed from the history", the template's rule the
 // same as lib.js's), a tracking board's unit through its mirror and its own steps in a row of their own, a landed board beside its landing;
 // and the feature probe. Beside them, the same template's other selection held across the live redraw: an entry picked on Who feels it
-// (hook-340), with Consequences, and two defects of its look (a numbered As built statement's number, a long version in the release line's .badge on a narrow page).
+// with Consequences, and two defects of its look (a numbered As built statement's number, a long version in the release line's .badge on a narrow page).
 // Each group returns [title, cases], a case [name, ok, detail].
 "use strict";
 const fs = require("fs"), path = require("path"), cp = require("child_process");
@@ -16,7 +16,7 @@ module.exports = function cases24(X) {
   const lib = require(sk("plan/scripts/lib.js")), F = require(sk("system/scripts/features.js"));
   const tp = name => (targets.find(t => t.name === name) || {}).path;
   const PB = tp("templates/work/dashboard.html");
-  if (!PB) return [["the dashboards-skill/24 cases (the plan-board template under test)", [["the plan-board template is under test", false, "a repository template set without it skips these groups"]]]];
+  if (!PB) return [["the finished steps' snapshots on the progress strip cases (the plan-board template under test)", [["the plan-board template is under test", false, "a repository template set without it skips these groups"]]]];
   const rd = f => fs.readFileSync(f, "utf8"), wr = (f, t) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, t); return f; };
   const J = n => JSON.parse(rd(sk(n))), copy = x => JSON.parse(JSON.stringify(x));
   const run = (js, a) => cp.spawnSync(process.execPath, [js, ...a], { encoding: "utf8" });
@@ -37,7 +37,7 @@ module.exports = function cases24(X) {
   const planOf = (root, folder) => JSON.parse(rd(path.join(root, ...folder.split("/"), "plan.json")));
 
   /* A full run through the fast path, on a copy of the live fixture: research ends, a halt inside the plan step (a wait on the user, which
-     splits the plan into two visits around it, board/timeline-waits), the plan accepted, the
+     splits the plan into two visits around it, plan/RULES.md §2, "Waits on the user are not active time"), the plan accepted, the
      branch cut, the stages done, qa pass 1 (changes requested, reached from the qa step), a remediation loop, qa pass 2 (changes requested, reached from
      remediation), a second loop, the landing and the merge. */
   const base = () => { const d = copy(LIVE); d.rows.forEach(r => { r.verdict = { kind: "build", summary: "Verification case: written.", steps: [{ id: "A", what: "x" }] }; }); return d; };
@@ -60,14 +60,14 @@ module.exports = function cases24(X) {
   let RAN = null;
 
   /* 1. the snapshots, frozen by the fast path */
-  guard("finished steps frozen into wip.history by apply-event.js: each step as it ended, each remediation loop and each qa pass apart (dashboards-skill/24)", c => {
+  guard("finished steps frozen into wip.history by apply-event.js: each step as it ended, each remediation loop and each qa pass apart", c => {
     const A = playRun("run"); RAN = A; const H = A.plan.wip.history || {};
     c.push(["every event of the run applies and passes check.js", A.res.every(([, r]) => r.status === 0 && r.s.result === "ok"), JSON.stringify(A.res.filter(([, r]) => r.status !== 0 || r.s.result !== "ok").map(([e, r]) => [e, r.s.result, String(r.s.error || r.s.check || "").slice(0, 160)]))]);
     c.push(["the steps frozen, in visits: sizing (the fixture's), research, plan twice (split by the wait), branch, implementation, qa twice, remediation twice", JSON.stringify(Object.fromEntries(Object.entries(H).map(([k, v]) => [k, v.length]))) === JSON.stringify({ sizing: 1, research: 1, plan: 2, branch: 1, implementation: 1, qa: 2, remediation: 2 }), JSON.stringify(Object.fromEntries(Object.entries(H).map(([k, v]) => [k, v.length])))]);
     const R = (H.research || [])[0] || {};
     c.push(["research: ended by researched, to the plan, its questions complete and its phase complete, as they stood", R.endedBy === "researched" && R.to === "plan" && (R.questions || []).length === (LIVE.wip.questions || []).length && R.questions.every(q => q.state === "complete") && R.research && R.research.phase === "complete", JSON.stringify({ endedBy: R.endedBy, to: R.to, q: (R.questions || []).map(q => q.state), phase: R.research && R.research.phase })]);
     const P = (H.plan || [])[0] || {}, P2 = (H.plan || [])[1] || {}, WT = A.plan.wip.waits || [];
-    /* board/timeline-waits: the halt is no visit of its own, it is a wait between two: the plan's visit 1 began when research
+    /* plan/RULES.md §2, "Waits on the user are not active time": the halt is no visit of its own, it is a wait between two: the plan's visit 1 began when research
        ended and ended at the halt, held; its visit 2 began at the resume and kept its pass though plan-accepted cleared it */
     c.push(["a halt inside the plan step is no visit but a wait between two: visit 1 from research's end to the halt (held), visit 2 from the resume, keeping its pass though plan-accepted cleared it",
       P.since === R.ended && P.endedBy === "halted" && P.held === true && WT.length === 1 && WT[0].since === P.ended && P2.since === WT[0].ended && P2.endedBy === "plan-accepted" && P2.plan && P2.plan.state === "writing" && !(A.plan.wip.history.halted),
@@ -88,14 +88,14 @@ module.exports = function cases24(X) {
     const qd = apply(B2.root, req(path.join(sc, "qa2-again.json"), { github: LIVE.repo, issue: LIVE.issue, event: "qa-pass", folder: LIVE.folder, facts: { qa: { pass: 2, verdict: "changes-requested", doc: 1, route: "on-the-spot" } } }), at(RUN.length + 1));
     c.push(["a qa verdict sent again later freezes no second visit of the same pass", (planOf(B2.root, LIVE.folder).wip.history.qa || []).length === 2, JSON.stringify([qd.status, qd.s.result, (planOf(B2.root, LIVE.folder).wip.history.qa || []).map(v => v.qa.map(p => p.pass))])]);
     const L = apply(A.root, req(path.join(sc, "run-landed.json"), { github: LIVE.repo, issue: LIVE.issue, event: "landed", folder: LIVE.folder, facts: { sha: "abcdef1", pr: 9, date: "2026-10-25" } }), at(RUN.length + 2)), LP = planOf(A.root, LIVE.folder);
-    c.push(["landed (every part resolved first, or it stays at the landing): the landing step is frozen once the step moves to landed", L.status === 0 && (["landed", "merge"].includes(LP.wip.step) ? (LP.wip.history.landing || []).length === 1 : !(LP.wip.history.landing || []).length) /* dashboards-skill/34: parts open, it waits at the merge */, JSON.stringify([L.status, LP.wip.step, (LP.wip.history.landing || []).length])]);
+    c.push(["landed (every part resolved first, or it stays at the landing): the landing step is frozen once the step moves to landed", L.status === 0 && (["landed", "merge"].includes(LP.wip.step) ? (LP.wip.history.landing || []).length === 1 : !(LP.wip.history.landing || []).length) /* parts open, it waits at the merge */, JSON.stringify([L.status, LP.wip.step, (LP.wip.history.landing || []).length])]);
     /* the board after the run passes check.js, which reports the snapshots */
     const k = node(checkJs, path.join(A.root, ...LIVE.folder.split("/")));
     c.push(["check.js passes the board and reports the history it keeps", k.status === 0 && /ok\s+history: sizing 1 · research 1 · plan 2 · branch 1 · implementation 1 · qa 2 · remediation 2/.test(k.stdout), (k.stdout || "").split(/\r?\n/).filter(l => /history|FAIL/.test(l)).join(" | ").slice(0, 300)]);
   });
 
   /* 2. check.js on wip.history */
-  guard("check.js holds wip.history to its form: a step a snapshot is kept of, stamps in order, the ending event, each frozen fact's form (dashboards-skill/24)", c => {
+  guard("check.js holds wip.history to its form: a step a snapshot is kept of, stamps in order, the ending event, each frozen fact's form", c => {
     if (!RAN) { c.push(["the run of group 1 is there", false, "group 1 did not run"]); return; }
     const bad = (name, f, re, kind) => { const d = copy(RAN.plan); f(d.wip.history); const root = tree("check-" + name, [d]), k = node(checkJs, path.join(root, ...d.folder.split("/")));
       c.push([`check.js ${kind === "warn" ? "warns on" : "fails"} ${name}`, (kind === "warn" ? k.status === 0 : k.status === 1) && re.test(k.stdout), (k.stdout || "").split(/\r?\n/).filter(l => /history/.test(l)).join(" | ").slice(0, 240)]); };
@@ -111,7 +111,7 @@ module.exports = function cases24(X) {
   });
 
   /* 3. sizing, laid by new.js and by a board's first sized; a tracking board's own step frozen by the standing rule; the mirror */
-  guard("sizing frozen at the run's start (new.js, and sized on a board laid before its run); a tracking board's own step by the standing rule; the unit's mirror carries its history (dashboards-skill/24)", c => {
+  guard("sizing frozen at the run's start (new.js, and sized on a board laid before its run); a tracking board's own step by the standing rule; the unit's mirror carries its history", c => {
     const nroot = path.join(sc, "new-root"); fs.mkdirSync(path.join(nroot, "docs", "plans"), { recursive: true });
     const n = run(NEW, ["91", "verification-case", "--root", nroot, "--title", "Verification case", "--function", "Verification case.", "--baseline", "abcdef1", "--date", "2026-10-25", "--repo", "acme/widgets", "--step", "research"]);
     const np = JSON.parse(rd(path.join(nroot, "docs", "plans", "91-verification-case", "plan.json"))), sz = ((np.wip.history || {}).sizing || [])[0] || {};
@@ -134,7 +134,7 @@ module.exports = function cases24(X) {
   });
 
   /* 4. reconstruction: the rule, in lib.js */
-  guard("a finished step with no snapshot, reconstructed from what survives: the trail's and milestones' step by their leading words, the stages, the qa passes (dashboards-skill/24)", c => {
+  guard("a finished step with no snapshot, reconstructed from what survives: the trail's and milestones' step by their leading words, the stages, the qa passes", c => {
     const cls = { "Sized; research starts": "sizing", "Run started: sized as one system": "sizing", "Research returned: `x`": "research", "Verification started: 2 findings": "research", "Halted in the plan's verification: waiting": "plan",
       "Halted at the interview: waiting on the user (x)": "interview", "Resumed at research": "research", "Escalated at implementation: waiting": "implementation", "Architecture signed off": "architecture", "3 of 11 units filed as sub-issues": "sub-issues",
       "11 of 11 unit boards created": "boards", "Plan accepted": "plan", "Branch `fix/x` cut; implementation starts at S1": "branch", "S1 done; S2 current: two": "implementation", "QA pass 1: changes requested": "qa", "Remediation for qa pass 1": "remediation",
@@ -156,7 +156,7 @@ module.exports = function cases24(X) {
   });
 
   /* 5. the template */
-  guard("the template: a finished step's dot a button; a click shows its snapshot in the step panel, ringed in ink, with \"back to now\"; kept across the live redraw; reconstructed where no snapshot (dashboards-skill/24)", c => {
+  guard("the template: a finished step's dot a button; a click shows its snapshot in the step panel, ringed in ink, with \"back to now\"; kept across the live redraw; reconstructed where no snapshot", c => {
     if (!chrome) { c.push(["the rendered pages (no browser found: set CHROME)", false, "no Chrome or Edge"]); return; }
     if (!RAN) { c.push(["the run of group 1 is there", false, "group 1 did not run"]); return; }
     const P = RAN.plan, fin = lib.finishedSteps(P.wip, P.status);
@@ -165,7 +165,7 @@ module.exports = function cases24(X) {
       out.btns=B().map(b=>[b.dataset.run,b.dataset.step,b.tagName,b.type,b.getAttribute("aria-pressed"),b.tabIndex]);
       out.key=[...document.querySelectorAll("#wip > .legend > span")].map(s=>s.textContent);`;
     const r1 = view(planPage("snap", P, PR + `
-      pick("own","research"); const s1=sp(); out.r={view:s1&&s1.dataset.view,step:s1&&s1.dataset.step,line:s1&&s1.querySelector(".sp-view").textContent,back:!!(s1&&s1.querySelector("button.sp-back")),sel:[...document.querySelectorAll("#wip li.sel")].map(l=>l.textContent),pressed:B().filter(b=>b.getAttribute("aria-pressed")==="true").map(b=>b.dataset.step),focus:document.activeElement&&document.activeElement.dataset.step,shadow:(()=>{ const l=document.querySelector("#wip li.sel"), d=l&&l.querySelector(".dot"); return d?getComputedStyle(d).boxShadow:l?getComputedStyle(l,"::before").backgroundColor:""; })() /* the StepBar (dashboards-skill/54): the chosen chevron's edge */,ink:col("var(--ink)"),accent:col("var(--accent)"),keys:[...document.querySelectorAll("#wip > .legend > span")].map(s=>s.textContent).filter(t=>/ringed in ink/.test(t)).length,live:!!document.querySelector("#wip .sp:not(.past)")};
+      pick("own","research"); const s1=sp(); out.r={view:s1&&s1.dataset.view,step:s1&&s1.dataset.step,line:s1&&s1.querySelector(".sp-view").textContent,back:!!(s1&&s1.querySelector("button.sp-back")),sel:[...document.querySelectorAll("#wip li.sel")].map(l=>l.textContent),pressed:B().filter(b=>b.getAttribute("aria-pressed")==="true").map(b=>b.dataset.step),focus:document.activeElement&&document.activeElement.dataset.step,shadow:(()=>{ const l=document.querySelector("#wip li.sel"), d=l&&l.querySelector(".dot"); return d?getComputedStyle(d).boxShadow:l?getComputedStyle(l,"::before").backgroundColor:""; })() /* the StepBar: the chosen chevron's edge */,ink:col("var(--ink)"),accent:col("var(--accent)"),keys:[...document.querySelectorAll("#wip > .legend > span")].map(s=>s.textContent).filter(t=>/ringed in ink/.test(t)).length,live:!!document.querySelector("#wip .sp:not(.past)")};
       const d=JSON.parse(JSON.stringify(PLAN)); d.wip.updated="2026-10-25T23:00:00Z"; d.wip.detail="Verification case: the live redraw."; dashboardRedraw(d); out.redraw={step:sp()&&sp().dataset.step,focus:document.activeElement&&document.activeElement.dataset.step,detail:document.querySelector("#wip .wip-detail").textContent};
       pick("own","remediation"); out.rem={h4:[...sp().querySelectorAll(".sp-visit h4")].map(h=>h.textContent),line:sp().querySelector(".sp-view").textContent};
       pick("own","qa"); out.qa={h4:[...sp().querySelectorAll(".sp-visit h4")].map(h=>h.textContent),passes:sp().querySelectorAll(".sp-pass").length};
@@ -202,7 +202,7 @@ module.exports = function cases24(X) {
   });
 
   /* 6. tracking boards: the unit's steps through its mirror, the board's own steps */
-  guard("a tracking board: the unit's finished steps through its mirror (unit.live), the board's own in a row of their own beside the phase (dashboards-skill/24)", c => {
+  guard("a tracking board: the unit's finished steps through its mirror (unit.live), the board's own in a row of their own beside the phase", c => {
     if (!chrome) { c.push(["the rendered pages (no browser found: set CHROME)", false, "no Chrome or Edge"]); return; }
     const row = TRK.rows.find(r => r.unit && r.unit.live), L = row.unit.live, uf = lib.finishedSteps(L, L.status), of = lib.finishedSteps(TRK.wip, TRK.status);
     const PR = `const out={}, B=()=>[...document.querySelectorAll("#wip .stepbtn")], pick=(r,s)=>{ const b=B().find(x=>x.dataset.run===r&&x.dataset.step===s); if(!b) return false; b.click(); return true; }, sp=()=>document.querySelector("#wip .sp.past"), box=e=>{ const r=e.getBoundingClientRect(); return [Math.round(r.left),Math.round(r.right),Math.round(r.top)]; };
@@ -223,17 +223,17 @@ module.exports = function cases24(X) {
   });
 
   /* 7. the feature probe */
-  guard("the feature probe of this run: the template carries it, the template as dashboards-skill/23 left it does not (dashboards-skill/24)", c => {
+  guard("the finished-steps feature probe: the template carries it, an older recorded version does not", c => {
     const miss = F.probe(T, "plan-board").filter(m => m.id === "finished-steps");
     c.push(["the plan-board template carries \"finished-steps\"", !miss.length, miss.map(F.line).join(" | ")]);
     /* the recorded version, from verify/history/ or rebuilt from the mirror's git history (system/scripts/history.js) */
     const old = require(sk("system/scripts/history.js")).readVersion(sk("templates/work/dashboard.html"), x => /dashboards-skill\/23/.test(x.note || ""), { historyRepo: X.historyRepo });
-    c.push(["the template as dashboards-skill/23 left it misses it, named with its step", !!old && F.probe(old, "plan-board").some(m => m.id === "finished-steps" && m.since === "dashboards-skill/24"), old ? F.probe(old, "plan-board").map(m => m.id).join(", ") : "no recorded history"]);
+    c.push(["the older recorded version, selected by its note, misses it, named with its step", !!old && F.probe(old, "plan-board").some(m => m.id === "finished-steps" && m.since === "dashboards-skill/24"), old ? F.probe(old, "plan-board").map(m => m.id).join(", ") : "no recorded history"]);
     const f = F.FEATURES.find(x => x.id === "finished-steps");
     c.push(["it fits the issue boards only, with the reason for each type it does not", !!f && JSON.stringify(f.types) === '["plan-board"]' && ["system", "supersystem", "work-board"].every(k => f.notFor && /no progress strip/.test(f.notFor[k])), JSON.stringify(f && f.notFor)]);
   });
 
-  /* 8. the selection on Who feels it across the live redraw (hook-340), as group 5 holds a finished step's: the entry Chip and its line
+  /* 8. the selection on Who feels it across the live redraw, as group 5 holds a finished step's: the entry Chip and its line
      highlighted again after dashboardRedraw(), the inspector's default text once the entry is gone, Consequences beside it; and two
      defects of the same template's look: the gap after a numbered As built statement's number, and the long version in the release line's .badge, which wraps */
   guard("the template: an entry picked on Who feels it stays highlighted across the live redraw, the inspector's default once it is gone, Consequences alike; a numbered As built statement's number set apart; a long version in the release line's .badge wraps on a narrow page", c => {

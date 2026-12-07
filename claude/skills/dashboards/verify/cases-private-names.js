@@ -1,10 +1,16 @@
-// The cases of the private repositories (plan/RULES.md §1, "Private repositories"; the user's decision q-380), run by verify-templates.js (it
+// The cases of the private repositories (plan/RULES.md §1, "Private repositories"), run by verify-templates.js (it
 // passes its helpers in), or on its own with no browser: node verify/cases-private-names.js [--out <dir>].
-// 1. The one rule (system/scripts/privaterefs.js): owner/name, owner/name#n, name#n, a CamelCase name, a lower-case name with hyphens (q-412, 2a)
+// 1. The one rule (system/scripts/privaterefs.js): owner/name, owner/name#n, name#n, a CamelCase name, a lower-case name with hyphens
 //    and a value that is the name under a repo, repository or name key name a repository; a plain-word name only beside one of those in the same
 //    text, never "GitHub <word>" or the word in lower case; a hyphenated word that is no private repository's name, the name in another case or
 //    inside or around a longer name is no find; a name that begins another leaves no piece; a quotation (an issue's title, an excerpt) elided,
 //    any other text listed.
+// 1b. The other lower-case forms: a name in parts joined by an underscore or a dot (a dot ending the sentence after it), with a letter
+//    somewhere in the name, or in one part that holds both a lower-case letter and a digit, found and cut on its own, in a path, in quotes and
+//    in a URL to the domain it spells; a part of digits alone in a joined name that holds a letter found too; a name made only of letters in
+//    lower case still the word, and a name of digits alone, or of digits joined by an underscore or a dot, a plain word; the name capitalised, plural, with a prefix or a suffix joined on, as a file name, with another digit or letter after
+//    it, or in another spelling than its own, no find; with the widening left out, not found bare and still found as owner/name and name#n.
+//    The writers and both checks take them as they take a name with hyphens.
 // 2. The list: a fixture list read alone (DASHBOARDS_PRIVATES); under the verification (DASHBOARDS_VERIFY=1) with neither a fixture nor a stand-in gh,
 //    a failure that says why, and this machine's cache neither read nor written; from GitHub (a stand-in gh) into the cache; a fresh cache used as
 //    it stands; an older one used, and said, where GitHub cannot be read; with none, a failure that says why; a malformed fixture refused; the
@@ -48,7 +54,7 @@ module.exports = function casesPrivateNames(X) {
     c.push(["a CamelCase name is found and cut on its own", r("Share code with VaultKeeper.").join() === "acme/VaultKeeper" && e("Share code with VaultKeeper.") === "Share code with ….", e("Share code with VaultKeeper.")]);
     c.push(["a name that begins another leaves no piece of the longer one", e("Retire acme/hidden-ledger-old for acme/hidden-ledger.") === "Retire … for ….", e("Retire acme/hidden-ledger-old for acme/hidden-ledger.")]);
     c.push(["a name inside a longer word, a path or another repository's name is no find", !r("acme/Supporting and VaultKeepers and acme/hidden-ledger-x").length, js(r("acme/Supporting and VaultKeepers and acme/hidden-ledger-x"))]);
-    /* a name in lower case with hyphens, bare (the user's decision q-412, 2a) */
+    /* a name in lower case with hyphens, bare (plan/RULES.md §1, "Private repositories") */
     c.push(["a lower-case name with hyphens is found and cut on its own, as a CamelCase name is", r("Rehearse the rewrite in hidden-ledger first.").join() === "acme/hidden-ledger" && e("Rehearse the rewrite in hidden-ledger first.") === "Rehearse the rewrite in … first." && e("Ends in hidden-ledger.") === "Ends in ….", e("Rehearse the rewrite in hidden-ledger first.")]);
     c.push(["…beside \"GitHub\" too, and in a path or quotes", r("GitHub hidden-ledger").join() === "acme/hidden-ledger" && r("see `hidden-ledger` and docs/hidden-ledger/").join() === "acme/hidden-ledger" && e("GitHub hidden-ledger and \"hidden-ledger\"") === "GitHub … and \"…\"", e("GitHub hidden-ledger and \"hidden-ledger\"")]);
     c.push(["a lower-case name with hyphens and the same name with a suffix, both bare: each found, the longer one whole", js(r("Swap hidden-ledger-old for hidden-ledger.").sort()) === js(["acme/hidden-ledger", "acme/hidden-ledger-old"]) && e("Swap hidden-ledger-old for hidden-ledger.") === "Swap … for …." && js(r("Only hidden-ledger-old stays.")) === js(["acme/hidden-ledger-old"]), js([r("Swap hidden-ledger-old for hidden-ledger."), r("Only hidden-ledger-old stays.")])]);
@@ -67,6 +73,53 @@ module.exports = function casesPrivateNames(X) {
     c.push(["guardBoard() throws, naming the field, where any other text names one", (() => { try { PR.guardBoard(copy({ wip: { detail: "acme/VaultKeeper" } }), "plan-board", "plan.json", { privates: S }); return false; } catch (x) { return /PRIVATE REPOSITORY: plan\.json .*wip\.detail.*nothing written/.test(x.message); } })(), ""]);
   });
 
+  /* the other lower-case forms of a name (plan/RULES.md §1, "Private repositories", "What names one"): two or more parts joined by "-", "_" or
+     ".", with a letter somewhere in the name, or a single part that holds both a lower-case letter and a digit; a name of letters alone, of
+     digits alone, or of digits and separators alone stays a plain word */
+  guard("the other lower-case forms: an underscore, a dot, one part with a digit, found exactly as written (privaterefs.js)", c => {
+    const F = new Set(["acme/hidden-ledger", "acme/quill_vault", "acme/rook.engine", "acme/tally9", "acme/kit-box_two", "acme/beacon"]);
+    const e = t => PR.elidePrivate(t, F).text, r = t => PR.privateRefs(t, F).sort();
+    const finds = [
+      ["a name with an underscore", "Rehearse the rewrite in quill_vault first.", ["acme/quill_vault"], "Rehearse the rewrite in … first."],
+      ["a name with a dot, inside a sentence", "The rook.engine build keeps it.", ["acme/rook.engine"], "The … build keeps it."],
+      ["a name with a dot, a full stop ending the sentence after it", "The helpers moved to rook.engine.", ["acme/rook.engine"], "The helpers moved to …."],
+      ["a single lower-case part with a digit", "It runs in tally9 today.", ["acme/tally9"], "It runs in … today."],
+      ["a name joined by a hyphen and an underscore", "Ported from kit-box_two.", ["acme/kit-box_two"], "Ported from …."],
+      ["each form in a path and in quotes", "see docs/quill_vault/ and `tally9` and \"rook.engine\"", ["acme/quill_vault", "acme/rook.engine", "acme/tally9"], "see docs/…/ and `…` and \"…\""],
+      ["a name with a dot in a URL to the domain it spells", "Read https://rook.engine/docs first.", ["acme/rook.engine"], "Read https://…/docs first."]
+    ];
+    finds.forEach(([what, t, keys, cut]) => c.push([`found and cut on its own: ${what}`, js(r(t)) === js(keys) && e(t) === cut, js([r(t), e(t)])]));
+    const nonFinds = [
+      ["capitalised", "Quill_vault, Rook.engine, Tally9 and TALLY9"],
+      ["plural", "the quill_vaults, the rook.engines and two tally9s"],
+      ["a prefix or a suffix joined on", "pre-tally9, tally9-old, old_quill_vault, quill_vault_old, x.rook.engine, rook.engine-old and rook.engine.old"],
+      ["a file name built on it", "tally9.js, quill_vault.md and rook.engine.json"],
+      ["the digit form with another digit or a letter after it", "tally90 and tally9b"],
+      ["another spelling than its own", "quill-vault, quill.vault, rook_engine, rook-engine, tally-9 and hidden_ledger"],
+      ["a name made only of lower-case letters, alone", "Raise the beacon at dusk."]
+    ];
+    nonFinds.forEach(([what, t]) => c.push([`no find: ${what}`, !r(t).length && e(t) === t, js(r(t))]));
+    c.push(["a name made only of lower-case letters still names the repository beside one of the forms", e("Move acme/beacon#2 into beacon.") === "Move … into ….", e("Move acme/beacon#2 into beacon.")]);
+    /* a name that can be read as a number: a part of digits alone is fine where the name holds a letter somewhere; with no letter at all it is a plain word */
+    const N = new Set(["acme/vault9", "acme/kit_2024", "acme/kit-2024", "acme/1234", "acme/2024.11", "acme/1_000"]);
+    const rN = t => PR.privateRefs(t, N).sort(), eN = t => PR.elidePrivate(t, N).text;
+    [["vault9", "a single part with a lower-case letter and a digit"], ["kit_2024", "parts joined by an underscore, one of digits alone, a letter in the name"],
+      ["kit-2024", "parts joined by a hyphen, one of digits alone, a letter in the name"]].forEach(([nm, what]) => {
+      const t = `It runs in ${nm} today.`;
+      c.push([`found and cut on its own: ${what} (${nm})`, js(rN(t)) === js([`acme/${nm}`]) && eN(t) === "It runs in … today.", js([rN(t), eN(t)])]);
+    });
+    [["1234", "digits alone"], ["2024.11", "digits joined by a dot, no letter"], ["1_000", "digits joined by an underscore, no letter"]].forEach(([nm, what]) => {
+      const t = `It runs in ${nm} today.`;
+      c.push([`no find, a plain word: ${what} (${nm})`, !rN(t).length && eN(t) === t, js(rN(t))]);
+    });
+    c.push(["…and a name of digits alone still names the repository as owner/name and name#n", js(rN("See acme/1_000 and 2024.11#3.")) === js(["acme/1_000", "acme/2024.11"]), js(rN("See acme/1_000 and 2024.11#3."))]);
+    const W = { without: ["lower-case-joined-or-digit"] };
+    c.push(["with the widening left out, a name of these forms is not found bare", ["It runs in quill_vault.", "It runs in rook.engine.", "It runs in tally9."].every(t => !PR.privateRefs(t, F, W).length), ""]);
+    c.push(["…and still found as owner/name and name#n", js(PR.privateRefs("See acme/tally9.", F, W)) === js(["acme/tally9"]) && js(PR.privateRefs("Fixed in quill_vault#2.", F, W)) === js(["acme/quill_vault"]), ""]);
+    c.push(["leaving the hyphen widening out leaves these forms found, and the hyphenated name not", js(PR.privateRefs("Runs in tally9 and hidden-ledger.", F, { without: ["lower-case-hyphened"] })) === js(["acme/tally9"]), js(PR.privateRefs("Runs in tally9 and hidden-ledger.", F, { without: ["lower-case-hyphened"] }))]);
+    c.push(["the rule's widenings name both, each its own id", js(Object.keys(PR.WIDENINGS)) === js(["lower-case-hyphened", "lower-case-joined-or-digit"]), js(Object.keys(PR.WIDENINGS))]);
+  });
+
   /* a child that prints what privatesOf() reads, or the error it throws */
   const probe = wr(path.join(sc, "probe.js"), `const P=require(${js(sk("system/scripts/privaterefs.js"))});try{const s=P.privatesOf(["acme","acme-games"]);process.stdout.write(JSON.stringify({list:[...s].sort(),source:P.source()}));}catch(e){process.stdout.write(JSON.stringify({error:e.message}));}`);
   const gh = wr(path.join(sc, "gh-stub.js"), `const a=process.argv.slice(2);if(a[0]==="repo"&&a[1]==="list"){process.stdout.write(JSON.stringify([{nameWithOwner:a[2]+"/open-thing",visibility:"PUBLIC"},{nameWithOwner:a[2]+"/Support",visibility:"PRIVATE"},{nameWithOwner:a[2]+"/inner",visibility:"INTERNAL"}]));process.exit(0);}process.exit(1);`);
@@ -75,7 +128,7 @@ module.exports = function casesPrivateNames(X) {
 
   guard("the list: a fixture, GitHub into this machine's cache, a fresh or an older cache, and under the verification no live read (privaterefs.js)", c => {
     const fx = parse(run(probe, []));
-    c.push(["DASHBOARDS_PRIVATES names a fixture list, read alone", js(fx.list) === js(["acme/Support", "acme/VaultKeeper", "acme/hidden-ledger"]) && fx.source.source === "fixture", js(fx)]);
+    c.push(["DASHBOARDS_PRIVATES names a fixture list, read alone", js(fx.list) === js(["acme/Support", "acme/VaultKeeper", "acme/hidden-ledger", "acme/quill_vault", "acme/rook.engine", "acme/tally9"]) && fx.source.source === "fixture", js(fx)]);
     const none = parse(run(probe, [], envList({})));
     c.push(["under the verification, with neither a fixture nor a stand-in gh, the reading fails and says why, this machine's cache unread", /verification reads no live GitHub/.test(none.error || "") && /DASHBOARDS_PRIVATES/.test(none.error || ""), js(none)]);
     const cache = path.join(sc, "cache", "private-repositories.json"), g1 = parse(run(probe, [], envList({ DASHBOARDS_GH: gh, DASHBOARDS_PRIVATES_CACHE: cache })));
@@ -214,7 +267,7 @@ module.exports = function casesPrivateNames(X) {
     c.push(["with the list not to be read, check-board.js fails, saying why", b3.status === 1 && /PRIVATE REPOSITORIES UNREAD: .*verification reads no live GitHub/.test(b3.stdout), b3.stdout.split(/\r?\n/).filter(l => /FAIL|PRIVATE/.test(l)).join(" | ")]);
   });
 
-  /* the user's decision q-412, 2a: a lower-case name with hyphens, bare, on every board type, by its writers and both checks */
+  /* a lower-case name with hyphens, bare, on every board type, by its writers and both checks (plan/RULES.md §1, "Private repositories") */
   guard("a lower-case name with hyphens, bare, on every board type: the writers elide a quotation and refuse any other text, both checks fail it", c => {
     const fails = r => (r.stdout || "").split(/\r?\n/).filter(l => /^FAIL/.test(l));
     /* an issue board: an event, a fill, embed.js, check.js */
@@ -253,6 +306,26 @@ module.exports = function casesPrivateNames(X) {
     const okb1 = b1.status === 1 && /CHECK PRIVATE REPOSITORY: the board names a private repository \(acme\/hidden-ledger\)/.test(b1.stdout), okb2 = b2.status !== null && /PASS \(no browser\)|FAIL/.test(b2.stdout || "") && !/PRIVATE REPOSITORY/.test(b2.stdout);
     c.push(["check-board.js fails a state board whose hand-written text names one bare", okb1, CHILD.withExit(String(b1.stdout || "").split(/\r?\n/).filter(l => /FAIL|PRIVATE/.test(l)).join(" | "), b1, okb1)]);
     c.push(["…and finds nothing in hyphenated words that name no private repository (it answered, and named none)", okb2, CHILD.withExit(String(b2.stdout || "").split(/\r?\n/).filter(l => /PRIVATE/.test(l)).join(" | "), b2, okb2)]);
+  });
+
+  /* the other lower-case forms, bare, by the writers and both checks, the fixture list naming them (plan/RULES.md §1, "Private repositories") */
+  guard("the other lower-case forms, bare: the writers elide a quotation and refuse any other text, both checks fail it", c => {
+    const fails = r => (r.stdout || "").split(/\r?\n/).filter(l => /^FAIL/.test(l));
+    const B = lay(flight()), f0 = files(B), ff = wr(path.join(sc, `fields-${++n}.json`), js({ impact: { summary: "Rehearsed in quill_vault, then swapped." } })), f1 = run(FILL, [B.dir, "--fields", ff, "--json"]), s1 = parse(f1);
+    c.push(["fill.js refuses a field that names a name with an underscore bare: exit 2, nothing written", f1.status === 2 && /PRIVATE REPOSITORY: the fields .*\(acme\/quill_vault\).*impact\.summary/.test(s1.error || "") && files(B) === f0, js([f1.status, s1.error])]);
+    const p2 = flight(); p2.wip.detail = "It runs in tally9 today."; const B2 = lay(p2, true), r2 = run(CHECK, [B2.dir]);
+    const ok2 = r2.status === 1 && fails(r2).some(l => /PRIVATE REPOSITORY: plan\.json .*\(acme\/tally9\).*wip\.detail/.test(l));
+    c.push(["check.js fails a board whose detail names a single part with a digit bare", ok2, CHILD.withExit(fails(r2).join(" | "), r2, ok2)]);
+    const p3 = flight(); p3.issueTitle = "Port the helpers to rook.engine"; const q3 = P(lay(p3));
+    c.push(["embed.js elides a quoted title that names a name with a dot bare, the sentence's end kept", q3.issueTitle === "Port the helpers to …", q3.issueTitle]);
+    const p4 = flight(); p4.wip.detail = "The tally90 cache and rook.engine.json stay; quill-vault is another spelling."; const r4 = run(CHECK, [lay(p4, true).dir]);
+    const ok4 = !fails(r4).some(l => /PRIVATE/.test(l)) && /private repositories: plan\.json names none/.test(r4.stdout || "");
+    c.push(["…and check.js finds nothing in a longer word, a file name or another spelling", ok4, CHILD.withExit(fails(r4).join(" | "), r4, ok4)]);
+    const page = extra => { const f = path.join(sc, `sb-${++n}`, "index.html"); wr(f, rd(tp("templates/state/system.html")).replace("<footer>", `<p>${extra}</p>
+<footer>`)); return f; };
+    const b1 = run(CB, [page("Its fixtures come from rook.engine."), "--auto", "--no-browser"]);
+    const okb1 = b1.status === 1 && /CHECK PRIVATE REPOSITORY: the board names a private repository \(acme\/rook\.engine\)/.test(b1.stdout);
+    c.push(["check-board.js fails a state board whose hand-written text names a name with a dot bare", okb1, CHILD.withExit(String(b1.stdout || "").split(/\r?\n/).filter(l => /FAIL|PRIVATE/.test(l)).join(" | "), b1, okb1)]);
   });
 
   return groups;

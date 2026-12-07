@@ -38,12 +38,12 @@
 // board on this machine").
 // A row's qa lists every pass its board records and the pass running (lib.js qaShown(): at qa, or the remediation's current "Quality Review n"
 // sub-step); its waitsOn ("Depends on") each dependency with its build state (blocking while its code is not merged, clear once it is, pre-built,
-// dropped when it was closed as not planned; a duplicate takes its canonical issue's, dashboards-skill/35) and its locality, and its blocks
+// dropped when it was closed as not planned; a duplicate takes its canonical issue's) and its locality, and its blocks
 // ("Blocks · enables") each issue it holds up with "hold" (blocks while this issue is open, enables once it is done), from the tracker's
-// blocked-by links and the tracking boards' unit.blockedBy (plan/RULES.md §5; dashboards-skill/30).
+// blocked-by links and the tracking boards' unit.blockedBy (plan/RULES.md §5, "Its columns").
 "use strict";
 const fs = require("fs"), path = require("path"), cp = require("child_process"), url = require("url");
-const { atomicWrite, repoRoot, flag, opt, registry, findPlans, VIEW, viewSource, treeRoot, planStamp, notYetLanded, landedPending, unitLeft, UNIT_LANDED, subIssueBoard, shownBranch, unitBranch, reconciliation, leftForLater, boardlessState, unitInRun, qaShown, depBuild, depLocality, holdState, blockerOf, localLevel } = require("./lib.js");
+const { atomicWrite, repoRoot, flag, opt, registry, findPlans, VIEW, viewSource, treeRoot, planStamp, notYetLanded, landedPending, unitLeft, UNIT_LANDED, subIssueBoard, shownBranch, unitBranch, reconciliation, leftForLater, boardlessState, unitInRun, qaShown, depBuild, depLocality, holdState, blockerOf, localLevel, isBranchName } = require("./lib.js");
 /* a pass's route written with its neutral id (GUIDANCE.md §4, "No internal names"): a board recorded before the rename keeps the older
    ids, each named for a role, read alike everywhere; board.json is generated, so it carries the neutral ones */
 const ROUTE_NEUTRAL = { "rookie-dev": "remediation", "planner-then-rookie-dev": "re-plan-then-remediation" };
@@ -163,7 +163,7 @@ const graphJobs = nums => { const jobs = [];
   }
   return jobs; };
 const takeGraph = rs => rs.forEach(r => Object.values(JSON.parse(must(r, "gh api graphql")).data.repository).forEach(x => { if (x) gq[x.number] = x; }));
-/* dupGraph: the issue each closed duplicate a unit depends on duplicates, read in a round of its own for those the graph above did not cover (dashboards-skill/35) */
+/* dupGraph: the issue each closed duplicate a unit depends on duplicates, read in a round of its own for those the graph above did not cover (plan/RULES.md §5, "Depends on") */
 let issues = [], gq = {}, dupGraph = {};
 /* Pull requests and branches, for the boardless rows (plan/RULES.md §5): every pull request with its head branch, and every branch
    on the remote and in the local repository (the root's refs; with --live, every worktree shares them). */
@@ -201,7 +201,7 @@ const issueOf = n => issues.find(i => i.number === n);
    label on GitHub is read for one, under any name, and none is ever written to board.json */
 const sizedLocally = i => !!i && localLevel(repo, i.number) != null;
 /* an issue the graph names; a duplicate carries the issue it duplicates (dupOf, from its MarkedAsDuplicateEvent), read where its
-   dependency state is derived and not written to board.json (dashboards-skill/35) */
+   dependency state is derived and not written to board.json (plan/RULES.md §5, "Depends on") */
 function canonicalNode(x) { const c = x && x.timelineItems && Array.isArray(x.timelineItems.nodes) && x.timelineItems.nodes.length ? (x.timelineItems.nodes[x.timelineItems.nodes.length - 1] || {}).canonical : null;
   return c && Number.isInteger(c.number) ? c : null; }
 const canonicalOf = x => { const c = canonicalNode(x); return c ? ref(c) : null; };
@@ -235,7 +235,7 @@ const landedIssue = (n, other) => {
 /* A tracking issue's chain, for its row's state cell (plan/RULES.md §3, "The chain's progress"): units landed of all units (dropped,
    deferred and left-for-later units counted apart, lib.js leftForLater()), each unit in progress with its own run's step (from the unit's freshest board, else the
    tracking board's mirror, unit.live), and the unit up next with the blockers that have not landed. */
-/* a unit's blockers as the work board shows them (lib.js blockerOf(); dashboards/unit-blockers-before-filing): { issue } for an issue,
+/* a unit's blockers as the work board shows them (lib.js blockerOf(); plan/RULES.md §3, unit.blockedBy): { issue } for an issue,
    { unit, slug } for a unit of its tracking board not filed yet, which board.html names by its slug, as it has no issue to link */
 const unitBlockers = (p, r) => (r.unit.blockedBy || []).map(x => blockerOf(p, x)).filter(x => x.issue != null || x.row)
   .map(x => x.issue != null ? { issue: x.issue } : { unit: x.n, slug: x.row.unit.slug || x.row.id });
@@ -245,21 +245,21 @@ const chainOf = b => {
   const dropped = units.filter(r => st(r) === "dropped").length, deferred = units.filter(r => st(r) === "deferred").length, left = units.filter(leftForLater).length;
   const counted = units.filter(r => !["dropped", "deferred"].includes(st(r)) && !leftForLater(r)), landed = counted.filter(r => LANDED_STATES.has(st(r))).length;
   const cur = live ? units.filter(r => unitInRun(w.current, r.id)) : []; // a unit's label glowing while it is filed (<id>.units) is no run
-  /* a unit at its fix step carries the route that names it, "Correction" or "Resolution" (board.html stepLabel(); dashboards/call-5) */
+  /* a unit at its fix step carries the route that names it, "Correction" or "Resolution" (board.html stepLabel(); GUIDANCE.md §4, "A qa pass is named "Quality Review N"") */
   const current = cur.map(r => { const own = r.unit.issue ? boardOf(r.unit.issue) : null, ow = own ? own.plan.wip || {} : null, L = r.unit.live || {}, run = ow && ow.step ? ow : L, step = run.step || null;
     const route = step === "remediation" ? require("./passnames.js").ctxOf(run).route : null;
     return { issue: r.unit.issue || null, slug: r.unit.slug || r.id, step, ...(route ? { route } : {}) }; });
   const nx = live && w.next ? units.find(r => r.id === w.next && st(r) === "pending" && !leftForLater(r)) : null;
   const next = nx ? { issue: nx.unit.issue || null, slug: nx.unit.slug || nx.id, blockedBy: unitBlockers(p, nx).filter(x => x.issue == null || !landedIssue(x.issue)) } : null;
   const started = landed > 0 || current.length > 0 || units.some(r => st(r) === "complete");
-  /* the chain's StepBar (dashboards-skill/54): the counted units in landing order, each its name (the tracking board's row name, the unit's
+  /* the chain's StepBar (plan/RULES.md §3, "The chain is a StepBar"): the counted units in landing order, each its name (the tracking board's row name, the unit's
      own), and done (landed), current (in a run, or complete and not merged) or todo (to come); dropped, deferred and left for later are out of it */
   const bar = counted.map(r => ({ n: r.unit.n != null ? r.unit.n : null, issue: r.unit.issue || null, name: r.name || r.unit.slug || r.id,
     state: LANDED_STATES.has(st(r)) ? "done" : cur.includes(r) || ["complete", "in-progress", "partially-built"].includes(st(r)) ? "current" : "todo" }));
   return { total: counted.length, landed, dropped, deferred, left, planned: !started && p.status !== "built", done: p.status === "built" || (counted.length > 0 && landed === counted.length), current, next, units: bar };
 };
 
-/* Depends on, and Blocks · enables (plan/RULES.md §5; dashboards-skill/30). A row's dependencies are the tracker's blocked-by
+/* Depends on, and Blocks · enables (plan/RULES.md §5, "Its columns"). A row's dependencies are the tracker's blocked-by
    links and, for a unit of a tracking board, its unit.blockedBy. Each carries two states, derived here and never by hand: "build"
    (lib.js depBuild(): blocking or clear when it is part of the row's tracking issue, a unit or a sub-issue, open or closed/landed;
    pre-built when it is not part of it and was closed before the tracking plan started) and "locality" (lib.js depLocality():
@@ -292,7 +292,7 @@ const dependsOn = (n, g) => { const u = unitRow(n), tracked = ((g.blockedBy || {
     const why = [B.why, Lc.why].filter(Boolean); if (why.length) unclassified.push(`#${n} depends on ${x.repo ? x.repo : ""}#${x.issue}: ${why.join("; ")}`);
     const { dupOf, ...rest } = x;
     return { ...rest, build: B.build, locality: Lc.locality, ...(B.via ? { via: B.via } : {}), ...(why.length ? { why: why.join("; ") } : {}) }; }); };
-/* What depBuild() reads of a dependency (plan/RULES.md §5, "Depends on"; dashboards-skill/35): merged, its code merged — its board
+/* What depBuild() reads of a dependency (plan/RULES.md §5, "Depends on"): merged, its code merged — its board
    landed or its unit landed, its issue closed (as completed: a reason NOT_PLANNED or DUPLICATE is read apart), or still open with a pull
    request that refers to it merged (the tracker's "merged"); mergedAt, when (its closing, where recorded); reason, the tracker's
    stateReason of a closed issue, NOT_PLANNED also for a unit its tracking board dropped; duplicateOf, the issue a duplicate duplicates (the
@@ -318,6 +318,10 @@ const holdsUp = (n, g, i) => { const tracked = ((g.blocking || {}).nodes || []).
 /* ...and every unit of a tracking board, so the chain (and its next unit) shows even without a sizing in the state or the tracker. */
 const unitNums = boards.filter(b => b.plan.kind === "tracking").flatMap(b => (b.plan.rows || []).filter(r => r.unit && Number.isInteger(r.unit.issue) && r.unit.issue > 0).map(r => r.unit.issue));
 const rowNums = new Set([...boards.map(b => b.plan.issue), ...issues.filter(sizedLocally).map(i => i.number), ...unitNums]);
+/* A landing into a branch that is not the default (plan/RULES.md §5, "Its columns", the landed row's qualifier; the route line): { into } while the
+   tracking board it lands under is not built here, else {}, so the row reads plain "landed" once that branch has merged into the default branch */
+const intoOf = (A, parent) => { const into = A && isBranchName(A.into) ? A.into : null; if (!into) return {};
+  const tb = parent && Number.isInteger(parent.issue) ? boardOf(parent.issue) : null; return tb && tb.plan.status === "built" ? {} : { into }; };
 const ACTIVE_STEPS = new Set(["sizing", "interview", "research", "architecture", "plan", "branch", "implementation", "qa", "remediation", "document", "landing", "state-boards", "merge"]);
 const rows = [...rowNums].map(n => {
   const i = issueOf(n), g = gq[n] || {}, b = boardOf(n), u = unitRow(n), p = prevRow(n);
@@ -330,9 +334,9 @@ const rows = [...rowNums].map(n => {
       step: w.step || null, detail: w.step === "halted" ? `Waiting on you: ${w.waitingOn || w.detail || ""}` : (w.detail || ""), since: w.since || null, updated: w.updated || null, qa: neutralQa(qaShown(w)) /* every pass recorded, and the one running (lib.js qaShown()) */, qaMax: w.qaMax || null,
       /* a board laid before its run starts (a tracking issue's unit, plan/RULES.md §4) has no step: not started */
       status: s === "built" || unitState(u) === "landed" ? "landed" : s === "abandoned" || w.step === "cancelled" ? "abandoned" : w.step === "halted" ? "halted" : w.step === "escalated" ? "escalated" : u && unitState(u) === "complete" ? "complete" : s === "building" ? "building" : !w.step && s === "planned" ? "not-started" : "planning",
-      /* a fix to an earlier plan's work (plan/RULES.md §1, §5; dashboards-skill/35): the landed issue it fixes, shown "fix to #n" */
+      /* a fix to an earlier plan's work (plan/RULES.md §1, §5): the landed issue it fixes, shown "fix to #n" */
       fixOf: b.plan.fixOf && Number.isInteger(b.plan.fixOf.issue) ? b.plan.fixOf.issue : null,
-      landed: s === "built" ? { pr: (b.plan.asBuilt || {}).pr || null, merge: (b.plan.asBuilt || {}).merge || null, version: (b.plan.asBuilt || {}).version || null, date: (b.plan.asBuilt || {}).date || null } : null });
+      landed: s === "built" ? { pr: (b.plan.asBuilt || {}).pr || null, merge: (b.plan.asBuilt || {}).merge || null, version: (b.plan.asBuilt || {}).version || null, date: (b.plan.asBuilt || {}).date || null, ...intoOf(b.plan.asBuilt, b.plan.parent) } : null });
     /* the impact's reconciliation state, derived from the board (lib.js reconciliation(); plan/RULES.md §2, Impact, §5): null while it
        records no impact; landed and total on a tracking board */
     const rc = reconciliation(b.plan);
@@ -349,6 +353,8 @@ const rows = [...rowNums].map(n => {
     Object.assign(row, { board: sb ? relFromPlans(u.board.folder + "/" + sb.board, u.board.root) : null, folder: u.row.unit.folder && !/^https?:/.test(u.row.unit.folder) ? relFromPlans(u.board.folder + "/" + u.row.unit.folder, u.board.root) + (u.row.unit.folder.endsWith("/") ? "/" : "") : (u.row.unit.folder || null), branch: unitBranch(u.row), system: u.row.system,
       step: cur ? (L.step || w.step) : null, detail: cur ? (L.detail || w.detail || "") : ((u.row.asBuilt || {}).summary || ""), qa: cur ? neutralQa(qaShown(L)) : [], qaMax: cur ? (L.qaMax || null) : null,
       status: LANDED_STATES.has(st) ? "landed" : st === "complete" ? "complete" : st === "dropped" ? "abandoned" : cur ? ((L.step || w.step) === "halted" ? "halted" : "building") : "not-started", landed: null, reconciliation: null /* no board of its own: its impact is on the tracking board */ });
+    /* a unit with no board here that landed into its tracking issue's branch: that landing, with the branch, while the tracking board is not built (intoOf()) */
+    { const A = u.row.asBuilt || {}, q = LANDED_STATES.has(st) ? intoOf(A, { issue: u.board.plan.issue }) : {}; if (q.into) row.landed = { pr: A.pr || null, merge: A.merge || null, version: null, date: null, ...q }; }
     row.active = cur && ACTIVE_STEPS.has(L.step || w.step);
   } else {
     /* a boardless row: its state from the tracker (plan/RULES.md §5); its branch shown while it is in progress, never a merged one */
@@ -364,7 +370,7 @@ const rows = [...rowNums].map(n => {
       blockedBy: all.filter(x => x.issue == null || !landedIssue(x.issue, x.repo ? x : null)).map(x => x.issue == null ? { unit: x.unit, slug: x.slug } : { issue: x.issue, repo: x.repo }) });
   }
   const si = sysInfo(row.system); row.systemName = si ? si.name : row.unassigned ? "no system" : null; // "unassigned": decided, not missing
-  /* an archived system (registry status "archived", no longer developed; dashboards-skill/35): its rows say so; it holds no slot, so its swatch is neutral */
+  /* an archived system (registry status "archived", no longer developed; plan/RULES.md §5, "A Row whose system is archived"): its rows say so; it holds no slot, so its swatch is neutral */
   if (si && si.status === "archived") row.systemArchived = true;
   // A tracking issue spans several systems: it names their top-level systems and takes no colour of its own.
   if (b && b.plan.kind === "tracking") row.systemName = [...new Set((b.plan.systems || []).map(x => x.top || x.name))].join(", ");
@@ -399,7 +405,7 @@ const roadmap = [...trackingNums].sort((a, b) => a - b).map(t => {
   const g = groups.find(x => x.issue === t), nodes = ((gq[t] || {}).subIssues || { nodes: [] }).nodes;
   let items = nodes.map(x => { claimed.add(x.number); return { issue: x.number, title: x.title, state: x.state, ...reasonOf(x) }; });
   /* no tracker read (--no-gh, or gh failed): the tracking board's own units in landing order, each title its own board's issueTitle where
-     that board is here (verbatim), else none (dashboards-skill/34: a roadmap item with no units listed although its board names them) */
+     that board is here (verbatim), else none, so a roadmap item lists the units its board names (GUIDANCE.md §5) */
   const tb = boardOf(t);
   if (!nodes.length && tb && tb.plan.kind === "tracking") items = (tb.plan.rows || []).filter(r => r && r.unit && Number.isInteger(r.unit.issue)).sort((a, b) => (a.unit.n || 0) - (b.unit.n || 0))
     .map(r => { claimed.add(r.unit.issue); const ub = boardOf(r.unit.issue), st = (issueOf(r.unit.issue) || {}).state; return { issue: r.unit.issue, title: ub && typeof ub.plan.issueTitle === "string" && ub.plan.issueTitle ? ub.plan.issueTitle : null, ...(st ? { state: st } : {}) }; });
@@ -415,7 +421,7 @@ let tree = {}; try { tree = { ref: opt(args, "ref", null) || sh("git", ["rev-par
 const now = new Date();
 if (live) tree = {}; // the live board names no one tree: its boards come from every worktree
 /* the shared boards the repository work board links (GUIDANCE.md §5; plan/RULES.md §5), relative to the board and only where the file exists */
-/* the repository state board's key: repoBoard (dashboards-skill/33), repoPage while the board written stays on a template older than it
+/* the repository state board's key: repoBoard (plan/RULES.md §5, "Its links"), repoPage while the board written stays on a template older than it
    (lib.js linkKeys()) */
 const repoKey = (() => { if (flag(args, "refresh-template") || live) return "repoBoard"; try { return require("./lib.js").linkKeys(fs.readFileSync(htmlPath, "utf8")).repo; } catch (e) { return "repoBoard"; } })();
 const links = {}; [[repoKey, "docs/dashboards/index.html"], ["readme", "docs/plans/README.md"]].forEach(([k, f]) => { if (fs.existsSync(path.join(root, ...f.split("/")))) links[k] = path.relative(outDir, path.join(root, ...f.split("/"))).split(path.sep).join("/"); });

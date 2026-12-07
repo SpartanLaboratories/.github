@@ -1,4 +1,4 @@
-// The cases of dashboards-skill/52, run by verify-templates.js (it passes its helpers in), or on its
+// The cases of a Quality Review's check labels (plan/RULES.md §3), run by verify-templates.js (it passes its helpers in), or on its
 // own with no browser: node verify/cases-check-labels.js [--out <dir>].
 // A Quality Review's checks are labelled by the check: "documentation check", "code check", "test check" (the documentation check read
 // "documentation review" before; the other two already read so). None of the labels was an agent's name: the note files are named by
@@ -122,7 +122,7 @@ module.exports = function casesCheckLabels(X) {
     const miss = (h, k) => F.probe(h, k).find(m => m.id === "check-labels");
     c.push(["the issue-board template has it", !miss(PB, "plan-board"), js(F.probe(PB, "plan-board").map(F.line))]);
     const before = PB.replace('["documentation-rev","documentation check"]', '["documentation-rev","documentation review"]'), m = miss(before, "plan-board");
-    c.push(["missed on a template that labels the documentation check \"documentation review\" (FEATURE MISSING, since dashboards-skill/52)", before !== PB && !!m && /dashboards-skill\/52/.test(F.line(m)), m ? F.line(m) : "not missed"]);
+    c.push(["missed on a template that labels the documentation check \"documentation review\" (FEATURE MISSING, naming the step the feature dates from)", before !== PB && !!m && /dashboards-skill\/52/.test(F.line(m)), m ? F.line(m) : "not missed"]);
     const f = F.FEATURES.find(x => x.id === "check-labels") || {};
     c.push(["it applies to issue and tracking boards only; the repository work board and the state boards each with its reason", js(f.types) === js(["plan-board"]) && ["system", "supersystem", "work-board"].every(k => f.notFor && f.notFor[k] && F.applicable(k).every(x => x.id !== "check-labels")) && f.since === 52, js([f.types, f.notFor, f.since])]);
   });

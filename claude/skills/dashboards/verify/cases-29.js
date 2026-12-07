@@ -1,4 +1,4 @@
-// The case groups of dashboards-skill/29, run by verify-templates.js (it passes its helpers in), for three tool and template
+// The case groups run by verify-templates.js (it passes its helpers in), for three tool and template
 // defects: splice.js onto the recorded verified version of a board's template (--verified), and a --template that is a cached version (a
 // file in verify/history/) spliced with its template's history as the merge bases, not with none; apply-state.js keeping a verbatim
 // lastAmended.title already on record for the same issue, taking facts.title when the event carries it, and the folder's name only when
@@ -14,7 +14,7 @@ module.exports = function cases29(X) {
   const { sk, out, targets, dumpDom, inner, checker } = X;
   const tp = name => (targets.find(t => t.name === name) || {}).path;
   const SYS = tp("templates/state/system.html"), SUP = tp("templates/state/supersystem.html");
-  if (!SYS || !SUP) return [["the dashboards-skill/29 cases (both system templates under test)", [["both system templates are under test", false, "a repository template set without both skips these groups"]]]];
+  if (!SYS || !SUP) return [["the splice onto the verified version, the verbatim lastAmended.title and the planned card's link cases (both system templates under test)", [["both system templates are under test", false, "a repository template set without both skips these groups"]]]];
   const rd = f => fs.readFileSync(f, "utf8"), wr = (f, t) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, t); return f; };
   const text = h => (h || "").replace(/<!--[\s\S]*?-->/g, "").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/\s+/g, " ").trim();
   const sc = path.join(out, "cases-29"); fs.rmSync(sc, { recursive: true, force: true }); fs.mkdirSync(sc, { recursive: true });
@@ -22,7 +22,7 @@ module.exports = function cases29(X) {
   const guard = (title, f) => { const c = []; try { f(c); } catch (e) { c.push(["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]); } groups.push([title, c]); };
 
   /* 1. splice.js --verified, and a --template that is a cached version */
-  guard("splice.js onto the recorded verified version (--verified), and a cached version as --template keeping its template's history (dashboards-skill/29)", c => {
+  guard("splice.js onto the recorded verified version (--verified), and a cached version as --template keeping its template's history", c => {
     const dev = require(sk("system/scripts/deviation.js")), norm = dev.norm, sha = dev.sha;
     /* a scratch skill (its scripts, its own verified.json and verify/history/): three versions of the system template, the verified one
        recorded and cached, an older one the board was made from, and the template on disk being edited past the verified one */
@@ -74,7 +74,7 @@ module.exports = function cases29(X) {
   });
 
   /* 2. apply-state.js: lastAmended.title */
-  guard("apply-state.js keeps a verbatim lastAmended.title for the same issue, takes facts.title, else the issue board's issueTitle, and the folder's name only when none exists (dashboards-skill/29)", c => {
+  guard("apply-state.js keeps a verbatim lastAmended.title for the same issue, takes facts.title, else the issue board's issueTitle, and the folder's name only when none exists", c => {
     const L = require(sk("system/scripts/statelib.js")), AS = sk("system/scripts/apply-state.js");
     const sup = rd(SUP), sys = rd(SYS), tree = path.join(sc, "state-tree"), D = path.join(tree, "docs", "dashboards"), A = path.join(D, "system-alpha");
     const stamp = { ref: "main", sha: "1111111", date: "2026-10-20" }, VERB = "Add the next part: verbatim, as on GitHub";
@@ -138,7 +138,7 @@ module.exports = function cases29(X) {
   });
 
   /* 3. a planned supersystem whose built parts have a board */
-  guard("a planned supersystem whose built parts have a board: its Systems card links that board, never \"no board yet\" (dashboards-skill/29)", c => {
+  guard("a planned supersystem whose built parts have a board: its Systems card links that board, never \"no board yet\"", c => {
     const L = require(sk("system/scripts/statelib.js")), F = require(sk("system/scripts/features.js")), H = require(sk("system/scripts/history.js"));
     const sup = rd(SUP), reg = JSON.parse(L.blockText(sup, "systems"));
     /* system-gamma: a planned supersystem with a board for its built parts, and a planned system with none beside it */
@@ -151,7 +151,7 @@ module.exports = function cases29(X) {
     if (d != null) {
       const cards = inner(d, '<div id="syscards">', "div"), card = slug => (cards.match(new RegExp(`<span class="syscard planned"[^>]*data-slug="${slug}"[\\s\\S]*?</span></div></span>`)) || [""])[0];
       const g = card("system-gamma"), dl = card("system-delta"), key = text(inner(d, '<div class="legend" id="systems-key">', "div"));
-      c.push(["the planned supersystem's card links its built parts' board and says \"planned supersystem · built in part\" (the template's words since dashboards-skill/35), not \"no board yet\"", /<div class="st">planned supersystem · built in part<\/div>/.test(g) && /<a href="system-gamma\/index\.html">its built parts' board<\/a>/.test(g) && !/no board yet/.test(g), text(g).slice(0, 220)]);
+      c.push(["the planned supersystem's card links its built parts' board and says \"planned supersystem · built in part\" (the template's words), not \"no board yet\"", /<div class="st">planned supersystem · built in part<\/div>/.test(g) && /<a href="system-gamma\/index\.html">its built parts' board<\/a>/.test(g) && !/no board yet/.test(g), text(g).slice(0, 220)]);
       c.push(["…as a link inside the card, the card itself a span (links do not nest: \"its plan\" is a link too)", /^<span class="syscard planned"/.test(g) && !/<a class="syscard planned"[^>]*data-slug="system-gamma"/.test(cards), g.slice(0, 120)]);
       c.push(["a planned system with no board still says \"planned · no board yet\", with no board link", /<div class="st">planned · no board yet<\/div>/.test(dl) && !/its built parts' board/.test(dl), text(dl).slice(0, 200)]);
       c.push(["the legend names both: \"planned: no board yet, or built in part: links its built parts' board\"", /planned: no board yet, or built in part: links its built parts' board/.test(key), key.slice(0, 300)]);

@@ -1,4 +1,4 @@
-// The cases of the Gap cell's marks (dashboards/gap-marks, dated 44), run by verify-templates.js (it passes its helpers in), or on
+// The cases of the Gap cell's marks (plan/RULES.md §2, "The Gap Cell"), run by verify-templates.js (it passes its helpers in), or on
 // its own with no browser: node verify/cases-gap-marks.js [--out <dir>].
 // 1. The marks (plan/RULES.md §2, "The Gap cell"), the template's own helpers run outside a browser, every one derived from the row's data:
 //    the evidence count label ("· 2 evidence", the figure muted at zero), the where chip (the row's where, its code spans plain inside the
@@ -103,7 +103,7 @@ module.exports = function casesGapMarks(X) {
     const was = 'function cellGap(r){ const g=r.gap||{}; return `<div class="cell gap${cellGlow(r.id,"gap")}" role="button" tabindex="0" data-row="${esc(r.id)}" data-col="gap" aria-label="Gap: ${nameText(r)}"><div class="kick">1 · GAP${g.kind?` <span class="kind">${esc(g.kind)}</span>`:""}</div><div class="sum">${rich(g.summary||"Not yet written.")}</div><div class="meta"><span>${(g.evidence||[]).length} evidence</span>${moreLink(g.link,"research")}</div></div>`; }';
     const old = PB.replace(now, was);
     const m = F.probe(old, "plan-board").find(x => x.id === "gap-marks");
-    c.push(["the probe misses it on a template whose Gap cell keeps its count in its foot (FEATURE MISSING, since dashboards-skill/44)", old !== PB && !!m && /FEATURE MISSING: the Gap cell's marks/.test(F.line(m)) && /dashboards-skill\/44/.test(F.line(m)), m ? F.line(m) : "not missed"]);
+    c.push(["the probe misses it on a template whose Gap cell keeps its count in its foot (FEATURE MISSING, naming the step the feature dates from)", old !== PB && !!m && /FEATURE MISSING: the Gap cell's marks/.test(F.line(m)) && /dashboards-skill\/44/.test(F.line(m)), m ? F.line(m) : "not missed"]);
     const f = F.FEATURES.find(x => x.id === "gap-marks") || {};
     c.push(["it applies to issue and tracking boards only, each other type with its reason", js(f.types) === js(["plan-board"]) && ["system", "supersystem", "work-board"].every(k => f.notFor && f.notFor[k] && F.applicable(k).every(x => x.id !== "gap-marks")), js(f.notFor || null)]);
     let n = 0;

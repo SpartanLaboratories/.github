@@ -1,4 +1,4 @@
-// The cases of the waits on the user (board/timeline-waits; plan/RULES.md §2, "The Timeline tile's legend", §4, "The fast path owns
+// The cases of the waits on the user (plan/RULES.md §2, "The Timeline tile's legend", §4, "The fast path owns
 // the Timeline"), run by verify-templates.js (it passes its helpers in), or on its own with no browser: node verify/cases-timeline-waits.js
 // [--out <dir>]. The time from a blocking question to the user until its answer is waiting, not active time: no visit's duration and no
 // Timeline figure counts it, and the step is split into visits around it, as a step the run comes back to is. The signals, on the fast
@@ -111,7 +111,7 @@ module.exports = function casesTimelineWaits(X) {
     c.push(["the neighbour rule across a wait: a visit after it with no start of its own begins at the answer, never at the question", p2 && p2.from && p2.from.t === "2026-11-01T17:43:53Z", js(lib.timelineLines(T2))]);
     const bad = copy(r.p); bad.wip.waits = [{ step: "plan", since: "2026-11-01T17:43:53Z", ended: "2026-11-01T17:30:52Z", by: "a guess" }, { step: "plan", since: "2026-11-01T17:50:00Z", ended: null, by: "halted" }];
     const B5 = lay("bad-waits", bad), ck = run(CHECK, [B5.dir]), o = ck.stdout || "";
-    c.push(["check.js fails a wait out of order and a by that names no event, and warns on an open wait on a board that records no wait on the user (q-102)", ck.status !== 0 && /wip\.waits\[0\]: since .* is after ended/.test(o) && /wip\.waits\[0\]\.by is the event that marked the wait/.test(o) && /wip\.waits\[1\] is open while the board records no wait on the user/.test(o), o.split(/\r?\n/).filter(l => /waits/.test(l)).join(" | ").slice(0, 500)]);
+    c.push(["check.js fails a wait out of order and a by that names no event, and warns on an open wait on a board that records no wait on the user", ck.status !== 0 && /wip\.waits\[0\]: since .* is after ended/.test(o) && /wip\.waits\[0\]\.by is the event that marked the wait/.test(o) && /wip\.waits\[1\] is open while the board records no wait on the user/.test(o), o.split(/\r?\n/).filter(l => /waits/.test(l)).join(" | ").slice(0, 500)]);
   });
 
   /* 4. the template's copy is the same rule */

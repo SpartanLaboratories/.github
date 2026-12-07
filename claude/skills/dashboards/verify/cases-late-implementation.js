@@ -1,15 +1,15 @@
-// The cases of the q-102 wait rule, the late update of an implementation stage and a fix pass the user finished, run by verify-templates.js
+// The cases of the wait rule, the late update of an implementation stage and a fix pass the user finished, run by verify-templates.js
 // (it passes its helpers in), or on its own with no browser: node verify/cases-late-implementation.js [--out <dir>].
-// 1. A wait is the run waiting on the user, whatever event put it there (the user's decision q-102, console/q102-escalated-wait: "If the session
-//    is waiting on me then its a wait"; plan/RULES.md §2, "Waits on the user are not active time"): lib.js waitsOnUser() reads the board's record
+// 1. A wait is the run waiting on the user, whatever event put it there (plan/RULES.md §2, "Waits on the user are not active
+//    time"): lib.js waitsOnUser() reads the board's record
 //    of what the run waits on (wip.waitingOn, else a stop recorded before the field); waitSteps() opens a wait at whatever event leaves that
 //    record standing and ends it at the event that clears it, by the event that marked it; check.js holds by to an event's name, never a list.
-// 2. The late update of an implementation stage (plan/RULES.md §3, "The late update of an implementation stage"; the user's decisions
-//    scheme/noimpl): a run halted for its implementation, resumed, records each stage its check found built with late-update (facts.event
+// 2. The late update of an implementation stage (plan/RULES.md §3, "The late update of an implementation stage"):
+//    a run halted for its implementation, resumed, records each stage its check found built with late-update (facts.event
 //    implementation-stage, facts.stages, no time): the stage done, late, no finished, its report the detail; the stage made current with no
 //    started; the Rows' as-built states derived; the step, the trail, wip.event and wip.detail unmoved; a second one replacing the report; the
 //    same one twice writing nothing; the refusals; check.js; the template's Pill and finish chip, run in a vm with no browser.
-// 3. A fix pass the user finished (answer 17 a): the run's implementation-stage with facts.remediation after its check closes the fixes'
+// 3. A fix pass the user finished (plan/RULES.md §3, "The late update of an implementation stage"): the run's implementation-stage with facts.remediation after its check closes the fixes'
 //    sub-step at its own time, after the wait the halt opened, with no new event form.
 // Each group returns [title, cases], a case [name, ok, detail].
 "use strict";
@@ -57,7 +57,7 @@ module.exports = function casesLateImplementation(X) {
     return { T, ev, h, r }; };
   const late = (ev, id, s, detail, extra) => ev("late-update", { event: "implementation-stage", stage: id, detail, stages: s }, extra || ["--arrived", TA]);
 
-  guard("a wait is the run waiting on the user, whatever event put it there (q-102): waitsOnUser(), waitSteps() and check.js read no list of event types", c => {
+  guard("a wait is the run waiting on the user, whatever event put it there: waitsOnUser(), waitSteps() and check.js read no list of event types", c => {
     c.push(["waitsOnUser(): the board stopped on the user waits; a waitingOn an older event left standing on a board out of its stop is no wait",
       lib.waitsOnUser({ step: "halted", resume: "plan", waitingOn: "an answer" }) && lib.waitsOnUser({ step: "escalated" }) && !lib.waitsOnUser({ step: "document", waitingOn: "sign-off of the design" }) && !lib.waitsOnUser({ step: "plan" }), ""]);
     const now = "2026-11-16T12:00:00Z", pre = { wip: { step: "plan", since: "2026-11-16T11:00:00Z", waits: [] } }, post = { wip: { step: "halted", resume: "plan", since: now, waitingOn: "an answer", waits: [] } };
@@ -131,7 +131,7 @@ module.exports = function casesLateImplementation(X) {
     c.push(["a tracking board: refused, nothing written", rk.a.status === 1 && /a tracking board keeps no implementation stages/.test(rk.S.error || "") && files(K) === fk, js([rk.a.status, rk.S.error])]);
   });
 
-  guard("a fix pass the user finished (answer 17 a): the run's implementation-stage after its check closes the fixes' sub-step at its own time, after the wait", c => {
+  guard("a fix pass the user finished: the run's implementation-stage after its check closes the fixes' sub-step at its own time, after the wait", c => {
     const P = paused("fix-pass"), ev = P.ev;
     late(ev, "S1", states("done", "current", "todo"), "S1 is in place."); late(ev, "S2", states("done", "done", "current"), "S2 is in place.");
     ok0(ev("implementation-stage", { stage: "S3", detail: "S3 done.", stages: states("done", "done", "done"), at: TS }), "implementation-stage");

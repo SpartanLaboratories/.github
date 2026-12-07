@@ -22,7 +22,7 @@
    Ring and an UP NEXT tag), and nothing else. --wk-<family>-a / -b are the kinds of work of a landed board's Timeline tile (planning, build,
    checking, landing: each a hue family, clear of the status colours and the accent; a step's shade is a mix of its family's two ends).
    Dashed = planned or pending, and nothing else.
-   The look (plan/RULES.md §2, "The look"; dated 2026-11-20): a printed station timetable. Each part reads across four
+   The look (plan/RULES.md §2, "The look"): a printed station timetable. Each part reads across four
    stations on a ruled sheet: heavy ink rules under the station heads, the header's facts and the WIP Panel; hairline rules between the
    parts; no cards round the cells, no shadows, square corners (2 px on a mark or a chip, none on a sheet); a state is a full tint or a
    mark, never a one-sided bar (a system's colour keeps its swatch, and its bar on a card, where the Legend names it). The Tabs sit on the
@@ -57,7 +57,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);fo
 .page{max-width:1560px;margin:0 auto}
 a{color:inherit}
 code{font-family:var(--mono);font-size:.92em;overflow-wrap:anywhere;background:var(--surface-2);border:1px solid var(--hair);padding:1px 4px;border-radius:3px}
-/* the code label (GUIDANCE.md §12, "Code"; dashboards-skill/42): every inline code drawn as a label of its own,
+/* the code label (GUIDANCE.md §12, "Code"): every inline code drawn as a label of its own,
    in both themes, at normal weight inside bold text; inside a chip, a pill, a tile, a badge or a tag (a label or a figure already: each
    class carries its type word, a tag's a whole part of the class, so .stage, .outage and .tags are not taken) it stays plain mono text */
 :is(b,strong,.name,.nm,dt,th) code{font-weight:400}
@@ -88,7 +88,6 @@ a{text-underline-offset:3px}
 /* an older copy of this board, while a newer one is on this machine (plan/RULES.md §1, "The newest board on this machine") */
 .newer{margin:8px 0 0;padding:7px 11px;border:1px solid var(--ink-2);border-radius:2px;background:var(--surface);color:var(--ink);font-size:14px;max-width:100%}
 .newer:empty{display:none}
-.newer.liveview{border-style:dashed}
 @keyframes livepulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.65)}}
 /* The header's switches (R-10040 (Subtyped), "Switch"; R-1116 (2. Specific elements), "Switch"): a track with a knob that slides to the side of the state shown, a real toggle
    (role="switch", aria-checked) in the boards' neutrals, never the accent or a status colour. The theme switch's ends are ☀ light and
@@ -165,7 +164,7 @@ h1 a.ghn:hover{border-bottom-color:var(--ink)}
 .wip-detail{margin:8px 0 4px;font-size:15px;color:var(--ink);max-width:110ch}
 .wip-wait{margin:8px 0 4px;font-size:15px;color:var(--ink);font-weight:700}
 .wip-sub{font:700 12px var(--display);letter-spacing:.08em;color:var(--muted);text-transform:uppercase;margin:8px 0 2px}
-/* The StepBar (nomenclature/ui.md, StepBar; dashboards-skill/54): the steps of a sequence in order, each a chevron with its name inside,
+/* The StepBar (docs/nomenclature/ui.md in SpartanUI, StepBar): the steps of a sequence in order, each a chevron with its name inside,
    done, current or to come. An ordered list, the current step aria-current="step", each step's state said in words to a screen reader
    (.sb-st). It stands on a line of its own and wraps inside itself at phone width, never widening the board; a long name wraps inside its
    chevron. Done: solid, the strong neutral with a faint wash; current: solid, in ink and bold; to come: dashed and muted. Each chevron is
@@ -359,7 +358,7 @@ summary.stg-s:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
 /* Finished steps (plan/RULES.md §3, "Finished steps"): a finished step's chevron on the strip holds a button that shows the step in the
    panel; the one shown is ringed in ink, never the accent (which marks the work in progress), and the panel opens with a line saying what
    it shows and the way back. A board that has landed shows the picked step beside its landing. The strip is a StepBar: its buttons' and
-   its ink Ring's rules stand with the StepBar's marks (dashboards-skill/54). */
+   its ink Ring's rules stand with the StepBar's marks (plan/RULES.md §3, "The strip is a StepBar"). */
 .sp-view{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;justify-content:space-between;margin:0 0 8px;padding:0 0 6px;border-bottom:1px solid var(--hair);font:13px var(--display);color:var(--ink-2)}
 .sp-view b{color:var(--ink)}
 .sp-back{appearance:none;font:600 12.5px/1 var(--display);padding:4px 9px;border:1px solid var(--ink-2);border-radius:2px;background:var(--surface);color:var(--ink);cursor:pointer;white-space:nowrap}
@@ -393,7 +392,7 @@ details.sp-visit>summary .nm{font-size:12.5px;color:var(--ink-2)}
   .fullpulse,.col-fullpulse{animation:none!important}
   .fullpulse{box-shadow:inset 0 0 0 2px var(--accent),inset 0 0 14px 4px color-mix(in srgb,var(--accent) 40%,transparent)}
   .col-fullpulse{box-shadow:inset 0 0 0 1.5px var(--accent),inset 0 0 9px 2px color-mix(in srgb,var(--accent) 26%,transparent)}}
-/* The StepBar's marks (dashboards-skill/54; GUIDANCE.md §1): the current step at work carries the FullPulse, its edge the solid accent
+/* The StepBar's marks (GUIDANCE.md §1; plan/RULES.md §3, "The strip is a StepBar"): the current step at work carries the FullPulse, its edge the solid accent
    Ring and its fill the accent wash breathing; while its run waits on you, the Ring alone, still (.held); under reduced motion the wash
    holds at its middle strength. A finished step on the progress strip is a button showing it in the step panel; the one shown is ringed
    in ink (.sel), never the accent. */
@@ -443,7 +442,7 @@ details.sp-visit>summary .nm{font-size:12.5px;color:var(--ink-2)}
 .legend i.segk{width:16px;height:6px;border:0;border-radius:2px;background:var(--sc,var(--ink-2))}
 .legend i.segk.good{--sc:var(--good)}.legend i.segk.warning{--sc:var(--warning)}.legend i.segk.critical{--sc:var(--critical)}.legend i.segk.serious{--sc:var(--serious)}.legend i.segk.accent{--sc:var(--accent)}.legend i.segk.ink{--sc:var(--ink-2)}.legend i.segk.neutral{--sc:var(--line)}
 .legend i.segk.left{background:var(--muted);opacity:.5}
-/* The Timeline tile of a landed board (plan/RULES.md §2, "The KPI tiles"; dashboards-skill/32, coloured by dashboards-skill/34): one
+/* The Timeline tile of a landed board (plan/RULES.md §2, "The KPI tiles"): one
    segment per timed visit of a run step, sized by its time, in the colour of its kind of work (planning, build, checking, landing: the
    --wk tokens, clear of the status colours and the accent, GUIDANCE.md §1), one shade of its family per step, a step's repeats sharing
    it; a visit of no length keeps a sliver. Its legends: the families with their steps' shades, then the step lines, each led by its
@@ -453,7 +452,7 @@ details.sp-visit>summary .nm{font-size:12.5px;color:var(--ink-2)}
 .kpi-tile .legend.tl-fams{margin-top:8px;gap:3px 16px}
 .legend .tl-fam>i.segk.tf{width:26px;height:8px}
 .tl-fam>b{font-weight:600;color:var(--ink)}
-/* the Timeline tab (dashboards-skill/34): the Timeline tile across the tab, its bar at its foot; the KPI tiles below it in one row (two,
+/* the Timeline tab (plan/RULES.md §2, "The Timeline Tab"): the Timeline tile across the tab, its bar at its foot; the KPI tiles below it in one row (two,
    then one, on narrower screens), a gutter between them for the tracers, which are drawn from 760 px; under it each tile's tracer label
    alone says the part and its time */
 .tl-stack{position:relative}
@@ -481,7 +480,7 @@ details.sp-visit>summary .nm{font-size:12.5px;color:var(--ink-2)}
 .tl-step>.tl-dur{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
 .kpi-tile .legend.tl-steps>span.tl-note{display:block;color:var(--muted);margin-top:5px;break-inside:avoid}
 /* a statement's reference whose section number is read from its link's anchor alone (its file not there to read): "§42?" */
-/* …and a Verdict statement's, drawn as its section chip: "§42?" (dashboards-skill/53) */
+/* …and a Verdict statement's, drawn as its section chip: "§42?" (plan/RULES.md §2, "Statements") */
 .legend b.section-chip{font:600 11.5px/1.35 var(--display);color:var(--ink-2);border:1px solid var(--line);border-radius:2px;padding:0 5px;letter-spacing:.04em}
 .legend i.segk.dash{background:none;border:1.5px dashed var(--sc,var(--muted));height:7px}
 .legend i.segk.slot{background:none;border:1px solid var(--line);height:7px}
@@ -542,8 +541,8 @@ details.sp-visit>summary .nm{font-size:12.5px;color:var(--ink-2)}
 .steps-list li{display:grid;grid-template-columns:auto 1fr;gap:8px;padding:5px 0;border-top:1px solid var(--hair);color:var(--ink-2)}
 .steps-list li b{font-family:var(--display);color:var(--ink);font-size:11.5px;white-space:nowrap}
 .steps-list li>span{min-width:0}
-/* A list of files nested by their folders (plan/RULES.md §2, "A step's files"; dated
-   dashboards-skill/43): the top folder (the module) a heading, its source set a sub-level (src/ left out), the rest of a folder path one
+/* A list of files nested by their folders (plan/RULES.md §2, "A step's files"):
+   the top folder (the module) a heading, its source set a sub-level (src/ left out), the rest of a folder path one
    line holding its files, each file a code label; a guide line per level. Every folder line opens and closes (keyboard and click), a Disclosure
    in a step's file list, open at load; a closed one says how many files it holds. A folder line breaks after a "/", a file name between the words of its camel case. */
 .ftree{display:block;margin-top:3px;font:11px/1.45 var(--mono);color:var(--muted);min-width:0;max-width:100%}
@@ -594,12 +593,12 @@ a.more:hover{text-decoration:underline}
 /* status pills: the colour is the left bar and a tint; the glyph and the word carry the meaning (never colour alone) */
 .verdict-pill{--sc:var(--muted);display:inline-flex;align-items:center;gap:5px;font:700 12px/1.2 var(--display);padding:2px 6px;border-radius:2px;border:1px solid color-mix(in srgb,var(--sc) 55%,transparent);background:color-mix(in srgb,var(--sc) 14%,var(--surface));color:var(--ink);white-space:nowrap;letter-spacing:.06em;text-transform:uppercase}
 .verdict-pill i,.legend .verdict-pill i{font-style:normal;font-weight:700;display:inline;width:auto;height:auto;border:0;border-radius:0;background:none;box-shadow:none}
-/* the decision not to run another qa pass (dashboards-skill/31): a small neutral mark beside the pass, its glyph and words */
+/* the decision not to run another qa pass (GUIDANCE.md §1, "The decision not to run another qa pass"): a small neutral mark beside the pass, its glyph and words */
 .qamark{display:inline-flex;align-items:center;gap:4px;font:600 11.5px/1.2 var(--display);padding:2px 6px;border:1px solid var(--line);border-radius:2px;background:var(--surface);color:var(--ink-2);white-space:nowrap;max-width:100%}
 .qamark i,.legend .qamark i{font-style:normal;font-weight:700;display:inline;width:auto;height:auto;border:0;border-radius:0;background:none;box-shadow:none}
 .verdict-pill.good{--sc:var(--good)}.verdict-pill.warning{--sc:var(--warning)}.verdict-pill.serious{--sc:var(--serious)}.verdict-pill.critical{--sc:var(--critical)}
 .verdict-pill.neutral{--sc:var(--muted);background:var(--surface);border-color:var(--muted)}
-/* a dependency's pill (dashboards-skill/30): its build state, a status pill, and its locality, a neutral ramp from near (faint) to far (ink) */
+/* a dependency's pill (GUIDANCE.md §1, "Dependencies"): its build state, a status pill, and its locality, a neutral ramp from near (faint) to far (ink) */
 .dep-pill{display:inline-flex;align-items:stretch;white-space:nowrap;vertical-align:middle}
 .dep-pill>.verdict-pill{border-top-right-radius:0;border-bottom-right-radius:0}
 .loc{--lc:var(--muted);display:inline-flex;align-items:center;gap:4px;font:600 11.5px/1.2 var(--display);padding:2px 5px;border:1px solid var(--line);border-left:3px solid var(--lc);border-radius:2px;background:var(--surface);color:var(--ink-2);white-space:nowrap}
@@ -662,7 +661,7 @@ a.more:hover{text-decoration:underline}
 .cell .kick .kind{color:var(--ink-2);border:1px solid var(--line);border-radius:3px;padding:1px 5px;letter-spacing:.04em;font-weight:600}
 .cell .sum{color:var(--ink);line-height:1.5;overflow-wrap:anywhere}
 .cell .meta{font:500 13px/1.3 var(--display);letter-spacing:.03em;color:var(--muted);margin-top:10px;display:flex;flex-wrap:wrap;gap:4px 10px}
-/* The Gap cell's marks (plan/RULES.md §2, "The Gap cell"; dated dashboards-skill/44): the evidence count label in the head, its figure in
+/* The Gap cell's marks (plan/RULES.md §2, "The Gap cell"): the evidence count label in the head, its figure in
    ink and muted at zero; the bold lead; the where chip and the baseline chip in the foot, neutral chips with the kind chip's look, code
    inside them plain (GUIDANCE.md §12, "Code"). */
 .cell .kick .count-label{font-weight:400;letter-spacing:.04em;color:var(--muted)}
@@ -671,12 +670,12 @@ a.more:hover{text-decoration:underline}
 .cell .sum b.gap-lead{font-weight:700}
 .cell .meta :is(.where-chip,.baseline-chip){font:600 10px var(--mono);color:var(--ink-2);border:1px solid var(--line);border-radius:3px;padding:1px 5px;letter-spacing:.04em;text-decoration:none;min-width:0;max-width:100%;overflow-wrap:anywhere}
 .cell .meta a.baseline-chip:hover{border-color:var(--ink-2);color:var(--ink)}
-/* The Verdict cell's count labels (plan/RULES.md §2, "Statements"; dashboards-skill/53): its steps, tests and risks, each a count label as the
+/* The Verdict cell's count labels (plan/RULES.md §2, "Statements"): its steps, tests and risks, each a count label as the
    Gap cell's evidence is, the figure in ink and muted at zero. */
 .cell .meta .count-label{letter-spacing:0}
 .cell .meta .count-label b{color:var(--ink);font-weight:700}
 .cell .meta .count-label.zero b{color:var(--muted);font-weight:400}
-/* A unit's landing on a tracking board's As built cell (plan/RULES.md §3, "The units' landings"; dashboards-skill/53): the PR chip and the
+/* A unit's landing on a tracking board's As built cell (plan/RULES.md §3, "The units' landings"): the PR chip and the
    merge chip above the summary, copied from the unit's own board (unit.landing), neutral chips with the kind chip's look. */
 .landing-chips{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 5px}
 .inspector .landing-chips,.bcard .landing-chips{margin:0 0 6px}
@@ -713,7 +712,7 @@ a.more:hover{text-decoration:underline}
 .stmts.marked>li,.stmts.marked.num>li{display:block}
 .stmts.marked>li>.verdict-pill{display:flex;width:max-content;max-width:100%;margin:0 0 3px;font-size:11.5px;padding:1px 6px;white-space:normal}
 .stmts .n{font:600 12px var(--display);color:var(--muted);margin-right:6px}
-/* The Verdict's section chip (plan/RULES.md §2, "Statements"; dashboards-skill/53): a Verdict statement's reference as a neutral chip,
+/* The Verdict's section chip (plan/RULES.md §2, "Statements"): a Verdict statement's reference as a neutral chip,
    "§R2", with the gap's kind chip's look, never the link blue; it opens the section's excerpt. */
 a.section-chip{display:inline-block;font:600 12px/1.3 var(--display);color:var(--ink-2);border:1px solid var(--line);border-radius:2px;padding:0 5px;letter-spacing:.04em;text-decoration:none;max-width:100%;overflow-wrap:anywhere;vertical-align:baseline;border-bottom:1px solid var(--line)!important}
 a.section-chip:hover,a.section-chip:focus-visible{border-color:var(--ink-2)!important;color:var(--ink)}
