@@ -139,7 +139,7 @@ The permission system raises the denial.
 ## An encountered issue is not in this tracker
 
 ```json
-{"id":"p9","count":52,"last":"2026-12-06"}
+{"id":"p9","count":54,"last":"2026-12-07"}
 ```
 
 - **Proposed resolution:** add it as a new entry with count 1, then prompt the
@@ -368,6 +368,11 @@ The permission system raises the denial.
     being run, a case no entry holds (the scratch-files entry is about a removal the member ran, appended to another
     command); added as "A shell edit of a file is refused by the harness's built-in safety check over a removal in the
     text being edited".
+  - 2026-12-07, by 01:57Z: a board fill's job named a follow-up under `followUp` on its `json:` line, and the desk's
+    fill-recording path queued nothing for the Triage Officer, a case no entry holds; added as "A board fill's job
+    names a follow-up, and the desk queues nothing for it".
+  - 2026-12-07, by 02:19Z: a second board fill's job named a follow-up the same way, and again nothing was queued;
+    counted on the entry added above.
 
 ## A count changes in this mirrored file
 
@@ -1924,3 +1929,17 @@ A Presenter job, finding a defect in a script of its own dashboards skill that i
 - **Predicted:** the admin team, on meeting it, 2026-12-06.
 - **Encounters:**
   - 2026-12-06, between 20:10Z and 20:13Z: the Presenter's job `admin-team/presenter-SpartanLaboratories-KotlinBottools/plan-board-fill-mxc9z647`, refreshing 9 verdict excerpts on KotlinBottools #1's tracking board: a Bash edit of `plan/scripts/lib.js` `sectionOf()` in the live dashboards skill, so that an excerpt drops a quote block's `>` marks, was refused by the classifier as "[Destructive or Unwanted Actions]". Not retried; the script unchanged (its last change at 17:48Z, before the job, read by the Archivist); no excerpt refreshed and the board unchanged (8 of the 9 statements still hold), to land as it stands with #4's document-landing commit. As the job's full report gives it (its refused call and its `issues:` line) and the job's started and done lines in the team's ledger, read by the Archivist; the call's wording as the member reported it, not re-checked by the Archivist.
+
+## A board fill's job names a follow-up, and the desk queues nothing for it
+
+```json
+{"id":"p106","count":2,"last":"2026-12-07"}
+```
+
+A lane worker's job in a board-fill lane ends with `desk.js done`, which records it through the desk's fill path: it writes the fill's `fill-ended` line, marks done the requests the fill folded in and replies to them, and returns before the step that, for any other job, queues the follow-ups its `json:` line names under `followUp` for the Triage Officer to class (R-10177 (Compound and complex)). A fill's `followUp` is so recorded in its `fill-ended` result and nowhere else, and the work it names waits until someone reads the fill's report. Read by the Archivist in `desk/desk.js` (`recordOutcome`, whose fill branch returns before the `followUp` step); not run by the Archivist.
+
+- **Proposed resolution:** the desk's fill-recording path, `desk.js done` for a fill job, routes a `followUp` to the `unique` lane the same way as a regular job's, for the Triage Officer to class. Until then, the Coordinator reads each fill's report, or its `fill-ended` line, for a `followUp` and queues it by hand.
+- **Predicted:** the admin team, on meeting it, 2026-12-07.
+- **Encounters:**
+  - 2026-12-07, by 01:57Z: the fill `admin-team/presenter/fill-SpartanLaboratories_KotlinBottools_64-mxcm535k` named under `followUp` a fill of the parent tracking board #4 with a unit's `impact.units` entry from #64's `consequences.md`; nothing was queued for it, and the Coordinator queued it by hand at 01:57:51Z as `admin-team/presenter-SpartanLaboratories-KotlinBottools/plan-board-mxcmeywb`. As the team's ledger records it (the fill's `fill-ended` line and the hand-queued request), read by the Archivist.
+  - 2026-12-07, by 02:19Z: the fill `admin-team/presenter/fill-SpartanLaboratories_SpartanLabsBuildFramework_3-mxcms2mw` named under `followUp` a mirror-sync of its skill fix (`skills/dashboards/plan/scripts/fill.js` and `skills/dashboards/verify/cases-fill.js`); nothing was queued for it, and the Coordinator queued it by hand at 02:20:37Z in the mirror lane as `admin-team/mirror/mirror-sync-mxcn88tf`. As the team's ledger records it (the fill's `fill-ended` line and the hand-queued request), read by the Archivist.
