@@ -898,7 +898,7 @@ sends none.
 
 | Moment | `event` | Facts |
 |--------|---------|-------|
-| Step 1 sized (the run's first action after sizing) | `sized` | grade, baseline sha, the issue's systems if known, the next step; when the run verifies an existing plan (step 2), a `detail` saying it is checking the existing plan and naming the plan document it is based on |
+| Step 1 sized (the run's first action after sizing) | `sized` | the request's `folder` and `grade`, and in `facts`: `baseline`, the baseline sha; `systems`, the issue's systems if known; `step`, the step the board starts at (`interview`, `research` or `plan`); when the run verifies an existing plan (step 2), a `detail` saying it is checking the existing plan and naming the plan document it is based on |
 | The run is halted (see R-1258 (Halted — at any step) [1258-T2]) | `halted` | what waits on the user; for every question it puts to the user, in any step, `questions`: each question's text (and its options, if any); then `resumed` with the answer's gist |
 | Research questions being drafted (sent by the planner itself) | `research-planning` | `drafted`: questions drafted so far |
 | A research batch spawned (sent by the planner itself) | `research-started` | `researching`: per question, its slug and the board Row ids it bears on (`[]` for none) |
