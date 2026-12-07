@@ -15,7 +15,7 @@
 // A private repository is dropped from the board and its data, by its visibility on GitHub, and the output is held to naming none. A repository's own colours stay
 // its registry's (a Panel's Legend names them). A row's board links to its default branch's copy when the file is there, else its run's branch's copy when that branch and the file
 // are on GitHub (the row's branch, else the board's own, read from its plan.json: its branch and its baseline's ref, where a landed sub-issue's board lives on its
-// integration branch, since a merged branch is not shown on the row), else it is listed under "unlinked" and not linked (the Panel's head Chip counts them). The links' form follows where the board is opened (the template).
+// integration branch, since a merged branch is not shown on the row, then a sub-issue's parent tracking board's branch), else it is listed under "unlinked" and not linked (the Panel's head Chip counts them). The links' form follows where the board is opened (the template).
 // Its text is cleaned on the writers' one path (namerefs.js cleanWorkBoard()), as board.js cleans a repository work board.
 "use strict";
 const fs = require("fs"), path = require("path"), cp = require("child_process");
@@ -82,17 +82,24 @@ const localPath = (srcDir, rel) => typeof rel !== "string" || !rel ? false : /^[
 
 /* A board's own branches, read from its plan.json in the repository's checkout: the one beside the board the data links (a view copy
    under docs/plans/.live/view/) first, else the checkout's copy at the board's repository path. A landed board (status built, or wip.step
-   landed) lives on the branch it landed into, its baseline's ref, before its run's branch; any other on its run's branch first. [] where
-   no plan.json is there or none parses. Read only. */
+   landed) lives on the branch it landed into, its recorded asBuilt.into, else its baseline's ref, before its run's branch; any other on its
+   run's branch first. A sub-issue's board then tries its parent tracking board's branch (its line's into, else its branch), read from the
+   parent's plan.json beside it (parent.board), since a unit that lands into its tracking issue's integration branch may have cut its run
+   from the default branch, which its baseline then names (plan/RULES.md §3, "The units' landings"). [] where no plan.json is there or
+   none parses. Read only. */
+function readPlan(dir, rels) {
+  for (const rel of rels) { const f = path.join(dir, ...rel.split("/"), "plan.json"); if (!fs.existsSync(f)) continue; try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch (e) { /* the next copy */ } }
+  return null;
+}
 function ownBranches(name, b) {
-  const dir = path.join(SIBLINGS, name), at = [b.local, b.path].filter(Boolean).map(p => path.join(dir, ...path.posix.dirname(p).split("/"), "plan.json"));
-  for (const f of at) {
-    if (!fs.existsSync(f)) continue;
-    let p; try { p = JSON.parse(fs.readFileSync(f, "utf8")); } catch (e) { continue; }
-    const base = p.baseline && p.baseline.ref, landed = p.status === "built" || (p.wip || {}).step === "landed";
-    return (landed ? [base, p.branch] : [p.branch, base]).filter(x => typeof x === "string" && x);
-  }
-  return [];
+  const dir = path.join(SIBLINGS, name), folders = [b.local, b.path].filter(Boolean).map(p => path.posix.dirname(p));
+  const p = readPlan(dir, folders); if (!p) return [];
+  const str = x => typeof x === "string" && x, base = p.baseline && p.baseline.ref, landed = p.status === "built" || (p.wip || {}).step === "landed";
+  const own = landed ? [(p.asBuilt || {}).into, base, p.branch] : [p.branch, base];
+  const up = p.parent && str(p.parent.board) && !/^[a-z][a-z0-9+.-]*:|^\//i.test(p.parent.board)
+    ? readPlan(dir, folders.map(f => path.posix.normalize(path.posix.join(f, path.posix.dirname(p.parent.board)))).filter(f => !/^\.\.(\/|$)/.test(f))) : null;
+  const parent = up ? [((up.wip || {}).line || {}).into, up.branch] : [];
+  return [...own, ...parent].filter(str);
 }
 function buildRepo(owner, name, privates, branchTrees) {
   const meta = ghJson(["repo", "view", `${owner}/${name}`, "--json", "nameWithOwner,defaultBranchRef,isPrivate,isArchived,url"]);
