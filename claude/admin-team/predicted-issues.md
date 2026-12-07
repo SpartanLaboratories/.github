@@ -139,7 +139,7 @@ The permission system raises the denial.
 ## An encountered issue is not in this tracker
 
 ```json
-{"id":"p9","count":54,"last":"2026-12-07"}
+{"id":"p9","count":55,"last":"2026-12-07"}
 ```
 
 - **Proposed resolution:** add it as a new entry with count 1, then prompt the
@@ -373,6 +373,9 @@ The permission system raises the denial.
     names a follow-up, and the desk queues nothing for it".
   - 2026-12-07, by 02:19Z: a second board fill's job named a follow-up the same way, and again nothing was queued;
     counted on the entry added above.
+  - 2026-12-07, by about 03:54Z: a committed state board drew nothing, its data not parsing, and the board check
+    had passed it without a browser, a case no entry holds; added as "A committed state board draws nothing, its
+    data not parsing, and the board check passed it without a browser pass".
 
 ## A count changes in this mirrored file
 
@@ -1946,3 +1949,16 @@ A lane worker's job in a board-fill lane ends with `desk.js done`, which records
 - **Encounters:**
   - 2026-12-07, by 01:57Z: the fill `admin-team/presenter/fill-SpartanLaboratories_KotlinBottools_64-mxcm535k` named under `followUp` a fill of the parent tracking board #4 with a unit's `impact.units` entry from #64's `consequences.md`; nothing was queued for it, and the Coordinator queued it by hand at 01:57:51Z as `admin-team/presenter-SpartanLaboratories-KotlinBottools/plan-board-mxcmeywb`. As the team's ledger records it (the fill's `fill-ended` line and the hand-queued request), read by the Archivist.
   - 2026-12-07, by 02:19Z: the fill `admin-team/presenter/fill-SpartanLaboratories_SpartanLabsBuildFramework_3-mxcms2mw` named under `followUp` a mirror-sync of its skill fix (`skills/dashboards/plan/scripts/fill.js` and `skills/dashboards/verify/cases-fill.js`); nothing was queued for it, and the Coordinator queued it by hand at 02:20:37Z in the mirror lane as `admin-team/mirror/mirror-sync-mxcn88tf`. As the team's ledger records it (the fill's `fill-ended` line and the hand-queued request), read by the Archivist.
+
+## A committed state board draws nothing, its data not parsing, and the board check passed it without a browser pass
+
+```json
+{"id":"p107","count":1,"last":"2026-12-07"}
+```
+
+A state-boards job refreshes a repository's state board and leaves its MODEL, the data its renderer reads, not parsing as script (a comma lost between two entries), so the renderer throws a `SyntaxError` and the board draws nothing: every Tab empty, no Legend. The board check (`check-board.js --auto`) passes it: `--auto` gives a browser pass only to a board that diverges from its template, and a board that is the verified template plus its data gets only the checks that need no browser, none of which parses the MODEL. The job reports the checks passed and the board is committed and lands. Read by the Archivist in the dashboards skill's `check-board.js` header (`--auto`, and the list of the checks that need no browser); whether no check that needs no browser parses the MODEL is as the Coordinator gives it, not run by the Archivist. It is not "A board rule placed after boards were committed fails the next event that writes or seeds one", which is a board the check refuses, where this is one it passes.
+
+- **Proposed resolution:** the board check parses a board's MODEL among the checks that need no browser, so a board whose data does not parse fails without a browser pass; the board is fixed in the next landing that carries it. Put to the user at the console as a question: the board on the default branch fixed with the next landing that carries it or on a docs branch of its own; the check's fix placed with the dashboards skill's next wave, made live now, or not made.
+- **Predicted:** the admin team, on meeting it, 2026-12-07.
+- **Encounters:**
+  - 2026-12-07, by about 03:54Z: KotlinBottools' repository state board (`docs/dashboards/index.html`) has drawn nothing on main since `b18e544` ("docs: refresh the state boards", #4's state-boards job, on main through PR #63's merge `84ed6ea`): its MODEL lost the comma after the `hygiene` entry, before `loggingEvents`, and its renderer threw `SyntaxError: Unexpected token '{'`. #4's state-boards job had reported the board check passing with no browser pass, the board being the verified template plus its data. Found by a Presenter job refreshing the boards, whose board now diverged from its template, so its `--auto` ran a browser pass, which failed 5 of 5 on the `SyntaxError` before the fix, on its copy and on the committed one alike; it restored the comma in #64's worktree, uncommitted, to land with #64. As the Presenter job's full report and #4's state-boards report give it, read by the Archivist; the board and the commits not re-read by the Archivist.
