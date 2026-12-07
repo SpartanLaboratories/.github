@@ -174,10 +174,12 @@ function main() {
     if (!items.has(key)) items.set(key, Object.assign({ pointers: [] }, r));
     items.get(key).pointers.push(`${p.where} (${p.form})`);
   }
-  // An item inside another item is copied with it.
+  // An item inside another item is copied with the outermost item holding it,
+  // at any depth: that item is inside no other, so it is never merged away itself.
   const keys = [...items.keys()];
-  for (const k of keys) if (keys.some(o => o !== k && k.startsWith(o + path.sep))) {
-    const outer = keys.find(o => o !== k && k.startsWith(o + path.sep));
+  for (const k of keys) {
+    const outer = keys.filter(o => o !== k && k.startsWith(o + path.sep)).sort((a, b) => a.length - b.length)[0];
+    if (!outer) continue;
     items.get(outer).pointers.push(...items.get(k).pointers); items.delete(k);
   }
   if (L.flag('--list')) {

@@ -85,6 +85,7 @@ put(path.join(ROOT, 'history.jsonl'), jl([{ sessionId: S.s1, display: 'x' }]));
 put(path.join(HASH, S.s1, 'scratchpad', 'cited-abs', 'a.txt'), 'cited by an absolute path');
 put(path.join(HASH, S.s1, 'scratchpad', 'cited-rel.json'), '{"cited":"relatively, in span"}');
 put(path.join(HASH, S.s1, 'scratchpad', 'k25', 'deep', 'b.txt'), 'cited in words with an ellipsis');
+put(path.join(HASH, S.s1, 'scratchpad', 'nest', 'mid', 'deep', 'deeper.txt'), 'cited four deep, with the three folders holding it');
 put(path.join(HASH, S.s1, 'scratchpad', 'list-a.txt'), 'cited in words with a colon, first in a list');
 put(path.join(HASH, S.s1, 'scratchpad', 'list-b', 'c.txt'), 'cited in words with a colon, in a list');
 put(path.join(HASH, S.s1, 'scratchpad', 'list-d.json'), 'cited in words with a colon, last in a list');
@@ -114,6 +115,8 @@ put(path.join(TEAM, 'ledger.jsonl'), jl([
   { ts: '2026-11-02T11:30:00Z', event: 'note', what: 'see scratchpad/x.txt (in S2 span, not S1)' },
   { ts: '2026-11-01T12:00:00Z', event: 'note', what: `browser check (scratchpad ${S.s1.slice(0, 8)} k25/... and more)` },
   { ts: '2026-11-01T12:10:00Z', event: 'note', what: `sweep kept (scratchpad ${S.s1.slice(0, 8)}: list-a.txt, list-b/c.txt, list-gone.txt,list-d.json)` },
+  // A nest four deep, cited middle first, so a middle item is merged before the deeper ones are.
+  ...['nest/mid', 'nest/mid/deep/deeper.txt', 'nest', 'nest/mid/deep'].map(p => ({ ts: '2026-11-01T12:20:00Z', event: 'note', what: `nested at ${path.join(HASH, S.s1, 'scratchpad', p).replace(/\\/g, '/')}` })),
   { ts: '2026-11-01T12:30:00Z', event: 'note', what: `output at ${path.join(HASH, S.s1, 'tasks', 'task1.output').replace(/\\/g, '/')}` },
   { ts: '2026-11-01T12:40:00Z', event: 'note', what: `gone: ${path.join(HASH, S.s1, 'scratchpad', 'missing.txt').replace(/\\/g, '/')}` },
   { ts: '2026-11-02T12:00:00Z', event: 'note', what: `huge at ${path.join(HASH, S.s2, 'scratchpad', 'huge').replace(/\\/g, '/')}` },
@@ -288,6 +291,8 @@ ok(items.includes('scratchpad/k25'), 'pointers: the words form, an ellipsis trim
 ok(['scratchpad/list-a.txt', 'scratchpad/list-b/c.txt', 'scratchpad/list-d.json'].every(x => items.includes(x)), 'pointers: the words form with a colon and a comma list, every item');
 ok((j(r).dangling || []).some(d => d.rel === 'list-gone.txt' && d.form === 'words, list'), 'pointers: an item of a comma list that names nothing is reported dangling');
 ok(items.includes('tasks/task1.output'), 'pointers: a task output');
+const nest = (j(r).items || []).find(x => x.item === 'scratchpad/nest');
+ok(r.code === 0 && nest && nest.pointers.length === 4 && !items.some(x => x.startsWith('scratchpad/nest/')), 'pointers: items nested three and four deep, a middle one cited first, are one item, the outermost, with every pointer');
 ok(items.includes('scratchpad/from-question.txt') && items.includes('scratchpad/from-hook.txt') && items.includes('scratchpad/from-proposal.txt'), 'pointers: an open question, an open hook, a proposal');
 ok(!items.includes('scratchpad/from-closed-hook.txt') && !items.includes('scratchpad/uncited-big.bin'), 'pointers: a closed hook and an answered question are not open records');
 ok(!items.includes('scratchpad/x.txt'), 'pointers: a relative path outside the span is not this session\'s');
@@ -296,6 +301,7 @@ ok(run('scratch-copy.js', [S.run, '--list']).code === 1 && run('scratch-copy.js'
 r = run('scratch-copy.js', [S.s1, '--copy']);
 ok(r.code === 0 && j(r).over.length === 0, 'copy: copies every item under the cap');
 ok(exists(path.join(ARCHIVE, 'scratch', S.s1, 'scratchpad', 'k25', 'deep', 'b.txt')), 'copy: a folder is copied whole');
+ok(exists(path.join(ARCHIVE, 'scratch', S.s1, 'scratchpad', 'nest', 'mid', 'deep', 'deeper.txt')), 'copy: a nest four deep is copied with its outermost item');
 ok(run('scratch-copy.js', [S.s1, '--verify']).code === 0, 'copy: verifies');
 fs.writeFileSync(path.join(ARCHIVE, 'scratch', S.s1, 'scratchpad', 'cited-rel.json'), 'tampered');
 ok(run('scratch-copy.js', [S.s1, '--verify']).code === 1, 'copy: a changed copy fails the verification');
