@@ -240,6 +240,14 @@ module.exports = function casesCompanions(X) {
     const meta = w1.find(w => w.collection === "board");
     c.push(["board/meta is updated last under its version, the user's elements kept in its order and the removed one dropped", meta && meta === w1[w1.length - 1] && meta.op === "update" && meta.if_version === 3 && ["e1", "e2", "e7", "gen-issue-99", "gen-el.repo.parser.lexer"].every(id => meta.data.order.includes(id)) && !meta.data.order.includes("gen-el.repo.parser.cache") && !meta.data.order.includes("gen-idea-2"), JSON.stringify(meta && meta.data.order.slice(-6))]);
     const P2 = run(WB, ["plan", "--generated", genFile, "--board", boardDir("same", Object.fromEntries(g.elements.map(e => [e.id, { version: 1, data: e.data }])), { version: 1, data: { v: 1, title: "widgets · parser", order: g.elements.map(e => e.id) } })]), p2 = parse(P2);
+    /* something new where a generated element the new layout moved still stands: it goes below everything; something new in free space stays */
+    const kept = g.elements.find(e => e.data.type !== "container" && e.data.type !== "arrow" && Number.isFinite(e.data.x) && Number.isFinite(e.data.w));
+    const moved = JSON.parse(JSON.stringify(g)); moved.sha = "fed9876";
+    moved.elements.push({ id: "gen-issue-77", data: W.block(kept.data.x + 10, kept.data.y + 10, 300, "Open issue #77 — Where the old one stands", W.LOOK.note) });
+    moved.elements.push({ id: "gen-issue-78", data: W.block(90000, 0, 300, "Open issue #78 — In free space", W.LOOK.note) });
+    const P3 = run(WB, ["plan", "--generated", wr(path.join(sc, "gen-parser-moved.json"), js(moved)), "--board", boardDir("moved", Object.fromEntries(g.elements.map(e => [e.id, { version: 1, data: e.data }])), { version: 1, data: { v: 1, title: "widgets · parser", order: g.elements.map(e => e.id) } })]), p3 = parse(P3), w3 = (p3.batches || []).flatMap(b => b.writes);
+    const n77 = w3.find(w => w.doc_id === "gen-issue-77"), n78 = w3.find(w => w.doc_id === "gen-issue-78"), maxG = Math.max(...g.elements.map(e => e.data).filter(d => Number.isFinite(d.y)).map(d => d.y + (d.h || 40)));
+    c.push(["something new that would land on a generated element kept where it stands goes below everything; something new in free space keeps its place", P3.status === 0 && n77 && n77.data.y > maxG && n78 && n78.data.x === 90000 && n78.data.y === 0, JSON.stringify({ n77: n77 && n77.data.y, n78: n78 && [n78.data.x, n78.data.y], maxG })]);
     c.push(["a board already as generated gets no write", P2.status === 0 && (p2.batches || []).length === 0 && p2.summary.kept === g.elements.length, JSON.stringify(p2.summary)]);
   });
 

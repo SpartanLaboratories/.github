@@ -1447,7 +1447,8 @@ and `list` `elements`, each with `out_dir`, into one folder) and writes the batc
   finds its own elements by their ids and nothing else: every other element is the user's.
 - It adds, updates, stubs and removes generated elements only. It keeps a generated element's place and size where they stand, since the user
   may have moved it, and changes only its text, colour, outline and connections (hook-85/P2). What it adds goes where its section now stands,
-  and anything new that would land on a user's element goes, with all that is new, below everything on the board.
+  and anything new that would land on a user's element goes, with all that is new, below everything on the board. Anything new that would land
+  on a generated element kept where it stands, which the new layout has moved, goes, with all it holds, below everything on the board too.
 - A generated part that leaves the as-built view while a user's arrow points at it stays as a stub, a white block reading "`<what it was>` —
   removed at `<sha>`"; with no user's arrow on it, it is removed.
 - It never moves, changes, marks or removes a user's element.

@@ -251,7 +251,7 @@ function generateOrg(o, sha, ctx) {
     else {
       const runs = (bd.rows || []).filter(x => x.state === "OPEN" && x.step && x.step !== "landed");
       if (runs.length) { const t = clean(["In progress", ...runs.slice(0, 10).map(x => `#${x.issue} ${W.plain(x.title, 60)} · ${x.step}`), runs.length > 10 ? `… ${runs.length - 10} more` : ""].filter(Boolean).join("\n"), ctx); if (t) kids.push(leaf(W.genId(`${key}.runs`), W.block(0, 0, LEAF_W + 60, t, { ...W.LOOK.part, textAlign: "left" }))); }
-      const rm = (bd.roadmap || []); if (rm.length) { const t = clean(["Roadmap", ...rm.slice(0, 8).map(m => `#${m.issue} ${W.plain(m.title, 60)}${(m.items || []).length ? ` · ${(m.items || []).length} items` : ""}`)].join("\n"), ctx); if (t) kids.push(leaf(W.genId(`${key}.roadmap`), W.block(0, 0, LEAF_W + 60, t, { ...W.LOOK.neighbour, textAlign: "left" }))); }
+      const rm = (bd.roadmap || []); if (rm.length) { const t = clean(["Roadmap", ...rm.slice(0, 8).map(m => `#${m.issue} ${W.plain(m.title, 60)}${(m.items || []).length ? ` · ${(m.items || []).length} item${(m.items || []).length === 1 ? "" : "s"}` : ""}`)].join("\n"), ctx); if (t) kids.push(leaf(W.genId(`${key}.roadmap`), W.block(0, 0, LEAF_W + 60, t, { ...W.LOOK.neighbour, textAlign: "left" }))); }
       const un = (bd.unscheduled || []); if (un.length) { const t = clean([`Unscheduled · ${un.length}`, ...un.slice(0, 8).map(i => `#${i.issue} ${W.plain(i.title, 60)}`), un.length > 8 ? `… ${un.length - 8} more` : ""].filter(Boolean).join("\n"), ctx); if (t) kids.push(leaf(W.genId(`${key}.unscheduled`), W.block(0, 0, LEAF_W + 60, t, { ...W.LOOK.neighbour, textAlign: "left" }))); }
       if (!kids.length) kids.push(leaf(W.genId(`${key}.quiet`), W.block(0, 0, LEAF_W, "No open run, roadmap or unscheduled issue", W.LOOK.neighbour)));
     }
@@ -360,6 +360,22 @@ function planRefresh(gen, board, opts) {
   if (fresh.some(e => userBoxes.some(b => overlaps(boxOf(e.data), b)))) {
     const below = (allBoxes.length ? Math.max(...allBoxes.map(b => b.y + b.h)) : 0) + 200, top = Math.min(...fresh.filter(e => Number.isFinite(e.data.y)).map(e => e.data.y));
     fresh.forEach(e => { if (Number.isFinite(e.data.y)) e.data = { ...e.data, y: e.data.y - top + below }; });
+  } else {
+    /* a refresh keeps every generated element's place, so one the new layout has moved still stands where it was: what is new and would
+       land on one that stays (its own sections aside) moves, with all it holds, below everything on the board, never over it */
+    const freshOf = new Map(fresh.map(e => [e.id, e])), wantOf = new Map(want.map(e => [e.id, e]));
+    const stays = [...els].filter(([id, d]) => (!W.isGenerated(id) || wantIds.has(id) || pointedAt(id)) && d.data && d.data.type !== "arrow");
+    const ancestors = e => { const a = new Set(); for (let p = e.parent; p && !a.has(p); p = (wantOf.get(p) || {}).parent) a.add(p); return a; };
+    const topOf = e => { let t = e; while (t.parent && freshOf.has(t.parent)) t = freshOf.get(t.parent); return t.id; };
+    const groupsNew = new Map(); fresh.filter(e => Number.isFinite(e.data.y)).forEach(e => { const k = topOf(e); if (!groupsNew.has(k)) groupsNew.set(k, []); groupsNew.get(k).push(e); });
+    let below = (allBoxes.length ? Math.max(...allBoxes.map(b => b.y + b.h)) : 0) + 200;
+    groupsNew.forEach(members => {
+      const lands = members.some(e => { const anc = ancestors(e), b = boxOf(e.data); return stays.some(([id, d]) => !anc.has(id) && overlaps(b, boxOf(d.data))); });
+      if (!lands) return;
+      const top = Math.min(...members.map(e => e.data.y)), bottom = Math.max(...members.map(e => { const b = boxOf(e.data); return b.y + b.h; }));
+      members.forEach(e => { e.data = { ...e.data, y: e.data.y - top + below }; });
+      below += bottom - top + GAP;
+    });
   }
   fresh.forEach(e => { writes.push({ op: "set", collection: "elements", doc_id: e.id, data: e.data }); summary.add.push(e.id); });
   want.filter(e => els.has(e.id)).forEach(e => {
