@@ -175,6 +175,14 @@ function mergeList(cur, next, key, mergeItem) {
   if (cur.every(x => named.has(K(x)))) { const at = new Map(next.map((n, i) => [K(n), i])); kept.sort((a, b) => at.get(K(a)) - at.get(K(b))); }
   return kept;
 }
+/* The board with its stages' rows as the fill names them (wip.stages, by id): a fill that names a stage's rows and a row's partially built state in
+   one go has that state judged against the stages as it leaves them (lib.stagedState()), since the rows are merged before wip is. */
+function stagesAsFilled(plan, F) {
+  const named = isObj(F.wip) && Array.isArray(F.wip.stages) ? F.wip.stages.filter(isObj) : [];
+  const stages = isObj(plan.wip) && Array.isArray(plan.wip.stages) ? plan.wip.stages : null;
+  if (!named.length || !stages) return plan;
+  return { ...plan, wip: { ...plan.wip, stages: stages.map(s => { const x = isObj(s) && named.find(y => y.id === s.id); return x ? { ...s, rows: Array.isArray(x.rows) ? x.rows.slice() : [] } : s; }) } };
+}
 function mergeRow(cur, next, notes, plan) {
   const id = cur.id;
   /* a refusal inside the row (a test entry of its unit.tests named with no module, its class under two modules) names the row */
@@ -321,7 +329,8 @@ function mergeFill(board, fields, planDir) {
   Object.keys(F).filter(k => !["wip", "trailAdd", "trailFix", "asBuilt"].includes(k)).forEach(k => {
     if (k === "rows" && Array.isArray(F.rows)) {
       if (F.rows.some(r => !isObj(r) || typeof r.id !== "string" || !r.id)) throw new Refused("rows: every row names its id");
-      plan.rows = mergeList(Array.isArray(plan.rows) ? plan.rows : [], F.rows, "id", (c, n) => mergeRow(c, n, notes, plan));
+      const staged = stagesAsFilled(plan, F);
+      plan.rows = mergeList(Array.isArray(plan.rows) ? plan.rows : [], F.rows, "id", (c, n) => mergeRow(c, n, notes, staged));
     } else plan[k] = mergeValue(plan[k], F[k], k);
     merged.push(k);
   });

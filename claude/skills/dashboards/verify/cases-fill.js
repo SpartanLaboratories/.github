@@ -109,6 +109,10 @@ module.exports = function casesFill(X) {
     const part = summary => ({ state: "partially-built", summary }), pb = mergeFill(pbBoard, { rows: [{ id: "a", asBuilt: part("Built so far; the rest comes after the stages.") }, { id: "b", asBuilt: part("") }, { id: "c", asBuilt: part("Not so.") }] }), stateOf = id => pb.plan.rows.find(r => r.id === id).asBuilt.state;
     c.push(["a fill's partially-built with a summary is stored where no stage decides the row", stateOf("a") === "partially-built", js(pb.plan.rows)]);
     c.push(["…without a summary the row's state stands, and is said", stateOf("b") === "pending" && pb.notes.some(x => /^b: asBuilt.state stays/.test(x)), js(pb.notes)]);
+    /* the fill names the stages' rows and the row's partially built state in one go: the state is judged against the rows the fill names */
+    const pb2 = mergeFill({ kind: "issue", status: "building", rows: [{ id: "a", asBuilt: { state: "pending", summary: "" } }], wip: { step: "implementation", stages: [{ id: "S1", state: "done", rows: [] }, { id: "S2", state: "current", rows: [] }] } },
+      { wip: { stages: [{ id: "S1", rows: ["a"] }, { id: "S2", rows: ["a"] }] }, rows: [{ id: "a", asBuilt: part("Built in S1; S2 works on it now.") }] });
+    c.push(["…against a current stage the same fill names, the row's state stands, and is said", pb2.plan.rows[0].asBuilt.state === "pending" && pb2.notes.some(x => /^a: asBuilt.state stays/.test(x)), js([pb2.plan.rows[0].asBuilt, pb2.notes])]);
     c.push(["…against a current stage the row's state stands, and is said", stateOf("c") === "pending" && pb.notes.some(x => /^c: asBuilt.state stays/.test(x)), js(pb.notes)]);
 
     /* a tracking board: the units' rows appear, wip.next with them; the filing's issue stands */
