@@ -139,7 +139,7 @@ The permission system raises the denial.
 ## An encountered issue is not in this tracker
 
 ```json
-{"id":"p9","count":57,"last":"2026-12-08"}
+{"id":"p9","count":58,"last":"2026-12-08"}
 ```
 
 - **Proposed resolution:** add it as a new entry with count 1, then prompt the
@@ -384,6 +384,10 @@ The permission system raises the denial.
     the fix changed, and carried another job's unfinished edits to the public mirror, a case no entry holds (the
     mirror-sync entries are about its standing checkout, its scans and its rule check); added as "A skill fix's
     mirror-sync names the skill's whole folder, and carries another job's unfinished edits to the public mirror".
+  - 2026-12-07, by 02:12Z: the Triage Officer sent a requester's status line changed from the line `desk.js
+    replies` printed, and the desk's check resent it as printed, a case no entry holds; added as "The Triage
+    Officer sends a status line changed from the one the desk printed, and the requester gets it twice". Counted
+    late, on 2026-12-08, with its three later encounters.
 
 ## A count changes in this mirrored file
 
@@ -2013,3 +2017,19 @@ A Presenter job fixes a defect in a few files of the dashboards skill and names 
 - **Predicted:** the admin team, on meeting it, 2026-12-08.
 - **Encounters:**
   - 2026-12-08, by 05:27Z: the Presenter's plan-board job for KotlinBottools #64 (`admin-team/presenter-SpartanLaboratories-KotlinBottools/plan-board-mxe942zs`) fixed a defect in `skills/dashboards/plan/scripts/lib.js` and `skills/dashboards/verify/cases-late-implementation.js`, its `followUp` "mirror-sync skills/dashboards for the lib.js and verify case fix". The Triage Officer classed it (`admin-team/unique/follow-up-nLaboratories-KotlinBottools_plan-board-mxe942zs-mxe9afnz`) and queued `admin-team/mirror/mirror-sync-mxe9b3be` for "the changed path skills/dashboards/ (the whole folder …)". The mirror lane's executor copied the folder whole: commit `c449af8` in the organization's `.github` repository, 05:27:39Z, 258 files changed, the scans and the rule check clean. Beside the two files it carried the in-progress edits of the Presenter's Source Tab build (`admin-team/presenter-skills/source-tab-build-3`, started 04:43:04Z, still running and not verified): `plan/RULES.md`, `GUIDANCE.md`, `templates/work/dashboard.html`, `plan/scripts/sourceviews.js` (new), `verify/cases-source-tab.js` (new), `check.js`, `embed.js`, `plandoc.js`, `plandoc-render.js`, `mdcopy.js` and others. No secret and no private repository's name was carried (KotlinBottools is public). Whether to undo the extra files is open for the user. As the team's ledger and the mirror-sync's report record it, read by the Archivist; the list of the build's files as the Coordinator gives it, not re-read by the Archivist.
+
+## The Triage Officer sends a status line changed from the one the desk printed, and the requester gets it twice
+
+```json
+{"id":"p110","count":4,"last":"2026-12-08"}
+```
+
+The Triage Officer, sending a requester's status report in the `replies` lane, sends a line changed from the line `desk.js replies` printed, against its brief: R-148 (Triage Officer), step 7, "send each message it prints … exactly as printed" and "Never change a message". The desk's check then finds, in a message to that address sent after the line was printed, no line as printed, appends `reply-drift`, and prints the line again in the requester's next report, which goes out as printed: the requester receives the changed line and then the right one. Each time it costs one extra line to the run and, for a moment, a wrong line; nothing on a board or in a repository was wrong. Read by the Archivist in `agents/admin-team/triage-officer.md` (step 7) and in `desk/desk.js` (the `replies` check that writes `reply-drift`), and the four `reply-drift` events in the team's ledger; what was changed in each line is as the Coordinator gives it, not compared by the Archivist with the lines sent.
+
+- **Proposed resolution:** the desk keeps a status line short enough to copy whole. A long list such as `paths` is given by count, or by a pointer to the job's full report. The check that resends a changed line stays as it is.
+- **Predicted:** the admin team, on meeting it, 2026-12-08.
+- **Encounters:**
+  - 2026-12-07, 02:12:12Z: request `SpartanLaboratories-SpartanLabsBuildFramework-3/3/dev-6`'s line, `reply-drift` in the team's ledger. What was changed in it is not recorded here.
+  - 2026-12-08, 01:28:43Z: request `programming-4c/64/29`'s line, `reply-drift` in the team's ledger. What was changed in it is not recorded here.
+  - 2026-12-08, 05:32:13Z: request `programming-4c/64/31`'s line, `reply-drift` in the team's ledger. What was changed in it is not recorded here.
+  - 2026-12-08, 16:55:31Z: request `Resolve issue 1/4/39`, SpartanLabsBuildFramework #4's board-fill line: the worker left `plan.js` out of the line's `paths` list. The desk reported DRIFT, the worker sent the line as printed, and later runs of the check confirmed it. Job `admin-team/replies/send-mxextvlk#1`. The `reply-drift` event read by the Archivist in the team's ledger; the rest as the Coordinator gives it.
