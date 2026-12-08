@@ -523,12 +523,29 @@ function ensureSendReplies(D) {
 }
 
 let lanesDoc = null;
-function lanesLoad() { if (!lanesDoc) { try { lanesDoc = JSON.parse(fs.readFileSync(LANES, 'utf8')); } catch (e) { lanesDoc = { v: 1, lanes: [] }; } } return lanesDoc; }
+// A row the lanes pane reads: an object with "lane", "job" and "state" text, and "detail" text or none. The pane refuses the
+// whole file for one row that is not, so a row that is not is dropped when the file is read, and the next save repairs it.
+const laneRowOk = l => !!l && typeof l === 'object' && !Array.isArray(l) && ['lane', 'job', 'state'].every(k => typeof l[k] === 'string')
+  && (l.detail == null || typeof l.detail === 'string');
+function lanesLoad() {
+  if (!lanesDoc) {
+    try { lanesDoc = JSON.parse(fs.readFileSync(LANES, 'utf8')); } catch (e) { lanesDoc = null; }
+    if (!lanesDoc || typeof lanesDoc !== 'object' || Array.isArray(lanesDoc)) lanesDoc = { v: 1, lanes: [] };
+    if (!Array.isArray(lanesDoc.lanes)) lanesDoc.lanes = [];
+    const bad = lanesDoc.lanes.length - (lanesDoc.lanes = lanesDoc.lanes.filter(laneRowOk)).length;
+    if (bad) notes.push(`lanes.json: ${bad} row${bad === 1 ? '' : 's'} the lanes pane cannot read dropped`);
+  }
+  return lanesDoc;
+}
+// A job's action for its row: a request line with none (a state line's job alone) has the id's last part in its place.
+const actionText = r => r.action || String(r.id || '').split('/').pop() || 'job';
 function laneSet(lane, job, state, detail, match) {
+  if (typeof lane !== 'string' || !lane) return;   // a job that holds no lane has no row
+  job = String(job); state = String(state);
   const j = lanesLoad();
   let row = match ? j.lanes.find(l => l.lane === lane && String(l.job || '').startsWith(match)) : j.lanes.find(l => l.lane === lane && l.job === job);
   if (!row) { row = { lane, job, state }; j.lanes.unshift(row); }
-  row.job = job; row.state = state; if (detail) row.detail = detail; else delete row.detail;
+  row.job = job; row.state = state; if (detail) row.detail = String(detail); else delete row.detail;
 }
 function lanesSave() { if (lanesDoc) writeWhole(LANES, JSON.stringify(lanesDoc, null, 2) + '\n'); }
 
@@ -998,7 +1015,7 @@ function recordOutcome(job, lines, full, data, agent, member, token, context) {
     const D2 = derive(readLedger().concat(pending)); const quiet = Date.now() - Date.parse(D2.lastReplyAt || 0);
     if (Object.values(D2.held).some(h => h.length) || quiet < 1000 * (CONFIG.replies.lingerSeconds || 0)) ensureSendReplies(D2);
   }
-  laneSet(r.lane, `${shortRepo(r.request && r.request.github)}${r.request && r.request.issue ? ' #' + r.request.issue : ''}: ${r.action} ${kind}`, kind === 'done' ? 'done' : kind === 'needs-user' ? 'waiting on you' : kind, null, `${shortRepo(r.request && r.request.github)}${r.request && r.request.issue ? ' #' + r.request.issue : ''}:`);
+  laneSet(r.lane, `${shortRepo(r.request && r.request.github)}${r.request && r.request.issue ? ' #' + r.request.issue : ''}: ${actionText(r)} ${kind}`, kind === 'done' ? 'done' : kind === 'needs-user' ? 'waiting on you' : kind, null, `${shortRepo(r.request && r.request.github)}${r.request && r.request.issue ? ' #' + r.request.issue : ''}:`);
   // the parts of compound work that read this job's outcome, the recipe's edge cases, a follow-up for the Triage Officer
   const parts = settleParts(r, kind, data, D);
   // The reply: the request's own, or, for a part that carries the work's (a post-merge job), the work's.
@@ -1127,7 +1144,7 @@ function placeCmd(id) {
       emit({ event: 'request-placed', id, attempt: root.attempt, lane, member, after: after.length ? after : undefined, ahead: ahead || undefined, from: root.lane, by });
       emit({ type: 'state', id, attempt: root.attempt, state: 'queued', lane });
       const q = root.request || {};
-      laneSet(lane, `${shortRepo(q.github)}${q.issue ? ' #' + q.issue : ''}: ${root.action} queued`, 'queued');
+      laneSet(lane, `${shortRepo(q.github)}${q.issue ? ' #' + q.issue : ''}: ${actionText(root)} queued`, 'queued');
       if (!D.live.find(w => w.lane === lane && w.member === member)) needed.add(`${lane} (${member})`);
       said.push(`PLACED ${id} in ${lane} (${member})${after.length ? ', after ' + after.join(', ') : ''}`);
     };
@@ -1198,7 +1215,7 @@ function enqueueOne(spec, D) {
   emit(Object.assign({ type: 'request', id: spec.id, attempt: 1, from: 'admin-team', lane: spec.lane, member, after: spec.after && spec.after.length ? spec.after : undefined, ahead: spec.ahead || undefined,
     holdLane: spec.holdLane || undefined, cluster: spec.cluster || undefined, parent: spec.parent || undefined, brief: spec.brief || undefined }, spec.part || {}, { request: q }));
   emit({ type: 'state', id: spec.id, attempt: 1, state: 'queued', lane: spec.lane });
-  laneSet(spec.lane, `${spec.action}${q.github ? ' ' + shortRepo(q.github) : ''}${q.issue ? ' #' + q.issue : ''}: queued`, 'queued');
+  laneSet(spec.lane, `${actionText(q)}${q.github ? ' ' + shortRepo(q.github) : ''}${q.issue ? ' #' + q.issue : ''}: queued`, 'queued');
   const live = D.live.find(w => w.lane === spec.lane && w.member === member);
   if (!live) needed.add(`${spec.lane} (${member})`);
   return { id: spec.id, lane: spec.lane, member };
@@ -1322,7 +1339,7 @@ function startedByWorker(job, token) {
     emit({ type: 'state', id, attempt: r.attempt, state: 'started', lane: r.lane, agent: w.agent || null, token });
     // its Started line, for the requester's status report (R-1251)
     if (r.replyTo) queueReply(r.replyTo, r.from, reply(r.request || { id: r.id, attempt: r.attempt }, 'progress', { lane: r.lane, position: 0 }, null));
-    laneSet(r.lane, `${shortRepo(r.request && r.request.github)}${r.request && r.request.issue ? ' #' + r.request.issue : ''}: ${r.action} running`, 'running', null, `${shortRepo(r.request && r.request.github)}${r.request && r.request.issue ? ' #' + r.request.issue : ''}:`);
+    laneSet(r.lane, `${shortRepo(r.request && r.request.github)}${r.request && r.request.issue ? ' #' + r.request.issue : ''}: ${actionText(r)} running`, 'running', null, `${shortRepo(r.request && r.request.github)}${r.request && r.request.issue ? ' #' + r.request.issue : ''}:`);
     flush(); lanesSave();
   });
   settleReplies();

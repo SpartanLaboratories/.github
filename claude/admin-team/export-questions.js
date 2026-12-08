@@ -59,6 +59,21 @@
 //                  order, with --ledger and --work), on a question in the first
 //                  ten places of the blocking order; left out on the rest }
 //
+// A question of several parts (its options each name the `part` they answer)
+// is written for the parts before the person now. Put one part at a time, they
+// are the parts its last put put: its `partsPut`, { "ts", "parts", "text" },
+// when its `ts` is the time of the last `asked` (a later put recorded without
+// it puts the question whole). Then "question" is the first line of that
+// `text`, the part or parts as put, or with none "Part <part>" ("Parts 4 and
+// 5"), and "full" gives that text, the parts' options, the recommendation,
+// and the parts' confidence lines, and then, under a line "The whole
+// question:", the whole `text`. Put whole, they are its open parts, those its
+// `answer.parts` (each { "part", ... }) does not answer, or every part when it
+// answers them all; "question" and "full" are as above. Either way "options"
+// holds only those parts' options (an option naming no part is kept), the
+// recommendation in "full" names only its keys of them (all it names when it
+// names none of them), and only those parts' confidence lines are given.
+//
 // When the readiness cannot be read (the script exports no readinessFor, or it
 // fails), every entry is written without it and the reason is named on stderr.
 //
@@ -503,6 +518,35 @@ function tagsOf(confidence) {
   return tags
 }
 
+// The parts of a question of several parts that are before the person now:
+// { parts, isPut, text }, `parts` the names of the parts in the order its
+// options give them. Put one part at a time, they are the parts its last put
+// put (`partsPut`, when its `ts` is the time of the last `asked`), with
+// `isPut` true and `text` the part or parts as put; else they are its open
+// parts, those `answer.parts` does not answer, or every part when it answers
+// them all. Undefined for a question no option of which names a part.
+function partsNow(q) {
+  const parts = partKeysOf(q)
+  if (parts.size === 0) return undefined
+  const put = q.partsPut
+  const lastAsked = Array.isArray(q.asked) && q.asked.length > 0 ? Date.parse(q.asked[q.asked.length - 1]) : NaN
+  if (put !== null && typeof put === 'object' && Array.isArray(put.parts) && !Number.isNaN(lastAsked) && Date.parse(put.ts) === lastAsked) {
+    const named = new Set(put.parts.map(String))
+    const shown = [...parts.keys()].filter((part) => named.has(part))
+    if (shown.length > 0) return { parts: shown, isPut: true, text: isText(put.text) ? put.text.trim() : undefined }
+  }
+  const given = q.answer !== null && typeof q.answer === 'object' && Array.isArray(q.answer.parts) ? q.answer.parts : []
+  const answered = new Set(given.filter((one) => one !== null && typeof one === 'object' && one.part != null).map((one) => String(one.part)))
+  const open = [...parts.keys()].filter((part) => !answered.has(part))
+  return { parts: open.length > 0 ? open : [...parts.keys()], isPut: false }
+}
+
+// Parts named in words: "Part 4", "Parts 4 and 5", "Parts 4, 5 and 6".
+function partsSaid(parts) {
+  if (parts.length === 1) return 'Part ' + parts[0]
+  return 'Parts ' + parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1]
+}
+
 // One log entry as the pane's question.
 function questionOf(q) {
   const id = String(q.id ?? '')
@@ -512,19 +556,32 @@ function questionOf(q) {
   const by = recommenderOf(q.recommendation)
   const keys = keysOf(q)
   const held = confidenceOf(q.recommendation, q)
+  // In a question of several parts, the parts before the person now: only
+  // their options, their recommended keys and their readings are written
+  const now = partsNow(q)
+  const isShown = (part) => now === undefined || now.parts.includes(part)
+  const shownHeld = held.parts !== undefined ? { parts: held.parts.filter((one) => isShown(one.part)) } : held
   // Jev's tags by option key: from the one evaluated confidence, or from each
   // part's, whose options are its own
   const evaluated = held.parts !== undefined ? held.parts.map((one) => one.confidence) : [held.confidence]
   const tags = new Map(evaluated.filter((one) => one?.evaluation !== undefined).flatMap((one) => [...tagsOf(one)]))
-  const options = (Array.isArray(q.options) ? q.options : []).map((option, i) => {
+  const shownKeys = []
+  const options = []
+  ;(Array.isArray(q.options) ? q.options : []).forEach((option, i) => {
     const key = keys[i]
-    const said = option !== null && typeof option === 'object' && typeof option.text === 'string' ? option.text : ''
+    const isObject = option !== null && typeof option === 'object'
+    if (isObject && 'part' in option && !isShown(String(option.part))) return
+    const said = isObject && typeof option.text === 'string' ? option.text : ''
     const found = { label: said === '' ? key : key + ': ' + said, answer: id + ': ' + key }
     if (named.has(key)) found.recommended = true
     if (tags.has(key)) found.jev = tags.get(key)
-    return found
+    shownKeys.push(key)
+    options.push(found)
   })
-  const full = [text]
+  // A part put alone is the question: its words as put, or its name; the
+  // whole question follows its options, recommendation and readings
+  const headline = now !== undefined && now.isPut ? (now.text ?? partsSaid(now.parts)) : undefined
+  const full = [headline ?? text]
   if (options.length > 0) {
     full.push('')
     options.forEach((option) => full.push(option.label + (option.recommended === true ? ' (recommended)' : '')))
@@ -532,10 +589,15 @@ function questionOf(q) {
   const recommendation = q.recommendation
   if (recommendation !== null && typeof recommendation === 'object') {
     const why = typeof recommendation.why === 'string' && recommendation.why.trim() !== '' ? ' Why: ' + recommendation.why.trim() : ''
-    const option = String(recommendation.option ?? '').trim()
+    const given = String(recommendation.option ?? '').trim()
+    // Of several parts some of which are left out, the keys it names of the
+    // parts shown, when it names any
+    const isCut = shownKeys.length < keys.length
+    const ofParts = isCut ? [...named].filter((key) => shownKeys.includes(key)) : []
+    const option = ofParts.length > 0 ? ofParts.join(', ') : given
     full.push('')
     full.push('Recommendation: ' + (option === '' ? '(none named)' : option) + (by === undefined ? '' : ', by ' + by) + '.' + why)
-    full.push(...confidenceLines(held))
+    full.push(...confidenceLines(shownHeld))
   }
   for (const added of Array.isArray(q.addedRecommendations) ? q.addedRecommendations : []) {
     if (added === null || typeof added !== 'object') continue
@@ -546,7 +608,13 @@ function questionOf(q) {
     full.push('')
     full.push('Also recommended: ' + option + ', by ' + maker + ', as its own.' + why)
   }
-  const found = { id, waiting: isWaiting(q), question: firstLine === '' ? id : firstLine, full: full.join('\n'), options }
+  if (headline !== undefined && text !== '') {
+    full.push('')
+    full.push('The whole question:')
+    full.push(text)
+  }
+  const shownLine = headline !== undefined ? headline.split(/\r\n|\r|\n/)[0].trim() : firstLine
+  const found = { id, waiting: isWaiting(q), question: shownLine === '' ? id : shownLine, full: full.join('\n'), options }
   if (by !== undefined) found.recommendedBy = by
   if (held.confidence !== undefined && held.confidence.evaluation === undefined) {
     found.confidence = { level: held.confidence.level, value: held.confidence.value }
