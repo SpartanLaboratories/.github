@@ -89,7 +89,7 @@ function render(md, link) {
 }
 
 /* The board of one copy: the boards' palettes, the theme switch (applied before the first paint), the rendered document. */
-function page(title, srcRel, repo, body) {
+function page(title, srcRel, repo, body, wide) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -100,15 +100,15 @@ function page(title, srcRel, repo, body) {
 <script>try{var t=localStorage.getItem("dashboards-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 /* A rendered copy of a Markdown document an issue board links (plan/scripts/mdcopy.js; plan/RULES.md §1): the boards' palettes, light and
-   dark; prose at its own measure. Never committed: it lives in the git-ignored docs/plans/.live/docs/ of this machine. */
+   dark; prose at its own measure, a plan's twice as wide (wide: plan.md, plan-<unit>.md), a narrow window keeping the whole width. Never committed: it lives in the git-ignored docs/plans/.live/docs/ of this machine. */
 :root{--bg:#f3f5f8;--surface:#fcfcfd;--surface-2:#eef1f6;--ink:#0e1420;--ink-2:#4a5468;--muted:#7d879a;--line:#dfe4ec;--link:#2a78d6;--focus:#2a78d6;
-  --sans:system-ui,-apple-system,"Segoe UI",sans-serif;--mono:ui-monospace,"Cascadia Mono",Consolas,"SF Mono",monospace}
+  --measure:${wide ? 1960 : 980}px;--sans:system-ui,-apple-system,"Segoe UI",sans-serif;--mono:ui-monospace,"Cascadia Mono",Consolas,"SF Mono",monospace}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141b;--surface:#171c25;--surface-2:#1f2530;--ink:#eef1f6;--ink-2:#b8c0ce;--muted:#8a93a5;--line:#2a313d;--link:#6aa6f0;--focus:#3987e5;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#10141b;--surface:#171c25;--surface-2:#1f2530;--ink:#eef1f6;--ink-2:#b8c0ce;--muted:#8a93a5;--line:#2a313d;--link:#6aa6f0;--focus:#3987e5;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--sans);padding:0 max(16px,env(safe-area-inset-left,0px)) 40px}
 :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-.topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 12px;padding:18px 0 8px;font-size:12px;color:var(--muted);max-width:980px;margin:0 auto}
+.topbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 12px;padding:18px 0 8px;font-size:12px;color:var(--muted);max-width:var(--measure);margin:0 auto}
 .topbar code{overflow-wrap:anywhere}
 /* the theme switch (GUIDANCE.md §1, Themes; R-10040 (Subtyped), "Switch"): ☀ light at its left end, ☾ night at its right, the knob at the palette shown */
 .switch{appearance:none;display:inline-flex;align-items:center;gap:5px;font:600 11px/1 var(--mono);padding:3px 7px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink-2);cursor:pointer;white-space:nowrap}
@@ -120,7 +120,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--sans);pa
 .switch-end{font-size:12px;color:var(--muted)}
 .switch[aria-checked="false"] .switch-end.off,.switch[aria-checked="true"] .switch-end.on{color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.switch-track,.switch-knob{transition:none}}
-main{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 28px 24px;max-width:980px;margin:0 auto;overflow-wrap:anywhere}
+main{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 28px 24px;max-width:var(--measure);margin:0 auto;overflow-wrap:anywhere}
 a{color:var(--link)}
 h1,h2,h3,h4,h5,h6{line-height:1.3;margin:1.4em 0 .5em;text-wrap:balance}
 h1{font-size:26px}h2{font-size:21px;border-bottom:1px solid var(--line);padding-bottom:4px}h3{font-size:17px}h4,h5,h6{font-size:15px}
@@ -137,7 +137,7 @@ th,td{border:1px solid var(--line);padding:5px 9px;vertical-align:top;text-align
 th{background:var(--surface-2)}
 hr{border:0;border-top:1px solid var(--line);margin:1.5em 0}
 li.task{list-style:none}li.task input{margin:0 6px 0 -18px}
-footer{max-width:980px;margin:16px auto 0;font-size:12px;color:var(--muted)}
+footer{max-width:var(--measure);margin:16px auto 0;font-size:12px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -210,7 +210,7 @@ function copyDocs(root, rels, opts) {
       return posix(path.relative(path.dirname(out), target)) + (m[1] ? "" : "") + m[2];
     };
     const title = ((/^#\s+(.+)$/m.exec(md) || [])[1] || path.basename(rel)).replace(/[`*_]/g, "");
-    let html = page(title, el(rel), opts.repo, render(md, link));
+    let html = page(title, el(rel), opts.repo, render(md, link), /(^|\/)plan(-[^/]*)?\.md$/i.test(rel));
     /* the display build's copies (verify/slots.json): a failure keeps the plain copy */
     { const plain = html;
     try {

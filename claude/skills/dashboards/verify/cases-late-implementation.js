@@ -106,6 +106,14 @@ module.exports = function casesLateImplementation(X) {
     const f = path.join(P.T.dir, "plan.json"), keep = rd(f), pj = JSON.parse(keep); pj.wip.stages[0].finished = "2026-11-16T10:30:00Z"; wr(f, JSON.stringify(pj, null, 2) + "\n");
     const k3 = fails(P.T.dir); wr(f, keep);
     c.push(["check.js fails a stage recorded late that records a finish", k3.fails.some(l => /wip\.stages\[0\] is recorded late, with no time, and records finished/.test(l)), k3.fails.join(" | ").slice(0, 300)]);
+    /* a run's implementation-stage that names the late stage done after its late update, then the next one: the earlier events' backfill gives
+       the late stage no finish (KotlinBottools #64, event 64/31) */
+    const L = paused("late-then-stage"), lv = L.ev, TS1 = "2026-11-16T11:10:00Z";
+    ok0(late(lv, "S1", states("done", "current", "todo"), "S1 is in place: the validity rule and its tests."), "late-update");
+    ok0(lv("implementation-stage", { stage: "S1", detail: "S1 done; S2 under way.", stages: states("done", "current", "todo"), at: TS1 }), "implementation-stage S1");
+    const n2 = ok0(lv("implementation-stage", { stage: "S2", detail: "S2 done: the routing and its reply.", stages: states("done", "done", "current"), at: TS }), "implementation-stage S2"), np = n2.p;
+    c.push(["an implementation-stage naming the late stage done, then the next one: the late stage keeps no finish, the next stage its own times", stage(np, "S1").late === true && stage(np, "S1").finished == null && stage(np, "S2").started === TS1 && stage(np, "S2").finished === TS && stage(np, "S3").started === TS, js(np.wip.stages)]);
+    const k4 = fails(L.T.dir); c.push(["check.js passes the board after them", k4.status === 0, k4.fails.join(" | ").slice(0, 300)]);
   });
 
   guard("late-update of an implementation stage: accepted while halted to resume at implementation; refused, nothing written, where the rule says", c => {

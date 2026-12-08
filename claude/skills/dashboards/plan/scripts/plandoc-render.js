@@ -259,11 +259,11 @@ function annotated(o) {
     `${counts.unanswered ? `, <b>${counts.unanswered}</b> not answered yet` : ""}. Of the answered, <b>${counts.atParagraph}</b> stand at the paragraph the board quotes, <b>${counts.atSection}</b> at their section only` +
     `${counts.unplaced ? `, <b>${counts.unplaced}</b> not placed` : ""}. <b>${counts.departuresShown}</b> of <b>${counts.departures}</b> recorded departures shown.`;
   const extra = unplaced.length ? `<div class="unplaced"><p class="lab">Not placed in the document</p>${unplaced.map(cardHtml).join("")}</div>` : "";
-  const legend = `<span class="key"><i class="sw good" aria-hidden="true">✓</i> built as planned: one folded line, opened for what was built</span>` +
-    `<span class="key"><i class="sw warning" aria-hidden="true">+</i> amended: built as decided, with changes made in implementation or review</span>` +
-    `<span class="key"><i class="sw serious" aria-hidden="true">≠</i> changed course: the decision itself changed, with its departures</span>` +
-    `<span class="key"><i class="rule warning" aria-hidden="true"></i> a paragraph with an amended or changed-course margin Card</span>` +
-    `<span class="key"><i class="sw num" aria-hidden="true">2</i> in the contents Panel: how many of those stand under the entry</span>`;
+  const legend = `<span class="legend-entry"><i class="sw good" aria-hidden="true">✓</i> built as planned: one folded line, opened for what was built</span>` +
+    `<span class="legend-entry"><i class="sw warning" aria-hidden="true">+</i> amended: built as decided, with changes made in implementation or review</span>` +
+    `<span class="legend-entry"><i class="sw serious" aria-hidden="true">≠</i> changed course: the decision itself changed, with its departures</span>` +
+    `<span class="legend-entry"><i class="rule warning" aria-hidden="true"></i> a paragraph with an amended or changed-course margin Card</span>` +
+    `<span class="legend-entry"><i class="sw num" aria-hidden="true">2</i> in the contents Panel: how many of those stand under the entry</span>`;
   return { html: head(lede, summary, legend, extra) + desk(panel, body), counts };
 }
 
@@ -318,11 +318,11 @@ function redline(o) {
   const lede = `The plan marked against the version it replaced, ${oldHref ? `<a href="${esc(oldHref)}">${esc(name)}</a>` : esc(name)}${older ? `, the latest of its ${older + 1} replaced versions` : ""}: inserted text in blue, underlined; struck text in grey, crossed out.`;
   const summary = rc.same === C.length && !rc.struck ? `No block changed: the plan's <b>${C.length}</b> blocks stand as they did.`
     : `Of the plan's <b>${C.length}</b> blocks, <b>${rc.same}</b> are unchanged, <b>${rc.edited}</b> edited, <b>${rc.rewritten}</b> rewritten (under 70% of their words kept) and <b>${rc.inserted}</b> inserted; <b>${rc.struck}</b> ${rc.struck === 1 ? "block" : "blocks"} of the replaced version ${rc.struck === 1 ? "is" : "are"} struck. Link targets are left out of the marking${note ? ", and so is the replaced version's own note at its top" : ""}.`;
-  const legend = `<span class="key"><ins>inserted text</ins>: the new wording, blue and underlined</span>` +
-    `<span class="key"><del>struck text</del>: the wording it replaced, grey and crossed out</span>` +
-    `<span class="key"><i class="rule changed" aria-hidden="true"></i> a block edited, inserted or struck; doubled where rewritten</span>` +
-    `<span class="key"><i class="sw fold" aria-hidden="true">▸</i> an unchanged-blocks Disclosure: a run of unchanged blocks, opened in place</span>` +
-    `<span class="key"><i class="sw num" aria-hidden="true">2</i> in the contents Panel: the changed blocks under the entry</span>`;
+  const legend = `<span class="legend-entry"><ins>inserted text</ins>: the new wording, blue and underlined</span>` +
+    `<span class="legend-entry"><del>struck text</del>: the wording it replaced, grey and crossed out</span>` +
+    `<span class="legend-entry"><i class="rule changed" aria-hidden="true"></i> a block edited, inserted or struck; doubled where rewritten</span>` +
+    `<span class="legend-entry"><i class="sw fold" aria-hidden="true">▸</i> an unchanged-blocks Disclosure: a run of unchanged blocks, opened in place</span>` +
+    `<span class="legend-entry"><i class="sw num" aria-hidden="true">2</i> in the contents Panel: the changed blocks under the entry</span>`;
   return { html: head(lede, summary, legend) + desk(panel, body), counts: Object.assign(rc, { note }) };
 }
 

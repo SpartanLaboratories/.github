@@ -82,7 +82,7 @@ function scrubGrades(s, scope) {
    made from its issue's title, so the sizing check skips it as it skips the title (below), wherever it stands as a folder or a slug: the
    board's slug, the plan folder, a board's path, a link to a board or into a folder, a report's copy, a path a text cites. It counts where
    a path puts it: a folder, ended by a "/" ("55-slug/62-slug/dashboard.html", "see 62-slug/plan.md"); the last folder of a path under
-   docs/plans/ ("docs/plans/55-slug/62-slug"); a slug standing alone, the whole string or in quotation marks as a Source view prints one.
+   docs/plans/ ("docs/plans/55-slug/62-slug"); a slug standing alone, the whole string or in quotation marks as a data view prints one.
    The slug inside a branch's name is left out too: the <number>-<slug> a
    branch carries after its issue ("feat/issue-62-slug", the convention's <type>/issue-<n>-<slug>; "issue-62-slug", a repository's
    pattern with no type) or after its type ("fix/62-slug"; the types fix, feat, refactor, test, docs, build, chore), wherever the branch
@@ -97,7 +97,7 @@ const BRANCH_TYPES = "fix|feat|refactor|test|docs|build|chore";
 const SLUG_PATTERNS = [
   `(?<![\\w.-])${SLUG}(?=/)`,                                  // a folder in a path, ended by its "/" ("55-slug/62-slug/", "see 62-slug/plan.md")
   `(?<=(?:^|[^\\w.-])docs/plans/(?:[^\\s/"'\`]+/)*)${SLUG}(?![\\w.-])`,   // the last folder of a path under docs/plans/ (a board's folder)
-  `(?<=^|")${SLUG}(?=$|")`,                                    // a slug alone: the whole string, or in quotation marks (a Source view)
+  `(?<=^|")${SLUG}(?=$|")`,                                    // a slug alone: the whole string, or in quotation marks (a data view)
   `(?<=(?:^|[^\\w.-])(?:(?:${BRANCH_TYPES})/|issue-))${SLUG}(?=$|[^\\w./-]|\\.(?!\\w))`,   // the slug inside a branch's name ("feat/issue-62-slug", "fix/62-slug")
 ];
 const SLUG_RES = SLUG_PATTERNS.map(s => new RegExp(s, "g"));
@@ -200,7 +200,7 @@ function issueTitleRefs(data, kind) {
   walk(data, "", data);
   return out;
 }
-/* Every title a data file quotes (whatever it says): the browser pass leaves each, JSON-quoted as a Source view prints it, out of its
+/* Every title a data file quotes (whatever it says): the browser pass leaves each, JSON-quoted as a data view prints it, out of its
    sizing scan, as it leaves out the titles a board marks data-issue-title (check-board.js) */
 function quotedTitles(data, kind) {
   const k = kind || dataKind(data), out = [];

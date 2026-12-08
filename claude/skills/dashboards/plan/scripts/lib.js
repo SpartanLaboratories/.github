@@ -274,7 +274,9 @@ function backfillStages(w) {
   V.forEach(v => { const e = v && v.event; if (!isObj(e) || e.name !== "implementation-stage" || !isTime(e.at)) return;
     const m = /^(\S+) reported done(?:; (\S+) current)?/.exec(String(e.note || "")); if (!m) return;
     const d = of(m[1]), c = m[2] && of(m[2]);
-    if (d && d.state === "done" && !d.finished) { d.finished = e.at; out.push(`${d.id} finished`); if (!d.report && typeof v.detail === "string" && v.detail.trim() && !/^Implementation( at | done|\.)/.test(v.detail)) { d.report = v.detail; out.push(`${d.id} report`); } }
+    /* a stage recorded late has no time (plan/RULES.md §3, "The late update of an implementation stage"): an event that named it done after
+       its late update gives it none (KotlinBottools #64, event 64/31: s1 recorded late, then "s1 reported done; s2 current") */
+    if (d && d.state === "done" && !d.finished && d.late !== true) { d.finished = e.at; out.push(`${d.id} finished`); if (!d.report && typeof v.detail === "string" && v.detail.trim() && !/^Implementation( at | done|\.)/.test(v.detail)) { d.report = v.detail; out.push(`${d.id} report`); } }
     if (c && c.state !== "todo" && !c.started) { c.started = e.at; out.push(`${c.id} started`); } });
   return out;
 }

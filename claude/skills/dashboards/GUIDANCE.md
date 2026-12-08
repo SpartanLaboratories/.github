@@ -515,7 +515,7 @@ ruled facts table, two to a line under a heavy rule, each its label over its val
 order, drawn as a table rather than as Cards). Under 940 px the two stack, intro first, and the Tags wrap as Chips with the
 label before the value. A Tag is a fact with its label (`<span class="ck">label</span> value`); one
 fact is one Tag (the board's systems are one Tag, each system with its swatch), and no Tag repeats what the KPI Tiles count or what
-the footer names (an issue board and the repository work board carry no "board" Tag: their source is in the footer and the Source Tab); a board's
+the footer names (an issue board and the repository work board carry no "board" Tag: their source is in the footer and the Source Tab's data view); a board's
 hand-written header keeps the same form (R-1206 (2. The sources of a system board) [1206-T1]).
 
 **The inspector Switch** (admin-team/dashboards-skill/inspector-switch). Every board with an inspector — system, supersystem and
@@ -550,7 +550,8 @@ mirrors, the trail, milestones, the repository work board's generated stamp, and
 carries a time. A date alone stays a date. Hand-written HTML (a system board's header or Panels)
 writes a time as `<time datetime="…Z">…</time>` and the board localises it. The checks never depend
 on the machine's time zone: they compare against the UTC source, and the browser pass, on a board
-that gets one (§8), fails a zoned ISO stamp left as plain text outside code and the Source view.
+that gets one (§8), fails a zoned ISO stamp left as plain text outside code and the Source Tab (a work board's data view and, on an issue board, its
+plan's forms).
 
 ## 7. Divergence
 {"name":"7. Divergence","code":"G-S-DB-D","id":1188}
@@ -1256,7 +1257,7 @@ board.
   statements on its own board; not on the state boards: no As built Tab, a state board shows the code at a commit. Held by the
   `statements-sharebar` probe.
 - **The plan document views** (R-1195 (1. Files) [1195-T12], "The plan document views"): the annotated plan and the redline in the rendered copy of
-  an issue board's `plan.md`, the only boards with a plan; not over a tracking board's architecture (issue plans first, q-546); not the
+  an issue board's `plan.md`, and with the plan itself in the board's Source Tab ("The Source Tab", committed with the board), the only boards with a plan; not over a tracking board's architecture (issue plans first, q-546); not the
   repository or org work boards nor the state boards, which have no plan. A closed board's copy is rendered from its folder like every
   copy, as a cache of this machine, and changes nothing committed. Held by `verify/cases-prp-plan-document.js`.
 

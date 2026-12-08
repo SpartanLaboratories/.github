@@ -177,9 +177,11 @@ function main() {
   if (kind === "plan-board" || kind === "work-board") {
     const id = dev.TEMPLATES[kind].block, data = L.blockText(h, id);
     if (data == null) { console.error(`${pageArg} has no ${id} data block`); process.exit(2); }
-    const empty = x => x.replace(new RegExp(`(<script type="application/json" id="${id}">)[\\s\\S]*?(</script>)`), "$1\n{}\n$2");
+    /* every data block: an issue board's plan, and the plan's forms of its Source Tab (plan/scripts/sourceviews.js) where the board has them */
+    const ids = [id, ...(dev.TEMPLATES[kind].also || [])], datas = ids.map(b => L.blockText(h, b));
+    const empty = x => ids.reduce((s, b) => s.replace(new RegExp(`(<script type="application/json" id="${b}">)[\\s\\S]*?(</script>)`), "$1\n{}\n$2"), x);
     const merged = part("the board outside its data block", empty(h), empty(tpl), v => empty(v));
-    h = L.embedInto(merged, id, data);
+    h = ids.reduce((s, b, k) => datas[k] != null && L.blockText(s, b) != null ? L.embedInto(s, b, datas[k]) : s, merged);
   } else {
     const P = locate(h), T = locate(tpl);
     if (!P.pre || !P.renderer || !T.pre || !T.renderer) { console.error(`${pageArg}: no MODEL block found in the board or its template: not a state board the splice can read`); process.exit(2); }

@@ -2,7 +2,7 @@
   "$comment": "Written by verify/verify-templates.js: each template's sha256 (line endings normalised to LF) at its last verification, when every check that needs no browser passed (its modes: \"--auto --no-browser\"; a run with --browser, made only when a person asks for it, lists the browser passes instead). check-board.js --auto and check.js --auto trust a template only while its hash matches. Each template's history lists every verified version, its text kept in verify/history/<file> for system/scripts/splice.js's three-way merge. verify/history/ is a local cache, kept out of the .github mirror: a version whose file is missing (or no longer hashes to its sha256) is rebuilt on demand by system/scripts/history.js from the mirror's git history (SpartanLaboratories/.github, claude/skills/dashboards/<template path>; a local clone with --history-repo, else gh api), matched by this sha256 and written back; a version nothing matches is warned on, and with none left the splice is two-way.",
   "templates": {
     "templates/work/dashboard.html": {
-      "sha256": "5893c164c8010518d357c5a8c76c77bdb259e40b4e0388ebc5778b31d20764b9",
+      "sha256": "056c68c1886886ebee7e50acf74c0bd3400ac332fab827cc99d697d3d8bc390d",
       "verified": "2026-12-08",
       "fixtures": [
         "plan",
@@ -486,6 +486,11 @@
           "sha256": "5893c164c8010518d357c5a8c76c77bdb259e40b4e0388ebc5778b31d20764b9",
           "verified": "2026-12-08",
           "file": "dashboard/5893c164c801.html"
+        },
+        {
+          "sha256": "056c68c1886886ebee7e50acf74c0bd3400ac332fab827cc99d697d3d8bc390d",
+          "verified": "2026-12-08",
+          "file": "dashboard/056c68c18868.html"
         }
       ]
     },

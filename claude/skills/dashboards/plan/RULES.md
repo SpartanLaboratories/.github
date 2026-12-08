@@ -10,7 +10,9 @@ applies throughout.
 The board is a **general representation with little code**. Summaries, decisions, reasons,
 states and links; never listings. The detail lives in the Markdown beside it: `plan.md` is the
 implementer's spec, `final-implementation.md` the as-built record, `research/` and
-`architecture.md` the evidence. The board links them; it does not repeat them.
+`architecture.md` the evidence. The board links them; it does not repeat them. The one exception is the Source Tab (§1, "The
+Source Tab"), which shows what the board is made from, read-only: on an issue board its plan rendered whole, in its forms, and its data
+view (the user's decision of 2026-12-08, console/q-785/answer-3). Every other Tab summarises and links.
 
 ## 1. Files
 {"name":"1. Files","code":"G-S-DB-P-F","id":1195}
@@ -64,7 +66,7 @@ so its links are its data's.
 **The tracked board follows its view copy.** The land's steps reach only the view copy (§4, "The live view of a landing"), so a tracked board opened on this
 machine follows it: each poll re-reads `.live/boards.js`, and when this issue's entry is the board's own view copy it loads that copy's `plan.js`. A copy
 fresher by `planStamp()` is drawn in place, the tracked board winning a tie, and labelled: a "Live view." note linking the copy, `LIVE · live view` on the
-Chip, and the Source Tab's heading. It is read-only. A view copy and a published copy follow nothing.
+Chip, and the heading of the Source Tab's data view. It is read-only. A view copy and a published copy follow nothing.
 
 **Links to the shared boards** (R-1186 (5. Context, roadmap, work) [1186-T1]). `plan.json` `links` — the committed repository work board (`workBoard`), the repository state board
 (`repoBoard`) and each of the board's systems' boards (`boards`, by slug; `repoPage` and `pages`, the older keys, on a board whose
@@ -80,7 +82,8 @@ self-contained HTML copy under the tree's git-ignored `docs/plans/.live/docs/<pa
 document outside `docs/plans/` under `.live/docs/_repo/<path>`): GitHub's heading anchors, the lists, tables, code blocks, links and emphasis,
 each link to another copy rewritten to it and every other relative link to the file itself, the boards' light and dark palettes and the
 theme Switch. `docs/plans/.live/docs/index.js` lists the copies on disk; a board (and the repository work board) loads it and opens a document's copy
-when there is one, else the `.md`, and a "(§n)" reference opens the copy at that section. `board.js --live` renders them for every board
+when there is one, else the `.md`, and a "(§n)" reference opens the copy at that section (a reference into the board's own `plan.md`
+opens its Source Tab instead, where the board carries its plan; below, "The Source Tab"). `board.js --live` renders them for every board
 of every tree it reads. The copies are a cache of this machine: written only where `docs/plans/.live/` is git-ignored (the main checkout's
 `.git/info/exclude`, shared by its worktrees) or outside a git work tree, outside `apply-event.js`'s atomic set, never committed. No copy
 names a private repository: each document, its title and its path are elided of their names before anything is drawn (below, "Private
@@ -112,7 +115,29 @@ opens it; each form holds the same headings at its own anchors (`pdv-a-`, `pdv-r
 the browser, so a reference from the board opens that form at its section. Everything the forms show is elided of a private repository's
 name (below, "Private repositories"), as the copy itself is, and with no list of them to be had no copy is written (above). A copy that would pass 4 MB with its forms
 stays plain and says so in its bar; a failure in the views keeps the plain copy. The forms are fragments apart from the page that wraps
-them, their styles scoped under one container and their ids prefixed, so another host can wrap the same fragments.
+them, their styles scoped under one container and their ids prefixed, so another host can wrap the same fragments: the board's Source Tab
+wraps them (below). A plan copy is drawn at twice the other copies' measure, 1960 px against 980 px, its annotated plan and redline with a
+reading column of 132ch against 66ch (the user's direction of 2026-12-08, console/plan-view-width); a narrower window keeps the whole width,
+and the margin Cards drop under their paragraph below 1180 px as before.
+
+**The Source Tab** (the user's decisions of 2026-12-08, console/q-785/answer, answer-2 and answer-3, and console/q-787/answer). What the
+board is made from, read-only. On an issue board it holds, as **sub-Tabs** in this order, its plan's forms, **Plan** (`plan.md` as it
+stands), **Annotated plan** and **Redline**, then its **data view**, **Data** (`plan.json`, drawn as before: pretty-printed, keys coloured,
+the fields kept as data only left out). The forms are those of the plan document views above, a form with nothing to show left out, and
+the Plan form is the plain copy's rendering with its anchors prefixed `pdv-p-`. They are rendered at every embed (`embed.js`, and so every
+event; `plan/scripts/sourceviews.js`) from the committed `plan.md`, its replaced versions under `superseded/` and `plan.json`, into the
+board's second data block, `<script type="application/json" id="plandoc">`, so a committed board carries them and every reader has
+them, a published copy included; the board is still the verified template plus its data. They are elided of private repository names
+as the copies are; with no list of them to be read, no form is carried and the Tab shows the data view with a line linking `plan.md`.
+Above 6 MB the annotated plan and the redline are left out and the Plan form kept, the block saying why. A closed board is not brought
+up: it keeps the forms it closed with, or none. The forms are drawn at the Tab's first opening; the reader's last chosen sub-Tab is
+remembered in the browser; the Tab takes the board's whole width, the inspector set aside. A link to the board's `plan.md` anywhere on
+the board, a "(§n)" reference among them, opens the Tab at that section in the form last chosen (the Plan form when the data view was
+last), in place of the local copy; a modified click keeps the link's own target. `#source.plan`, `#source.annotated`, `#source.redline`
+and `#source.data` open the Tab at a sub-Tab. `check.js` fails a block that does not parse or holds anything but the three forms, a
+form that names a private repository, and forms on a tracking board; it warns on a form that names an internal name (correct
+`plan.md`) and on a board in flight whose forms are not the ones its `plan.md` gives now (re-embed). A tracking board's Source Tab, and the
+repository and org work boards', is the data view alone: they have no plan.
 
 Grades 2–4 get a board; a grade-1 issue has no plan folder and no board, and appears on the
 repository work board and, for a unit of a tracking issue, on its tracking board (marked `complete` at the team's `seed`, `landed`
@@ -837,7 +862,7 @@ The board's Tabs are **Design** (the four columns; named Timeline before admin-t
 `#p-timeline` still opens it), **Timeline** (the Timeline Tile and the KPI Tiles, §2, "The Timeline Tab"; its ids `t-steps` and `p-steps`, its link `#steps`, as
 `#timeline` keeps opening Design), **Decisions**, **As built** (its sub-Tabs, below: **Final state**, column 4's
 Cards, then how the impact differed from the plan, §2; **Who feels it**; **Consequences**; on an issue board the Rows against the
-stages and the change's footprint), **Tests** (above) and **Source**; a tracking board adds **Landing Order** and, before Source, the Tab of its units' runs (below, "The Tab of its units' runs"). On the Design Tab the four phase columns read as
+stages and the change's footprint), **Tests** (above) and **Source** (§1, "The Source Tab": on an issue board its plan's forms, then its data view); a tracking board adds **Landing Order** and, before Source, the Tab of its units' runs (below, "The Tab of its units' runs"). On the Design Tab the four phase columns read as
 columns: each stands between hairline column rules under a heavy, sticky head (its number, its name, its
 question, its milestone). The rules are layout, not an encoding: they take no colour of their own,
 so system and status colours keep their meanings, and the Legend does not list them; the narrow
@@ -851,7 +876,7 @@ never a one-sided bar: a Pill and an option take a full border and a tint in the
 waiting on you is tinted yellow; an As built statement's mark stands on its own line above its text. A system's colour keeps its swatch
 on the Row's label, and its bar on a Card (As built, Consequences, Tests), where the Legend names it. The Tabs stand on the page's one ink
 band. Barlow Condensed sets the frame (the title, the headings, the labels, figures and dates, the Tabs), Barlow the reading text, a
-monospace only code, the Source view and file paths; both faces are embedded (R-1187 (6. Boards are self-contained) [1187-T4]), with their licence in
+monospace only code, the data view and file paths; both faces are embedded (R-1187 (6. Boards are self-contained) [1187-T4]), with their licence in
 `templates/fonts/OFL.txt`. Below 1500 px the board takes the window up to a 1560 px measure. Every feature the template had before
 the look is kept as it was (the user's direction of 2026-11-20, console/board-look-keep-new-features): the StepBar keeps its chevrons, the
 stage list, the step Panel's Disclosures and nested steps, the Now Chip, the charging Arrow and every mark keep their form, and take the
@@ -1486,7 +1511,7 @@ the board holds (the list is every stage, and a stage left out would be dropped)
 with `facts.remediation`, sent after its check, closes the fixes' sub-step at its own time, after the wait, as any fix's report does (§4, its
 row); the time the user spent on the fixes is the wait on the user the halt opened, not counted.
 
-**The stage list** (the user's decision of 2026-11-09). At the implementation step, a halt or an escalation there included, the WIP Panel lists each stage: its **number**, its **name**, its **status** Pill and its **brief** (no brief, none drawn). The stage at work is in a FullPulse, the Ring alone while the run waits on you. On a tracking board the unit's Card lists the same stages **compact**: number, name and status. At the plan step the plan stages are listed the same way, with their own Pills and briefs (above, "The plan stages"). Each stage takes a **click** (the row, or the name's Button from the keyboard): it opens that stage in the step Panel beside it, back from a finished step if one was shown, the focus on its item. The status Pill: to come dashed, at work `in-progress`, a finished one by its `kind`: **`work` neutral, "✓ done"; `check` the result colour its closing event reported, green "✓ passed" or red "✕ failed"**, a check with no result recorded reading neutral, as a work stage does. **A step's number** is derived from its position, never stored or sent: the stage's position in `wip.stages`, counted from 1, then the step's position among the steps beside it at each depth, counted from 1, joined by `-` (`2-3`, the third step of the second stage; `2-3-19`, the nineteenth step under it). It is drawn where a stage's id is drawn, the step's name beside it; the step's id stays in the data, the events and the progress notes, never drawn. **Which steps are done** comes from the run's `step-complete` events (above, "The record of a step"), and **which step is at work** from the progress notes (below), no event. In the current stage the step a live note's `step` names is current (several, when several notes name their own), and so is every step it lies under; with no live note naming one, the first step not done, in the stage's order and at its innermost depth, is current, with every step it lies under. A recorded step is done; a step not done that lies before a step at work, in the stage's order, is **behind** it, a hollow ring, "not recorded done yet", never to come, since a note may name a later step before the earlier step's `step-complete` is applied (the user's decision of 2026-12-07); every other step of the current stage is to come. A done stage's steps are all done, recorded or not. In the live step Panel a current stage lists its steps under "Inside the stage", a done one under "Its steps", every one done, and a stage to come under "Its steps" too, unmarked and closed (the user's decision of 2026-11-12), a step a `step-complete` already recorded drawn done; nested (below, "Disclosures"); in a finished Implementation view only a done stage lists them. The stage list of the WIP Panel draws no steps, whatever the stage's state. A step's done state and time are on the board's data; what is at work never is: the notes are live-only. The repository and org work boards have no stage list: one Row per run. The same marks stand against each Row on As built's fourth sub-Tab (§2, "The As built Tab's sub-Tabs"), one per stage that touches it, so a reader sees which stage built a Row without opening each stage.
+**The stage list** (the user's decision of 2026-11-09). At the implementation step, a halt or an escalation there included, the WIP Panel lists each stage: its **number**, its **name**, its **status** Pill and its **brief** (no brief, none drawn). The stage at work is in a FullPulse, the Ring alone while the run waits on you. On a tracking board the unit's Card lists the same stages **compact**: number, name and status. At the plan step the plan stages are listed the same way, with their own Pills and briefs (above, "The plan stages"). Each stage takes a **click** (the row, or the name's Button from the keyboard): it opens that stage in the step Panel beside it, back from a finished step if one was shown, the focus on its item. The status Pill: to come dashed, at work `in-progress`, a finished one by its `kind`: **`work` neutral, "✓ done"; `check` the result colour its closing event reported, green "✓ passed" or red "✕ failed"**, a check with no result recorded reading neutral, as a work stage does. **A step's number** is derived from its position, never stored or sent: the stage's position in `wip.stages`, counted from 1, then the step's position among the steps beside it at each depth, counted from 1, joined by `-` (`2-3`, the third step of the second stage; `2-3-19`, the nineteenth step under it). It is drawn where a stage's id is drawn, the step's name beside it; the step's id stays in the data, the events and the progress notes, never drawn. **Which steps are done** comes from the run's `step-complete` events (above, "The record of a step"), and **which step is at work** from the progress notes (below), no event. In the current stage the step a live note's `step` names is current (several, when several notes name their own), and so is every step it lies under; with no live note naming one, the first step not done, in the stage's order and at its innermost depth, is current, with every step it lies under. A recorded step is done; a step not done that lies before a step at work, in the stage's order, is **behind** it, a hollow ring, "not recorded done yet", never to come, since a note may name a later step before the earlier step's `step-complete` is applied (the user's decision of 2026-12-08, console/stepmark-9-5/answer); every other step of the current stage is to come. A done stage's steps are all done, recorded or not. In the live step Panel a current stage lists its steps under "Inside the stage", a done one under "Its steps", every one done, and a stage to come under "Its steps" too, unmarked and closed (the user's decision of 2026-11-12), a step a `step-complete` already recorded drawn done; nested (below, "Disclosures"); in a finished Implementation view only a done stage lists them. The stage list of the WIP Panel draws no steps, whatever the stage's state. A step's done state and time are on the board's data; what is at work never is: the notes are live-only. The repository and org work boards have no stage list: one Row per run. The same marks stand against each Row on As built's fourth sub-Tab (§2, "The As built Tab's sub-Tabs"), one per stage that touches it, so a reader sees which stage built a Row without opening each stage.
 
 **Disclosures** (the user's decision of 2026-11-09). The stages of the step Panel, a step of a stage that has steps of its own, a remediation's sub-steps, the Document step's tasks and a finished Implementation view are Disclosures (R-1116 (2. Specific elements) [1116-T4], Disclosure): a heading (the number, the name, the status) and, where the board holds anything to show, a body opened in place. A step's heading carries its mark (done, current or to come, as above; none in a stage to come) and a count Label of the steps directly under it: "19 steps" while none of them is done or at work, else "11 of 19 done", with "· at 2-3-12", the number of the innermost current step, while the step at work is under it; its body is its steps, drawn the same way to any depth, and a step with none is a plain row with no body. The active ones open (the current stage, a step the step at work is under, the current sub-steps and tasks), the others closed, a done stage's steps among them; in a finished view none is active. The reader's choice survives the live redraw, by the Disclosure's key. A `<details>` element, so it opens from the keyboard and to a screen reader. The Legend says a row opens.
 

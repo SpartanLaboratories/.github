@@ -2184,7 +2184,7 @@ function chainDetail(plan) {
    a folder with no page is laid from the template's last verified version, read from its recorded history in the local cache and never
    rebuilt over the network at an event (system/scripts/history.js verifiedVersion()), with a warning naming the version; where that
    version cannot be read, the board is refused, naming why. */
-const emptyBlock = (html, id) => dev.norm(html).replace(/<base [^>]*data-live-view[^>]*>\n/, "").replace(new RegExp(`(<script type="application/json" id="${id}">)[\\s\\S]*?(</script>)`), "$1\n{}\n$2");
+const emptyBlock = (html, id) => dev.emptyData(html, "plan-board");
 function pageBase(pagePath, enrich, rel, tplOf, keep) {
   const html = fs.existsSync(pagePath) ? fs.readFileSync(pagePath, "utf8") : null, tplPath = dev.templateFor(tplOf || pagePath, "plan-board"), tpl = fs.readFileSync(tplPath, "utf8");
   /* a board that closed before this event (writeBoard(): a seeding, a reseed, a retime) is kept as it closed, never re-rendered onto a later template */
@@ -2226,6 +2226,8 @@ function writeBoard(dir, data, eol, enrich, label, ropts) {
     : pageBase(fs.existsSync(path.join(to, "dashboard.html")) ? path.join(to, "dashboard.html") : path.join(dir, "dashboard.html"), enrich, rel, path.join(dir, "dashboard.html"), closedBefore);
   if (base.rerendered && fs.existsSync(path.join(to, "dashboard.html"))) S.rerendered.push(rel);
   let html = lib.writeBlock(base.html, "plan", json); const js = lib.sidecarText("plan", json);
+  /* the plan's forms in the Source Tab (sourceviews.js; plan/RULES.md §1, "The Source Tab"), rendered from the tracked folder at every event, where the page has the block */
+  if (lib.readBlock(html, "plandoc") != null) { const V = require("./sourceviews.js").viewsBlock(data, dir, lib.readBlock(html, "plandoc")); html = lib.writeBlock(html, "plandoc", V.text); if (V.note && !/closed board/.test(V.note)) WARNINGS.push(`${rel}: the Source Tab's forms: ${V.note}`); }
   if (VIEWING) html = lib.withViewBase(html, to, dir);
   const files = [["plan.json", json], ["dashboard.html", html], ["plan.js", js]], wrote = [];
   files.forEach(([f, t]) => { if (put(path.join(to, f), t)) wrote.push(f); });

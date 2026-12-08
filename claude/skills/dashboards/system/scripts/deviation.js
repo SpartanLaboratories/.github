@@ -19,7 +19,7 @@ const fs = require("fs"), path = require("path"), crypto = require("crypto");
 
 const SKILL = path.resolve(__dirname, "..", "..");
 const TEMPLATES = {
-  "plan-board": { file: "dashboard.html", skill: "templates/work/dashboard.html", repo: "docs/plans/_template", block: "plan" },
+  "plan-board": { file: "dashboard.html", skill: "templates/work/dashboard.html", repo: "docs/plans/_template", block: "plan", also: ["plandoc"] },
   "work-board": { file: "board.html", skill: "templates/work/board.html", repo: "docs/plans/_template", block: "board" },
   "org-work-board": { file: "org-board.html", skill: "templates/work/org-board.html", repo: "docs/plans/_template", block: "board" },
   "system": { file: "system.html", skill: "templates/state/system.html", repo: "docs/dashboards/_template" },
@@ -70,6 +70,8 @@ function verified(template) {
    A view copy's <base … data-live-view> line (plan/scripts/lib.js withViewBase(); plan/RULES.md §4, "The live view of a landing") is
    no difference: the copy is still the template plus its data. */
 const emptyBlock = (html, id) => norm(html).replace(/<base [^>]*data-live-view[^>]*>\n/, "").replace(new RegExp(`(<script type="application/json" id="${id}">)[\\s\\S]*?(</script>)`), "$1\n{}\n$2");
+/* every data block of a board of this kind emptied: an issue board's plan and the plan's forms of its Source Tab (plan/scripts/sourceviews.js) */
+const emptyData = (html, kind) => { const T = TEMPLATES[kind] || {}; return (T.also || []).reduce((h, id) => emptyBlock(h, id), emptyBlock(html, T.block || "plan")); };
 function firstDiff(a, b) { const x = a.split("\n"), y = b.split("\n"); for (let i = 0; i < Math.max(x.length, y.length); i++) if (x[i] !== y[i]) return i + 1; return 0; }
 /* A system board: the template parts — every <style> block, the tab ids in order, the script before MODEL (from the main
    <script> to "const MODEL = {": the helpers, and on a supersystem or repository state board the Systems renderer) less its board-filled
@@ -101,7 +103,7 @@ function deviation(page) {
   const declared = [...html.matchAll(/<meta name="template-divergence" content="([^"]*)">/g)].map(m => m[1]);
   const v = verified(template), differs = [];
   if (TEMPLATES[kind].block) {
-    const id = TEMPLATES[kind].block, a = emptyBlock(html, id), b = emptyBlock(tpl, id);
+    const a = emptyData(html, kind), b = emptyData(tpl, kind);
     if (a !== b) differs.push(`everything outside its data block (first difference at line ${firstDiff(a, b)}): it is not the template plus its data`);
   } else {
     const filled = filledNames(tpl), a = systemParts(html, filled), b = systemParts(tpl, filled);
@@ -128,4 +130,4 @@ function deviation(page) {
     : "no divergence is declared: bring the board's CSS, tabs, script before MODEL and renderer back to the template's, or declare the divergence with <meta name=\"template-divergence\" content=\"…\">");
   return { kind, template, templateVerified: v.ok, declared, differs, verdict, passes, notes, undeclared: differs.length > 0 && !declared.length };
 }
-module.exports = { deviation, kindOf, templateFor, verified, recordFile, sha, norm, TEMPLATES, SKILL };
+module.exports = { deviation, emptyData, kindOf, templateFor, verified, recordFile, sha, norm, TEMPLATES, SKILL };

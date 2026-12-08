@@ -1,0 +1,1212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="dashboard" content="plan-board">
+<meta name="template" content="plan/template/dashboard.html">
+<title>Plan board</title>
+<style>
+/* Plan board template (dashboards skill, plan set: plan/RULES.md; shared rules: GUIDANCE.md). One issue's planning and
+   development record as a timeline: every row is a part of the change (on a tracking board, a unit), and its four cells are
+   the phases it passed through. 1 GAP what was missing at the baseline; 2 CONSIDERED every option weighed, with its verdict;
+   3 VERDICT the decision and its defence; 4 AS BUILT what exists and every change from the verdict. Columns 1-3 are written
+   once; column 4 records every difference. The WIP strip under the header shows where the run is right now. The Impact tab shows
+   what the change means downstream (plan.json "impact": effects, adaptation, API changes, conversion steps).
+   The page renders at load from plan.json, embedded verbatim below (plan/scripts/embed.js). Never hand-edit a page.
+   Tokens, header, chips, KPIs, tabs, stage, inspector, legends (.key on every tab and on the strip), Context and footer are
+   the system templates'. Colour plan (GUIDANCE.md §1): --sys-1..6 are the systems' registry slots, identical to the system
+   pages'; --good / --warning / --serious / --critical are status, always beside a glyph and a word; --accent marks the work
+   in progress (an interior glow that breathes) and, on a tracking board, the next unit up (a mild, still outer glow and an
+   UP NEXT tag), and nothing else. Dashed = planned or pending, and nothing else. */
+:root{
+  --bg:#f3f5f8; --surface:#fcfcfd; --surface-2:#eef1f6; --ink:#0e1420; --ink-2:#4a5468; --muted:#7d879a;
+  --line:#dfe4ec; --hair:rgba(14,20,32,.10);
+  --good:#0ca30c; --warning:#fab219; --serious:#ec835a; --critical:#d03b3b;
+  --accent:#6d47e0;
+  --on:#0e1420; --focus:#2a78d6; --link:#2a78d6;
+  --sys-1:#2a78d6;--sys-2:#eb6834;--sys-3:#1baf7a;--sys-4:#eda100;--sys-5:#e87ba4;--sys-6:#008300;
+  --sans:system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:ui-monospace,"Cascadia Mono",Consolas,"SF Mono",monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141b;--surface:#171c25;--surface-2:#1f2530;--ink:#eef1f6;--ink-2:#b8c0ce;--muted:#8a93a5;--line:#2a313d;--hair:rgba(255,255,255,.10);--accent:#a58bff;--on:#eef1f6;--focus:#3987e5;--link:#6aa6f0;--sys-1:#3987e5;--sys-2:#d95926;--sys-3:#199e70;--sys-4:#c98500;--sys-5:#d55181;--sys-6:#008300;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10141b;--surface:#171c25;--surface-2:#1f2530;--ink:#eef1f6;--ink-2:#b8c0ce;--muted:#8a93a5;--line:#2a313d;--hair:rgba(255,255,255,.10);--accent:#a58bff;--on:#eef1f6;--focus:#3987e5;--link:#6aa6f0;--sys-1:#3987e5;--sys-2:#d95926;--sys-3:#199e70;--sys-4:#c98500;--sys-5:#d55181;--sys-6:#008300;color-scheme:dark}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--sans);padding-block:0 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.page{max-width:1280px;margin:0 auto}
+a{color:inherit}
+code{font-family:var(--mono);font-size:.92em;overflow-wrap:anywhere}
+h1,h2,h3{text-wrap:balance}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+/* header */
+.crumbs{font-size:12px;color:var(--muted);padding-top:18px;overflow-wrap:anywhere}
+.crumbs a{text-decoration:none}
+.crumbs a:hover{text-decoration:underline}
+h1{font-size:28px;margin:4px 0 2px;letter-spacing:-.01em;font-family:var(--mono);overflow-wrap:anywhere}
+.function{color:var(--ink-2);margin:0 0 10px;max-width:78ch;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+.chip{font:12px/1 var(--mono);padding:6px 8px;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--ink-2);max-width:100%;overflow-wrap:anywhere}
+.chip b{color:var(--ink);font-weight:600}
+.chip a{text-decoration:none;border-bottom:1px solid var(--line)}
+.chip.model{border-style:dashed}
+.chip.status{border-left:3px solid var(--line)}
+.chip.status.planned{border-style:dashed}
+.chip.status.built{border-left-color:var(--good)}
+.chip.status.abandoned{border-left-color:var(--critical)}
+.chip[data-sys]{border-left:4px solid var(--c)}
+/* a tracking board's status chip is its chain's progress (plan/RULES.md §3, "The chain's progress"), with a thin bar of units landed */
+.chip.progress{line-height:1.45;padding:5px 8px}
+.chip.progress.done{border-left-color:var(--good)}
+.chip .cbar{display:block;height:4px;margin-top:4px;border-radius:2px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden}
+.chip .cbar i{display:block;height:100%;background:var(--good)}
+
+/* the WIP strip: where the run is right now */
+.wip{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:6px;padding:10px 14px 10px;margin:12px 0 0}
+.wip.landed{border-left-color:var(--good)}
+.wip.halted{border-left-color:var(--warning);background:color-mix(in srgb,var(--warning) 12%,var(--surface))}
+.wip.escalated{border-left-color:var(--serious)}
+.wip.cancelled{border-left-color:var(--critical)}
+.wip-head{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font-size:13px;color:var(--ink-2)}
+.wip-head .state{font-weight:700;color:var(--ink);font-size:14px}
+.wip-head .state i{font-style:normal;margin-right:5px}
+.wip-head .upd{font:11px var(--mono);color:var(--muted);margin-left:auto}
+.wip-detail{margin:6px 0 4px;font-size:13px;color:var(--ink);max-width:110ch}
+.wip-wait{margin:6px 0 4px;font-size:13px;color:var(--ink);font-weight:600}
+.wip-sub{font:700 10.5px var(--mono);letter-spacing:.08em;color:var(--muted);text-transform:uppercase;margin:8px 0 2px}
+.steps{list-style:none;margin:4px 0 2px;padding:0;display:flex;flex-wrap:wrap;gap:6px 0;align-items:center}
+.steps li{display:inline-flex;align-items:center;font:11.5px var(--mono);color:var(--ink-2);white-space:nowrap}
+.steps li+li::before{content:"";display:inline-block;width:16px;border-top:2px solid var(--ink-2);margin:0 4px}
+.steps li.todo+li::before,.steps li.cur+li.todo::before{border-top-style:dashed;border-top-color:var(--muted)}
+.steps .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;flex:none;background:var(--ink-2);border:2px solid var(--ink-2)}
+.steps li.todo{color:var(--muted)}
+.steps li.todo .dot{background:none;border:2px dashed var(--muted)}
+.steps li.cur{color:var(--ink);font-weight:700}
+.steps li.cur .dot{background:var(--accent);border-color:var(--accent)}
+.chain{list-style:none;margin:4px 0 2px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.chain li a,.chain li span.u{display:inline-flex;align-items:center;gap:5px;font:11.5px var(--mono);padding:3px 7px;border:1px solid var(--line);border-left:4px solid var(--c,var(--muted));border-radius:4px;background:var(--surface);text-decoration:none;color:var(--ink-2)}
+.chain li.pending a,.chain li.pending span.u{border-style:dashed;border-left-style:solid}
+.chain li.done a{color:var(--ink)}
+.chain li.glow,.chain li.held,.chain li.upnext{border-radius:4px}
+.chain li.glow a,.chain li.glow span.u{background:transparent}
+.wip-facts{display:flex;flex-wrap:wrap;gap:6px 18px;margin:6px 0 0;font-size:12.5px;color:var(--ink-2)}
+.wip-facts>span{display:inline-flex;flex-wrap:wrap;gap:4px 6px;align-items:center}
+.wip-facts .l{font:700 10.5px var(--mono);letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+.wip-facts a,.wip-sub a,.vp a{text-decoration:none;border-bottom:1px solid var(--line)}
+.wip-sub a:hover,.vp a:hover{border-bottom-color:var(--ink)}
+.wip .key{margin-top:8px;padding-top:6px;border-top:1px solid var(--hair)}
+/* A tracking board's unit in progress shows its own run, mirrored from its board (unit.live, plan/RULES.md §3): under its "In
+   progress" line an accent rule holds the unit's step, its steps, its detail and its qa passes (a yellow rule while the run waits
+   on the user); its as-built cell and card carry a run line. */
+.unitrun .wip-head{font-size:12.5px}
+.unitrun .wip-detail,.unitrun .wip-wait{margin:4px 0 2px}
+/* A tracking board's WIP strip is a set of bubbles (plan/RULES.md §3): the tracking issue's own phase with the chain's progress,
+   one bubble per unit in progress with its run, the unit up next, and "waiting on you" only while something is halted. One column
+   on a phone; the phase across the row and the rest beside each other up to 1500 px; on a wide desktop the phase takes two
+   columns and the others sit beside it. The legend runs under them all. */
+.wip.bubbles{background:none;border:0;padding:0}
+.wipgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));align-items:stretch}
+.wb{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:6px;padding:10px 14px;min-width:0}
+.wb.phase{grid-column:1/-1}
+@media (min-width:1500px){.wb.phase{grid-column:span 2}}
+.wb.phase.landed{border-left-color:var(--good)}
+.wb.phase.halted,.wb.wait{border-left-color:var(--warning);background:color-mix(in srgb,var(--warning) 12%,var(--surface))}
+.wb.phase.escalated{border-left-color:var(--serious)}
+.wb.phase.cancelled{border-left-color:var(--critical)}
+.wb.unit.halted{border-left-color:var(--warning)}
+.wb.unit.escalated{border-left-color:var(--serious)}
+.wb.next{border-style:dashed;border-left:4px solid var(--c,var(--muted))}
+.wb-t{font:600 12px var(--mono);color:var(--ink);margin:0 0 4px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.wb-t .k{font-size:10.5px;font-weight:700;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+.wb-t a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
+.wb-t a:hover{border-bottom-color:var(--ink)}
+.wb .wip-sub{margin-top:10px}
+.wb .chip-bar{display:block;height:5px;margin:4px 0 6px;border-radius:3px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden;max-width:420px}
+.wb .chip-bar i{display:block;height:100%;background:var(--good)}
+.wb .run{margin-top:2px}
+.wb.wait ul{margin:4px 0 0;padding-left:18px;font-size:13px;color:var(--ink)}
+.wb.wait li{margin:4px 0}
+.wb.wait li small{display:block;font:11px var(--mono);color:var(--ink-2);margin-top:1px}
+.wb.wait a{text-decoration:none;border-bottom:1px solid var(--line)}
+.wb p.note{margin:6px 0 0;font-size:12.5px;color:var(--ink-2)}
+.wip.bubbles>.key{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 12px;margin-top:8px}
+.run{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font:11px var(--mono);color:var(--muted)}
+.inspector .run{margin:0 0 4px}
+.inspector .steps{margin:6px 0 4px}
+
+/* The two accent marks (GUIDANCE.md §1).
+   In progress (wip.current): a solid accent ring inside the edge, an interior glow that breathes (~2 s) and a faint accent wash.
+   .glow-soft is the same, lighter, for a whole column at work. With reduced motion the interior glow holds still at its middle
+   strength; while the run is halted it stops (.held: the ring alone).
+   Up next (wip.next, tracking boards): the mild outer glow the in-progress mark used before, held still, never animated, with
+   the static UP NEXT tag. It is not work in progress, so it neither breathes nor counts as a glowing cell. */
+@keyframes glow{0%,100%{box-shadow:inset 0 0 0 2px var(--accent),inset 0 0 6px 2px color-mix(in srgb,var(--accent) 28%,transparent)}50%{box-shadow:inset 0 0 0 2px var(--accent),inset 0 0 22px 6px color-mix(in srgb,var(--accent) 52%,transparent)}}
+@keyframes glowsoft{0%,100%{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 70%,transparent),inset 0 0 4px 1px color-mix(in srgb,var(--accent) 18%,transparent)}50%{box-shadow:inset 0 0 0 1.5px var(--accent),inset 0 0 14px 3px color-mix(in srgb,var(--accent) 34%,transparent)}}
+@keyframes glowdot{0%,100%{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent)}50%{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent),0 0 10px 5px color-mix(in srgb,var(--accent) 55%,transparent)}}
+.glow{animation:glow 2s ease-in-out infinite;background-color:color-mix(in srgb,var(--accent) 7%,var(--surface))}
+.glow-soft{animation:glowsoft 2s ease-in-out infinite;background-color:color-mix(in srgb,var(--accent) 4%,var(--surface))}
+.steps li.cur.glow,.steps li.cur.held{animation:none;box-shadow:none;background:none}
+.steps li.cur.glow .dot{animation:glowdot 2s ease-in-out infinite}
+.held{box-shadow:inset 0 0 0 2px var(--accent)}
+.steps li.cur.held .dot{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent)}
+.upnext{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--accent) 70%,transparent),0 0 12px 3px color-mix(in srgb,var(--accent) 32%,transparent)}
+.tag-next{display:inline-block;font:700 9.5px/1 var(--mono);letter-spacing:.08em;padding:3px 5px;border-radius:3px;border:1px solid var(--accent);color:var(--accent);background:var(--surface);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){
+  .glow,.glow-soft,.steps li.cur.glow .dot{animation:none!important}
+  .glow{box-shadow:inset 0 0 0 2px var(--accent),inset 0 0 14px 4px color-mix(in srgb,var(--accent) 40%,transparent)}
+  .glow-soft{box-shadow:inset 0 0 0 1.5px var(--accent),inset 0 0 9px 2px color-mix(in srgb,var(--accent) 26%,transparent)}
+  .steps li.cur.glow .dot{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent),0 0 8px 3px color-mix(in srgb,var(--accent) 45%,transparent)}}
+
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:10px;margin:14px 0 18px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px 14px;min-width:0}
+.kpi .l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+.kpi .v{font-size:22px;font-weight:700;letter-spacing:-.01em;margin-top:2px;font-variant-numeric:tabular-nums}
+.kpi .v small{font-size:13px;font-weight:400;color:var(--ink-2)}
+.kpi .s{font-size:12px;color:var(--ink-2);margin-top:2px}
+.kpi .seg-bar{display:flex;height:6px;border-radius:3px;overflow:hidden;gap:2px;margin-top:8px;background:var(--surface-2)}
+.kpi .seg-bar i{display:block;height:100%;background:var(--ink-2)}
+.seg-bar i.good{background:var(--good)}.seg-bar i.warning{background:var(--warning)}.seg-bar i.serious{background:var(--serious)}.seg-bar i.critical{background:var(--critical)}.seg-bar i.neutral{background:var(--line)}
+
+/* tabs + stage */
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:12px;overflow-x:auto;overflow-y:hidden}
+.tab{appearance:none;border:0;background:none;color:var(--ink-2);font:inherit;font-weight:600;padding:10px 14px;border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer;white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ink)}
+.tab:hover{color:var(--ink)}
+.tab.model::after{content:" JSON";font:10px var(--mono);color:var(--muted);vertical-align:super}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;align-items:start}
+@media (max-width:940px){.stage{grid-template-columns:minmax(0,1fr)}.inspector{position:static;max-height:none}}
+/* the Landing Order tab: one column, the inspector under the graph, its sections as bubbles */
+.stage.below{grid-template-columns:minmax(0,1fr)}
+.stage.below .inspector{position:static;max-height:none;overflow:visible}
+.ibubbles{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.ibubbles>.ib,.ibubbles>.ibcol{flex:1 1 250px;min-width:0;max-width:100%}
+.ibubbles>.ib-head{flex:1.6 1 320px}
+.ib{background:color-mix(in srgb,var(--ink) 3%,var(--surface));border:1px solid var(--line);border-radius:6px;padding:10px 12px;min-width:0}
+.ib dl{margin:0}
+.ib dl>dt:first-child{margin-top:0}
+.ibcol{display:flex;flex-direction:column;gap:10px}
+.ibcol>.ib{flex:1 1 auto}
+@media (max-width:560px){.ibubbles{flex-direction:column}.ibubbles>.ib,.ibubbles>.ibcol,.ibubbles>.ib-head{flex:1 1 auto}}
+.stage>div{min-width:0}
+.view{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px;min-width:0}
+.view h2{font-size:15px;margin:0 0 4px}
+.view h2 small{font:11px var(--mono);color:var(--muted);font-weight:400}
+.lede{font-size:13px;color:var(--ink-2);margin:0 0 10px;max-width:90ch}
+.inspector{position:sticky;top:calc(12px + env(safe-area-inset-top,0px));background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px;min-width:0;max-height:calc(100vh - 24px);overflow:auto}
+.inspector h2{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:0 0 8px}
+.inspector .kicker{font:11px var(--mono);color:var(--muted);letter-spacing:.04em}
+.inspector .name{font-weight:700;font-size:15px;word-break:break-word}
+.inspector .vis{font-size:12px;color:var(--ink-2);margin:2px 0 8px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.inspector p{margin:0 0 8px;color:var(--ink-2);font-size:13px}
+.inspector p.lead{color:var(--ink)}
+.inspector dl{margin:0;font-size:12.5px}
+.inspector dt{color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-size:10.5px;margin-top:8px}
+.inspector dd{margin:2px 0 0;color:var(--ink-2)}
+.inspector dd ul,.inspector dd ol{margin:0;padding-left:16px}
+.inspector dd li{margin:2px 0}
+.inspector a{text-decoration:none;border-bottom:1px solid var(--line)}
+.inspector a:hover{border-bottom-color:var(--ink)}
+.steps-list{margin:4px 0 0;padding:0;list-style:none;font-size:12.5px}
+.steps-list li{display:grid;grid-template-columns:auto 1fr;gap:8px;padding:5px 0;border-top:1px solid var(--hair);color:var(--ink-2)}
+.steps-list li b{font-family:var(--mono);color:var(--ink);font-size:11.5px;white-space:nowrap}
+.steps-list .files{display:block;font:11px var(--mono);color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+.steps-list .check{display:block;font-size:12px;margin-top:2px}
+.steps-list .check::before{content:"check: ";color:var(--muted)}
+a.more{font:11px var(--mono);color:var(--link);text-decoration:none;white-space:nowrap}
+/* An issue's #n opens its board when it has one (plan/RULES.md §1); the small GitHub link beside it, where there is room, opens
+   the issue. */
+a.gh{font:10.5px var(--mono);color:var(--muted);text-decoration:none;border-bottom:0!important;white-space:nowrap;text-transform:none;letter-spacing:0;font-weight:400}
+a.gh:hover{color:var(--link);text-decoration:underline}
+a.more:hover{text-decoration:underline}
+
+/* Legends: every tab, panel and the strip carry one .key listing exactly the encodings drawn there (GUIDANCE.md §2). */
+.key{display:flex;flex-wrap:wrap;gap:8px 16px;margin:10px 0 0;font-size:12px;color:var(--ink-2)}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.key i{display:inline-block;width:16px;height:11px;border-radius:3px;border:1.5px solid var(--ink-2);background:var(--surface);flex:none}
+.key i.sbar{border-color:var(--line);border-left:4px solid var(--c)}
+.key i.pln{border-style:dashed;background:none;border-color:var(--muted)}
+.key i.node{width:10px;height:10px;border:0;border-radius:50%;background:var(--ink-2)}
+.key i.node.hollow{background:none;border:2px dashed var(--muted)}
+.key i.node.acc{background:var(--accent)}
+.key i.ln{width:18px;height:0;border:0;border-top:2px solid var(--ink-2);border-radius:0;background:none}
+.key i.ln.dash{border-top-style:dashed;border-top-color:var(--muted)}
+.key i.gl{border:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--surface));box-shadow:inset 0 0 4px 1px color-mix(in srgb,var(--accent) 60%,transparent)}
+.key i.nx{border-color:color-mix(in srgb,var(--accent) 70%,transparent);box-shadow:0 0 6px 2px color-mix(in srgb,var(--accent) 35%,transparent)}
+.key i.hold{border:2px solid var(--accent)}
+.key i.wait{border-color:var(--warning);background:color-mix(in srgb,var(--warning) 25%,var(--surface))}
+.key i.runbar{width:4px;height:14px;border:0;border-radius:0;background:var(--accent)}
+.key i.runbar.halt{background:var(--warning)}
+.key i.bar{height:6px;border:1px solid var(--line);background:linear-gradient(90deg,var(--good) 55%,var(--surface-2) 55%)}
+.key .vp,.key .badge{align-self:center}
+
+/* status pills: the colour is the left bar and a tint; the glyph and the word carry the meaning (never colour alone) */
+.vp{--sc:var(--muted);display:inline-flex;align-items:center;gap:5px;font:600 10.5px/1.2 var(--mono);padding:2px 6px;border-radius:3px;border:1px solid var(--line);border-left:3px solid var(--sc);background:color-mix(in srgb,var(--sc) 14%,var(--surface));color:var(--ink);white-space:nowrap;letter-spacing:.02em}
+.vp i,.key .vp i{font-style:normal;font-weight:700;display:inline;width:auto;height:auto;border:0;border-radius:0;background:none;box-shadow:none}
+.vp.good{--sc:var(--good)}.vp.warning{--sc:var(--warning)}.vp.serious{--sc:var(--serious)}.vp.critical{--sc:var(--critical)}
+.vp.neutral{--sc:var(--muted);background:var(--surface)}
+.vp.hollow{background:var(--surface)}
+.vp.dashed{border-style:dashed;border-left-style:dashed;color:var(--ink-2)}
+.badge{font:10px/1 var(--mono);padding:3px 6px;border-radius:3px;border:1px solid var(--line);white-space:nowrap;color:var(--ink-2);display:inline-flex;align-items:center;gap:5px}
+.badge[data-sys]{border-left:3px solid var(--c)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--c,var(--muted));flex:none;vertical-align:-1px;margin-right:5px}
+
+/* the board: a label column and four phase columns; each row's cells joined by a connector, a node on each cell */
+/* The four phase columns read as columns: each sits on its own neutral band (.band, drawn behind the column from its head's
+   position by layoutBands(), so it follows the grid at every width), under a strong sticky head. The bands are layout, not an
+   encoding: no colour of their own (system and status colours keep their meaning), and nothing in the legend. Narrow layouts
+   stack the rows and draw no bands. */
+.board{--cg:18px;--band:color-mix(in srgb,var(--ink) 4.5%,var(--surface));display:grid;grid-template-columns:minmax(150px,190px) repeat(4,minmax(0,1fr));column-gap:var(--cg);align-items:stretch;position:relative}
+.board>.band{position:absolute;z-index:0;border-radius:8px;background:var(--band);border:1px solid var(--hair);pointer-events:none}
+.board>.rowlab,.board>.grouphead,.board>.cell{z-index:1}
+.board>.rowlab,.board>.grouphead{position:relative}
+.colhead{position:sticky;top:0;z-index:2;background:var(--surface);padding:8px 8px 9px;border-bottom:3px solid var(--ink-2);box-shadow:-7px 0 0 var(--surface),7px 0 0 var(--surface)}
+.colhead.phase{background:var(--band);box-shadow:none;border-radius:6px 6px 0 0}
+.colhead:not(.phase){border-bottom-color:transparent}
+.colhead.glow{border-radius:4px}
+.nw{white-space:nowrap}
+.colhead .ph{font:700 12px var(--mono);letter-spacing:.1em;color:var(--ink)}
+.colhead .ph b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--surface);font-size:11px;letter-spacing:0;margin-right:6px;vertical-align:1px}
+.colhead .q{font-size:12px;color:var(--ink-2);margin-top:2px}
+.colhead .dt{font:11px var(--mono);color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
+.colhead .dt a{text-decoration:none;border-bottom:1px solid var(--line)}
+.grouphead{grid-column:1/-1;margin:14px 0 0;font:700 11px var(--sans);text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.grouphead small{font:400 11px var(--mono);text-transform:none;letter-spacing:0}
+.rowlab{padding:10px 8px 10px 10px;border-left:4px solid var(--c,var(--muted));margin:8px 0;min-width:0}
+.rowlab .nm{font-weight:700;font-size:13px;overflow-wrap:anywhere}
+.rowlab .wh{font:11px var(--mono);color:var(--muted);margin-top:3px;overflow-wrap:anywhere}
+.rowlab .sy{font-size:11px;color:var(--ink-2);margin-top:3px}
+.rowlab .nm a{text-decoration:none;border-bottom:1px solid var(--line)}
+.rowlab .nm a:hover{border-bottom-color:var(--ink)}
+.cell{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:9px 10px 8px;margin:8px 0;min-width:0;font-size:12.5px}
+.cell[role="button"]{cursor:pointer}
+.cell[role="button"]:hover{border-color:var(--ink-2)}
+.cell.sel{outline:2px solid var(--on);outline-offset:1px}
+.cell .kick{font:700 10px var(--mono);letter-spacing:.1em;color:var(--muted);margin-bottom:5px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.cell .kick .kind{color:var(--ink-2);border:1px solid var(--line);border-radius:3px;padding:1px 5px;letter-spacing:.04em;font-weight:600}
+.cell .sum{color:var(--ink);line-height:1.4;overflow-wrap:anywhere}
+.cell .meta{font:11px var(--mono);color:var(--muted);margin-top:6px;display:flex;flex-wrap:wrap;gap:2px 8px}
+.cell::before{content:"";position:absolute;left:calc(-1 * var(--cg) - 1px);top:50%;width:var(--cg);border-top:2px solid var(--ink-2)}
+.cell::after{content:"";position:absolute;left:-6px;top:calc(50% - 5px);width:10px;height:10px;border-radius:50%;background:var(--ink-2)}
+.cell.gap::before{display:none}
+.cell.built{border-left:3px solid var(--sc,var(--line))}
+.cell.built.good{--sc:var(--good)}.cell.built.warning{--sc:var(--warning)}.cell.built.serious{--sc:var(--serious)}.cell.built.critical{--sc:var(--critical)}
+.cell.pending,.cell.deferred{border-style:dashed}
+.cell.pending::before{border-top-style:dashed;border-top-color:var(--muted)}
+.cell.pending::after,.cell.deferred::after{background:var(--surface);border:2px dashed var(--muted)}
+.cell.leave .kick .kind{border-style:dashed}
+.opts{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+.opts li{min-width:0}
+.opt{--sc:var(--muted);appearance:none;border:1px solid transparent;border-left:3px solid var(--sc);background:color-mix(in srgb,var(--sc) 10%,transparent);color:var(--ink);font:inherit;font-size:12px;line-height:1.35;text-align:left;padding:3px 6px;border-radius:3px;cursor:pointer;display:grid;grid-template-columns:14px minmax(0,1fr);gap:5px;align-items:start;width:100%;min-width:0;max-width:100%}
+.opt.good{--sc:var(--good)}.opt.warning{--sc:var(--warning)}.opt.critical{--sc:var(--critical)}
+.opt.dashed{border-left-style:dashed}
+.opt>i{font-style:normal;font-weight:700;font-size:11.5px;line-height:1.45}
+.opt>span{min-width:0;overflow-wrap:anywhere}
+.opt .vw{font:600 9.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin-right:5px}
+.opt.critical>span>span:last-child{color:var(--ink-2)}
+.opt:hover{border-color:var(--line)}
+.opt.sel{outline:2px solid var(--on)}
+@media (max-width:900px){
+  .board{display:block}
+  .colhead{display:none}
+  .grouphead{margin-top:18px}
+  .rowlab{margin:14px 0 4px;padding:6px 10px}
+  .cell{margin:6px 0}
+  .cell::before,.cell::after{display:none}
+}
+
+/* controls, tables, cards */
+.ctl{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 10px;align-items:center}
+.ctl label{font-size:11px;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px;align-items:center;text-transform:uppercase;letter-spacing:.06em;max-width:100%}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:5px;overflow:hidden;max-width:100%}
+.seg button{appearance:none;border:0;background:var(--surface);color:var(--ink-2);font:12px/1 var(--mono);padding:7px 9px;cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.seg button:hover:not([aria-pressed="true"]){background:var(--surface-2)}
+.scroll{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.tbl th,.tbl td{text-align:left;padding:7px 6px;border-top:1px solid var(--hair);vertical-align:top}
+.tbl td{overflow-wrap:anywhere}
+.tbl th{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;border-top:0}
+.tbl tr[data-sys]>:first-child{border-left:4px solid var(--c)}
+.tbl tbody tr{cursor:pointer}
+.tbl tbody tr:hover{background:var(--surface-2)}
+.tbl .sub{font-size:12px;color:var(--ink-2);margin-top:2px}
+.tbl.dec{min-width:720px}
+.tbl.dec td:first-child{color:var(--ink-2);font-size:12px}
+.bcards{display:grid;gap:10px}
+.bcard{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:10px 12px 10px 14px;border-left:4px solid var(--c,var(--muted));min-width:0;font-size:12.5px;color:var(--ink-2);cursor:pointer}
+.bcard.st-pending,.bcard.st-deferred{border-style:dashed;border-left-style:solid}
+.bcard .bh{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-bottom:4px}
+.bcard .bh .nm{font-weight:700;color:var(--ink);font-size:13px}
+.bcard .bh .wh{font:11px var(--mono);color:var(--muted);overflow-wrap:anywhere}
+.bcard p{margin:4px 0 6px}
+.bcard .changes{margin:0;padding-left:18px}
+.bcard .changes li{margin:4px 0}
+.bcard .changes b{color:var(--ink);font-weight:600}
+.bcard .changes small{display:block;font:11px var(--mono);color:var(--muted);margin-top:1px}
+.bcard .meta{font:11px var(--mono);color:var(--muted);margin-top:6px;overflow-wrap:anywhere}
+.bcard .meta a{text-decoration:none;border-bottom:1px solid var(--line)}
+pre.src{margin:0;background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:14px;font:12px/1.5 var(--mono);overflow:auto;color:var(--ink);max-height:70vh}
+pre.src .k{color:var(--link);font-weight:600} pre.src .s{color:var(--ink-2)}
+
+/* chain (tracking boards): the units as a dependency graph in landing order */
+.chainsvg{display:block;max-width:none}
+.chainsvg .edge{fill:none;stroke:var(--ink-2);stroke-width:1.4}
+.chainsvg .edge.todo{stroke:var(--muted);stroke-dasharray:5 4}
+.chainsvg .unit{cursor:pointer}
+.chainsvg .unit rect.box{fill:var(--surface);stroke:var(--line);stroke-width:1.2}
+.chainsvg .unit.pending rect.box{stroke:var(--muted);stroke-dasharray:6 4}
+.chainsvg .unit rect.bar{fill:var(--c,var(--muted))}
+.chainsvg .unit rect.st{fill:var(--sc,var(--muted))}
+.chainsvg .unit.good{--sc:var(--good)}.chainsvg .unit.warning{--sc:var(--warning)}.chainsvg .unit.serious{--sc:var(--serious)}.chainsvg .unit.critical{--sc:var(--critical)}
+.chainsvg .unit text{fill:var(--ink);font:11px var(--mono)}
+.chainsvg .unit text.t{font:700 11.5px var(--sans)}
+.chainsvg .unit text.s{fill:var(--ink-2);font-size:10px}
+/* in progress: a thick accent stroke over an accent fill that breathes (the SVG form of the interior glow); up next: the mild
+   outer glow, still, and the UP NEXT tag above the box */
+.chainsvg .unit.glow,.chainsvg .unit.held,.chainsvg .unit.upnext{animation:none;box-shadow:none;background:none}
+.chainsvg .unit.glow rect.box,.chainsvg .unit.held rect.box{stroke:var(--accent);stroke-width:2.5}
+.chainsvg .unit.glow rect.box{animation:svgglow 2s ease-in-out infinite}
+@keyframes svgglow{0%,100%{fill:color-mix(in srgb,var(--accent) 8%,var(--surface))}50%{fill:color-mix(in srgb,var(--accent) 30%,var(--surface))}}
+@media (prefers-reduced-motion:reduce){.chainsvg .unit.glow rect.box{animation:none;fill:color-mix(in srgb,var(--accent) 18%,var(--surface))}}
+.chainsvg .unit.upnext rect.box{stroke:color-mix(in srgb,var(--accent) 70%,transparent);stroke-width:1.5;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--accent) 60%,transparent))}
+.chainsvg .unit rect.tagbox{fill:var(--surface);stroke:var(--accent);stroke-width:1}
+.chainsvg .unit text.tagtx{fill:var(--accent);font:700 9px var(--mono);letter-spacing:.08em}
+.chainsvg .unit.sel rect.box{stroke:var(--on);stroke-width:2.5}
+.chainsvg .arrow{fill:var(--ink-2)}
+
+/* Impact (plan/RULES.md §2, "Impact"): who downstream is affected, what they must change, the public surface that moves and the
+   steps a consumer follows. Colour is compatibility first (GUIDANCE.md §1, the Impact tab's exception): a breaking entry is red,
+   a deprecation or other non-breaking change worth noting is yellow, and any other entry is in its system's colour (the left bar;
+   muted for a party outside the repository's systems). A red or yellow card keeps its system as a badge. Dashed while the impact
+   is the plan's, solid once reconciled with the as-built record, on every colour. The effect, need and API-change badges take the
+   same red and yellow with their glyph and word; kinds and tiers stay neutral. */
+.icard.cmp{border-color:color-mix(in srgb,var(--sc) 80%,var(--line));border-left-color:var(--sc);background:color-mix(in srgb,var(--sc) 9%,var(--surface))}
+.icard.cmp.critical,.badge.critical,.key i.cmpk.critical{--sc:var(--critical)}
+.icard.cmp.warning,.badge.warning,.key i.cmpk.warning{--sc:var(--warning)}
+.badge.critical,.badge.warning{border-left:3px solid var(--sc);background:color-mix(in srgb,var(--sc) 16%,var(--surface));color:var(--ink);font-weight:600}
+.key i.cmpk{border:1.5px solid color-mix(in srgb,var(--sc) 60%,var(--line));border-left:4px solid var(--sc);background:color-mix(in srgb,var(--sc) 12%,var(--surface))}
+.key i.cmpk.dash{border-style:dashed;border-left-style:solid}
+.ihead{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:0 0 8px;font-size:12.5px;color:var(--ink-2)}
+.ihead a{text-decoration:none;border-bottom:1px solid var(--line)}
+.isum{margin:0 0 10px;max-width:110ch;color:var(--ink);font-size:13px}
+.inone{border:1px dashed var(--muted);border-radius:6px;padding:10px 12px;margin:0 0 12px;font-size:13px;color:var(--ink-2);max-width:110ch}
+.inone.solid{border-style:solid;border-left:4px solid var(--ink-2)}
+.inone p{margin:0 0 4px}
+.inone p.lead{color:var(--ink);font-weight:600}
+.inone a{text-decoration:none;border-bottom:1px solid var(--line)}
+.isec{margin:14px 0 0}
+.isec h3{font-size:13px;margin:0 0 2px}
+.isec h3 small{font:400 11px var(--mono);color:var(--muted)}
+.isec .q{font-size:12px;color:var(--ink-2);margin:0 0 6px}
+.isec .empty{font-size:12.5px;color:var(--muted);margin:0;padding:6px 10px;border:1px dashed var(--line);border-radius:6px}
+.icards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
+.bcard.planned{border-style:dashed;border-left-style:solid}
+.bcard .bh .nm a{text-decoration:none;border-bottom:1px solid var(--line)}
+.icard .versions{font:11px var(--mono);color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
+
+/* Wide desktop (16:9 screens): the page uses most of the window, so the timeline's four columns, the as-built cards and the impact
+   cards get room; at 1500 px and below the page keeps its 1280 px measure and the narrow layouts below 940 and 900 px apply. */
+@media (min-width:1500px){
+  .page{max-width:min(2400px,100%)}
+  .stage{grid-template-columns:minmax(0,1fr) 360px}
+  .board{grid-template-columns:minmax(170px,230px) repeat(4,minmax(0,1fr));--cg:24px}
+  .bcards{grid-template-columns:repeat(auto-fill,minmax(520px,1fr))}
+}
+
+/* context */
+.context{margin-top:24px}
+.context h2{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:0 0 10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px 14px;min-width:0}
+.card h3{font-size:13px;margin:0 0 8px}
+.card h3 small{font-weight:400;color:var(--muted);font-family:var(--mono);font-size:11px}
+.card .lede{margin:0}
+.trail{list-style:none;margin:0;padding:0;font-size:12.5px}
+.trail li{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;padding:5px 0;border-top:1px solid var(--hair);align-items:start}
+.trail .d{font:11px var(--mono);color:var(--muted);white-space:nowrap;padding-top:2px}
+.trail .ph{font:700 9.5px var(--mono);letter-spacing:.1em;color:var(--muted);margin-right:6px}
+.trail .t{color:var(--ink-2);min-width:0;overflow-wrap:anywhere}
+.trail .t b{color:var(--ink);font-weight:600}
+.trail .t a{text-decoration:none;border-bottom:1px solid var(--line)}
+.issues{list-style:none;margin:0;padding:0;font-size:12.5px}
+.issues li{display:block;padding:5px 0;border-top:1px solid var(--hair)}
+.issues span.nm>a:first-child,.rowlab .nm>a:first-child,.wip-sub a:first-of-type{font-family:var(--mono)}
+.issues span{color:var(--ink-2);min-width:0;overflow-wrap:anywhere}
+.issues span a{text-decoration:none;border-bottom:1px solid var(--line)}
+.docs{margin:0;padding:0;list-style:none;font-size:12.5px}
+.docs li{padding:4px 0;border-top:1px solid var(--hair);color:var(--ink-2);overflow-wrap:anywhere}
+.docs a{text-decoration:none;border-bottom:1px solid var(--line);color:var(--ink)}
+.docs a:hover{border-bottom-color:var(--ink)}
+.notes p{margin:0 0 6px;font-size:12.5px;color:var(--ink-2)}
+.notes ul{margin:0 0 6px;padding-left:18px;font-size:12.5px;color:var(--ink-2)}
+footer{margin-top:28px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
+footer code{color:var(--ink-2)}
+footer a{text-decoration:none;border-bottom:1px solid var(--line)}
+/* the accent marks win over the surfaces they sit on (cells, cards and column heads set their own background) */
+.cell.glow,.bcard.glow,.colhead.glow{background-color:color-mix(in srgb,var(--accent) 7%,var(--surface))}
+.cell.glow-soft,.bcard.glow-soft,.colhead.glow-soft{background-color:color-mix(in srgb,var(--accent) 4%,var(--surface))}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}.colhead.glow{box-shadow:inset 0 0 0 2px var(--accent),inset 0 0 14px 4px color-mix(in srgb,var(--accent) 40%,transparent)}}
+</style>
+</head>
+<body>
+<div class="page">
+<header>
+  <div class="crumbs" id="crumbs"></div>
+  <h1 id="h1"></h1>
+  <p class="function" id="function"></p>
+  <div class="chips" id="chips"></div>
+</header>
+
+<!-- presenter: the WIP strip is rendered from plan.json "wip" (plan/RULES.md §3); the strip carries its own legend. -->
+<section class="wip" id="wip" aria-label="Work in progress"></section>
+
+<div class="kpis" id="kpis"></div>
+
+<!-- presenter: three views of the same rows, the Impact (plan.json "impact") and the source; a tracking board adds Landing Order. Every tab
+     carries a legend. -->
+<div class="tabs" role="tablist" aria-label="Views">
+  <button class="tab" role="tab" id="t-timeline" aria-controls="p-timeline" aria-selected="true">Timeline</button>
+  <button class="tab" role="tab" id="t-decisions" aria-controls="p-decisions" aria-selected="false">Decisions</button>
+  <button class="tab" role="tab" id="t-built" aria-controls="p-built" aria-selected="false">As built</button>
+  <button class="tab" role="tab" id="t-impact" aria-controls="p-impact" aria-selected="false">Impact</button>
+  <button class="tab" role="tab" id="t-landing-order" aria-controls="p-landing-order" aria-selected="false">Landing Order</button>
+  <button class="tab model" role="tab" id="t-source" aria-controls="p-source" aria-selected="false">Source</button>
+</div>
+
+<div class="stage">
+<div>
+  <section class="view" role="tabpanel" id="p-timeline" aria-labelledby="t-timeline">
+    <h2>Timeline: gap, considered, verdict, as built</h2>
+    <p class="lede" id="timeline-lede"></p>
+    <div class="board" id="board"></div>
+    <div class="key" id="timeline-key"></div>
+  </section>
+
+  <section class="view" role="tabpanel" id="p-decisions" aria-labelledby="t-decisions" hidden>
+    <h2>Decision log</h2>
+    <p class="lede">Declined options stay on record: a later plan argues against them before reopening a question.</p>
+    <div class="ctl" id="dec-ctl"></div>
+    <div class="scroll"><table class="tbl dec" id="dec-table"></table></div>
+    <div class="key" id="decisions-key"></div>
+  </section>
+
+  <section class="view" role="tabpanel" id="p-built" aria-labelledby="t-built" hidden>
+    <h2>As built: what exists, and every change from the verdict</h2>
+    <p class="lede">The verdict is never edited to match what was built: every difference lives here.</p>
+    <div class="ctl" id="built-ctl"></div>
+    <div class="bcards" id="built-list"></div>
+    <div class="key" id="built-key"></div>
+  </section>
+
+  <section class="view" role="tabpanel" id="p-impact" aria-labelledby="t-impact" hidden>
+    <h2>Impact: who downstream is affected, and what they must do</h2>
+    <p class="lede" id="impact-lede"></p>
+    <div id="impact-body"></div>
+    <div class="key" id="impact-key"></div>
+  </section>
+
+  <section class="view" role="tabpanel" id="p-landing-order" aria-labelledby="t-landing-order" hidden>
+    <h2>Landing Order: the units, and what blocks each</h2>
+    <p class="lede">Columns are the earliest a unit can start. Click a unit for its row and its run in full.</p>
+    <div class="scroll" id="chain-frame"></div>
+    <div class="key" id="chain-key"></div>
+  </section>
+
+  <section class="view" role="tabpanel" id="p-source" aria-labelledby="t-source" hidden>
+    <h2>plan.json <small>the committed file, embedded verbatim</small></h2>
+    <p class="lede">The presenter writes it at each event of the run; the few fields kept as data only are left out of this view.</p>
+    <pre class="src" id="source-view" tabindex="0"></pre>
+    <div class="key" id="source-key"></div>
+  </section>
+</div>
+
+<aside class="inspector" id="inspector" aria-live="polite">
+  <h2>Inspector</h2>
+  <div id="insp-body"><p>Select a cell, an option or a card to see its detail here.</p></div>
+</aside>
+</div>
+
+<section class="context">
+  <h2>Context</h2>
+  <div class="cards" id="context"></div>
+</section>
+
+<footer id="footer"></footer>
+<!-- Lineage: the plan set's own template (plan/RULES.md), built on the system templates' tokens, header, chips, KPIs, tab/stage/
+     inspector layout, legends, Context and footer. It has no Systems, Structure, C4, Threads, Lifecycles or Guarantees content,
+     because its subject is one change, not a running system; the system pages carry those. A page that diverges from this
+     template records the divergence here (GUIDANCE.md §7). -->
+</div>
+
+<!-- A verbatim copy of plan.json (plan/scripts/embed.js). Do not edit here: edit plan.json and re-embed. -->
+<script type="application/json" id="plan">
+{}
+</script>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+function inspect(html){ $("#insp-body").innerHTML=html; if(CUR_TAB==="landing-order") bubbleInspector(); bindInspector(); }
+/* On the Landing Order tab the inspector sits under the graph and each of its sections is a bubble, left to right in the
+   inspector's own order: the head (what was selected), then one bubble per sub-heading. Short sections at the end stack, up to
+   three in one column, to save width. The bubbles wrap to further rows on a narrower screen and run in one column on a phone. */
+function bubbleInspector(){ const b=$("#insp-body"), dl=b.querySelector(":scope>dl"), head=[...b.children].filter(e=>e!==dl);
+  const secs=[]; if(dl){ let cur=null; [...dl.children].forEach(e=>{ if(e.tagName==="DT"){ cur={h:e.outerHTML}; secs.push(cur); } else if(cur) cur.h+=e.outerHTML; }); }
+  const size=x=>x.h.replace(/<[^>]+>/g,"").length, card=x=>`<div class="ib"><dl>${x.h}</dl></div>`;
+  let i=secs.length; while(i>0&&size(secs[i-1])<180) i--; if(secs.length-i<2) i=secs.length;
+  let h=head.length?`<div class="ib ib-head">${head.map(e=>e.outerHTML).join("")}</div>`:"";
+  h+=secs.slice(0,i).map(card).join("");
+  for(let k=i;k<secs.length;k+=3) h+=`<div class="ibcol">${secs.slice(k,k+3).map(card).join("")}</div>`;
+  b.innerHTML=`<div class="ibubbles">${h}</div>`; }
+
+/* ---------- The plan (from the embedded file) ---------- */
+const PLAN=JSON.parse(document.getElementById("plan").textContent||"{}");
+const REPO="https://github.com/"+(PLAN.repo||"");
+const ROWS=PLAN.rows||[];
+const WIP=PLAN.wip||{};
+const TRACKING=PLAN.kind==="tracking";
+/* The board's folder from the repository root sets every relative link to the shared pages. */
+const FOLDER=PLAN.folder||("docs/plans/"+(PLAN.slug||""));
+const UP="../".repeat(FOLDER.split("/").filter(Boolean).length);
+const ext=(href,text)=>`<a href="${esc(href)}" target="_blank" rel="noopener">${text}</a>`;
+/* Links to an issue and its board (plan/RULES.md §1; GUIDANCE.md §5). Where an issue's number and its title appear together (a unit
+   row, the WIP strip's unit lines, the inspector's unit entry, a roadmap item, a follow-up with a title, an impact unit card) they
+   are two links, pair(): the number opens the GitHub issue and the title opens the issue's board, plain text while it has none.
+   Where only one link fits (the "part of" chip, the breadcrumb, a chain entry, a "blocked by" tag, a deferred badge, a follow-up
+   without a title, any #n in the text) ilink() opens the board when one exists and the GitHub issue otherwise; ghlink(), the small
+   GitHub ↗ link, sits beside such a lone #n only where the issue cannot be reached otherwise (the "part of" chip, a follow-up).
+   This issue's own #n opens GitHub. Never a file that is not there: embed.js sets each board link from the folders on disk, as a
+   path relative to this folder: a tracking board's units (unit.board), the parent tracking issue (parent.board) and every other
+   issue the board names (issueBoards). */
+const relLink=b=>typeof b==="string"&&!!b.trim()&&!/^[a-z][a-z0-9+.-]*:/i.test(b)&&!/^[\\/]/.test(b);
+const ISSUE_BOARDS=new Map([
+  ...Object.entries(PLAN.issueBoards&&typeof PLAN.issueBoards==="object"?PLAN.issueBoards:{}).filter(([,b])=>relLink(b)),
+  ...(PLAN.parent&&PLAN.parent.issue&&relLink(PLAN.parent.board)?[[String(PLAN.parent.issue),PLAN.parent.board]]:[]),
+  ...(TRACKING?ROWS.filter(r=>r.unit&&r.unit.issue&&relLink(r.unit.board)).map(r=>[String(r.unit.issue),r.unit.board]):[])]);
+ISSUE_BOARDS.delete(String(PLAN.issue));
+const boardOf=(n,repo)=>!repo||repo===PLAN.repo?ISSUE_BOARDS.get(String(n))||null:null;
+const ghUrl=(n,repo)=>`https://github.com/${repo||PLAN.repo}/issues/${n}`;
+const ilabel=(n,repo)=>`${repo&&repo!==PLAN.repo?esc(repo.split("/")[1])+"#":"#"}${esc(n)}`;
+const ilink=(n,repo)=>{ const b=boardOf(n,repo); return b?`<a href="${esc(b)}" title="#${esc(n)}: its plan board">${ilabel(n,repo)}</a>`:ext(ghUrl(n,repo),ilabel(n,repo)); };
+/* pair(): an issue's number and its title together, as two links (plan/RULES.md §1, "Number and title"): the number opens the
+   GitHub issue and the title opens the issue's board, plain text while it has none. */
+const pair=(n,title,repo)=>{ const b=boardOf(n,repo), t=codeOnly(title); return `${ext(ghUrl(n,repo),ilabel(n,repo))} ${b?`<a href="${esc(b)}" title="#${esc(n)}: its plan board">${t}</a>`:t}`; };
+const ghlink=(n,repo)=>boardOf(n,repo)?`<a class="gh" href="${esc(ghUrl(n,repo))}" target="_blank" rel="noopener" title="#${esc(n)} on GitHub" aria-label="#${esc(n)} on GitHub">GitHub ↗</a>`:"";
+const clink=sha=>ext(`${REPO}/commit/${sha}`,`<code>${esc(sha)}</code>`);
+const prlink=n=>ext(`${REPO}/pull/${n}`,`PR #${esc(n)}`);
+/* Plain text with `code` spans, #123, owner/repo#123 and PR #123 references: escaped, references linked outside code spans only,
+   in one pass (a link's own text is never linked again); a PR is a pull request, never an issue's board. */
+function linkRefs(t){ return esc(t).replace(/(^|[\s(>;,])(?:PR #(\d+)|([\w.-]+\/[\w.-]+)#(\d+)|#(\d+))\b/g,(m,p,pr,r,rn,n)=>p+(pr?prlink(pr):r?ilink(rn,r):ilink(n))); }
+const rich=s=>String(s==null?"":s).split("`").map((part,i)=>i%2?`<code>${esc(part)}</code>`:linkRefs(part)).join("");
+/* The same without links, for text inside a button. */
+const codeOnly=s=>String(s==null?"":s).split("`").map((part,i)=>i%2?`<code>${esc(part)}</code>`:esc(part)).join("");
+/* A reference: a commit sha, "PR #n", "#n", "owner/repo#n", a URL, a relative path with an optional #anchor and suffix, or text. */
+function refHtml(ref,label){
+  if(ref==null||ref==="") return "";
+  const s=String(ref);
+  if(/^[0-9a-f]{7,40}$/.test(s)) return clink(s);
+  let m=s.match(/^PR #?(\d+)$/i); if(m) return prlink(m[1]);
+  m=s.match(/^#(\d+)$/); if(m) return ilink(m[1]);
+  m=s.match(/^([\w.-]+\/[\w.-]+)#(\d+)$/); if(m) return ilink(m[2],m[1]);
+  if(/^https?:\/\//.test(s)) return ext(s,esc(label||s.replace(/^https?:\/\/(www\.)?github\.com\//,"")));
+  m=s.match(/^([\w./-]+\.(?:md|html|json|kt|kts|dsl|txt))(#[\w-]+)?(.*)$/); if(m) return `<a href="${esc(m[1]+(m[2]||""))}">${esc(label||m[1])}</a>${esc(m[3])}`;
+  m=s.match(/^([\w./-]+\/)$/); if(m) return `<a href="${esc(m[1])}">${esc(label||m[1])}</a>`;
+  return rich(s);
+}
+/* Times (GUIDANCE.md §6, "Times"): stored as UTC ISO stamps; shown in the viewer's own time zone, with the zone's abbreviation,
+   as a <time> whose datetime and title hold the exact UTC value. A date alone stays a date; a stamp with no zone is shown as written.
+   localizeTimes() formats every <time datetime> the page draws, so a stamp written into hand-made HTML is shown the same way. */
+const STAMP_RE=/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})$/;
+const utcIso=s=>{ const d=new Date(String(s).replace(" ","T")); return isNaN(d)?null:d.toISOString().replace(/\.000Z$/,"Z"); };
+const LOCAL_FMT={day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",timeZoneName:"short"};
+const when=v=>{ const s=String(v==null?"":v).trim(), u=STAMP_RE.test(s)&&utcIso(s); return u?`<time datetime="${u}" title="${u} (UTC)">${esc(new Date(u).toLocaleString(undefined,LOCAL_FMT))}</time>`:esc(s); };
+/* the local date of a stamp (a roadmap's "as of"), a date as written */
+const day=v=>{ const s=String(v==null?"":v).trim(), u=STAMP_RE.test(s)&&utcIso(s); return u?`<time datetime="${u}" title="${u} (UTC)">${esc(new Date(u).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}))}</time>`:esc(s); };
+function localizeTimes(root){ (root||document).querySelectorAll("time[datetime]").forEach(t=>{ const u=STAMP_RE.test(t.getAttribute("datetime"))&&utcIso(t.getAttribute("datetime")); if(!u||t.dataset.local) return;
+  t.dataset.local="1"; t.title=`${u} (UTC)`; t.textContent=new Date(u).toLocaleString(undefined,LOCAL_FMT); }); }
+const moreLink=(href,txt)=>href?`<a class="more" href="${esc(href)}"${/^https?:/.test(href)?' target="_blank" rel="noopener"':""}>${esc(txt||"detail")} ›</a>`:"";
+
+/* ---------- Vocabulary (plan/RULES.md §2, §3) ---------- */
+const COLS=[
+  {key:"gap",label:"Gap",q:"What was missing or wrong at the baseline"},
+  {key:"considered",label:"Considered",q:"Every option weighed, each with its verdict"},
+  {key:"verdict",label:"Verdict",q:"The decision and its defence, or why the gap stays"},
+  {key:"built",label:"As built",q:"What exists now, and every change from the verdict"}];
+const STATES={
+  "pending":   {g:"…",label:"pending",   cls:"neutral",dash:true, desc:"not built yet"},
+  "as-planned":{g:"✓",label:"as planned",cls:"good",              desc:"built as the verdict says"},
+  "amended":   {g:"+",label:"amended",   cls:"warning",           desc:"built as decided, plus changes added in implementation or review"},
+  "deviated":  {g:"≠",label:"deviated",  cls:"serious",           desc:"the decision itself changed; each difference listed"},
+  "dropped":   {g:"✕",label:"dropped",   cls:"critical",          desc:"not built, with the reason"},
+  "deferred":  {g:"→",label:"deferred",  cls:"neutral",dash:true, desc:"not built here; moved to the issue named"},
+  "complete":  {g:"☑",label:"complete",  cls:"good",hollow:true,   desc:"implemented and qa passed; not merged yet"},
+  "landed":    {g:"✓",label:"landed",    cls:"good",              desc:"merged into the default branch"}};
+/* A unit has landed when its row is landed; a tracking board written before complete and landed existed marked a landed unit
+   as-planned, amended or deviated, and those read as landed too (plan/RULES.md §2). */
+const LANDED_STATES=["landed","as-planned","amended","deviated"];
+const OPT={
+  accepted:{g:"✓",label:"accepted",cls:"good",    desc:"the option the verdict took"},
+  partial: {g:"◐",label:"partial", cls:"warning", desc:"adopted in part: what was taken, what wasn't"},
+  deferred:{g:"◌",label:"deferred",cls:"warning", desc:"left open at plan time, settled in column 4",dash:true},
+  declined:{g:"✕",label:"declined",cls:"critical",desc:"ruled out, with the trade-off"}};
+const QA={approved:{g:"✓",label:"approved",cls:"good"},"changes-requested":{g:"✕",label:"changes requested",cls:"critical"},running:{g:"…",label:"in progress",cls:"neutral",dash:true}};
+const STEP_ORDER=["sizing","interview","research","architecture","plan","branch","implementation","qa","remediation","landing","landed"];
+const STEP_SPECIAL={halted:{g:"⏸",label:"Waiting on the user",cls:"halted"},escalated:{g:"⇧",label:"Escalated",cls:"escalated"},cancelled:{g:"✕",label:"Cancelled",cls:"cancelled"},landed:{g:"✓",label:"Landed",cls:"landed"}};
+const stateOf=r=>(r.asBuilt&&STATES[r.asBuilt.state])?r.asBuilt.state:"pending";
+const pill=(def,extra,word)=>`<span class="vp ${def.cls}${def.dash?" dashed":""}${def.hollow?" hollow":""}"><i aria-hidden="true">${def.g}</i>${esc(word||def.label)}${extra||""}</span>`;
+const badge=(st,extra)=>pill(STATES[st]||STATES.pending,extra);
+/* An option's effective verdict: a deferred option settled by an as-built change takes the settlement's colour. */
+function settlement(r,o){ for(const c of ((r.asBuilt||{}).changes||[])){ const s=c.settles; if(s&&(s===o.id||s.option===o.id)) return {verdict:(s.verdict||"accepted"),change:c}; } return null; }
+function optDef(r,o){ const s=o.verdict==="deferred"?settlement(r,o):null; const base=OPT[o.verdict]||OPT.declined; if(!s) return {def:base,word:base.label+(o.verdict==="partial"&&o.chosen?" · chosen":"")};
+  const t=OPT[s.verdict]||OPT.accepted; return {def:{...t,dash:false},word:`deferred → ${t.label}`,settled:s}; }
+
+/* ---------- System colours: the registry slots, identical to the system pages' (plan.json systems[].slot) ---------- */
+const SYSTEMS=PLAN.systems||[];
+const sysOf=slug=>SYSTEMS.find(s=>s.slug===slug);
+function sysColour(slug){ const s=sysOf(slug); return s&&s.slot>=1&&s.slot<=6?`var(--sys-${s.slot})`:"var(--muted)"; }
+const sysName=slug=>{ const s=sysOf(slug); return s?s.name:(slug||"—"); };
+function paint(root){ (root||document).querySelectorAll("[data-sys]").forEach(e=>e.style.setProperty("--c",sysColour(e.dataset.sys))); }
+/* Legend: one entry per colour group present (a system's parts share their top-level system's slot). */
+function sysKey(slugs,cls){ const seen=new Map(); slugs.forEach(sl=>{ const s=sysOf(sl)||{slug:sl,name:sl}; const k=s.slot>=1&&s.slot<=6?"s"+s.slot:"n"; const nm=s.slot>=1&&s.slot<=6?(s.top||s.name):`${s.name} (no system colour)`; if(!seen.has(k)) seen.set(k,{c:sysColour(sl),names:new Set()}); seen.get(k).names.add(nm); });
+  return [...seen.values()].map(v=>`<span><i class="${cls||"sbar"}" style="--c:${v.c}"></i>${esc([...v.names].join(", "))}</span>`).join(""); }
+
+/* ---------- Work in progress: the glowing cells ---------- */
+const STEP=WIP.step||"";
+const HALTED=STEP==="halted", LANDED=STEP==="landed"||PLAN.status==="built", STOPPED=["cancelled"].includes(STEP)||PLAN.status==="abandoned";
+const CURRENT=(LANDED||STOPPED)?[]:(WIP.current||[]);
+const rowActive=r=>CURRENT.some(a=>a.split(".")[0]===r.id);
+/* ---------- The units' own runs (tracking boards, plan/RULES.md §3) ----------
+   A unit in progress carries unit.live: its sub-issue board's run (step, since, updated, detail, steps, waitingOn, resume, qa,
+   status, branch) as embed.js mirrored it from that board's plan.json at the last embed of either board. Nobody writes it by
+   hand. The page shows it under the WIP strip's "In progress" line, in the unit's as-built cell and card, in the inspector, on
+   its chain node and in the roadmap; while the unit's run waits on the user its mark pauses (the ring alone), as the whole
+   board's does while the tracking issue itself is halted. The tracking board's own wip.step is the tracking issue's phase. */
+const RUN={run:{g:"▶",label:"run",cls:"neutral"},halted:{g:"⏸",label:"waiting on the user",cls:"warning"},escalated:{g:"⇧",label:"escalated",cls:"serious"},cancelled:{g:"✕",label:"run cancelled",cls:"critical"}};
+const runOf=r=>TRACKING&&r&&r.unit&&r.unit.live&&typeof r.unit.live==="object"&&rowActive(r)?r.unit.live:null;
+const runKind=L=>L.step==="halted"?"halted":L.step==="escalated"?"escalated":L.step==="cancelled"||L.status==="abandoned"?"cancelled":"run";
+const runHeld=r=>{ const L=runOf(r); return !!L&&runKind(L)==="halted"; };
+const rowHeld=id=>runHeld(ROWS.find(x=>x.id===id));
+const glowCls=(strong,held)=>HALTED||held?" held":strong?" glow":" glow-soft";
+function cellGlow(rowId,col){ if(CURRENT.includes(rowId+"."+col)) return glowCls(true,rowHeld(rowId)); if(CURRENT.includes(col)) return HALTED?" held":" glow-soft"; return ""; }
+/* The next unit (wip.next, tracking boards): named, never in progress. Its tag lists each blocker that has not landed; a blocker
+   that is not a unit on this board counts as not landed, since the board cannot show it landed. */
+const NEXT_ROW=TRACKING&&!LANDED&&!STOPPED&&WIP.next?ROWS.find(r=>r.id===WIP.next&&r.unit&&!rowActive(r)&&stateOf(r)==="pending")||null:null;
+const unitLanded=r=>LANDED_STATES.includes(stateOf(r));
+function openBlockers(r){ if(!r||!r.unit) return []; return (r.unit.blockedBy||[]).filter(n=>{ const b=ROWS.find(x=>x.unit&&x.unit.issue===n); return !(b&&unitLanded(b)); }); }
+const isNext=r=>!!NEXT_ROW&&r===NEXT_ROW;
+/* A merged branch is not shown (plan/RULES.md §3, "Branches"): an issue board stops naming its branch once it has landed, and a
+   tracking board once its own plan has landed: its wip.step (or the step a halt resumes at) is past "landing", its status is
+   building or built, wip.landing records the plan's merge, or a unit has started. A unit's branch shows while its run is live and
+   stops once the unit has landed; the trail keeps every branch's history. */
+const ownStep=["halted","escalated"].includes(STEP)?(WIP.resume||WIP.last||""):STEP;
+const PLAN_LANDED=LANDED||(TRACKING&&(["building","built"].includes(PLAN.status)||["implementation","landed"].includes(ownStep)
+  ||!!(WIP.landing&&(WIP.landing.pr||WIP.landing.merge))||ROWS.some(r=>r.unit&&(stateOf(r)!=="pending"||(WIP.current||[]).some(a=>String(a).split(".")[0]===r.id)))));
+const SHOW_BRANCH=!!PLAN.branch&&!PLAN_LANDED;
+const TAG_NEXT=`<span class="tag-next">UP NEXT</span>`;
+const BLOCKED={g:"⊘",label:"blocked",cls:"warning"};
+const blockedPill=r=>{ const o=openBlockers(r); return o.length?pill(BLOCKED,` by ${o.map(n=>ilink(n)).join(", ")}`,"blocked"):""; };
+const nextTags=r=>isNext(r)?`${TAG_NEXT} ${blockedPill(r)}`:"";
+/* the legend entries for the two marks, written once */
+const KEY_GLOW=`<span><i class="gl"></i>interior glow, breathing: being worked on now</span>`;
+const KEY_NEXT=r=>`<span><i class="nx"></i>${TAG_NEXT} still outer glow: the next unit, not started</span>${openBlockers(r).length?`<span>${pill(BLOCKED,"","blocked by #n")} a blocker has not landed</span>`:""}`;
+/* The in-progress marks of a set of wip.current addresses: breathing where the work goes on, the ring alone where it waits. */
+const heldAddr=a=>HALTED||rowHeld(String(a).split(".")[0]);
+const KEY_HELD=`<span><i class="hold"></i>ring alone: being worked on, paused while the run waits on the user</span>`;
+function markKeys(addrs){ if(!addrs.length) return ""; const held=addrs.filter(heldAddr).length; return (addrs.length>held?KEY_GLOW:"")+(held?KEY_HELD:""); }
+/* A unit's run: its pill, its last qa pass, the run line of its cell and card, its block on the strip, its legend entries. */
+function runPill(L){ const k=runKind(L), d=RUN[k]; return k==="run"?pill(d,"",`run at ${L.step||"?"}`):k==="escalated"?pill(d,"","escalated"):pill(d); }
+const runAt=L=>{ const k=runKind(L); return k==="halted"||k==="escalated"?(L.resume?`<span>at ${esc(L.resume)}</span>`:""):""; };
+const lastQa=L=>(L.qa||[]).length?L.qa[L.qa.length-1]:null;
+const qaPill=p=>{ const d=QA[p.verdict]||QA.running; return pill(d,"",`qa ${p.pass} · ${d.label}`); };
+function runLine(r){ const L=runOf(r); if(!L) return ""; const q=lastQa(L);
+  return `<div class="run">${runPill(L)}${runAt(L)}${q?qaPill(q):""}${L.updated?`<span>updated <span class="nw">${when(L.updated)}</span></span>`:""}</div>`; }
+const runShort=L=>({halted:"⏸ waiting on the user",escalated:"⇧ escalated",cancelled:"✕ run cancelled"}[runKind(L)]||`▶ ${L.step||"?"}`);
+function runBlock(r,still){ const L=runOf(r); if(!L) return ""; const k=runKind(L), held=k==="halted", steps=L.steps&&L.steps.length?L.steps:STEP_ORDER, qa=L.qa||[];
+  let h=`<div class="${still?"":"unitrun"}${held&&!still?" halted":""}">${still?"":`<div class="wip-head"><span>its run · step <b>${esc(L.step||"—")}</b>${L.since?` · since <span class="nw">${when(L.since)}</span>`:""}${L.branch?` · branch <code>${esc(L.branch)}</code>`:""}</span>${L.updated?`<span class="upd">updated ${when(L.updated)}</span>`:""}</div>`}`;
+  if(held) h+=`<p class="wip-wait">Waiting on the user: ${rich(L.waitingOn||L.detail||"(not stated)")}</p>`;
+  if(k==="escalated") h+=`<p class="wip-wait">Escalated: the run waits while the issue's scope is re-decided.</p>`;
+  if(k!=="cancelled") h+=stepsLine(steps,k==="halted"||k==="escalated"?(L.resume||""):L.step,{held,still,label:`#${r.unit.issue}: its pipeline steps`});
+  if(L.detail&&!held) h+=`<p class="wip-detail">${rich(L.detail)}</p>`;
+  if(qa.length&&!still) h+=`<div class="wip-facts"><span><span class="l">qa</span>${qa.map(qaPill).join(" ")}${L.qaMax?` <small>of at most ${esc(L.qaMax)}</small>`:""}</span></div>`;
+  return h+`</div>`; }
+/* The legend entries for the runs drawn: the run pill, a halt, an escalation, a cancelled run, the qa verdicts. */
+function runKeys(rows){ const Ls=rows.map(runOf).filter(Boolean); if(!Ls.length) return ""; const ks=new Set(Ls.map(runKind)), qv=new Set(Ls.map(lastQa).filter(Boolean).map(p=>p.verdict).filter(v=>QA[v]));
+  return (ks.has("run")?`<span>${pill(RUN.run,"","run at <step>")} a unit in progress: its own run's step, from its board</span>`:"")
+    +(ks.has("halted")?`<span>${pill(RUN.halted)} the unit's run waits on the user</span>`:"")
+    +(ks.has("escalated")?`<span>${pill(RUN.escalated)} the unit's scope is being re-decided</span>`:"")
+    +(ks.has("cancelled")?`<span>${pill(RUN.cancelled)} the unit's run was abandoned</span>`:"")
+    +[...qv].map(v=>`<span>${pill(QA[v],"",`qa n · ${QA[v].label}`)} the unit's latest qa pass</span>`).join(""); }
+
+/* ---------- Header, chips ---------- */
+/* The chain's progress (tracking boards, plan/RULES.md §3): in place of a status that reads "building" from the first unit's start to
+   the last unit's landing, "1 of 11 landed · #47 in progress (plan) · #62 up next". Units dropped or deferred are counted apart,
+   not in the total. Each unit in wip.current carries its own run's step from its mirror (unit.live), so the chip follows every
+   event of the unit's run; a unit whose run waits reads "waiting on you". The unit up next is tagged with each blocker that has not
+   landed. Before any unit starts: "planned · 11 units"; once all have landed: "landed · 11 of 11". Every #n is a lone #n: it opens
+   the issue's board when there is one (ilink). */
+/* The chain's counts, shared by the header chip and the WIP strip's phase bubble: units landed of the units counted (dropped and
+   deferred ones apart), the units in progress, and the percentage the bar fills. */
+function chainCounts(){ const units=ROWS.filter(r=>r.unit), out=k=>count(units,r=>stateOf(r)===k);
+  const counted=units.filter(r=>!["dropped","deferred"].includes(stateOf(r))), landed=count(counted,unitLanded), M=counted.length;
+  const extra=[out("dropped")?`${out("dropped")} dropped`:"",out("deferred")?`${out("deferred")} deferred`:""].filter(Boolean);
+  return {units,landed,M,extra,complete:out("complete"),pct:M?Math.round(100*landed/M):0}; }
+function chainChip(){ const {units,landed,M,extra}=chainCounts();
+  const cur=LANDED||STOPPED?[]:units.filter(rowActive);
+  const done=LANDED||(M>0&&landed===M), started=landed>0||cur.length>0||units.some(r=>stateOf(r)==="complete");
+  const runWord=r=>{ const L=runOf(r); if(!L) return "in progress"; const k=runKind(L); return k==="halted"?"waiting on you":k==="escalated"?"escalated":k==="cancelled"?"run cancelled":`in progress (${esc(L.step||"?")})`; };
+  const u=r=>r.unit.issue?ilink(r.unit.issue):esc(r.unit.slug||r.id);
+  let txt;
+  if(done) txt=[`<b>landed</b> · ${landed} of ${M}`,...extra];
+  else if(STOPPED) txt=[`<b>cancelled</b> · ${landed} of ${M} landed`,...extra];
+  else if(!started) txt=[`<b>planned</b> · ${M?`${M} unit${M===1?"":"s"}`:"no units yet"}`,...extra];
+  else txt=[`<b>${landed} of ${M} landed</b>`,...cur.map(r=>`${u(r)} ${runWord(r)}`),NEXT_ROW?`${u(NEXT_ROW)} up next${openBlockers(NEXT_ROW).length?`, blocked by ${openBlockers(NEXT_ROW).map(n=>ilink(n)).join(", ")}`:""}`:"",...extra];
+  const pct=chainCounts().pct;
+  return `<span class="chip status progress${done?" done":!started?" planned":""}">chain ${txt.filter(Boolean).join(" · ")}<span class="cbar" role="img" aria-label="${landed} of ${M} units landed"><i style="width:${pct}%"></i></span></span>`; }
+const OPTS=ROWS.flatMap(r=>(r.options||[]).map(o=>({row:r,opt:o})));
+const count=(arr,f)=>arr.filter(f).length;
+function renderHeader(){
+  const repoName=(PLAN.repo||"").split("/")[1]||PLAN.repo||"";
+  document.title=`${repoName} · #${PLAN.issue} plan board`;
+  /* an ancestor folder links its board only when it has one (embed.js: parent.board, issueBoards), never a missing file */
+  const segs=FOLDER.split("/").filter(Boolean).slice(2), segBoard=s=>{ const m=String(s).match(/^(\d+)-/); return m?boardOf(m[1]):null; };
+  $("#crumbs").innerHTML=`<a href="${UP}docs/dashboards/index.html">${esc(PLAN.repo)}</a> › <a href="${UP}docs/plans/index.html">work board</a>`+segs.map((s,i)=>i<segs.length-1&&segBoard(s)?` › <a href="${esc(segBoard(s))}">${esc(s)}</a>`:` › ${esc(s)}`).join("");
+  $("#h1").textContent=`#${PLAN.issue} · ${PLAN.title||""}`;
+  $("#function").innerHTML=rich(PLAN.function);
+  const b=PLAN.baseline||{}, a=PLAN.asBuilt;
+  const statusText={planned:"planned · nothing built",building:"building",built:"built",abandoned:"abandoned"}[PLAN.status]||PLAN.status;
+  const chips=[
+    TRACKING?chainChip():`<span class="chip status ${esc(PLAN.status)}">status <b>${esc(statusText)}</b></span>`,
+    `<span class="chip">issue ${ilink(PLAN.issue)}${PLAN.issueTitle?` <b>${rich(PLAN.issueTitle)}</b>`:""}</span>`,
+    TRACKING?`<span class="chip"><b>tracking issue</b></span>`:"",
+    PLAN.parent&&PLAN.parent.issue?`<span class="chip">part of ${ilink(PLAN.parent.issue)}${boardOf(PLAN.parent.issue)?` ${ghlink(PLAN.parent.issue)}`:""}</span>`:"",
+    SHOW_BRANCH?`<span class="chip">branch <b>${esc(PLAN.branch)}</b></span>`:"",
+    `<span class="chip">baseline <b>${esc(b.ref||"")} ${esc(b.sha||"")}</b>${b.date?` · ${when(b.date)}`:""}</span>`,
+    a?`<span class="chip">as built <b>${esc(a.ref||"")} ${esc(a.sha||"")}</b>${a.date?` · ${when(a.date)}`:""}${a.pr?` · ${prlink(a.pr)}`:""}</span>`:`<span class="chip status planned">as built <b>—</b> · not landed</span>`,
+    a&&a.version?`<span class="chip">ships as <b>${esc(a.version)}</b></span>`:"",
+    /* one chip per system, or per top-level system when several of its parts are on the board */
+    ...[...SYSTEMS.reduce((m,s)=>{ const k=s.top||s.name; if(!m.has(k)) m.set(k,[]); m.get(k).push(s); return m; },new Map())].map(([top,ps])=>{ const s=ps[0], one=ps.length===1, nm=one?s.name:top;
+      return `<span class="chip" data-sys="${esc(s.slug)}">${one&&s.page?`<a href="${UP}${esc(s.page)}">${esc(nm)}</a>`:esc(nm)}${one?"":` · ${ps.length} parts`}${ps.every(x=>x.status==="planned")?" · planned":""}</span>`; }),
+    `<span class="chip model">board <b>plan.json</b> · ${ROWS.length} ${TRACKING?"units":"rows"} · ${OPTS.length} options</span>`].filter(Boolean);
+  $("#chips").innerHTML=chips.join(""); paint($("#chips"));
+}
+
+/* ---------- The WIP strip (plan/RULES.md §3) ---------- */
+/* o (a unit's run): held (its run waits on the user), still (no mark: the inspector's copy), label (the list's name). */
+function stepsLine(steps,cur,o){ o=o||{}; const i=steps.indexOf(cur), held=o.held!=null?o.held:HALTED, done=o.held!=null?false:LANDED;
+  return `<ol class="steps" aria-label="${esc(o.label||"Pipeline steps")}">${steps.map((s,j)=>{ const st=done||j<i?"done":j===i?"cur":"todo"; return `<li class="${st}${st==="cur"&&!done&&!o.still?(held?" held":" glow"):""}"${st==="cur"?' aria-current="step"':""}><span class="dot" aria-hidden="true"></span>${esc(s)}</li>`; }).join("")}</ol>`; }
+function renderWip(){
+  const w=$("#wip"), st=STEP||"—"; w.dataset.step=st;
+  const special=STEP_SPECIAL[LANDED?"landed":st];
+  if(special) w.classList.add(special.cls);
+  const steps=WIP.steps&&WIP.steps.length?WIP.steps:STEP_ORDER;
+  const shownStep=HALTED||st==="escalated"?(WIP.resume||WIP.last||""):st;
+  const head=special?`<span class="state"><i aria-hidden="true">${special.g}</i>${esc(special.label)}</span>`:`<span class="state"><i aria-hidden="true">●</i>Work in progress</span>`;
+  const since=WIP.since?` · since <span class="nw">${when(WIP.since)}</span>`:"";
+  const headLine=`<div class="wip-head">${head}<span>step <b>${esc(LANDED?"landed":st)}</b>${since}</span>${WIP.updated?`<span class="upd">updated ${when(WIP.updated)}</span>`:""}</div>`;
+  const legend=[];
+  /* the board's own facts: its qa passes, its blockers, its landing */
+  const facts=[];
+  const qa=WIP.qa||[];
+  if(qa.length) facts.push(`<span><span class="l">qa</span>${qa.map(p=>{ const d=QA[p.verdict]||QA.running, f=p.findings||{}; const n=["documentation","test","code"].filter(k=>f[k]!=null).map(k=>`${f[k]} ${k==="documentation"?"doc":k}`).join(" / "); return `${pill(d,"",`pass ${p.pass} · ${d.label}`)}${n?` <small>${esc(n)}</small>`:""}`; }).join(" ")}${WIP.qaMax?` <small>of at most ${esc(WIP.qaMax)}</small>`:""}</span>`);
+  const bl=WIP.blockers||{}, iref=x=>x.repo&&x.repo!==PLAN.repo?ilink(x.issue,x.repo):ilink(x.issue);
+  if((bl.waitsOn||[]).length) facts.push(`<span><span class="l">waits on</span>${bl.waitsOn.map(iref).join(", ")}</span>`);
+  if((bl.blocks||[]).length) facts.push(`<span><span class="l">blocks</span>${bl.blocks.map(iref).join(", ")}</span>`);
+  const a=PLAN.asBuilt||{}, Ld=WIP.landing||{};
+  if(LANDED) facts.push(`<span><span class="l">landed</span>${[Ld.pr||a.pr?prlink(Ld.pr||a.pr):"",Ld.merge||a.merge?`merge ${clink(Ld.merge||a.merge)}`:"",Ld.version||a.version?esc(Ld.version||a.version):"",Ld.date||a.date?when(Ld.date||a.date):""].filter(Boolean).join(" · ")}</span>`);
+  const factsHtml=facts.length?`<div class="wip-facts">${facts.join("")}</div>`:"";
+  const own=(st!=="cancelled"?stepsLine(steps,LANDED?"landed":shownStep):"");
+  const units=TRACKING?ROWS.filter(r=>r.unit):[];
+  let h="", runs=[];
+  if(units.length){
+    /* A tracking board with units shows its strip as bubbles (plan/RULES.md §3): the tracking issue's own phase with the chain's
+       progress; one bubble per unit in progress with its own run; the unit up next; and "waiting on you" only while the tracking
+       issue or a unit's run is halted. An issue's number beside its title is a pair (the number to GitHub, the title to its board);
+       a lone #n opens the board. */
+    w.classList.add("bubbles");
+    const uref=r=>r.unit.issue?pair(r.unit.issue,r.unit.slug||r.id):esc(r.unit.slug||r.id);
+    const C=chainCounts(), act=LANDED||STOPPED?[]:units.filter(rowActive);
+    runs=act.filter(runOf);
+    let ph=`<div class="wb phase${special?" "+special.cls:""}"><div class="wb-t"><span class="k">#${esc(PLAN.issue)} · the tracking issue's own phase</span></div>${headLine}`;
+    if(st==="escalated") ph+=`<p class="wip-wait">Escalated: the run waits while the issue's scope is re-decided.</p>`;
+    ph+=own+(WIP.detail&&(!HALTED||WIP.waitingOn)?`<p class="wip-detail">${rich(WIP.detail)}</p>`:"");
+    ph+=`<div class="wip-sub">The chain · ${C.landed} of ${C.M} units landed${C.complete?` · ${C.complete} complete, not merged`:""}${C.extra.length?` · ${esc(C.extra.join(" · "))}`:""}</div><span class="chip-bar" role="img" aria-label="${C.landed} of ${C.M} units landed"><i style="width:${C.pct}%"></i></span>`;
+    ph+=`<ol class="chain">${units.map(r=>{ const s=stateOf(r), on=rowActive(r), href=r.unit.issue?boardOf(r.unit.issue)||ghUrl(r.unit.issue):""; const inner=`${esc(r.unit.n!=null?r.unit.n:"")}${r.unit.issue?` · #${esc(r.unit.issue)}`:""} ${esc(r.unit.slug||r.id)}${s!=="pending"?` ${STATES[s].g}`:""}${isNext(r)?` ${TAG_NEXT}`:""}`; const tag=href?`<a href="${esc(href)}"${/^https?:/.test(href)?' target="_blank" rel="noopener"':""} data-sys="${esc(r.system)}">${inner}</a>`:`<span class="u" data-sys="${esc(r.system)}">${inner}</span>`; return `<li class="${s==="pending"?"pending":"done"}${on&&!LANDED?(HALTED||runHeld(r)?" held":" glow"):isNext(r)?" upnext":""}">${tag}</li>`; }).join("")}</ol>`;
+    h+=ph+factsHtml+`</div>`;
+    legend.push(sysKey(units.map(r=>r.system)),units.some(r=>stateOf(r)==="pending")?`<span><i class="pln"></i>dashed: unit not built, or not started</span>`:"");
+    [...new Set(units.map(stateOf))].filter(k=>k!=="pending").forEach(k=>legend.push(`<span>${badge(k)} ${esc(STATES[k].desc)}</span>`));
+    if(C.M) legend.push(`<span><i class="bar"></i>green bar: units landed of all units</span>`);
+    /* one bubble per unit in progress, with its own run as its board last showed it */
+    act.forEach(r=>{ const L=runOf(r), k=L?runKind(L):null, held=k==="halted";
+      let b=`<div class="wb unit${held?" halted":k==="escalated"?" escalated":""}" data-row="${esc(r.id)}"><div class="wb-t"><span class="k">In progress · unit ${esc(r.unit.n)}</span><span>${uref(r)}</span></div>`;
+      if(!L) b+=`<p class="note">Its run is not mirrored here: its board is not in this tree yet.</p>`;
+      else {
+        b+=`<div class="run">${runPill(L)}${runAt(L)}</div>`;
+        if(held) b+=`<p class="note">What it waits on is under “Waiting on you”.</p>`;
+        if(k==="escalated") b+=`<p class="wip-wait">Escalated: the run waits while the issue's scope is re-decided.</p>`;
+        if(k!=="cancelled") b+=stepsLine(L.steps&&L.steps.length?L.steps:STEP_ORDER,held||k==="escalated"?(L.resume||""):L.step,{held,label:`#${r.unit.issue}: its pipeline steps`});
+        if(L.detail) b+=`<p class="wip-detail">${rich(L.detail)}</p>`;
+        const f=[L.since?`<span><span class="l">since</span><span class="nw">${when(L.since)}</span></span>`:"",L.updated?`<span><span class="l">updated</span><span class="nw">${when(L.updated)}</span></span>`:"",
+          (L.qa||[]).length?`<span><span class="l">qa</span>${L.qa.map(qaPill).join(" ")}${L.qaMax?` <small>of at most ${esc(L.qaMax)}</small>`:""}</span>`:"",
+          L.branch&&!unitLanded(r)?`<span><span class="l">branch</span><code>${esc(L.branch)}</code></span>`:""].filter(Boolean);
+        if(f.length) b+=`<div class="wip-facts">${f.join("")}</div>`;
+      }
+      h+=b+`</div>`; });
+    /* the unit up next: named, not started, with each blocker that has not landed */
+    if(NEXT_ROW){ h+=`<div class="wb next upnext" data-sys="${esc(NEXT_ROW.system||"")}"><div class="wb-t"><span class="k">Up next · unit ${esc(NEXT_ROW.unit.n)}</span><span>${uref(NEXT_ROW)}</span> ${TAG_NEXT} ${blockedPill(NEXT_ROW)}</div><p class="note">Not started${openBlockers(NEXT_ROW).length?": it starts once its blockers have landed":""}.</p></div>`; legend.push(KEY_NEXT(NEXT_ROW)); }
+    /* waiting on you: only while the tracking issue or a unit's run is halted */
+    const waits=[...(HALTED?[`<li><b>#${esc(PLAN.issue)}</b>, the tracking issue: ${rich(WIP.waitingOn||WIP.detail||"(not stated)")}${WIP.resume?`<small>resumes at ${esc(WIP.resume)}</small>`:""}</li>`]:[]),
+      ...act.filter(runHeld).map(r=>{ const L=runOf(r); return `<li>${uref(r)}: ${rich(L.waitingOn||L.detail||"(not stated)")}${L.resume?`<small>its run resumes at ${esc(L.resume)}</small>`:""}</li>`; })];
+    if(waits.length){ h+=`<div class="wb wait"><div class="wb-t"><span class="k">⏸ Waiting on you</span></div><ul>${waits.join("")}</ul></div>`; legend.push(`<span><i class="wait"></i>yellow bubble: waiting on you, and for what</span>`); }
+    h=`<div class="wipgrid">${h}</div>`;
+  } else {
+    h=headLine;
+    if(HALTED) h+=`<p class="wip-wait">Waiting on the user: ${rich(WIP.waitingOn||WIP.detail||"(not stated)")}</p>`;
+    if(st==="escalated") h+=`<p class="wip-wait">Escalated: the run waits while the issue's scope is re-decided.</p>`;
+    h+=own+(WIP.detail&&!HALTED?`<p class="wip-detail">${rich(WIP.detail)}</p>`:"")+factsHtml;
+    if(HALTED) legend.push(`<span><i class="wait"></i>yellow strip: waiting on the user</span>`);
+  }
+  /* the strip's legend: exactly what it drew */
+  const runHeldAny=runs.some(runHeld);
+  if(st!=="cancelled") legend.push(`<span><i class="node"></i>step done</span>`,LANDED?"":HALTED?`<span><i class="hold"></i>current step, paused</span>`:`<span><i class="node acc"></i>ringed dot, breathing: the step at work now</span>`,LANDED?"":`<span><i class="node hollow"></i>dashed: step to come</span>`);
+  if(!HALTED&&!LANDED&&runHeldAny) legend.push(`<span><i class="hold"></i>a unit's current step, paused</span>`);
+  if(runs.length) legend.push(`<span><i class="runbar"></i>accent edge: a unit in progress, its own run mirrored from its board</span>`);
+  if(runHeldAny) legend.push(`<span><i class="runbar halt"></i>yellow edge: that run waits on the user</span>`);
+  if(runs.length) legend.push(runKeys(runs));
+  if(TRACKING&&!LANDED){ const act=ROWS.filter(r=>r.unit&&rowActive(r)); if(act.some(r=>!HALTED&&!runHeld(r))) legend.push(KEY_GLOW); if(act.some(r=>HALTED||runHeld(r))) legend.push(KEY_HELD); }
+  if(LANDED) legend.push(`<span>${pill({g:"✓",cls:"good",label:"landed"})} merged; nothing glows</span>`);
+  const qv=[...new Set(qa.map(p=>p.verdict))].filter(v=>QA[v]); qv.forEach(v=>legend.push(`<span>${pill(QA[v])} qa pass verdict</span>`));
+  /* a unit bubble lists every qa pass of its run; runKeys() named the latest ones, so add the verdicts only earlier passes took */
+  const latest=new Set(runs.map(r=>lastQa(runOf(r))).filter(Boolean).map(p=>p.verdict));
+  [...new Set(runs.flatMap(r=>runOf(r).qa||[]).map(p=>p.verdict))].filter(v=>QA[v]&&!latest.has(v)).forEach(v=>legend.push(`<span>${pill(QA[v],"",`qa n · ${QA[v].label}`)} an earlier qa pass of the unit's run</span>`));
+  w.innerHTML=h+`<div class="key">${legend.filter(Boolean).join("")}</div>`;
+  paint(w);
+}
+
+/* ---------- KPIs ---------- */
+function renderKpis(){
+  const states=Object.keys(STATES).map(k=>[k,count(ROWS,r=>stateOf(r)===k)]);
+  const built=TRACKING?count(ROWS,unitLanded):count(ROWS,r=>!["pending","deferred"].includes(stateOf(r)));
+  const groups=[...new Set(ROWS.map(r=>r.group).filter(Boolean))];
+  const by=v=>count(OPTS,x=>x.opt.verdict===v);
+  const leave=count(ROWS,r=>(r.verdict||{}).kind==="leave");
+  const changes=ROWS.reduce((n,r)=>n+((r.asBuilt||{}).changes||[]).length,0);
+  const b=PLAN.baseline||{}, a=PLAN.asBuilt;
+  const days=(a&&a.date&&b.date)?Math.round((Date.parse(a.date)-Date.parse(b.date))/86400000):null;
+  const bar=`<div class="seg-bar" aria-hidden="true">${states.filter(([,n])=>n).map(([k,n])=>`<i class="${STATES[k].cls}" style="flex:${n}"></i>`).join("")}</div>`;
+  const qa=WIP.qa||[];
+  $("#kpis").innerHTML=[
+    `<div class="kpi"><div class="l">${TRACKING?"Units":"Rows"}</div><div class="v">${ROWS.length}</div><div class="s">${groups.length?`${groups.length} group${groups.length>1?"s":""}: ${groups.map(esc).join(", ")}`:"no rows yet"}</div></div>`,
+    `<div class="kpi"><div class="l">Options weighed</div><div class="v">${OPTS.length}</div><div class="s">${["accepted","partial","deferred","declined"].filter(by).map(v=>`${by(v)} ${v}`).join(" · ")||"none yet"}</div></div>`,
+    `<div class="kpi"><div class="l">Verdicts</div><div class="v">${ROWS.length-leave} <small>build</small></div><div class="s">${leave} left for later</div></div>`,
+    `<div class="kpi"><div class="l">As built</div><div class="v">${built} <small>/ ${ROWS.length} ${TRACKING?"units landed":"rows"}</small></div><div class="s">${states.filter(([,n])=>n).map(([k,n])=>`${n} ${STATES[k].label}`).join(" · ")||"—"}${changes?` · ${changes} changes`:""}</div>${ROWS.length?bar:""}</div>`,
+    `<div class="kpi"><div class="l">${LANDED?"Timeline":"QA passes"}</div><div class="v">${LANDED?(days==null?"—":days===0?"same day":`${days} day${days===1?"":"s"}`):`${qa.length}${WIP.qaMax?` <small>of at most ${esc(WIP.qaMax)}</small>`:""}`}</div><div class="s">${LANDED?`${b.date?`baseline ${when(b.date)}`:""}${a&&a.date?` → built ${when(a.date)}`:""}`:(qa.length?esc(qa.map(p=>`pass ${p.pass}: ${(QA[p.verdict]||QA.running).label}`).join(" · ")):"no qa pass yet")}</div></div>`].join("");
+}
+
+/* ---------- Timeline board ---------- */
+/* A unit row's title (plan/RULES.md §1, "The unit row"): "1. #61 Shared build logic", where #61 opens the GitHub issue and the
+   title opens the sub-issue's board (plain text while it has none); "1. Shared build logic" while the unit has no issue. It is the
+   general rule for a number beside its title (pair()). */
+function rowTitle(r){ const u=r.unit; if(!u) return esc(r.name);
+  return `${u.n!=null?`${esc(u.n)}. `:""}${u.issue?pair(u.issue,r.name):esc(r.name)}`; }
+function cellGap(r){ const g=r.gap||{}; return `<div class="cell gap${cellGlow(r.id,"gap")}" role="button" tabindex="0" data-row="${esc(r.id)}" data-col="gap" aria-label="Gap: ${esc(r.name)}"><div class="kick">1 · GAP${g.kind?` <span class="kind">${esc(g.kind)}</span>`:""}</div><div class="sum">${rich(g.summary||"Not yet written.")}</div><div class="meta"><span>${(g.evidence||[]).length} evidence</span>${moreLink(g.link,"research")}</div></div>`; }
+function optButton(r,o){ const {def,word}=optDef(r,o); return `<button class="opt ${def.cls}${def.dash?" dashed":""}" data-row="${esc(r.id)}" data-opt="${esc(o.id)}" aria-label="${esc(word)}: ${esc(o.name)}"><i aria-hidden="true">${def.g}</i><span><span class="vw">${esc(word)}</span><span>${codeOnly(o.name)}</span></span></button>`; }
+function cellConsidered(r){ const os=r.options||[]; const acc=os.find(o=>o.verdict==="accepted"||(o.verdict==="partial"&&o.chosen))||os[0]||{};
+  return `<div class="cell considered${cellGlow(r.id,"considered")}" role="group" data-row="${esc(r.id)}" data-col="considered" aria-label="Considered: ${esc(r.name)}"><div class="kick">2 · CONSIDERED <span class="kind">${os.length}</span></div>${os.length?`<ul class="opts">${os.map(o=>`<li>${optButton(r,o)}</li>`).join("")}</ul>`:`<div class="sum">Not yet written.</div>`}${acc.link?`<div class="meta">${moreLink(acc.link,"alternatives")}</div>`:""}</div>`; }
+function cellVerdict(r){ const v=r.verdict||{}, leave=v.kind==="leave"; return `<div class="cell verdict${leave?" leave":""}${cellGlow(r.id,"verdict")}" role="button" tabindex="0" data-row="${esc(r.id)}" data-col="verdict" aria-label="Verdict: ${esc(r.name)}"><div class="kick">3 · VERDICT <span class="kind">${leave?"leave as is":"build"}</span></div><div class="sum">${rich(v.summary||"Not yet written.")}</div><div class="meta"><span>${(v.steps||[]).length} steps · ${(v.tests||[]).length} tests · ${(v.risks||[]).length} risks</span>${moreLink(v.link,"plan")}</div></div>`; }
+function cellBuilt(r){ const st=stateOf(r), b=r.asBuilt||{}, S=STATES[st]; const extra=st==="deferred"&&b.issue?` → ${ilink(b.issue)}`:"";
+  const link=b.link||(r.unit&&(r.unit.board||r.unit.folder))||"";
+  return `<div class="cell built ${S.cls}${st==="pending"?" pending":""}${st==="deferred"?" deferred":""}${cellGlow(r.id,"built")||(isNext(r)?" upnext":"")}" role="button" tabindex="0" data-row="${esc(r.id)}" data-col="built" aria-label="As built: ${esc(r.name)}, ${S.label}${isNext(r)?", up next":""}${runOf(r)?`, its run: ${esc(runShort(runOf(r)).slice(2))}`:""}"><div class="kick">4 · AS BUILT ${badge(st,extra)}${nextTags(r)}</div><div class="sum">${rich(b.summary||(st==="pending"?"Not built yet.":""))}</div>${runLine(r)}<div class="meta"><span>${(b.changes||[]).length} changes · ${(b.commits||[]).length} commits</span>${moreLink(link,r.unit?(r.unit.board?"board":"folder"):"record")}</div></div>`; }
+const GROUP_ORDER=["Code","Tests","Documents","Release","Left for later"];
+function grouped(){ const groups=[]; ROWS.forEach(r=>{ const g=r.group||""; let G=groups.find(x=>x.name===g); if(!G){ G={name:g,rows:[]}; groups.push(G); } G.rows.push(r); });
+  /* an issue board orders its groups Code, Tests, Documents, Release, Left for later; a tracking board keeps landing order */
+  if(TRACKING) return groups;
+  return groups.sort((a,b)=>{ const i=GROUP_ORDER.indexOf(a.name), j=GROUP_ORDER.indexOf(b.name); return (i<0?GROUP_ORDER.length:i)-(j<0?GROUP_ORDER.length:j)||0; }); }
+function renderBoard(){
+  /* one line, for what the board does not draw (the columns, the colours and the marks are in the heads and the legend) */
+  $("#timeline-lede").textContent=TRACKING
+    ?"One row per unit, in landing order; each unit is planned and built on its own board. Click a cell for its detail."
+    :"Click a cell or an option for its detail and the Markdown section that holds the rest.";
+  const ms=c=>(PLAN.milestones||[]).find(m=>m.column===c);
+  let h=`<div class="colhead" aria-hidden="true"></div>`+COLS.map((c,i)=>{ const m=ms(c.key);
+    const dt=m?`${esc(m.label)}${m.date?` · <span class="nw">${when(m.date)}</span>`:""}${m.ref?` · ${refHtml(m.ref)}`:""}`:(c.key==="built"&&!LANDED?"not landed":"");
+    return `<div class="colhead phase${CURRENT.includes(c.key)?glowCls(true):""}" data-col="${c.key}"><div class="ph"><b>${i+1}</b>${esc(c.label).toUpperCase()}</div><div class="q">${esc(c.q)}</div>${dt?`<div class="dt">${dt}</div>`:""}</div>`; }).join("");
+  if(!ROWS.length) h+=`<p class="lede" style="grid-column:1/-1;margin-top:12px">No rows yet: the Gap column is written when the research is verified, the rows with it.</p>`;
+  grouped().forEach(G=>{ if(G.name) h+=`<div class="grouphead">${esc(G.name)} <small>${G.rows.length} ${TRACKING?"unit":"row"}${G.rows.length>1?"s":""}</small></div>`;
+    G.rows.forEach(r=>{ h+=`<div class="rowlab" data-sys="${esc(r.system||"")}" id="row-${esc(r.id)}"><div class="nm">${rowTitle(r)}</div>${r.where?`<div class="wh">${esc(r.where)}</div>`:""}<div class="sy"><span class="sw" data-sys="${esc(r.system||"")}"></span>${esc(sysName(r.system))}</div></div>`+cellGap(r)+cellConsidered(r)+cellVerdict(r)+cellBuilt(r); }); });
+  $("#board").innerHTML=h; paint($("#board")); layoutBands();
+  document.querySelectorAll("#board .cell[role=button]").forEach(c=>{ const go=()=>select(c.dataset.row,c.dataset.col); c.addEventListener("click",e=>{ if(e.target.closest("a")) return; go(); }); c.addEventListener("keydown",e=>{ if(e.target!==c) return; if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } }); });
+  document.querySelectorAll("#board .opt").forEach(o=>o.addEventListener("click",()=>select(o.dataset.row,"considered",o.dataset.opt)));
+  const used=[...new Set(OPTS.map(x=>optDef(x.row,x.opt).word.startsWith("deferred →")?"settled":x.opt.verdict))];
+  const usedSt=[...new Set(ROWS.map(stateOf))];
+  $("#timeline-key").innerHTML=sysKey(ROWS.map(r=>r.system))
+    +["accepted","partial","deferred","declined"].filter(v=>used.includes(v)).map(v=>`<span>${pill(OPT[v])} ${esc(OPT[v].desc)}</span>`).join("")
+    +(used.includes("settled")?`<span>${pill({...OPT.accepted},"","deferred → accepted")} settled in column 4</span>`:"")
+    +Object.keys(STATES).filter(k=>usedSt.includes(k)).map(k=>`<span>${badge(k)} ${esc(STATES[k].desc)}</span>`).join("")
+    +`<span><i class="node"></i>a phase reached</span>`
+    +(usedSt.some(k=>STATES[k].dash)?`<span><i class="node hollow"></i>dashed: not built yet</span>`:"")
+    +markKeys(CURRENT)+runKeys(ROWS)
+    +(NEXT_ROW?KEY_NEXT(NEXT_ROW):"");
+}
+/* The column bands: one behind each phase column, the head's width and the board's full height, redrawn whenever the board's
+   width changes (a resize, the tab shown); none while the narrow layout stacks the rows. */
+function layoutBands(){ const b=$("#board"); if(!b) return; b.querySelectorAll(".band").forEach(x=>x.remove());
+  if(getComputedStyle(b).display!=="grid"||!b.offsetWidth) return;
+  const pad=Math.max(4,Math.floor((parseFloat(getComputedStyle(b).columnGap)||14)/2)-3);
+  b.querySelectorAll(".colhead.phase").forEach(c=>{ const d=document.createElement("div"); d.className="band"; d.setAttribute("aria-hidden","true");
+    d.style.cssText=`left:${c.offsetLeft-pad}px;width:${c.offsetWidth+2*pad}px;top:0;bottom:0`; b.prepend(d); }); }
+if(window.ResizeObserver){ let w=-1, cw=-1; new ResizeObserver(()=>{ const b=$("#board"); if(b&&b.offsetWidth!==w){ w=b.offsetWidth; layoutBands(); }
+  const f=$("#chain-frame"); if(f&&CUR_TAB==="landing-order"&&f.clientWidth!==cw){ cw=f.clientWidth; const sel=(document.querySelector(".chainsvg .unit.sel")||{}).dataset; renderChain(); if(sel&&sel.row){ const g=document.querySelector(`.chainsvg .unit[data-row="${CSS.escape(sel.row)}"]`); if(g) g.classList.add("sel"); } } }).observe(document.body); }
+function select(rowId,col,optId){
+  const r=ROWS.find(x=>x.id===rowId); if(!r) return;
+  document.querySelectorAll("#board .cell.sel, #board .opt.sel, .chainsvg .unit.sel").forEach(e=>e.classList.remove("sel"));
+  const cell=document.querySelector(`#board .cell[data-row="${CSS.escape(rowId)}"][data-col="${col}"]`); if(cell) cell.classList.add("sel");
+  if(optId){ const b=document.querySelector(`#board .opt[data-row="${CSS.escape(rowId)}"][data-opt="${CSS.escape(optId)}"]`); if(b) b.classList.add("sel"); }
+  if(col==="gap") inspectGap(r); else if(col==="considered") inspectOption(r,(r.options||[]).find(o=>o.id===optId)||(r.options||[])[0]); else if(col==="verdict") inspectVerdict(r); else inspectBuilt(r);
+  try{ history.replaceState(null,"","#"+rowId+"."+col+(optId?"."+optId:"")); }catch(e){}
+}
+const whereOf=r=>`<span class="sw" data-sys="${esc(r.system||"")}"></span>${esc(sysName(r.system))}${r.where?` · <code>${esc(r.where)}</code>`:""}`;
+const list=(items,f)=>items&&items.length?`<ul>${items.map(x=>`<li>${f?f(x):rich(x)}</li>`).join("")}</ul>`:"";
+function bindInspector(){ document.querySelectorAll("#insp-body .opt").forEach(b=>b.addEventListener("click",()=>select(b.dataset.row,"considered",b.dataset.opt))); paint($("#insp-body")); }
+function inspectGap(r){ const g=r.gap||{}, b=PLAN.baseline||{};
+  inspect(`<div class="kicker">1 · GAP${g.kind?` · ${esc(g.kind).toUpperCase()}`:""}</div><div class="name">${esc(r.name)}</div><div class="vis">${whereOf(r)}</div><p class="lead">${rich(g.summary||"")}</p>${g.detail?`<p>${rich(g.detail)}</p>`:""}<dl>${g.evidence&&g.evidence.length?`<dt>Evidence at ${esc(b.sha||"the baseline")}</dt><dd>${list(g.evidence)}</dd>`:""}${g.source?`<dt>Source</dt><dd>${refHtml(g.source)}</dd>`:""}${g.link?`<dt>Detail</dt><dd>${refHtml(g.link)}</dd>`:""}</dl>`); }
+function inspectOption(r,o){ if(!o){ inspect(`<div class="kicker">2 · CONSIDERED</div><div class="name">${esc(r.name)}</div><p>No options recorded yet.</p>`); return; }
+  const others=(r.options||[]).filter(x=>x!==o), {def,word,settled}=optDef(r,o);
+  const whyLabel={accepted:"Why it was taken",partial:"What was taken, and what wasn't",deferred:"Why it was left open",declined:"Why it was declined"}[o.verdict]||"Why";
+  inspect(`<div class="kicker">2 · CONSIDERED</div><div class="name">${codeOnly(o.name)}</div><div class="vis">${pill(def,"",word)} ${esc(r.name)}</div>${o.summary?`<p class="lead">${rich(o.summary)}</p>`:""}<dl>${o.why?`<dt>${whyLabel}</dt><dd>${rich(o.why)}</dd>`:""}${settled?`<dt>Settled in column 4</dt><dd>${rich(settled.change.what)}${settled.change.why?` — ${rich(settled.change.why)}`:""}${settled.change.ref?` · ${refHtml(settled.change.ref)}`:""}</dd>`:""}${o.wins?`<dt>Would have won if</dt><dd>${rich(o.wins)}</dd>`:""}${o.source?`<dt>Source</dt><dd>${refHtml(o.source)}</dd>`:""}${o.link?`<dt>Detail</dt><dd>${refHtml(o.link)}</dd>`:""}${others.length?`<dt>Weighed against</dt><dd><ul class="opts">${others.map(x=>`<li>${optButton(r,x)}</li>`).join("")}</ul></dd>`:""}</dl>`); }
+function inspectVerdict(r){ const v=r.verdict||{};
+  inspect(`<div class="kicker">3 · VERDICT · ${v.kind==="leave"?"LEAVE AS IS":"BUILD"}</div><div class="name">${esc(r.name)}</div><div class="vis">${whereOf(r)}</div><p class="lead">${rich(v.summary||"")}</p>${v.defense?`<p>${rich(v.defense)}</p>`:""}<dl>${v.steps&&v.steps.length?`<dt>Steps</dt><dd><ol class="steps-list">${v.steps.map(s=>`<li><b>${esc(s.id||"·")}</b><span>${rich(s.what||"")}${s.files&&s.files.length?`<span class="files">${s.files.map(esc).join(" · ")}</span>`:""}${s.check?`<span class="check">${rich(s.check)}</span>`:""}${s.link?` ${moreLink(s.link,"in the plan")}`:""}</span></li>`).join("")}</ol></dd>`:""}${v.tests&&v.tests.length?`<dt>Tests</dt><dd>${list(v.tests)}</dd>`:""}${v.leaves&&v.leaves.length?`<dt>Leaves to other units</dt><dd>${list(v.leaves)}</dd>`:""}${v.risks&&v.risks.length?`<dt>Risks and what bounds them</dt><dd>${list(v.risks)}</dd>`:""}${v.source?`<dt>Source</dt><dd>${refHtml(v.source)}</dd>`:""}${v.link?`<dt>Detail</dt><dd>${refHtml(v.link)}</dd>`:""}</dl>`); }
+function inspectBuilt(r){ const b=r.asBuilt||{}, st=stateOf(r), a=PLAN.asBuilt||{}, u=r.unit;
+  inspect(`<div class="kicker">4 · AS BUILT${a.sha?` · AT ${esc(a.sha).toUpperCase()}`:""}</div><div class="name">${esc(r.name)}</div><div class="vis">${badge(st,st==="deferred"&&b.issue?` → ${ilink(b.issue)}`:"")} ${esc(STATES[st].desc)}</div><p class="lead">${rich(b.summary||(st==="pending"?"Not built yet.":""))}</p><dl>${b.changes&&b.changes.length?`<dt>Changes from the verdict</dt><dd><ol>${b.changes.map(c=>`<li><b>${rich(c.what||"")}</b>${c.why?` — ${rich(c.why)}`:""}${c.when||c.ref?`<br><small>${esc(c.when||"")}${c.ref?` · ${refHtml(c.ref)}`:""}</small>`:""}</li>`).join("")}</ol></dd>`:""}${b.files&&b.files.length?`<dt>Files</dt><dd>${b.files.map(f=>`<code>${esc(f)}</code>`).join("<br>")}</dd>`:""}${b.tests?`<dt>Tests</dt><dd>${rich(b.tests)}</dd>`:""}${b.commits&&b.commits.length?`<dt>Commits</dt><dd>${b.commits.map(c=>refHtml(c)).join(" · ")}</dd>`:""}${b.verified?`<dt>Verified</dt><dd>${rich(b.verified)}</dd>`:""}${b.issue?`<dt>Moved to</dt><dd>${ilink(b.issue)}</dd>`:""}${u?`<dt>Unit</dt><dd>${esc(u.n)}. ${u.issue?pair(u.issue,u.slug||r.id):esc(u.slug||"")}${u.blockedBy&&u.blockedBy.length?` · blocked by ${u.blockedBy.map(n=>ilink(n)).join(", ")}`:""}${u.versions?`<br>versions: ${rich(u.versions)}`:""}${u.branch&&!unitLanded(r)?`<br>branch <code>${esc(u.branch)}</code>`:""}${u.board?"":`<br>${u.folder?refHtml(u.folder,"its folder"):"no plan folder yet"}`}</dd>`:""}${runOf(r)?inspectRun(r):""}${b.link?`<dt>Detail</dt><dd>${refHtml(b.link)}</dd>`:""}</dl>`); }
+/* the inspector's entry for a unit's run, from its mirror: the pill, its qa passes, the step, its steps (no mark) and its detail */
+function inspectRun(r){ const L=runOf(r);
+  return `<dt>Its run now · from its board</dt><dd><div class="run">${runPill(L)}${runAt(L)}${(L.qa||[]).map(qaPill).join("")}</div>step <b>${esc(L.step||"—")}</b>${L.since?` since ${when(L.since)}`:""}${L.updated?` · updated ${when(L.updated)}`:""}${L.branch?` · branch <code>${esc(L.branch)}</code>`:""}${runBlock(r,true)}</dd>`; }
+
+/* ---------- Decision log ---------- */
+let decFilter="all";
+function renderDecisions(){
+  const keys=["all","accepted","partial","deferred","declined"], counts=Object.fromEntries(keys.map(k=>[k,k==="all"?OPTS.length:count(OPTS,x=>x.opt.verdict===k)]));
+  $("#dec-ctl").innerHTML=`<label>show <span class="seg">${keys.filter(k=>k==="all"||counts[k]).map(k=>`<button data-f="${k}" aria-pressed="${decFilter===k}">${k} ${counts[k]}</button>`).join("")}</span></label>`;
+  document.querySelectorAll("#dec-ctl button").forEach(b=>b.addEventListener("click",()=>{ decFilter=b.dataset.f; renderDecisions(); }));
+  const rows=OPTS.filter(x=>decFilter==="all"||x.opt.verdict===decFilter);
+  $("#dec-table").innerHTML=`<thead><tr><th>Row</th><th>Option</th><th>Verdict</th><th>Why</th><th>Source</th></tr></thead><tbody>${rows.map(({row,opt})=>{ const {def,word}=optDef(row,opt); return `<tr data-sys="${esc(row.system||"")}" data-row="${esc(row.id)}" data-opt="${esc(opt.id)}" tabindex="0"><td>${esc(row.name)}</td><td><b>${rich(opt.name)}</b>${opt.summary?`<div class="sub">${rich(opt.summary)}</div>`:""}</td><td>${pill(def,"",word)}</td><td>${rich(opt.why||"")}${opt.wins?`<div class="sub">Would have won if: ${rich(opt.wins)}</div>`:""}</td><td>${opt.source?refHtml(opt.source):""}</td></tr>`; }).join("")}</tbody>`;
+  paint($("#dec-table"));
+  document.querySelectorAll("#dec-table tbody tr").forEach(tr=>{ const go=()=>{ const r=ROWS.find(x=>x.id===tr.dataset.row); inspectOption(r,(r.options||[]).find(o=>o.id===tr.dataset.opt)); }; tr.addEventListener("click",e=>{ if(e.target.closest("a")) return; go(); }); tr.addEventListener("keydown",e=>{ if(e.key==="Enter") go(); }); });
+  const used=new Set(OPTS.map(x=>optDef(x.row,x.opt).word.startsWith("deferred →")?"settled":x.opt.verdict));
+  $("#decisions-key").innerHTML=sysKey(ROWS.map(r=>r.system))+["accepted","partial","deferred","declined"].filter(v=>used.has(v)).map(v=>`<span>${pill(OPT[v])} ${esc(OPT[v].desc)}</span>`).join("")+(used.has("settled")?`<span>${pill(OPT.accepted,"","deferred → accepted")} settled in column 4</span>`:"")+(OPTS.length?"":`<span><i class="pln"></i>no options recorded yet</span>`);
+}
+
+/* ---------- As-built register ---------- */
+let builtFilter="all";
+function renderBuilt(){
+  const keys=["all",...Object.keys(STATES)], counts=Object.fromEntries(keys.map(k=>[k,k==="all"?ROWS.length:count(ROWS,r=>stateOf(r)===k)]));
+  $("#built-ctl").innerHTML=`<label>show <span class="seg">${keys.filter(k=>k==="all"||counts[k]).map(k=>`<button data-f="${k}" aria-pressed="${builtFilter===k}">${k==="all"?"all":STATES[k].label} ${counts[k]}</button>`).join("")}</span></label>`;
+  document.querySelectorAll("#built-ctl button").forEach(b=>b.addEventListener("click",()=>{ builtFilter=b.dataset.f; renderBuilt(); }));
+  const rows=ROWS.filter(r=>builtFilter==="all"||stateOf(r)===builtFilter);
+  $("#built-list").innerHTML=rows.length?rows.map(r=>{ const b=r.asBuilt||{}, st=stateOf(r);
+    return `<div class="bcard st-${st}${cellGlow(r.id,"built")||(isNext(r)?" upnext":"")}" data-sys="${esc(r.system||"")}" data-row="${esc(r.id)}" tabindex="0" role="button" aria-label="${esc(r.name)}: ${STATES[st].label}${isNext(r)?", up next":""}"><div class="bh"><span class="nm">${r.unit&&r.unit.n!=null?`${esc(r.unit.n)} · `:""}${esc(r.name)}</span>${badge(st,st==="deferred"&&b.issue?` → ${ilink(b.issue)}`:"")}${nextTags(r)}${r.where?`<span class="wh">${esc(r.where)}</span>`:""}</div><p>${rich(b.summary||(st==="pending"?"Not built yet.":""))}</p>${runLine(r)}${b.changes&&b.changes.length?`<ol class="changes">${b.changes.map(c=>`<li><b>${rich(c.what||"")}</b>${c.why?` — ${rich(c.why)}`:""}<small>${esc(c.when||"")}${c.ref?` · ${refHtml(c.ref)}`:""}</small></li>`).join("")}</ol>`:""}<div class="meta">${[b.commits&&b.commits.length?`commits ${b.commits.map(c=>refHtml(c)).join(" ")}`:"",b.files&&b.files.length?`${b.files.length} file${b.files.length>1?"s":""}`:"",b.verified?"verified":"",moreLink(b.link||(r.unit&&(r.unit.board||r.unit.folder)),r.unit?(r.unit.board?"board":"folder"):"record")].filter(Boolean).join(" · ")}</div></div>`; }).join(""):`<p class="lede">No row in this state.</p>`;
+  paint($("#built-list"));
+  document.querySelectorAll("#built-list .bcard").forEach(c=>{ const go=()=>inspectBuilt(ROWS.find(x=>x.id===c.dataset.row)); c.addEventListener("click",e=>{ if(e.target.closest("a")) return; go(); }); c.addEventListener("keydown",e=>{ if(e.target!==c) return; if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } }); });
+  const usedSt=[...new Set(ROWS.map(stateOf))];
+  $("#built-key").innerHTML=sysKey(ROWS.map(r=>r.system))+Object.keys(STATES).filter(k=>usedSt.includes(k)).map(k=>`<span>${badge(k)} ${esc(STATES[k].desc)}</span>`).join("")+(usedSt.some(k=>STATES[k].dash)||!ROWS.length?`<span><i class="pln"></i>dashed card: nothing built</span>`:"")+markKeys(CURRENT.filter(a=>a.endsWith(".built")||a==="built"))+runKeys(rows)+(NEXT_ROW&&(builtFilter==="all"||stateOf(NEXT_ROW)===builtFilter)?KEY_NEXT(NEXT_ROW):"");
+}
+
+/* ---------- Impact (plan/RULES.md §2, "Impact") ----------
+   From plan.json "impact": written at plan acceptance from impact.md (and plan.md where it states API or migration facts), as the
+   plan's impact (basis "plan", drawn dashed); reconciled at the landing from final-implementation.md and the reconciled impact.md
+   (basis "as-built", solid), every difference from the planned impact kept in impact.changes. Four sections: downstream effects,
+   adaptation requirements, API changes, conversion steps; a tracking board adds one entry per unit (impact.units), linking the
+   unit's board. No recorded impact is a plain statement with its source, never a hidden tab. */
+const IMPACT=PLAN.impact&&typeof PLAN.impact==="object"&&!Array.isArray(PLAN.impact)?PLAN.impact:null;
+const IMP_BASIS={
+  plan:{g:"…",label:"planned impact",cls:"neutral",dash:true,desc:"the plan's impact, from impact.md; nothing built yet"},
+  built:{g:"✓",label:"as built",cls:"good",desc:"reconciled with the as-built record; no change from the planned impact"},
+  /* neutral on this tab: its red and yellow mean compatibility (GUIDANCE.md §1), so an amended impact is told by its glyph and word */
+  amended:{g:"+",label:"as built, amended",cls:"neutral",desc:"reconciled with the as-built record; each change from the planned impact listed"},
+  none:{g:"…",label:"not recorded",cls:"neutral",dash:true,desc:"no impact recorded for it yet"}};
+const impBasis=I=>!I?"none":I.basis==="as-built"?((I.changes||[]).length?"amended":"built"):"plan";
+const IMP_KIND={consumer:"consumer",system:"system",repository:"repository",artifact:"published artifact",operator:"operator"};
+/* Compatibility first (GUIDANCE.md §1, the Impact tab's exception; plan/RULES.md §2, Impact): red for a breaking entry, yellow for
+   a deprecation or other non-breaking change worth noting, the system's colour otherwise. Derived from the entry (a breaking effect
+   or a removed surface is breaking; a behaviour change, a deprecated or changed surface and a required adaptation are worth noting)
+   and raised, never lowered, by its "compat" field: "breaking" for a required adaptation that breaks a consumer that does not make
+   it, "notable" for a lettered or strict-version requirement and the like. A unit entry and a conversion step take "compat" alone. */
+const COMPAT={breaking:{g:"✕",label:"breaking",cls:"critical",desc:"red: breaking, a consumer breaks unless it adapts"},
+  notable:{g:"⚠",label:"worth noting",cls:"warning",desc:"yellow: worth noting, a deprecation or other non-breaking change"},
+  compatible:{g:"",label:"compatible",cls:"",desc:""}};
+const COMPAT_RANK={compatible:0,notable:1,breaking:2};
+function compatFloor(key,x){ x=x||{};
+  if(key==="downstream") return x.effect==="breaking"?"breaking":x.effect==="behaviour"?"notable":"compatible";
+  if(key==="api") return x.change==="removed"?"breaking":x.change==="deprecated"||x.change==="changed"?"notable":"compatible";
+  if(key==="adaptation") return x.need==="required"?"notable":"compatible";
+  return "compatible"; }
+function compatOf(key,x){ const f=compatFloor(key,x), c=x&&COMPAT[x.compat]?x.compat:null; return c&&COMPAT_RANK[c]>COMPAT_RANK[f]?c:f; }
+const IMP_EFFECT={none:{g:"○",label:"no change"},additive:{g:"+",label:"additive"},behaviour:{g:"~",label:"behaviour change",cls:"warning"},breaking:{g:"!",label:"breaking",cls:"critical"}};
+const IMP_NEED={none:{g:"○",label:"nothing to change"},optional:{g:"◇",label:"optional"},required:{g:"!",label:"required"}};
+const IMP_CHANGE={added:{g:"+",label:"added"},changed:{g:"~",label:"changed",cls:"warning"},deprecated:{g:"⚠",label:"deprecated",cls:"warning"},removed:{g:"✕",label:"removed",cls:"critical"}};
+const IMP_TIER={"stable-core":"Stable Core","supported-extension":"Supported Extension",experimental:"Experimental",internal:"internal"};
+const IMP_BUMP={none:"no version moves",fix:"fix · a bugfix release",feat:"feat · a feature release",major:"major · a breaking release"};
+const ibadge=(d,word,cls)=>{ const c=cls!==undefined?cls:d.cls||""; return `<span class="badge${c?" "+c:""}"><b aria-hidden="true">${esc(d.g)}</b>${esc(word||d.label)}</span>`; };
+/* a required adaptation's badge takes its entry's colour: red where not adapting breaks, yellow otherwise */
+const needCls=x=>x.need==="required"?COMPAT[compatOf("adaptation",x)].cls:"";
+const IMP_SECTIONS=[
+  {key:"downstream",title:"Downstream effects",q:"Who or what downstream is affected: consumers, other systems and repositories, published artifacts.",head:x=>x.who,
+    tags:x=>[x.kind&&IMP_KIND[x.kind]?`<span class="badge">${esc(IMP_KIND[x.kind])}</span>`:"",IMP_EFFECT[x.effect]?ibadge(IMP_EFFECT[x.effect]):""]},
+  {key:"adaptation",title:"Adaptation requirements",q:"What a consumer or another system must change to adopt it.",head:x=>x.who,
+    tags:x=>[IMP_NEED[x.need]?ibadge(IMP_NEED[x.need],x.need==="none"?"":`${IMP_NEED[x.need].label} change`,needCls(x)):""]},
+  {key:"api",title:"API changes",q:"Public surface added, changed, deprecated or removed, with its stability tier where known.",head:x=>x.surface,
+    tags:x=>[IMP_CHANGE[x.change]?ibadge(IMP_CHANGE[x.change]):"",`<span class="badge">${x.tier&&IMP_TIER[x.tier]?esc(IMP_TIER[x.tier]):"tier not stated"}</span>`]},
+  {key:"conversion",title:"Conversion steps",q:"The ordered migration steps a consumer follows.",head:(x,i)=>`Step ${i+1}`,tags:()=>[]}];
+const impItems=k=>IMPACT&&Array.isArray(IMPACT[k])?IMPACT[k]:[];
+const impSlug=x=>x&&x.system&&sysOf(x.system)?x.system:"";
+/* A red or yellow card: its status colour on the card, its system as a badge (none for a conversion step, which has no system), and the compatibility pill wherever none of its
+   badges already says it in that colour (a raised entry, a unit, a conversion step), so the colour never stands alone. */
+function compatParts(c,tags,slug){ if(c==="compatible") return {cls:"",pre:"",sys:""}; const C=COMPAT[c];
+  return {cls:` cmp ${C.cls}`,pre:tags.some(t=>t.includes(`badge ${C.cls}`))?"":pill(C),sys:slug?`<span class="badge" data-sys="${esc(slug)}">${esc(sysName(slug))}</span>`:slug===null?"":`<span class="badge">outside the repository's systems</span>`}; }
+function impCard(key,x,i,planned){ const S=IMP_SECTIONS.find(s=>s.key===key), tags=S.tags(x).filter(Boolean), slug=impSlug(x), c=compatOf(key,x), P=compatParts(c,tags,key==="conversion"?null:slug);
+  return `<div class="bcard icard${planned?" planned":""}${P.cls}" data-sys="${esc(slug)}" data-imp="${key}.${i}" data-compat="${c}" tabindex="0" role="button" aria-label="${esc(S.title)}: ${esc(String(S.head(x,i)||"").replace(/`/g,""))}${c==="compatible"?"":`, ${COMPAT[c].label}`}"><div class="bh"><span class="nm">${rich(S.head(x,i)||"")}</span>${P.pre}${tags.join("")}${P.sys}</div><p>${rich(key==="conversion"?x.what:x.summary)}</p>${x.link?`<div class="meta">${moreLink(x.link,"detail")}</div>`:""}</div>`; }
+function impUnitCard(r,e){ const u=r.unit, b=e&&e.basis==="as-built"?"built":e?"plan":"none", c=compatOf("unit",e), P=compatParts(c,[],r.system||"");
+  return `<div class="bcard icard${b==="built"?"":" planned"}${P.cls}" data-sys="${esc(r.system||"")}" data-imp="unit.${esc(r.id)}" data-compat="${c}" tabindex="0" role="button" aria-label="Unit ${esc(u.n)}: ${esc(r.name)}, ${IMP_BASIS[b].label}${c==="compatible"?"":`, ${COMPAT[c].label}`}"><div class="bh"><span class="nm">${esc(u.n)}. ${u.issue?pair(u.issue,u.slug||r.id):esc(u.slug||r.id)}</span>${P.pre}${pill(IMP_BASIS[b])}${e&&e.release&&IMP_BUMP[e.release.bump]?`<span class="badge">${esc(IMP_BUMP[e.release.bump])}${e.release.version?` · ${esc(e.release.version)}`:""}</span>`:""}${P.sys}</div><p>${e?rich(e.summary||""):"Not recorded yet: summarised from the unit's own impact once its plan is accepted."}</p>${u.versions?`<div class="versions">versions: ${rich(u.versions)}</div>`:""}${e&&e.link?`<div class="meta">${moreLink(e.link,"detail")}</div>`:""}</div>`; }
+function renderImpact(){
+  const I=IMPACT, b=impBasis(I), planned=b==="plan", units=TRACKING?ROWS.filter(r=>r.unit):[];
+  const uEntries=new Map((I&&Array.isArray(I.units)?I.units:[]).map(e=>[e.unit,e]));
+  $("#impact-lede").textContent="Written from impact.md when the plan is accepted, and reconciled with the as-built record at the landing, every difference kept.";
+  let h="";
+  const rel=I&&I.release&&IMP_BUMP[I.release.bump]?I.release:null;
+  const head=[pill(IMP_BASIS[b]),rel?`<span class="badge">version · ${esc(IMP_BUMP[rel.bump])}${rel.version?` · ${esc(rel.version)}`:""}</span>`:"",rel&&rel.note?`<span>${rich(rel.note)}</span>`:"",
+    I&&I.source?`<span>source ${refHtml(I.source)}</span>`:"",I&&I.link?moreLink(I.link,"detail"):""].filter(Boolean);
+  h+=`<div class="ihead">${head.join("")}</div>`;
+  if(I&&I.summary) h+=`<p class="isum">${rich(I.summary)}</p>`;
+  const any=IMP_SECTIONS.some(s=>impItems(s.key).length);
+  /* no version bump and nothing downstream: said explicitly (a version moves only when a consumer would see a difference) */
+  const effect=impItems("downstream").some(x=>x.effect&&x.effect!=="none")||impItems("api").length||impItems("adaptation").some(x=>x.need==="required");
+  const noBump=!TRACKING&&rel&&rel.bump==="none"&&!effect;
+  const noneBox=!I||I.none||noBump||!any?(!I||planned?"dashed":"solid"):"";
+  if(!I) h+=`<div class="inone"><p class="lead">No downstream impact recorded yet.</p><p>Source: nothing written so far${STEP?` (the run is at ${esc(STEP)})`:""}. This tab is filled from <code>impact.md</code>, and <code>plan.md</code> where it states API or migration facts, when the plan is accepted, and reconciled from <code>final-implementation.md</code> at the landing.</p></div>`;
+  else if(I.none||noBump||!any) h+=`<div class="inone${planned?"":" solid"}"><p class="lead">No downstream impact recorded.</p>${I.none?`<p>${rich(I.none)}</p>`:""}${noBump?`<p>No downstream effect, so no version moves: a version moves only when a consumer of a published artifact would see a difference.</p>`:""}<p>Source: ${I.source?refHtml(I.source):"not stated"}.</p></div>`;
+  if(I) IMP_SECTIONS.forEach(s=>{ const xs=impItems(s.key);
+    h+=`<div class="isec"><h3>${esc(s.title)} <small>${xs.length}</small></h3><p class="q">${esc(s.q)}</p>${xs.length?`<div class="icards">${xs.map((x,i)=>impCard(s.key,x,i,planned)).join("")}</div>`:`<p class="empty">None recorded.</p>`}</div>`; });
+  if(TRACKING) h+=`<div class="isec"><h3>Units <small>${count(units,r=>uEntries.has(r.id))} of ${units.length} recorded</small></h3><p class="q">Each unit's own impact in a sentence or two; its board holds the rest.</p>${units.length?`<div class="icards">${units.map(r=>impUnitCard(r,uEntries.get(r.id))).join("")}</div>`:`<p class="empty">No units yet: they appear when the architecture is signed off.</p>`}</div>`;
+  const ch=I&&Array.isArray(I.changes)?I.changes:[];
+  if(ch.length) h+=`<div class="isec"><h3>Changes from the planned impact <small>${ch.length}</small></h3><div class="bcard" style="cursor:default"><ol class="changes">${ch.map(c=>`<li><b>${rich(c.what||"")}</b>${c.why?` — ${rich(c.why)}`:""}<small>${esc(c.when||"")}${c.ref?` · ${refHtml(c.ref)}`:""}</small></li>`).join("")}</ol></div></div>`;
+  $("#impact-body").innerHTML=h; paint($("#impact-body"));
+  document.querySelectorAll("#impact-body .icard").forEach(c=>{ const go=()=>inspectImpact(c.dataset.imp); c.addEventListener("click",e=>{ if(e.target.closest("a")) return; go(); }); c.addEventListener("keydown",e=>{ if(e.target!==c) return; if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } }); });
+  /* the legend: exactly what was drawn */
+  const drawn=[...IMP_SECTIONS.flatMap(s=>impItems(s.key)),...units];
+  const slugs=[...IMP_SECTIONS.flatMap(s=>impItems(s.key).map(impSlug)).filter(Boolean),...units.map(r=>r.system)];
+  const outside=IMP_SECTIONS.some(s=>impItems(s.key).some(x=>!impSlug(x)));
+  const bases=new Set([b,...units.map(r=>{ const e=uEntries.get(r.id); return e&&e.basis==="as-built"?"built":e?"plan":"none"; })]);
+  const used=(k,f)=>[...new Set(impItems(k).map(f).filter(Boolean))];
+  /* compatibility first: the red and yellow cards drawn, each dashed or solid as drawn, and the pill where a card carries one */
+  const cards=[...document.querySelectorAll("#impact-body .icard")], cmpUsed=k=>cards.filter(c=>c.dataset.compat===k);
+  const cmpKey=k=>{ const cs=cmpUsed(k); if(!cs.length) return ""; const C=COMPAT[k], dash=cs.some(c=>c.classList.contains("planned")), solid=cs.some(c=>!c.classList.contains("planned"));
+    return `<span><i class="cmpk ${C.cls}${dash&&!solid?" dash":""}"></i>${dash&&solid?`<i class="cmpk ${C.cls} dash"></i>`:""}${esc(C.desc)}</span>`+(cs.some(c=>c.querySelector(".bh>.vp."+C.cls))?`<span>${pill(C)} the card's compatibility, where no badge on it says so</span>`:""); };
+  let key=cmpKey("breaking")+cmpKey("notable")
+    +(cmpUsed("breaking").length||cmpUsed("notable").length?(cmpUsed("compatible").length?`<span>a system's colour: nothing breaks, nothing to note; a red or yellow card names its system as a badge</span>`:`<span>a red or yellow card names its system as a badge</span>`):"")
+    +(slugs.length?sysKey(slugs):"")+(outside?`<span><i class="sbar" style="--c:var(--muted)"></i>outside this repository's systems</span>`:"")
+    +["plan","built","amended","none"].filter(k=>bases.has(k)).map(k=>`<span>${pill(IMP_BASIS[k])} ${esc(IMP_BASIS[k].desc)}</span>`).join("")
+    +(drawn.length&&[...bases].some(k=>k==="plan"||k==="none")?`<span><i class="pln"></i>dashed card: planned or not recorded, nothing built</span>`:"")
+    +used("downstream",x=>IMP_EFFECT[x.effect]?x.effect:null).map(k=>`<span>${ibadge(IMP_EFFECT[k])} effect downstream</span>`).join("")
+    +used("adaptation",x=>IMP_NEED[x.need]?x.need+"|"+needCls(x):null).map(kc=>{ const [k,c]=kc.split("|"); return `<span>${ibadge(IMP_NEED[k],k==="none"?"":`${IMP_NEED[k].label} change`,c)} what a consumer must change${c==="critical"?": not adapting breaks it":c==="warning"?": it does not break":""}</span>`; }).join("")
+    +used("api",x=>IMP_CHANGE[x.change]?x.change:null).map(k=>`<span>${ibadge(IMP_CHANGE[k])} API change</span>`).join("")
+    +(impItems("api").length?`<span><span class="badge">Stable Core</span> stability tier</span>`:"")
+    +(rel?`<span><span class="badge">version · …</span> the release this change takes</span>`:"");
+  if(noneBox) key+=`<span><i class="${noneBox==="dashed"?"pln":""}"></i>${noneBox==="dashed"?"dashed box: no impact recorded, from the plan or not yet written":"box: no downstream impact, as built"}</span>`;
+  $("#impact-key").innerHTML=key; paint($("#impact-key"));
+}
+function inspectImpact(ref){ const [k,...rest]=String(ref).split("."), id=rest.join(".");
+  if(k==="unit"){ const r=ROWS.find(x=>x.id===id); if(!r) return; const e=((IMPACT||{}).units||[]).find(x=>x.unit===id), u=r.unit, b=e&&e.basis==="as-built"?"built":e?"plan":"none";
+    inspect(`<div class="kicker">IMPACT · UNIT ${esc(u.n)}</div><div class="name">${esc(r.name)}</div><div class="vis">${pill(IMP_BASIS[b])} ${whereOf(r)}</div><p class="lead">${e?rich(e.summary||""):"Not recorded yet."}</p><dl>${e&&e.release&&IMP_BUMP[e.release.bump]?`<dt>Version</dt><dd>${esc(IMP_BUMP[e.release.bump])}${e.release.version?` · ${esc(e.release.version)}`:""}</dd>`:""}${u.versions?`<dt>Versions in the architecture</dt><dd>${rich(u.versions)}</dd>`:""}<dt>Its issue</dt><dd>${u.issue?pair(u.issue,u.slug||r.id):"—"}</dd>${e&&e.source?`<dt>Source</dt><dd>${refHtml(e.source)}</dd>`:""}${e&&e.link?`<dt>Detail</dt><dd>${refHtml(e.link)}</dd>`:""}</dl>`); return; }
+  const S=IMP_SECTIONS.find(s=>s.key===k), i=parseInt(id,10), x=impItems(k)[i]; if(!S||!x) return;
+  inspect(`<div class="kicker">IMPACT · ${esc(S.title).toUpperCase()}</div><div class="name">${rich(S.head(x,i)||"")}</div><div class="vis">${pill(IMP_BASIS[impBasis(IMPACT)])}${compatOf(k,x)!=="compatible"?pill(COMPAT[compatOf(k,x)]):""}${S.tags(x).filter(Boolean).join("")}</div><p class="lead">${rich(k==="conversion"?x.what:x.summary)}</p><dl><dt>System</dt><dd>${impSlug(x)?`<span class="sw" data-sys="${esc(x.system)}"></span>${esc(sysName(x.system))}`:"outside this repository's systems"}</dd>${x.tier!==undefined&&k==="api"?`<dt>Stability tier</dt><dd>${x.tier&&IMP_TIER[x.tier]?esc(IMP_TIER[x.tier]):"not stated"}</dd>`:""}${IMPACT.source?`<dt>Source</dt><dd>${refHtml(IMPACT.source)}</dd>`:""}${x.link?`<dt>Detail</dt><dd>${refHtml(x.link)}</dd>`:""}</dl>`); }
+
+/* ---------- Landing Order (tracking boards): units as a layered dependency graph ----------
+   The graph spreads across the whole width of the content area (the inspector sits under it on this tab): its columns share the
+   frame's width, the boxes widen up to 260 px and the gaps take the rest; where the frame is narrower than the graph needs, it
+   keeps its natural size and scrolls inside its frame. */
+function renderChain(){
+  const units=ROWS.filter(r=>r.unit), byIssue=new Map(units.map(r=>[r.unit.issue,r]));
+  const depth=new Map(); const d=r=>{ if(depth.has(r.id)) return depth.get(r.id); depth.set(r.id,0); const v=Math.max(0,...(r.unit.blockedBy||[]).map(n=>byIssue.get(n)).filter(Boolean).map(x=>d(x)+1)); depth.set(r.id,v); return v; };
+  units.forEach(d);
+  const cols=[]; units.forEach(r=>{ const c=depth.get(r.id); (cols[c]=cols[c]||[]).push(r); });
+  const H=50,GY=14,PAD=12, maxRows=Math.max(1,...cols.map(c=>c?c.length:0)), n=Math.max(1,cols.length);
+  const frameW=Math.max(0,($("#chain-frame")||{}).clientWidth||0), natural=PAD*2+n*168+(n-1)*46;
+  let W=168, GX=46; if(frameW>natural){ const colW=(frameW-PAD*2+GX)/n; W=Math.min(260,Math.max(168,Math.round(colW-44))); GX=n>1?(frameW-PAD*2-n*W)/(n-1):0; }
+  const width=Math.max(natural,frameW>natural?frameW:natural), height=PAD*2+maxRows*H+(maxRows-1)*GY, chars=Math.floor((W-24)/7), fit=(t,k)=>t.length>k?t.slice(0,k-1)+"…":t;
+  const pos=new Map(); cols.forEach((c,i)=>(c||[]).forEach((r,j)=>{ const off=(maxRows-c.length)*(H+GY)/2; pos.set(r.id,{x:PAD+i*(W+GX),y:PAD+off+j*(H+GY)}); }));
+  let s=`<svg class="chainsvg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Units and what blocks them"><defs><marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="arrow" d="M0,0 L8,4 L0,8 z"/></marker></defs>`;
+  units.forEach(r=>(r.unit.blockedBy||[]).map(n=>byIssue.get(n)).filter(Boolean).forEach(b=>{ const p=pos.get(b.id), q=pos.get(r.id); const x1=p.x+W,y1=p.y+H/2,x2=q.x-2,y2=q.y+H/2,mx=(x1+x2)/2; s+=`<path class="edge${unitLanded(b)?"":" todo"}" d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" marker-end="url(#arr)"/>`; }));
+  units.forEach(r=>{ const p=pos.get(r.id), st=stateOf(r), S=STATES[st], act=rowActive(r)&&!LANDED&&!STOPPED?(HALTED||runHeld(r)?" held":" glow"):isNext(r)?" upnext":"", L=runOf(r);
+    s+=`<g class="unit ${S.cls}${st==="pending"?" pending":""}${act}" data-row="${esc(r.id)}" data-sys="${esc(r.system)}" tabindex="0" role="button" aria-label="Unit ${esc(r.unit.n)}: ${esc(r.name)}, ${S.label}${L?`, its run: ${esc(runShort(L).slice(2))}`:""}" transform="translate(${p.x},${p.y})"><rect class="box" width="${W}" height="${H}" rx="5"/><rect class="bar" width="5" height="${H}" rx="2"/>${st!=="pending"?`<rect class="st" x="${W-6}" width="6" height="${H}" rx="2"/>`:""}<text class="t" x="12" y="19">${esc(r.unit.n)} · ${esc((r.unit.slug||r.id).slice(0,chars))}</text><text class="s" x="12" y="37">${esc(fit(`#${r.unit.issue} · ${L?runShort(L):`${S.g} ${S.label}`}`,Math.floor((W-24)/6.2)))}</text>${isNext(r)?`<rect class="tagbox" x="${W-60}" y="-7" width="54" height="14" rx="3"/><text class="tagtx" x="${W-33}" y="3" text-anchor="middle">UP NEXT</text>`:""}</g>`; });
+  s+=`</svg>`;
+  $("#chain-frame").innerHTML=s; paint($("#chain-frame"));
+  document.querySelectorAll(".chainsvg .unit").forEach(g=>{ const go=()=>{ document.querySelectorAll(".chainsvg .unit.sel").forEach(e=>e.classList.remove("sel")); g.classList.add("sel"); inspectBuilt(ROWS.find(x=>x.id===g.dataset.row)); }; g.addEventListener("click",go); g.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } }); });
+  const usedSt=[...new Set(units.map(stateOf))];
+  $("#chain-key").innerHTML=sysKey(units.map(r=>r.system))+Object.keys(STATES).filter(k=>usedSt.includes(k)&&k!=="pending").map(k=>`<span>${badge(k)} ${["as-planned","amended","deviated"].includes(k)?"landed: ":""}${esc(STATES[k].desc)}</span>`).join("")+(usedSt.includes("pending")?`<span><i class="pln"></i>dashed: unit not built</span>`:"")+`<span><i class="ln"></i>arrow: blocks</span>`+(units.some(r=>(r.unit.blockedBy||[]).some(n=>byIssue.has(n)&&!unitLanded(byIssue.get(n))))?`<span><i class="ln dash"></i>dashed arrow: its blocker has not landed</span>`:"")+(!LANDED&&!STOPPED&&units.some(r=>rowActive(r)&&!HALTED&&!runHeld(r))?`<span><i class="gl"></i>accent fill, breathing: the unit being worked on now</span>`:"")+(!LANDED&&!STOPPED&&units.some(r=>rowActive(r)&&(HALTED||runHeld(r)))?`<span><i class="hold"></i>active unit, paused while its run waits on the user</span>`:"")+(units.some(runOf)?`<span>▶ step · ⏸ waiting on the user: a unit in progress, its own run from its board</span>`:"")+(NEXT_ROW?`<span><i class="nx"></i>${TAG_NEXT} still outer glow: the next unit, not started</span>`:"");
+}
+
+/* ---------- Source ---------- */
+const DATA_ONLY=["level","proposedLevel"];
+function renderSource(){
+  /* the fields kept as data only (the work level a script may need: level, unit.level, proposedLevel) are never shown
+     (GUIDANCE.md §4) */
+  const j=esc(JSON.stringify(PLAN,(k,v)=>DATA_ONLY.includes(k)?undefined:v,2));
+  $("#source-view").innerHTML=j.replace(/^(\s*)(&quot;[^&]*?&quot;)(:)/gm,'$1<span class="k">$2</span>$3').replace(/(:\s)(&quot;.*&quot;)(,?)$/gm,'$1<span class="s">$2</span>$3');
+  $("#source-key").innerHTML=`<span><b style="color:var(--link)">"key"</b> a field</span><span><b>"text"</b> a value</span><span><i class="pln"></i>this copy is replaced on every <code>embed.js</code> run</span>`;
+}
+
+/* ---------- Context: roadmap, unscheduled and follow-ups, trail, documents, notes ---------- */
+function renderContext(){
+  const cards=[];
+  /* Roadmap: on a tracking board the item is this issue and its units; otherwise the parent tracking issue, if any. */
+  const rm=PLAN.roadmap||null;
+  if(TRACKING){ const units=ROWS.filter(r=>r.unit);
+    cards.push(`<div class="card"><h3>Roadmap <small>#${esc(PLAN.issue)} · ${units.length} units${WIP.updated?` · ${day(WIP.updated)}`:""}</small></h3><ul class="issues">${units.map(r=>`<li><span class="nm">${esc(r.unit.n)}. ${r.unit.issue?pair(r.unit.issue,r.name):esc(r.name)} · ${badge(stateOf(r))}${runOf(r)?` ${runPill(runOf(r))}`:""}${isNext(r)?` ${TAG_NEXT}`:""}</span></li>`).join("")}</ul></div>`); }
+  else if(rm&&rm.issue) cards.push(`<div class="card"><h3>Roadmap <small>${day(rm.asOf||"")}</small></h3><ul class="issues"><li><span class="nm">${pair(rm.issue,rm.title||"")}</span></li>${(rm.items||[]).map(i=>`<li><span class="nm">${pair(i.issue,i.title||"")}${i.state?` · ${esc(i.state)}`:""}${i.issue===PLAN.issue?" · this board":""}</span></li>`).join("")}</ul></div>`);
+  else cards.push(`<div class="card"><h3>Roadmap</h3><p class="lede">No roadmap item claims #${esc(PLAN.issue)}: it has no tracking parent. The <a href="${UP}docs/plans/index.html">work board</a> and the <a href="${UP}docs/dashboards/index.html">repository page</a> show the roadmap.</p></div>`);
+  const fu=PLAN.followUps||[];
+  cards.push(`<div class="card"><h3>Follow-ups and related issues <small>${fu.length}</small></h3>${fu.length?`<ul class="issues">${fu.map(f=>(f.issue?`<li><span class="nm">${f.title?`${pair(f.issue,f.title,f.repo)}${f.note?` — ${rich(f.note)}`:""}`:`${ilink(f.issue,f.repo)}${boardOf(f.issue,f.repo)?` ${ghlink(f.issue,f.repo)}`:""}${f.note?` — ${rich(f.note)}`:""}`}</span></li>`:`<li><span class="nm"><code>${esc(f.name||"")}</code> <small>not filed</small> — ${rich(f.note||"")}</span></li>`)).join("")}</ul>`:`<p class="lede">None recorded.</p>`}</div>`);
+  const events=[...(PLAN.milestones||[]).map(m=>({date:m.date,phase:m.column,text:`<b>${esc(m.label)}</b>${m.note?` — ${rich(m.note)}`:""}${m.ref?` · ${refHtml(m.ref)}`:""}`})),...(PLAN.trail||[]).map(t=>({date:t.date,phase:t.column||"",text:`${rich(t.label||"")}${t.ref?` · ${refHtml(t.ref)}`:""}`}))].map((e,i)=>({...e,i})).sort((a,b)=>String(a.date||"").localeCompare(String(b.date||""))||a.i-b.i);
+  const phaseName={gap:"GAP",considered:"CONSIDERED",verdict:"VERDICT",built:"BUILT"};
+  cards.push(`<div class="card"><h3>Trail <small>${events.length} events</small></h3>${events.length?`<ul class="trail">${events.map(e=>`<li><span class="d">${when(e.date||"")}</span><span class="t">${e.phase?`<span class="ph">${esc(phaseName[e.phase]||e.phase)}</span>`:""}${e.text}</span></li>`).join("")}</ul>`:`<p class="lede">No dated events yet.</p>`}</div>`);
+  const docs=PLAN.documents||[];
+  const shared=[`<li><a href="${UP}docs/plans/index.html">Work board</a> — every run in the repository</li>`,`<li><a href="${UP}docs/dashboards/index.html">System dashboards</a> — the repository as built</li>`,...SYSTEMS.filter(s=>s.page).map(s=>`<li><span class="sw" data-sys="${esc(s.slug)}"></span><a href="${UP}${esc(s.page)}">${esc(s.name)}</a> — its system page</li>`)];
+  cards.push(`<div class="card"><h3>Plans and documents</h3><ul class="docs">${docs.map(d=>`<li>${d.path?refHtml(d.path,d.label||d.path):`<b>${esc(d.label||"")}</b>`}${d.note?` — ${rich(d.note)}`:""}</li>`).join("")}${shared.join("")}</ul></div>`);
+  const notes=PLAN.notes||{}; const nk=Object.keys(notes).filter(k=>notes[k]&&(!Array.isArray(notes[k])||notes[k].length));
+  if(nk.length) cards.push(`<div class="card notes"><h3>Notes</h3>${nk.map(k=>Array.isArray(notes[k])?`<p><b>${esc(k)}.</b></p><ul>${notes[k].map(x=>`<li>${typeof x==="string"?rich(x):`${rich(x.what||"")}${x.when?` <small>(${esc(x.when)})</small>`:""}`}</li>`).join("")}</ul>`:`<p><b>${esc(k)}.</b> ${rich(notes[k])}</p>`).join("")}</div>`);
+  $("#context").innerHTML=cards.join(""); paint($("#context"));
+  const b=PLAN.baseline||{}, a=PLAN.asBuilt;
+  $("#footer").innerHTML=`Built from <code>${esc(FOLDER)}/plan.json</code>, embedded verbatim, against the baseline <code>${esc(b.ref||"")} ${esc(b.sha||"")}</code>${b.date?` (${when(b.date)})`:""}. ${a?`The as-built column reflects <code>${esc(a.ref||"")} ${esc(a.sha||"")}</code>${a.date?` (${when(a.date)})`:""}${a.pr?`, merged through ${prlink(a.pr)}`:""}.`:"Nothing has landed yet."} Code and the Markdown beside this page are authoritative on any conflict. Columns 1 to 3 are written once; column 4 records every difference. Maintained by the presenter agent at each event of the issue's <code>/resolve-issue</code> run.`;
+}
+
+/* ---------- Tabs and deep links ---------- */
+if(!TRACKING){ const t=$("#t-landing-order"), p=$("#p-landing-order"); if(t) t.remove(); if(p) p.remove(); }
+const tabs=[...document.querySelectorAll(".tab")];
+const DEFAULT_INSPECT={timeline:"<p>Click a cell for its detail: the gap's evidence, an option's reasons, the verdict's steps, tests and risks, or the as-built changes with their reasons. Each cell links the Markdown section that holds the rest.</p>",decisions:"<p>Click a row for the option's full reasons and the options it was weighed against.</p>",built:"<p>Click a card for the row's files, commits, verification and every change from the verdict.</p>",impact:"<p>Click a card for its detail: the party affected or the surface that moves, its system, its tier, and the Markdown section that holds the rest.</p>","landing-order":"<p>Click a unit for its as-built state, its issue and its board or folder, and its run in full.</p>",source:"<p>The committed <code>plan.json</code>. Edit the file, then run <code>plan/scripts/embed.js</code> on the folder.</p>"};
+let CUR_TAB="";
+function show(id){
+  const name0=id.replace("t-",""); CUR_TAB=name0;
+  /* the Landing Order tab gives its graph the whole width and puts the inspector under it, as bubbles */
+  const stage=document.querySelector(".stage"); if(stage) stage.classList.toggle("below",name0==="landing-order");
+  tabs.forEach(t=>{ const on=t.id===id; t.setAttribute("aria-selected",String(on)); t.tabIndex=on?0:-1; document.getElementById(t.getAttribute("aria-controls")).hidden=!on; });
+  const name=id.replace("t-","");
+  if(name==="decisions") renderDecisions();
+  if(name==="built") renderBuilt();
+  if(name==="impact") renderImpact();
+  if(name==="landing-order") renderChain();
+  if(name==="source") renderSource();
+  if(DEFAULT_INSPECT[name]) inspect(DEFAULT_INSPECT[name]);
+}
+tabs.forEach((t,i)=>{ t.addEventListener("click",()=>{ show(t.id); try{ history.replaceState(null,"","#"+t.id.replace("t-","")); }catch(e){} }); t.addEventListener("keydown",e=>{ if(e.key==="ArrowRight"||e.key==="ArrowLeft"){ const j=(i+(e.key==="ArrowRight"?1:tabs.length-1))%tabs.length; tabs[j].focus(); show(tabs[j].id); } }); });
+
+renderHeader(); renderWip(); renderKpis(); renderBoard(); renderContext();
+const hash=decodeURIComponent(location.hash.replace("#",""));
+let start="t-timeline"; if(hash&&document.getElementById("t-"+hash)) start="t-"+hash; else if(hash==="chain"&&document.getElementById("t-landing-order")) start="t-landing-order"; /* the tab's old name */
+show(start);
+if(hash&&hash!=="chain"&&!document.getElementById("t-"+hash)){ const [rowId,col,optId]=hash.split("."); if(ROWS.some(r=>r.id===rowId)){ select(rowId,COLS.some(c=>c.key===col)?col:"gap",optId); const el=document.getElementById("row-"+rowId); if(el) el.scrollIntoView({block:"center"}); } }
+</script>
+</body>
+</html>

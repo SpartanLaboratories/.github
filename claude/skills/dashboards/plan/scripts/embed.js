@@ -148,6 +148,10 @@ function embedOne(dir, opts) {
   } catch (e) { slotErrors.push(e.message); }
   if (linked.length) { const eol = /\r\n/.test(json) ? "\r\n" : "\n"; json = (JSON.stringify(data, null, 2) + "\n").replace(/\n/g, eol); atomicWrite(t.json, json); }
   let html = writeBlock(fs.readFileSync(t.html, "utf8"), t.id, json);
+  /* an issue board's plan in its Source Tab (sourceviews.js; plan/RULES.md §1, "The Source Tab"): its forms rendered from the folder's plan.md at
+     every embed, into the board's second data block, where the page has one (a board on a template older than the Tab has none) */
+  let views = null;
+  if (t.id === "plan" && readBlock(html, "plandoc") != null) { const V = require("./sourceviews.js").viewsBlock(data, src, readBlock(html, "plandoc")); html = writeBlock(html, "plandoc", V.text); views = V.note; }
   if (src !== dir) html = withViewBase(html, dir, src);
   atomicWrite(t.html, html);
   atomicWrite(t.js, sidecarText(t.id, json));
@@ -155,7 +159,7 @@ function embedOne(dir, opts) {
      a cache of this machine, so a failure here never fails the embed */
   let copies = null;
   if (t.id === "plan" && !(opts && opts.copies === false)) { try { copies = require("./mdcopy.js").copyBoardDocs(data, src); } catch (e) { copies = { wrote: [], skipped: "the copies failed: " + e.message }; } }
-  return { ...t, bytes: Buffer.byteLength(json), linked, data, copies, ...(slotErrors.length ? { slotErrors } : {}) };
+  return { ...t, bytes: Buffer.byteLength(json), linked, data, copies, views, ...(slotErrors.length ? { slotErrors } : {}) };
 }
 /* Embed a folder; for a sub-issue's board, then re-embed its parent's tracking board, which mirrors this unit's run from the
    plan.json just written (plan/RULES.md §3-§4). opts.parent === false embeds the folder alone. The result carries parent:
@@ -186,6 +190,7 @@ if (require.main === module) {
     r.linked.forEach(l => console.log(`${/: excerpt of /.test(l) ? "" : "linked "}${l}`));
     (r.slotErrors || []).forEach(m => console.error(`a mirror of the board's displays failed: ${m}`));
     console.log(`embedded ${r.json} into ${r.html} (${r.bytes} bytes) and wrote ${path.basename(r.js)} beside it`);
+    if (r.views) console.log(`the Source Tab's forms: ${r.views}`);
     if (r.copies) console.log(r.copies.skipped ? `rendered copies: ${r.copies.skipped}` : `rendered copies: ${r.copies.wrote.length ? r.copies.wrote.length + " written (docs/plans/.live/docs/)" : "current"}`);
     if (r.parent && r.parent.error) { console.error(`could not re-embed the parent's tracking board in ${r.parent.dir}: ${r.parent.error}`); process.exit(1); }
     if (r.parent) { r.parent.linked.forEach(l => console.log(`tracking board ${r.parent.dir}: ${l}`)); console.log(`re-embedded the parent's tracking board in ${r.parent.dir}${r.parent.linked.length ? "" : " (unchanged)"}`); }

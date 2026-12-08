@@ -106,18 +106,18 @@ const CSS = `/* The plan document views (plan/scripts/plandoc.js): the annotated
 .pdv{--pdv-ins:#1546c4;--pdv-ins-bg:#e8eefc;--pdv-del:#5f6670;--pdv-del-bg:#eceef1;--pdv-good:#0ca30c;--pdv-warning:#fab219;--pdv-serious:#ec835a;--pdv-on-mark:#111110;--pdv-shadow:rgba(14,20,32,.08)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pdv{--pdv-ins:#8fb0ff;--pdv-ins-bg:#1a2540;--pdv-del:#a3aab5;--pdv-del-bg:#22262d;--pdv-shadow:rgba(0,0,0,.4)}}
 :root[data-theme="dark"] .pdv{--pdv-ins:#8fb0ff;--pdv-ins-bg:#1a2540;--pdv-del:#a3aab5;--pdv-del-bg:#22262d;--pdv-shadow:rgba(0,0,0,.4)}
-.pdv.pdv-tabs{display:flex;flex-wrap:wrap;gap:2px;max-width:980px;margin:0 auto 12px;border-bottom:1px solid var(--line)}
+.pdv.pdv-tabs{display:flex;flex-wrap:wrap;gap:2px;max-width:1960px;margin:0 auto 12px;border-bottom:1px solid var(--line)}
 .pdv .tab{appearance:none;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:8px 12px;font:600 13px/1.2 var(--sans);color:var(--ink-2);cursor:pointer;border-radius:4px 4px 0 0}
 .pdv .tab:hover{color:var(--ink);background:var(--surface-2)}
 .pdv .tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ink)}
-.pdv.pdv-form{max-width:1360px;margin:0 auto}
+.pdv.pdv-form{max-width:2720px;margin:0 auto}
 .pdv .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
-.pdv .form-head{max-width:980px;margin:0 0 14px;font-size:13.5px;color:var(--ink-2)}
+.pdv .form-head{max-width:1960px;margin:0 0 14px;font-size:13.5px;color:var(--ink-2)}
 .pdv .lede{margin:0 0 6px;font-size:15px;color:var(--ink)}
 .pdv .summary{margin:0 0 8px}
 .pdv .summary b{color:var(--ink);font-variant-numeric:tabular-nums}
 .pdv .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12px;color:var(--ink-2);padding:8px 0;border-top:1px solid var(--line)}
-.pdv .legend .key{display:inline-flex;align-items:baseline;gap:6px}
+.pdv .legend .legend-entry{display:inline-flex;align-items:baseline;gap:6px}
 .pdv .legend .sw{display:inline-block;min-width:1.5em;text-align:center;font-style:normal;font-weight:700;border-radius:3px;background:var(--sc,var(--surface-2));color:var(--pdv-on-mark)}
 .pdv .legend .sw.num,.pdv .legend .sw.fold{background:var(--surface-2);color:var(--ink-2)}
 .pdv .legend .rule{display:inline-block;width:3px;height:1em;background:var(--sc,var(--pdv-ins));align-self:center}
@@ -142,7 +142,7 @@ const CSS = `/* The plan document views (plan/scripts/plandoc.js): the annotated
 .pdv .subcontents li.d2 a{padding-left:20px;font-size:12.5px}
 .pdv .badge{font:600 11px var(--sans);color:var(--ink);background:var(--surface-2);border-radius:8px;padding:0 6px;align-self:center;font-variant-numeric:tabular-nums}
 .pdv .paper{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 28px 24px;min-width:0}
-.pdv .blk{display:grid;grid-template-columns:minmax(0,66ch) minmax(200px,1fr);column-gap:28px;position:relative}
+.pdv .blk{display:grid;grid-template-columns:minmax(0,132ch) minmax(200px,1fr);column-gap:28px;position:relative}
 .pdv .txt{min-width:0;overflow-wrap:anywhere}
 .pdv .txt table code{overflow-wrap:normal}
 .pdv .blk.flag>.txt,.pdv .blk.changed>.txt{box-shadow:-14px 0 0 -11px var(--sc)}
@@ -160,7 +160,7 @@ const CSS = `/* The plan document views (plan/scripts/plandoc.js): the annotated
 .pdv .departures{margin-top:6px;background:var(--surface-2);border-radius:4px;padding:6px 9px}
 .pdv .departures ul{margin:2px 0 0;padding-left:16px}
 .pdv .departures .why{display:block}
-.pdv .unplaced{margin:0 0 10px;max-width:66ch}
+.pdv .unplaced{margin:0 0 10px;max-width:132ch}
 .pdv .chg{font:600 12px var(--sans);color:var(--pdv-ins)}
 .pdv ins{color:var(--pdv-ins);background:var(--pdv-ins-bg);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 .pdv del{color:var(--pdv-del);background:var(--pdv-del-bg);text-decoration:line-through;text-decoration-thickness:1.5px}

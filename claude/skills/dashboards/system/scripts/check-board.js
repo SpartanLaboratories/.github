@@ -125,7 +125,7 @@ const browsers = [
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
 ];
 const { GRADE_PATTERNS, SLUG_PATTERNS, quotedTitles, codeRanges } = require("./levelrefs.js");
-/* the issue titles the board's data quotes (GUIDANCE.md §4, "An issue's title is quoted verbatim"): a Source view prints them JSON-quoted, and the browser pass leaves them out
+/* the issue titles the board's data quotes (GUIDANCE.md §4, "An issue's title is quoted verbatim"): a data view prints them JSON-quoted, and the browser pass leaves them out
    of its sizing scan there, as it leaves out the titles the board marks data-issue-title */
 const QUOTED = (() => { const L = require("./statelib.js"), all = []; ["plan", "board", "state"].forEach(id => { const t = L.blockText(src, id); if (t == null) return; try { all.push(...quotedTitles(JSON.parse(t))); } catch (e) { /* the data checks report it */ } });
   return [...new Set(all)].filter(t => t).map(t => JSON.stringify(t)); })();
@@ -216,7 +216,7 @@ window.addEventListener("load",()=>{ setTimeout(()=>{
   const dead=document.querySelectorAll('a[href="#"]').length; if(dead) console.log("CHECK links: DEAD href=# x"+dead);
   /* Times (GUIDANCE.md §6): shown in the viewer's local time, the exact UTC value kept in the <time>'s datetime and title. Checked
      against the UTC source, so the result never depends on the machine's time zone: every <time> holding a zoned stamp has it as
-     its title and does not show it raw, and no zoned ISO stamp is left as plain text (code, pre and the Source view excepted). */
+     its title and does not show it raw, and no zoned ISO stamp is left as plain text (code, pre and the Source Tab excepted). */
   const ZS=/\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:?\\d{2})/;
   const times=[...document.querySelectorAll("time[datetime]")].filter(t=>ZS.test(t.getAttribute("datetime")));
   const badT=times.filter(t=>!(t.title||"").includes(t.getAttribute("datetime"))||ZS.test(t.textContent));

@@ -163,6 +163,28 @@ function privateHtml(html, name) {
   if (fresh.length) fail(PR.privateLine(name, [{ at: "its page", keys: [...new Set(fresh.flatMap(x => x.keys))] }]));
 }
 
+/* The plan's forms in an issue board's Source Tab (plan/RULES.md §1, "The Source Tab"; plan/scripts/sourceviews.js): the plandoc block parses
+   and holds only the three forms, each a string of HTML; no form names a private repository (a failure, as the page's own text); none names
+   an internal name (a warning, as the data's); and on a board in flight they are the forms its plan.md gives now, else a warning to re-embed.
+   A board on a template older than the Tab has no block, and a closed board keeps the forms it closed with. */
+function planForms(html, data, dir) {
+  const body = readBlock(html, "plandoc"); if (body == null) return;
+  let V; try { V = JSON.parse(body); } catch (e) { fail(`PLAN FORMS: the plandoc block does not parse (${e.message}): run embed.js`); return; }
+  if (!V || typeof V !== "object" || Array.isArray(V)) { fail("PLAN FORMS: the plandoc block is not an object: run embed.js"); return; }
+  const forms = V.forms == null ? [] : V.forms;
+  if (!Array.isArray(forms) || forms.some(x => !x || !["plain", "annotated", "redline"].includes(x.form) || typeof x.label !== "string" || typeof x.html !== "string")) { fail("PLAN FORMS: the plandoc block's forms are not each { form: plain | annotated | redline, label, html }: run embed.js"); return; }
+  if (!forms.length) return;
+  if (data && data.kind === "tracking") fail("PLAN FORMS: a tracking board carries no plan forms (its decision document is its architecture): run embed.js");
+  const text = forms.map(x => x.html).join("\n"), P = privateList();
+  if (!P.error) { const fresh = PR.pageRefs(text, P); if (fresh.length) fail(PR.privateLine("its plan's forms", [{ at: "the plandoc block", keys: [...new Set(fresh.flatMap(x => x.keys))] }])); else ok(`plan forms: ${forms.map(x => x.label).join(", ")}, naming no private repository`); }
+  const names = nameRefsIn(forms.map(x => x.html.replace(/<[^>]+>/g, " ")), "plandoc.forms", []);
+  if (names.length) warn(`INTERNAL NAME: its plan's forms, plan.md rendered in the Source Tab, name ${[...new Set(names.map(h => `"${h.hit}"`))].join(", ")}: a board never names the pipeline's agents, sessions or roles, nor the approval flow (GUIDANCE.md §4); correct plan.md, then re-embed`);
+  if (!require("./levels.js").boardClosed(data) && fs.existsSync(path.join(dir, "plan.md"))) {
+    let want = null; try { want = require("./sourceviews.js").viewsBlock(data, dir, body).text; } catch (e) { /* the forms cannot be drawn here: nothing to compare */ }
+    if (want != null && want.trim() !== body.trim()) warn("PLAN FORMS STALE: the Source Tab's plan forms are not the ones plan.md gives now: run embed.js");
+  }
+}
+
 /* A board's names come from passnames.js: a pass "Quality Review N", one not numbered "review", the qa step
    "Quality Review", the remediation step "Correction" or "Resolution" by its route, the Document step's commit "Document commit". A board
    not landed, or the repository work board (board.js generates it), that still holds an older wording ("qa pass N", "no new qa pass",
@@ -1396,6 +1418,7 @@ function checkHtml(htmlPath, id, data, kindMeta) {
   if (!/prefers-color-scheme:dark/.test(html)) fail("the board has no dark-mode block");
   if (/<(script|link|img)[^>]+(src|href)="https?:/i.test(html)) fail("the board loads an external resource");
   if (Buffer.byteLength(html) > 16 * 1024 * 1024) fail("the board is over 16 MB");
+  if (kindMeta === "plan-board") planForms(html, data, path.dirname(htmlPath));
   /* System colours (GUIDANCE.md §1; system/scripts/palette.js): none in a status spectrum, and each slot the shared palette's */
   const pal = paletteCheck(html);
   pal.problems.forEach(p => fail(`palette: ${p}`)); pal.warnings.forEach(w => warn(`palette: ${w}`));
@@ -1605,7 +1628,7 @@ function run(dir, args) {
        page: the unverified template is warned on, and no browser pass is needed. The version is read from the local cache, never rebuilt here */
     let lastVerified = null;
     if (d.passes !== "none" && !d.templateVerified && !d.declared.length && DV.TEMPLATES[d.kind] && DV.TEMPLATES[d.kind].block) {
-      const id = DV.TEMPLATES[d.kind].block, empty = h => DV.norm(h).replace(/<base [^>]*data-live-view[^>]*>\n/, "").replace(new RegExp(`(<script type="application/json" id="${id}">)[\\s\\S]*?(</script>)`), "$1\n{}\n$2");
+      const empty = h => DV.emptyData(h, d.kind);
       try { const V = require(path.resolve(__dirname, "..", "..", "system", "scripts", "history.js")).verifiedVersion(d.template, { noRebuild: true });
         if (V.html != null && empty(fs.readFileSync(page, "utf8")) === empty(V.html)) lastVerified = V; } catch (e) { /* no version to read: the usual pass */ }
     }

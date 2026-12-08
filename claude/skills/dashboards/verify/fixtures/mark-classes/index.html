@@ -779,6 +779,127 @@ blockquote.excerpt p{margin:4px 0 0;color:var(--ink-2);font-size:12.5px}
 .bcard .meta a{text-decoration:none;border-bottom:1px solid var(--line)}
 pre.src{margin:0;background:var(--surface-2);border:1px solid var(--line);border-radius:0;padding:14px;font:12px/1.5 var(--mono);overflow:auto;color:var(--ink);max-height:70vh}
 pre.src .k{color:var(--link);font-weight:600} pre.src .s{color:var(--ink-2)}
+/* The Source Tab (plan/RULES.md §1, "The Source Tab"): its sub-Tabs, the plan's forms (the plandoc block, plan/scripts/sourceviews.js) at the
+   board's whole width, the inspector out of the way, and the data view. The forms' own styles are plandoc.js's, verbatim between the markers
+   below (verify/cases-source-tab.js holds them to it); the document's styles after them are the rendered copy's (mdcopy.js page()), scoped
+   to the forms, so the board's own headings, tables and code never reach the plan and the plan's never reach the board. */
+#source-tabs{margin:0 0 14px}
+.source-forms>.lede{margin:0 0 12px}
+.source-note{margin:0 0 10px;padding:7px 10px;border:1px dashed var(--line);font-size:13.5px;color:var(--ink-2)}
+#source-forms-body .pdv-plain .paper{max-width:1960px}
+/* [plandoc-css] */
+/* The plan document views (plan/scripts/plandoc.js): the annotated plan and the redline, every rule under .pdv */
+.pdv{--pdv-ins:#1546c4;--pdv-ins-bg:#e8eefc;--pdv-del:#5f6670;--pdv-del-bg:#eceef1;--pdv-good:#0ca30c;--pdv-warning:#fab219;--pdv-serious:#ec835a;--pdv-on-mark:#111110;--pdv-shadow:rgba(14,20,32,.08)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pdv{--pdv-ins:#8fb0ff;--pdv-ins-bg:#1a2540;--pdv-del:#a3aab5;--pdv-del-bg:#22262d;--pdv-shadow:rgba(0,0,0,.4)}}
+:root[data-theme="dark"] .pdv{--pdv-ins:#8fb0ff;--pdv-ins-bg:#1a2540;--pdv-del:#a3aab5;--pdv-del-bg:#22262d;--pdv-shadow:rgba(0,0,0,.4)}
+.pdv.pdv-tabs{display:flex;flex-wrap:wrap;gap:2px;max-width:1960px;margin:0 auto 12px;border-bottom:1px solid var(--line)}
+.pdv .tab{appearance:none;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:8px 12px;font:600 13px/1.2 var(--sans);color:var(--ink-2);cursor:pointer;border-radius:4px 4px 0 0}
+.pdv .tab:hover{color:var(--ink);background:var(--surface-2)}
+.pdv .tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ink)}
+.pdv.pdv-form{max-width:2720px;margin:0 auto}
+.pdv .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.pdv .form-head{max-width:1960px;margin:0 0 14px;font-size:13.5px;color:var(--ink-2)}
+.pdv .lede{margin:0 0 6px;font-size:15px;color:var(--ink)}
+.pdv .summary{margin:0 0 8px}
+.pdv .summary b{color:var(--ink);font-variant-numeric:tabular-nums}
+.pdv .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12px;color:var(--ink-2);padding:8px 0;border-top:1px solid var(--line)}
+.pdv .legend .legend-entry{display:inline-flex;align-items:baseline;gap:6px}
+.pdv .legend .sw{display:inline-block;min-width:1.5em;text-align:center;font-style:normal;font-weight:700;border-radius:3px;background:var(--sc,var(--surface-2));color:var(--pdv-on-mark)}
+.pdv .legend .sw.num,.pdv .legend .sw.fold{background:var(--surface-2);color:var(--ink-2)}
+.pdv .legend .rule{display:inline-block;width:3px;height:1em;background:var(--sc,var(--pdv-ins));align-self:center}
+.pdv .good{--sc:var(--pdv-good)}.pdv .warning{--sc:var(--pdv-warning)}.pdv .serious{--sc:var(--pdv-serious)}.pdv .changed{--sc:var(--pdv-ins)}
+.pdv .desk{display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px;align-items:start}
+.pdv .contents-panel{position:sticky;top:max(12px,env(safe-area-inset-top,0px));max-height:calc(100vh - 24px);overflow:auto;font-size:13px;line-height:1.35}
+.pdv .contents-panel h2{font:600 11px/1.3 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 8px;border:0;padding:0}
+.pdv .contents-panel ol{list-style:none;margin:0;padding:0}
+.pdv .entries>.contents-item{border-bottom:1px solid var(--line)}
+.pdv .entries>.contents-item:first-child{border-top:1px solid var(--line)}
+.pdv .contents-disclosure,.pdv .contents-link{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:6px;align-items:baseline;width:100%;padding:7px 6px 7px 2px;font:500 13px/1.35 var(--sans);color:var(--ink);background:none;border:0;border-radius:3px;text-align:left;cursor:pointer;text-decoration:none}
+.pdv .contents-disclosure:hover,.pdv .contents-link:hover{background:var(--surface-2)}
+.pdv .chev{width:0;height:0;border:4.5px solid transparent;border-left:6px solid var(--muted);border-right:0;align-self:center;transition:transform .15s ease}
+.pdv .chev.none{border-left-color:transparent}
+.pdv .contents-disclosure[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.pdv .contents-item.cur>.contents-disclosure,.pdv .contents-item.cur>.contents-link{background:var(--surface);box-shadow:0 1px 2px var(--pdv-shadow);font-weight:600}
+.pdv .subcontents{margin:0 0 8px 20px}
+.pdv .subcontents a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:4px 6px;color:var(--ink-2);text-decoration:none;border-radius:3px}
+.pdv .subcontents a:hover{color:var(--ink);background:var(--surface-2)}
+.pdv .subcontents a[aria-current="location"]{color:var(--ink);background:var(--surface);font-weight:600}
+.pdv .subcontents li:first-child a{color:var(--muted)}
+.pdv .subcontents li.d2 a{padding-left:20px;font-size:12.5px}
+.pdv .badge{font:600 11px var(--sans);color:var(--ink);background:var(--surface-2);border-radius:8px;padding:0 6px;align-self:center;font-variant-numeric:tabular-nums}
+.pdv .paper{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 28px 24px;min-width:0}
+.pdv .blk{display:grid;grid-template-columns:minmax(0,132ch) minmax(200px,1fr);column-gap:28px;position:relative}
+.pdv .txt{min-width:0;overflow-wrap:anywhere}
+.pdv .txt table code{overflow-wrap:normal}
+.pdv .blk.flag>.txt,.pdv .blk.changed>.txt{box-shadow:-14px 0 0 -11px var(--sc)}
+.pdv .blk.changed.heavy>.txt{box-shadow:-14px 0 0 -11px var(--sc),-20px 0 0 -17px var(--sc)}
+.pdv .side{grid-column:2;font-size:13px;line-height:1.45;color:var(--ink-2);border-left:1px solid var(--line);padding:6px 0 6px 14px;min-width:0;overflow-wrap:anywhere}
+.pdv .margin-card{border-left:3px solid var(--sc);padding:3px 0 3px 10px;margin:0 0 10px}
+.pdv .margin-card>summary{cursor:pointer;color:var(--ink-2)}
+.pdv .margin-card .card-head{margin:0;color:var(--ink)}
+.pdv .margin-card .glyph{display:inline-block;min-width:1.4em;text-align:center;font-weight:700;border-radius:3px;background:var(--sc);color:var(--pdv-on-mark)}
+.pdv .margin-card .kind{font-weight:600;color:var(--ink)}
+.pdv .margin-card p{margin:4px 0 0}
+.pdv .margin-card .decided,.pdv .margin-card .loose,.pdv .departures .why{color:var(--muted);font-size:12.5px}
+.pdv .lab{display:block;font:600 11px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.pdv .margin-card .decided .lab{display:inline;margin-right:4px}
+.pdv .departures{margin-top:6px;background:var(--surface-2);border-radius:4px;padding:6px 9px}
+.pdv .departures ul{margin:2px 0 0;padding-left:16px}
+.pdv .departures .why{display:block}
+.pdv .unplaced{margin:0 0 10px;max-width:132ch}
+.pdv .chg{font:600 12px var(--sans);color:var(--pdv-ins)}
+.pdv ins{color:var(--pdv-ins);background:var(--pdv-ins-bg);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.pdv del{color:var(--pdv-del);background:var(--pdv-del-bg);text-decoration:line-through;text-decoration-thickness:1.5px}
+.pdv ins::before,.pdv ins::after,.pdv del::before,.pdv del::after{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.pdv ins::before{content:" [inserted text: "}.pdv ins::after{content:" end of inserted text] "}
+.pdv del::before{content:" [struck text: "}.pdv del::after{content:" end of struck text] "}
+.pdv .legend ins::before,.pdv .legend ins::after,.pdv .legend del::before,.pdv .legend del::after{content:none}
+.pdv ins.block,.pdv del.block{display:block;border-radius:2px;margin:10px 0;padding:0 6px}
+.pdv ins.block{text-decoration:none;box-shadow:inset 3px 0 0 var(--pdv-ins)}
+.pdv ins.block *{color:inherit}
+.pdv del.block *{color:inherit;text-decoration:inherit}
+.pdv .list-diff{list-style:none;padding-left:0}
+.pdv .list-diff li{display:flex;gap:8px;margin:2px 0}
+.pdv .list-diff li.d1{padding-left:22px}.pdv .list-diff li.d2{padding-left:44px}.pdv .list-diff li.d3{padding-left:66px}
+.pdv .list-diff .mk{flex:none;min-width:1.2em;color:var(--muted)}
+.pdv .code-diff .line{display:block}
+.pdv .code-diff ins.line,.pdv .code-diff del.line{text-decoration:none}
+.pdv .code-diff del.line{text-decoration:line-through}
+.pdv .code-diff .mk{display:inline-block;width:1.4em;color:var(--muted);user-select:none}
+.pdv tr.row-edited td{background:color-mix(in srgb,var(--pdv-ins-bg) 45%,transparent)}
+.pdv tr.row-inserted td{background:var(--pdv-ins-bg)}
+.pdv tr.row-struck td{background:var(--pdv-del-bg)}
+.pdv .unchanged-disclosure{margin:6px 0;font-size:13px;color:var(--muted)}
+.pdv .unchanged-disclosure>summary{cursor:pointer;padding:6px 0;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line)}
+.pdv .unchanged-disclosure[open]>summary{margin-bottom:8px}
+.pdv .unchanged-disclosure .txt{font-size:15px;color:var(--ink)}
+.pdv :target{scroll-margin-top:12px}
+@media (max-width:1180px){.pdv .blk{grid-template-columns:minmax(0,1fr)}.pdv .side{grid-column:1;border-left:0;border-top:1px dashed var(--line);padding:8px 0 10px;margin:-2px 0 8px}}
+@media (max-width:900px){.pdv .desk{grid-template-columns:minmax(0,1fr)}.pdv .contents-panel{position:static;max-height:none;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px 14px}.pdv .paper{padding:8px 16px 20px}.pdv .blk.flag>.txt,.pdv .blk.changed>.txt{box-shadow:-10px 0 0 -7px var(--sc)}}
+@media (prefers-reduced-motion:reduce){.pdv .chev{transition:none}}
+/* [/plandoc-css] */
+#p-source :is(.pdv-doc,.pdv .txt){font:15px/1.6 var(--sans);color:var(--ink);overflow-wrap:anywhere}
+#p-source :is(.pdv-doc,.pdv .txt) a{color:var(--link)}
+#p-source :is(.pdv-doc,.pdv .txt) :is(h1,h2,h3,h4,h5,h6){font-family:var(--sans);font-weight:700;letter-spacing:normal;text-transform:none;line-height:1.3;margin:1.4em 0 .5em;text-wrap:balance;color:var(--ink)}
+#p-source :is(.pdv-doc,.pdv .txt) h1{font-size:26px}
+#p-source :is(.pdv-doc,.pdv .txt) h2{font-size:21px;border-bottom:1px solid var(--line);padding-bottom:4px}
+#p-source :is(.pdv-doc,.pdv .txt) h3{font-size:17px}
+#p-source :is(.pdv-doc,.pdv .txt) :is(h4,h5,h6){font-size:15px}
+#p-source :is(.pdv-doc,.pdv .txt) .anchor{float:left;margin-left:-20px;width:20px;color:var(--muted);text-decoration:none;opacity:0}
+#p-source :is(.pdv-doc,.pdv .txt) :is(h1,h2,h3,h4,h5,h6):hover .anchor,#p-source .pdv .anchor:focus{opacity:1}
+#p-source :is(.pdv-doc,.pdv .txt) code{font-family:var(--mono);font-size:.9em;background:var(--surface-2);border:0;border-radius:3px;padding:1px 4px;overflow-wrap:anywhere}
+#p-source :is(.pdv-doc,.pdv .txt) pre{background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;font:13px/1.5 var(--mono);max-height:none}
+#p-source :is(.pdv-doc,.pdv .txt) pre code{background:none;padding:0;overflow-wrap:normal}
+#p-source :is(.pdv-doc,.pdv .txt) blockquote{margin:0 0 1em;padding:2px 14px;border-left:3px solid var(--line);color:var(--ink-2)}
+#p-source :is(.pdv-doc,.pdv .txt) .tbl{overflow-x:auto;margin:0 0 1em}
+#p-source :is(.pdv-doc,.pdv .txt) table{border-collapse:collapse;font-size:14px;width:auto}
+#p-source :is(.pdv-doc,.pdv .txt) :is(th,td){border:1px solid var(--line);padding:5px 9px;vertical-align:top;text-align:left}
+#p-source :is(.pdv-doc,.pdv .txt) th{background:var(--surface-2);font:600 14px/1.4 var(--sans);text-transform:none;letter-spacing:normal;color:var(--ink)}
+#p-source :is(.pdv-doc,.pdv .txt) hr{border:0;border-top:1px solid var(--line);margin:1.5em 0}
+#p-source :is(.pdv-doc,.pdv .txt) li.task{list-style:none}
+#p-source :is(.pdv-doc,.pdv .txt) li.task input{margin:0 6px 0 -18px}
+#p-source .pdv-doc{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 28px 24px;margin:0}
+@media (max-width:900px){#p-source .pdv-doc{padding:8px 16px 20px}}
 
 /* chain (tracking boards): the units as a dependency graph in landing order */
 .chainsvg{display:block;max-width:none}
