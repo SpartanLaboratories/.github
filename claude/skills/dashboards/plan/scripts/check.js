@@ -342,7 +342,7 @@ function checkPlan(plan, dir, root) {
     if (!STATES.includes(stored)) fail(`${at}: asBuilt.state must be one of ${STATES.join(", ")}`);
     /* the row's recorded state: the outcome its as-built statements derive, else the stored one (RULES §2, "Statements") */
     const st = STATES.includes(stored) ? recordedState(r) : stored, said = stmtList(bld).length > 0;
-    checkBuiltStatements(r, at, v, bld, stored);
+    checkBuiltStatements(r, at, v, bld, stored, stagedState(plan, r));
     // complete and landed are a tracking board's unit-row states (RULES §2); an issue board's rows keep as-planned, amended, deviated.
     if (["complete", "landed"].includes(st) && !r.unit) fail(`${at}: "${st}" is a unit-row state on a tracking board; an issue board's row is as-planned, amended or deviated`);
     if (plan.status === "planned" && st !== "pending" && !BUILDING_STATES.includes(st)) fail(`${at}: a planned plan has every part pending, or being built (found ${st})`);
@@ -880,7 +880,7 @@ function checkStatements(r, at, v, wanted) {
   if (!v.statements.length && wanted) fail(`${at}.verdict.statements is empty: the verdict is its statements`);
   if (v.statements.length && str(v.summary)) warn(`${at}: the verdict carries statements and a summary; the board shows the statements only: leave verdict.summary out`);
 }
-function checkBuiltStatements(r, at, v, b, stored) {
+function checkBuiltStatements(r, at, v, b, stored, staged) {
   if (b.statements == null) {
     if (["as-planned", "amended", "deviated"].includes(stored) && stmtList(v).length && !r.unit) warn(`${at}: its outcome is recorded, but the As built cell has no statements: write asBuilt.statements, one per verdict statement with its adaptation (as-planned, amended, deviated), from final-implementation.md`);
     return;
@@ -895,7 +895,9 @@ function checkBuiltStatements(r, at, v, b, stored) {
   else if (b.statements.length !== vs.length) fail(`${at}: ${b.statements.length} as-built statement${b.statements.length === 1 ? "" : "s"} for ${vs.length} verdict statement${vs.length === 1 ? "" : "s"}: one per verdict statement, in the same order`);
   const derived = statementOutcome(r);
   if (derived && ["as-planned", "amended", "deviated"].includes(stored) && stored !== derived) fail(`${at}: asBuilt.state "${stored}" disagrees with its statements, which make it "${derived}" (deviated if any deviated, else amended if any amended, else as planned): write "${derived}", or leave the outcome to the statements`);
-  if (str(b.summary) && derived && !BUILDING_STATES.includes(stored)) warn(`${at}: the As built cell shows its statements; asBuilt.summary is no longer shown beside them: leave it out`);
+  /* a row before its outcome shows its summary above its statements (the template's buildingLead()): stored so, or reopened by a current or
+     later stage (stagedState()), which a fill does not store while the stage makes it in progress */
+  if (str(b.summary) && derived && !BUILDING_STATES.includes(stored) && !BUILDING_STATES.includes(staged)) warn(`${at}: the As built cell shows its statements; asBuilt.summary is no longer shown beside them: leave it out`);
 }
 
 /* The step panel's facts (RULES §3, "The step panel"; §4): the last event (wip.event), the interview's questions, the research phase,

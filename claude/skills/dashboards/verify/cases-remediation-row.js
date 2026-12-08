@@ -6,7 +6,8 @@
 // "webtools-http componentTest" at one event and "componentTest" with its module at the next was listed twice, and a later run kept the
 // earlier run's count beside its own result (392 tests, 395 passed); and a row with its as-built statements, reopened by a later stage, was
 // drawn partially built with its statements alone, its summary (what is built, what is left) never shown. check.js warned on such a row stored
-// partially built beside its statements, reading the stored state as the outcome they derive. Each group returns
+// partially built beside its statements, reading the stored state as the outcome they derive, and said of one that still stored its outcome
+// that its summary was no longer shown, though the board showed it above the statements (SpartanLabsBuildFramework #4). Each group returns
 // [title, cases], a case [name, ok, detail]; the template's rendering needs a browser and is reported as not run without one.
 "use strict";
 const fs = require("fs"), path = require("path"), cp = require("child_process"), os = require("os");
@@ -111,6 +112,24 @@ module.exports = function casesRemediationRow(X) {
     const Q = atRem(); Q.rows.find(r => r.id === R0).asBuilt.summary = sum;
     const still = warnFor(Q);
     c.push(["…one that still stores its outcome is warned on, as before", still.w.length === 1, (still.r.stdout || "").slice(0, 300)]);
+  });
+
+  /* check.js: a reopened row that still stores its outcome, its statements and its summary, is drawn with the summary above the statements
+     (the template's buildingLead() reads the state the board shows), so "asBuilt.summary is no longer shown" is not said of it while a stage
+     reopens it; a fill does not store the staged state while a current stage makes the row in progress (SpartanLabsBuildFramework #4) */
+  guard("check.js: a row a later stage reopens keeps its summary beside its statements without the \"no longer shown\" warning", c => {
+    const CHECK = sk("plan/scripts/check.js"), sum = "Built: the first fixes. Left: the second fixes.";
+    const gone = P => { const L = lay(P), r = run(CHECK, [L.dir]); return { r, w: (r.stdout || "").split(/\r?\n/).filter(l => /^warn/.test(l) && l.includes(`(${R0})`) && /asBuilt\.summary is no longer shown/.test(l)) }; };
+    const fails = x => (x.w.join(" | ") || (x.r.stdout || "").split(/\r?\n/).filter(l => /^FAIL/.test(l)).join(" | ")).slice(0, 300);
+    const P = atRem(); P.rows.find(r => r.id === R0).asBuilt.summary = sum;
+    const later = gone(P);
+    c.push(["stored outcome, a later stage still to come (partially built as shown): no \"no longer shown\" warning, no failure", later.r.status === 0 && !later.w.length, fails(later)]);
+    const Q = atRem(); Q.rows.find(r => r.id === R0).asBuilt.summary = sum; Q.wip.stages.find(x => x.id === "R2").state = "current";
+    const cur = gone(Q);
+    c.push(["stored outcome, the reopening stage current (in progress as shown): no \"no longer shown\" warning, no failure", cur.r.status === 0 && !cur.w.length, fails(cur)]);
+    const D = atRem(); D.rows.find(r => r.id === R0).asBuilt.summary = sum; D.wip.stages.find(x => x.id === "R2").state = "done";
+    const done = gone(D);
+    c.push(["…once its last stage is done, the outcome applies and the summary is warned on, as before", done.w.length === 1, (done.r.stdout || "").slice(0, 300)]);
   });
 
   /* the template: a partially built row that already carries its as-built statements shows its summary above them (a static case on the
