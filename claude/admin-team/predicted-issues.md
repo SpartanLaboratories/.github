@@ -1971,3 +1971,16 @@ A state-boards job refreshes a repository's state board and leaves its MODEL, th
 - **Predicted:** the admin team, on meeting it, 2026-12-07.
 - **Encounters:**
   - 2026-12-07, by about 03:54Z: KotlinBottools' repository state board (`docs/dashboards/index.html`) has drawn nothing on main since `b18e544` ("docs: refresh the state boards", #4's state-boards job, on main through PR #63's merge `84ed6ea`): its MODEL lost the comma after the `hygiene` entry, before `loggingEvents`, and its renderer threw `SyntaxError: Unexpected token '{'`. #4's state-boards job had reported the board check passing with no browser pass, the board being the verified template plus its data. Found by a Presenter job refreshing the boards, whose board now diverged from its template, so its `--auto` ran a browser pass, which failed 5 of 5 on the `SyntaxError` before the fix, on its copy and on the committed one alike; it restored the comma in #64's worktree, uncommitted, to land with #64. As the Presenter job's full report and #4's state-boards report give it, read by the Archivist; the board and the commits not re-read by the Archivist.
+
+## The desk records a job that holds no lane and writes a lane row the lanes pane refuses, which leaves the whole pane empty
+
+```json
+{"id":"p108","count":1,"last":"2026-12-08"}
+```
+
+`desk.js` `recordOutcome` calls `laneSet(r.lane, …)` for every job it records, its row's job text built from `r.action`. A job that holds no lane and names no action, a prep job recorded by `desk.js report` from a request line with neither, so gets a row with no `lane` and the job text `": undefined done"`. The lanes pane's parser (`parseLanes` in the admin-team-lanes mod's `hooks/register.js`) refuses the whole of `lanes.json` when any row has no `lane`, `job` or `state` text, and the pane then draws nothing. A row that has a `lane` but `undefined` in its job text is parsed and drawn as it stands. Read by the Archivist in `desk/desk.js` (`recordOutcome`'s `laneSet` call) and in the mod's `parseLanes`; which jobs wrote the two rows is as the Coordinator gives it, not traced by the Archivist.
+
+- **Proposed resolution:** the Direction manager's fix to `desk.js`, in progress at the time of the encounter: write no lane row for a job with no lane, never write `undefined` into a row's job text, and drop on load or save any row the pane's parser would refuse, so the next desk write repairs `lanes.json` in place.
+- **Predicted:** the admin team, on meeting it, 2026-12-08.
+- **Encounters:**
+  - 2026-12-08, by 05:04Z: the user reported at the console that the lanes pane was empty. `lanes.json` held two such rows: the 308th, `{"job":": undefined done","state":"done"}`, with no `lane`, which makes the parser refuse the file, and the 410th, `{"lane":"SpartanLaboratories/OrganizationPage","job":": undefined done","state":"done"}`, which it accepts. The Direction manager's fix was queued the same minute. As the team's ledger records it (the user's direction and the fix's request), with both rows read by the Archivist in `lanes.json` and still there at 05:05Z, the fix not yet placed.
