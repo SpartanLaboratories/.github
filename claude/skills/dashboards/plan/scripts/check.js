@@ -455,7 +455,7 @@ function checkPlan(plan, dir, root) {
   excerptDrift(plan, dir).forEach(x => {
     if (x.kind === "gone") warn(`${x.at}: its reference ${x.ref} names no section: ${x.why}; correct the reference (a factual error is corrected in place, under notes.corrections)`);
     else if (x.kind === "missing") warn(`${x.at}: no excerpt of ${x.ref} is copied yet: run embed.js, which copies the section's heading and first paragraph`);
-    else warn(`${x.at}: the plan section ${x.ref} ("${x.heading}") has changed since its excerpt was copied (${x.have} → ${x.want}): read it again; if the statement still rests on it, re-copy it (embed.js --refresh-excerpts); if not, a factual error is corrected in place under notes.corrections, and a change of mind goes in column 4`);
+    else warn(`${x.at}: the plan section ${x.ref} ("${x.heading}") has changed since its excerpt was copied (${x.have} → ${x.want}): read it again; if the statement still rests on it, re-copy its excerpt alone (embed.js <folder> --refresh-excerpt '${x.pick}'); if not, a factual error is corrected in place under notes.corrections, and a change of mind goes in column 4`);
   });
   /* The parent's board and the other issues' boards (RULES §1): a link names a board that exists in this tree, or it is dead;
      embed.js sets and clears both from the folders on disk. A missing link where a board exists is the warning below. */

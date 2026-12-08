@@ -135,10 +135,11 @@ module.exports = function casesSwitches(X) {
   });
 
   guard("the decision path's legend names planned only where a node is planned (system and supersystem templates)", c => {
-    [["system", "lvlCol"], ["supersystem", "endCol"]].forEach(([k, col]) => {
+    ["system", "supersystem"].forEach(k => {
       const h = T[k], a = h.indexOf("function flowKey(F){"), b = h.indexOf("\n}", a), code = a < 0 ? null : h.slice(a, b + 2);
       if (!code) { c.push([`${NAME[k]}: flowKey()`, false, "not found"]); return; }
-      const key = { innerHTML: "" }, run = nodes => { vm.runInNewContext(`${code}; flowKey(F);`, { F: { nodes }, $: () => key, esc: s => String(s), isPlanned: x => !!x && x.planned === true, [col]: () => "var(--muted)", sysTop: () => null }); return key.innerHTML; };
+      /* an end's colour, glyph and word stood in for: both templates' flowKey() read them through endCol(), endGlyph() and endWord() */
+      const key = { innerHTML: "" }, run = nodes => { vm.runInNewContext(`${code}; flowKey(F);`, { F: { nodes }, $: () => key, esc: s => String(s), isPlanned: x => !!x && x.planned === true, endCol: () => "var(--muted)", endGlyph: () => "", endWord: n => n.lvl || "", sysTop: () => null }); return key.innerHTML; };
       const built = run({ a: { k: "d" }, b: { k: "t", lvl: "DELIVER" } }), planned = run({ a: { k: "d" }, b: { k: "t", lvl: "DELIVER", planned: true } });
       c.push([`${NAME[k]}: no "planned, not built" entry for a path with no planned node; one where a node is planned`, !/planned, not built/.test(built) && /<i class="pln"><\/i>planned, not built/.test(planned), js({ built: built.slice(-120), planned: planned.slice(-80) })]);
     });

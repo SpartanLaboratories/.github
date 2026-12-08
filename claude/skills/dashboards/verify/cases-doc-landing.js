@@ -6,7 +6,7 @@
 // left. The tracked board's follow of its view copy, statically: the template's planStampOf() against lib.js planStamp(), and the feature probe; in a browser it is
 // verify/browser-view-follow.js. Each group returns [title, cases], a case [name, ok, detail].
 "use strict";
-const fs = require("fs"), path = require("path"), cp = require("child_process"), os = require("os");
+const fs = require("fs"), path = require("path"), cp = require("child_process"), os = require("os"), CHILD = require("./childexit.js");
 
 module.exports = function casesDocLanding(X) {
   const { sk, out, targets } = X;
@@ -73,7 +73,7 @@ module.exports = function casesDocLanding(X) {
     const six = building(); six.wip.step = "document"; six.wip.document = { tasks: SIX.map(id => ({ id, name: lib.DOC_TASK_NAMES[id], state: "done" })) };
     const T2 = tree("task3", six), ev2 = evIn(T2);
     const c0 = run(sk("plan/scripts/check.js"), [T2.dir], { env });
-    c.push(["a board with six tasks and no such task checks as before", c0.status === 0, (c0.stdout || "").split(/\r?\n/).filter(l => /^FAIL/.test(l)).join(" | ")]);
+    c.push(["a board with six tasks and no such task checks as before", c0.status === 0, CHILD.withExit((c0.stdout || "").split(/\r?\n/).filter(l => /^FAIL/.test(l)).join(" | "), c0, c0.status === 0)]);
     const e2 = ev2("landing", at(0), { pr: 91 });
     c.push(["…and lands keeping its six", e2.a.status === 0 && e2.p.wip.step === "landing" && tasks(e2.p).length === 6, js([e2.a.status, e2.S.check, tasks(e2.p)])]);
     const six2 = building(); six2.wip.step = "document"; six2.wip.document = { tasks: SIX.map(id => ({ id, name: lib.DOC_TASK_NAMES[id], state: "done" })) };

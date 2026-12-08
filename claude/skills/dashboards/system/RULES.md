@@ -87,10 +87,20 @@ facts.
    - `flows`: one or more decision-path variants, each with its controls, a node grid, edges
      and a `rules(state)` function returning the lit path, the outcome and the controls that do
      not matter for it (the example's two variants are the server and client datagram paths);
-     an end's level picks its status colour, `planned: true` dashes a node;
+     an end's `status` (good, warning, serious, critical or neutral) picks its status colour, drawn
+     with its glyph (✓, !, !!, ✕; none for neutral) beside its level's word, or beside the status's
+     own word where the end has no level (none for neutral); an end with no status, or with any other
+     value, takes it from its level, DELIVER good, WARN serious, any other neutral; on a supersystem
+     board an end that lands on a system takes that system's colour, with no glyph; `planned: true`
+     dashes a node;
    - `sequence`: the lifelines (a name, or `{n, side}` to give the header its side's hue), phases
      and steps of the defining interaction;
-   - `c4`: the map from map-node ids to DSL element ids, which cross-links the two views.
+   - `c4`: the map from map-node ids to DSL element ids, which cross-links the two views;
+   - `words`: the board's own words where the template names neutrally, each key optional and
+     falling back to the template's word: `chip`, a chip's inspector kicker (TAG); `sends`, the
+     heading of what a thread sends (Sends); `threads`, the supersystem board's Threads legend,
+     `eager`, `lazy`, `cond` and `process` (created at start-up, created on first use, only under a
+     condition, a process of its own, not a thread).
 
    The supersystem board's `MODEL` has the same shapes with a registry slug (`sys`) where a system
    board has a side, plus `structure.deps` for the dependency Arrows.
@@ -397,7 +407,7 @@ dashed = planned, a Legend on every Tab). The groupings the system templates use
 | Structure | side (hue) × public / internal (fill) | the system; nesting is composition |
 | C4 model | element kind from the DSL `styles`, incl. External and Planned | the same |
 | Threads | the owning side | the owning system |
-| Decision path | the outcome level an end lands on | the system an end lands on, or the level |
+| Decision path | an end's `status`, else the outcome level it lands on | the system an end lands on, else its `status`, else the level |
 | Sequence | the lifeline's owner: a side, the consumer, outside | the owning system, the consumer, outside |
 | Lifecycles | phase: start · run · stop | phase, named for the lifecycle (build · verify · release) |
 | the public-surface Tab | a type's Row, Chip and Card in the side of the component that holds it on the component map (`MODEL.structure`: the smallest component whose files list its file, else the one titled with its name), grey on none; tiers never coloured | its part's colour (its supersystem's slot, so every part the same), the parts told apart by name; a part's Row and its Cards on either side of the Arrows likewise, told apart by name; on the repository state board a module's Row in its system's slot, an archived one neutral; counts, tiers and the Arrows never coloured |
@@ -466,7 +476,7 @@ its build. The seven standard ones:
 
 Add a guarantee Card where the system has another guarantee worth stating. A fact that cannot be
 established is said in the Card as a gap (`.gap`). Under the Cards stands the Guarantees' Legend, generated from what they draw (the
-system swatches, a planned Row dashed, a gap, the test-set Bars' one neutral series, a tier Badge): nothing hand-written. On repository and supersystem boards each
+system swatches, a planned Card, Row, item or Badge dashed and faded, its dash in the muted neutral, a gap, the test-set Bars' one neutral series, a tier Badge): nothing hand-written. On repository and supersystem boards each
 guarantee Card covers every system, one Row each (`.gtbl`, the system's swatch first); a planned system's
 Row is tied to it (`data-part="sys:<slug>"`), dashed while the registry says planned, and says only that nothing is built yet; an
 archived system's Row, tied the same way, is solid and faded with its ⊟ archived Tag (admin-team/dashboards-skill/35), and states what
@@ -633,7 +643,10 @@ spectrum** (`scripts/palette.js`: a `--sys-N`, `--server`, `--client` or `--wire
 `--auto` included, and as the browser computes it in the theme of the pass), or a **git-ignored
 system folder**. A slot that is not the shared palette's value is a warning.
 
-**The board's data.** Without a browser, on every pass (`--auto` and `--auto --no-browser` included), `check-board.js` fails a state
+**The board's data.** Without a browser, on every pass (`--auto` and `--auto --no-browser` included), `check-board.js` fails a board
+whose own code or data does not read: an inline script that does not compile, its `MODEL` among them (`SCRIPT DOES NOT COMPILE`, the
+board's line named), and a JSON data block that does not parse (`DATA DOES NOT PARSE`); such a board draws nothing, and a board that is
+its verified template plus its data gets no browser pass to show it. Compiling runs none of the code. It fails a state
 block that is not JSON or not in its form (`STATE UNREADABLE`, `STATE INVALID`), one that is not the `state.json` beside the board
 (`STATE EMBED DIFFERS`), a state naming a system the registry does not list or disagreeing with its registry entry on the stamp, the
 last amendment or the version (`STATE UNKNOWN SYSTEM`, `STATE DISAGREES WITH REGISTRY`), an embedded `workspace.dsl` or `systems.json`

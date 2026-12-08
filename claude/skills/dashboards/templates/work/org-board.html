@@ -63,7 +63,7 @@ code{font-family:var(--mono);font-size:.92em;overflow-wrap:anywhere;background:v
 .livechip a{color:inherit;text-decoration:none;border-bottom:1px solid var(--line)}
 @keyframes livepulse{0%,100%{opacity:1}50%{opacity:.25}}
 @media (prefers-reduced-motion:reduce){.livechip .ld{animation:none!important}}
-/* The header's switches (GUIDANCE.md §12, "Switch"): a track with a knob that slides to the side of the state shown, a real toggle
+/* The header's switches (R-10040 (Subtyped), "Switch"; R-1116 (2. Specific elements), "Switch"): a track with a knob that slides to the side of the state shown, a real toggle
    (role="switch", aria-checked) in the boards' neutrals, never the accent or a status colour. The theme switch's ends are ☀ light and
    ☾ night, its knob at the palette shown. The knob slides in a short transition, and jumps under reduced motion. */
 .switch{appearance:none;display:inline-flex;align-items:center;gap:5px;font:600 11px/1 var(--mono);padding:3px 7px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink-2);cursor:pointer;white-space:nowrap}
@@ -925,7 +925,7 @@ function render(){
   $("#source-key").innerHTML=B.live?`<span>this board's data as generated; each repository Panel follows its checkout's live data</span>`:`<span>the snapshot written at the last landing, at the time stamped in the header</span>`;
   try{ drawDisplays(true); reselect(); }catch(e){}
 }
-/* ---------- The theme switch (GUIDANCE.md §1, Themes; §12, "Switch") ---------- */
+/* ---------- The theme switch (GUIDANCE.md §1, Themes; R-10040 (Subtyped), "Switch") ---------- */
 (function themeSwitch(){ const KEY="dashboards-theme", root=document.documentElement, mq=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null;
   let btn=document.getElementById("theme");
   if(!btn) return;
@@ -1113,9 +1113,12 @@ function displayTabWired(T,btn){}
    block is the same text in the issue board's, the repository work board's and the org work board's slot (verify/cases-prp-a3-findings.js).
    passFindingCounts(p): a pass's findings as recorded, "counted" (its total: the kinds' counts, else the severities'; its kinds in order, each
    zero left out; its severities in order, minor then other, each zero left out), "uncounted" (no count recorded) or "running" (no verdict yet). slotBarFindings(qa, slots, o): the row under a SlotBar of
-   `slots` slots drawn from the passes `qa` in the SlotBar's order: under each slot its count and its kinds ("test 2 · code 1"), "not used"
-   under an empty one, "in progress" under the pass running, "?" over "not recorded" under a pass that counts nothing, then "findings, pass by
-   pass: 3 → 5". A pass with no verdict on a closed board reads as its SlotBar reads it: o.none(p) true (the template's own reading:
+   `slots` slots drawn from the passes `qa` in the SlotBar's order: under each slot its count, then its severities ("minor 1 · other 2"),
+   then its kinds ("test 2 · code 1"), each zero left out, in the order of a Quality Review's findings line (GUIDANCE.md §4, "A qa pass is
+   named "Quality Review N""); a pass counted by kind only its count and its kinds, one counted by severity only its severities over "by
+   kind not recorded"; "not used" under an empty slot, "in progress" under the pass running, "?" over "not recorded" under a pass that
+   counts nothing, then "findings, pass by pass: 3 → 5", or under one pass counted what stands under each slot. A screen reader is given
+   each pass's findings line (findingsLineText()). A pass with no verdict on a closed board reads as its SlotBar reads it: o.none(p) true (the template's own reading:
    qaResult() on an issue board, qaKey() on a work board), else o.closed and the pass recorded running; it is drawn with the template's glyph
    for it alone, the words "no verdict recorded" left to the template, which says them once. o.running(p), where given, is the template's
    reading of a pass running; o.line false, no line. The Quality Reviews Tile calls it, and any other SlotBar of passes calls it the same way.
@@ -1130,12 +1133,13 @@ function passFindingCounts(p){ const none={state:"uncounted",total:null,kinds:[]
   const sum=a=>a.reduce((t,[,n])=>t+n,0), rank=(o,k)=>{ const i=o.indexOf(k); return i<0?o.length:i; }, inOrder=(a,o)=>a.filter(([,n])=>n>0).sort((x,y)=>rank(o,x[0])-rank(o,y[0])), kinds=inOrder(f,ORDER);
   return {state:"counted",total:sum(f)||sum(s),kinds,byKind:kinds.length>0,severities:inOrder(s,SEVERITY)}; }
 function findingKindsText(F){ return F.kinds.map(([k,n])=>`${k} ${n}`).join(" · "); }
+function findingSeveritiesText(F){ return F.severities.map(([k,n])=>`${k} ${n}`).join(" · "); }
 function findingsCount(n){ return `${n} finding${n===1?"":"s"}`; }
 /* the glyph the template draws for a pass with no verdict on a closed board (QA_RES.none on an issue board, QA.none on a work board) */
 function noVerdictGlyph(){ try{ if(typeof QA_RES!=="undefined"&&QA_RES&&QA_RES.none) return QA_RES.none.g; }catch(e){} try{ if(typeof QA!=="undefined"&&QA&&QA.none) return QA.none.g; }catch(e){} return "–"; }
 function slotBarFindings(qa,slots,o){ o=o||{}; const ps=Array.isArray(qa)?qa:[], n=Math.max(ps.length,Number.isInteger(slots)&&slots>0?slots:0); if(!n) return "";
   const ask=(f,p)=>{ try{ return typeof f==="function"&&!!f(p); }catch(e){ return false; } };
-  const cells=[], said=[], seq=[]; let counted=0;
+  const cells=[], said=[], seq=[]; let counted=0, bySeverity=false;
   for(let i=0;i<n;i++){ const p=ps[i];
     if(!p||typeof p!=="object"){ cells.push(`<span class="slotbar-finding unused"><small>not used</small></span>`); said.push(`a ${REVIEW} not used`); continue; }
     const F=passFindingCounts(p), name=passName(p.pass!=null?p.pass:i+1);
@@ -1143,9 +1147,9 @@ function slotBarFindings(qa,slots,o){ o=o||{}; const ps=Array.isArray(qa)?qa:[],
     if(noVerdict){ cells.push(`<span class="slotbar-finding none"><b>${dEsc(noVerdictGlyph())}</b></span>`); said.push(`${name}: no verdict recorded`); continue; }
     if(typeof o.running==="function"?ask(o.running,p):F.state==="running"){ cells.push(`<span class="slotbar-finding"><small>in progress</small></span>`); said.push(`${name}: in progress`); continue; }
     if(F.state!=="counted"){ seq.push("?"); cells.push(`<span class="slotbar-finding"><b>?</b><small>not recorded</small></span>`); said.push(`${name}: findings not recorded`); continue; }
-    counted++; seq.push(String(F.total)); const k=F.total===0?"no findings":F.byKind?findingKindsText(F):"by kind not recorded";
-    cells.push(`<span class="slotbar-finding"><b>${F.total}</b><small>${dEsc(k)}</small></span>`); said.push(`${name}: ${findingsCount(F.total)}${F.byKind?` (${F.kinds.map(([x,m])=>`${x} ${m}`).join(", ")})`:""}`); }
-  const line=o.line===false||!counted?"":counted>1?`findings, pass by pass: ${seq.join(" → ")}`:`under each slot: its ${REVIEW}'s findings, by kind`;
+    counted++; seq.push(String(F.total)); const v=F.total>0?findingSeveritiesText(F):"", k=F.total===0?"no findings":F.byKind?findingKindsText(F):"by kind not recorded"; if(v) bySeverity=true;
+    cells.push(`<span class="slotbar-finding"><b>${F.total}</b>${v?`<small>${dEsc(v)}</small>`:""}<small>${dEsc(k)}</small></span>`); said.push(`${name}: ${findingsLineText(F)}`); }
+  const line=o.line===false||!counted?"":counted>1?`findings, pass by pass: ${seq.join(" → ")}`:`under each slot: its ${REVIEW}'s findings, ${bySeverity?"by severity, then by kind":"by kind"}`;
   return `<div class="slotbar-findings" role="img" aria-label="${dEsc(`findings under each slot: ${said.join("; ")}`)}">${cells.join("")}</div>${line?`<div class="slotbar-findings-line">${dEsc(line)}</div>`:""}`; }
 function findingsLineText(F){ const parts=[F.severities,F.kinds].map(a=>a.map(([k,n])=>`${n} ${k}`).join(", ")).filter(Boolean); return findingsCount(F.total)+(parts.length?` (${parts.join("; ")})`:""); }
 function passFindingsLabel(p){ const F=passFindingCounts(p);

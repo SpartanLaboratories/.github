@@ -43,7 +43,7 @@ h1,h2,h3{text-wrap:balance}
 .crumbs a{text-decoration:none}
 /* The header's tools right of the breadcrumb: the inspector switch and the theme switch (GUIDANCE.md §6, §12), which the renderer adds to the header. */
 .systools{float:right;display:flex;gap:6px;align-items:center;margin:14px 0 4px 12px}
-/* The header's switches (GUIDANCE.md §12, "Switch"): a track with a knob that slides to the side of the state shown, a real toggle
+/* The header's switches (R-10040 (Subtyped), "Switch"; R-1116 (2. Specific elements), "Switch"): a track with a knob that slides to the side of the state shown, a real toggle
    (role="switch", aria-checked) in the boards' neutrals, never the accent or a status colour. The theme switch's ends are ☀ light and
    ☾ night, its knob at the palette shown; the inspector switch's knob stands right, its track filled, while the inspector is shown. The
    knob slides in a short transition, and jumps under reduced motion. */
@@ -135,7 +135,7 @@ h1{font-size:28px;margin:4px 0 2px;letter-spacing:-.01em;font-family:var(--mono)
 .linkbtn{appearance:none;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font:12px var(--mono);padding:5px 8px;border-radius:4px;cursor:pointer;text-align:left}
 .linkbtn:hover{border-color:var(--ink)}
 .tchip{display:inline-block;font:11px var(--mono);padding:3px 6px;border:1px solid var(--line);border-radius:3px;margin:2px 4px 0 0;color:var(--ink-2)}
-.tchip.server{border-left:3px solid var(--server)}.tchip.client{border-left:3px solid var(--client)}
+.tchip.server{border-left:3px solid var(--server)}.tchip.client{border-left:3px solid var(--client)}.tchip.wire{border-left:3px solid var(--wire)}
 /* Legends. Every tab carries one .legend (the C4 tab's is .c4-legend): its colour grouping, then its line and shape encodings,
    ending with planned. check-board.js fails a tab without a visible one. */
 .legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin:10px 0 0;font-size:12px;color:var(--ink-2)}
@@ -175,7 +175,7 @@ h1{font-size:28px;margin:4px 0 2px;letter-spacing:-.01em;font-family:var(--mono)
 .node.chip .s{font-family:var(--mono);font-size:8.5px}
 .node.sel rect{stroke:var(--on);stroke-width:3}
 
-/* datagram flow svg */
+/* decision path svg */
 .fnode{cursor:default}
 .fnode rect,.fnode polygon{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
 .fnode.t rect{fill:var(--surface-2)}
@@ -356,6 +356,12 @@ pre.dsl .c{color:var(--muted)} pre.dsl .k{color:var(--server);font-weight:600} p
 .guarantee-card code{color:var(--ink)}
 .guarantee-card .gap{color:var(--muted);font-style:italic}
 .guarantee-card .badge{margin-left:2px}
+/* a planned element in a guarantee card (a card, a row, an item, a badge) is drawn as the Guarantees' legend says, dashed and faded
+   (GUIDANCE.md §1, "Line and fill encodings"; system/RULES.md §5), its dash in --muted, which shows in either theme where the hairline does not */
+.guarantee-card.planned{border-style:dashed;border-color:var(--muted);opacity:.6}
+.guarantee-card tr.planned{opacity:.6}.guarantee-card tr.planned>*{border-top:1px dashed var(--muted)}
+.guarantee-card :is(li,p,span).planned:not(.badge){opacity:.6;outline:1px dashed var(--muted);outline-offset:2px}
+.guarantees .badge.planned{border-style:dashed;border-color:var(--muted);opacity:.6}
 
 /* Wide desktop (16:9 screens, GUIDANCE.md §6): the board uses most of the window, so the C4 canvas, the thread columns, the
    lifecycle cards, the Guarantees and the Context get room; a diagram drawn to a fixed aspect grows to at most 1280 px wide, so it
@@ -744,7 +750,7 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
     <div class="ctl" id="flow-ctl"></div>
     <p class="outcome" id="outcome"></p>
     <svg id="svg-flow" viewBox="0 0 980 580" role="img" aria-label="Decision path"></svg>
-    <!-- generated from the flow on screen: its shapes, the outcome levels its ends use (status colours, each with its label), lit and faded, planned -->
+    <!-- generated from the flow on screen: its shapes, the status its ends take (each status colour with its glyph and its level's word), lit and faded, planned -->
     <div class="legend" id="flow-key"></div>
   </section>
 
@@ -780,7 +786,7 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
 
 <aside class="inspector" id="inspector" aria-live="polite">
   <div class="insp-head"><h2>Inspector</h2><button class="hide-button" id="inspector-hide" type="button" aria-controls="inspector" aria-label="Hide the inspector"><svg class="hide-eye" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M1.5 8s2.4-4.5 6.5-4.5 6.5 4.5 6.5 4.5-2.4 4.5-6.5 4.5S1.5 8 1.5 8z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="8" cy="8" r="2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 2.5l11 11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span class="hide-word">Hide</span></button></div>
-  <div id="insp-body"><p>Select a component, C4 element, thread, datagram or sequence step to see its details here.</p></div>
+  <div id="insp-body"><p>Select a component, a C4 element, a thread, a decision or a sequence step to see its details here.</p></div>
 </aside>
 </div>
 
@@ -1045,7 +1051,7 @@ const MODEL = {
     // Free-text notes drawn on the map: {x, y, lines:[...]}.
     notes:[],
     // Nodes: side = server | client | wire (hue); vis = pub | int (fill vs outline); container = a box others sit inside;
-    // chip = a small pill (wire tags); kind = "standalone" for a dotted box outside the stack. A box the code does not have yet is
+    // chip = a small pill (a tag; its inspector kicker reads MODEL.words.chip, else TAG); kind = "standalone" for a dotted box outside the stack. A box the code does not have yet is
     // drawn dashed and faded while the DSL element MODEL.c4 maps it to (or its own part:"<element id>") carries the Planned tag, so
     // apply-state.js marks it built in workspace.dsl alone; kind "planned" only for a box tied to no element.
     // d = what the inspector shows: role, vis, files (relative to the source root link below), threads (keys of MODEL.threads). No issue
@@ -1059,14 +1065,19 @@ const MODEL = {
   },
   // Threads: keyed by name; side = server | client | wire (the owning side's hue, as on Structure); kind (default "thread"; e.g.
   // "process" or "build service"); daemon:false for one that is not a daemon thread (the inspector says DAEMON otherwise); created, runs, sends (what it
-  // puts on the wire), note, part (a DSL element id: the thread is drawn planned while that element is Planned); no issue numbers.
+  // sends; the inspector heads them MODEL.words.sends, else Sends), note, part (a DSL element id: the thread is drawn planned while that element is
+  // Planned); no issue numbers.
+  // words (optional, system/RULES.md §2): the board's own words where the template names neutrally, each key optional, each falling back to the
+  // template's word: {chip (a chip's inspector kicker, TAG), sends (what a thread sends, Sends), threads:{eager, lazy, cond, process} (the
+  // supersystem board's Threads legend)}. Leave it out for the neutral words.
   threads:{
     "main-worker":{side:"server",created:"eagerly, at construction",runs:"what runs on this thread.",sends:[],note:""}
   },
   // Decision paths: one or more variants, each with its own controls, nodes on a column/row grid, edges with labels, and
   // rules(state) → {path:[node ids], outcome, irrelevant:[control keys that do not matter for this outcome]}.
-  // Node kinds: p = process, d = decision (hexagon), t = terminal (lvl: DELIVER | WARN | DEBUG | TRACE … drawn as a status
-  // stripe with its label: DELIVER green, WARN orange, any other level grey). part:"<element id>" draws a node and its edges dashed
+  // Node kinds: p = process, d = decision (hexagon), t = terminal (lvl: DELIVER | WARN | DEBUG | TRACE … its label; status: good |
+  // warning | serious | critical | neutral, its stripe's status colour, drawn with its glyph beside the level's word; an end with no status,
+  // or one of another value, takes it from its level: DELIVER good, WARN serious, any other neutral). part:"<element id>" draws a node and its edges dashed
   // while that DSL element is Planned; planned:true for a node tied to no element.
   flows:[
     {id:"main",label:"main",kicker:"DECISION PATH",runsOn:"main-worker",foot:"runs on main-worker",
@@ -1386,11 +1397,13 @@ function renderStructure(){
   });
   MODEL.structure.notes.forEach(nt=>txt(svg,nt.x,nt.y,nt.lines,"note",null,13));
 }
+/* The board's own word at a key of MODEL.words ("chip", "sends", "threads.eager" …), else the template's neutral one (system/RULES.md §2) */
+function boardWord(key,fallback){ const v=String(key).split(".").reduce((o,k)=>o&&typeof o==="object"?o[k]:undefined,MODEL.words); return typeof v==="string"&&v.trim()?v.trim():fallback; }
 function selectNode(id){
   const n=MODEL.structure.nodes.find(x=>x.id===id); if(!n) return;
   document.querySelectorAll("#svg-structure .node").forEach(g=>g.classList.toggle("sel",g.dataset.id===id));
   const d=n.d||{}; const sideName=(MODEL.sides||{})[n.side]||n.side||"";
-  let html=`<div class="kicker">${n.chip?"DATAGRAM TAG":"COMPONENT"} · ${sideName.toUpperCase()}</div><div class="name">${esc(n.t)}</div><div class="vis">${esc(d.vis||"")}</div><p>${esc(d.role||"")}</p><dl>`;
+  let html=`<div class="kicker">${n.chip?esc(boardWord("chip","TAG").toUpperCase()):"COMPONENT"} · ${sideName.toUpperCase()}</div><div class="name">${esc(n.t)}</div><div class="vis">${esc(d.vis||"")}</div><p>${esc(d.role||"")}</p><dl>`;
   if(d.files&&d.files.length) html+=`<dt>Source</dt><dd>${d.files.map(flink).join("<br>")}</dd>`;
   if(d.threads&&d.threads.length) html+=`<dt>Runs on</dt><dd>${d.threads.map(t=>`<span class="tchip ${MODEL.threads[t].side}">${t}</span>`).join("")}</dd>`;
   const c4id=MODEL.c4[id]; if(c4id&&el(c4id)){ const e=el(c4id); html+=`<dt>In the C4 model</dt><dd><button class="linkbtn" data-c4="${c4id}">${esc(e.name)} · ${e.tags.slice(2).map(esc).join(", ")||"component"} → open</button></dd>`; }
@@ -1403,7 +1416,7 @@ function selectThread(id){
   const t=MODEL.threads[id]; if(!t) return;
   document.querySelectorAll(".thread").forEach(x=>x.classList.toggle("sel",x.dataset.t===id));
   let html=`<div class="kicker">${esc((t.kind||"thread").toUpperCase())} · ${esc(((MODEL.sides||{})[t.side]||t.side).toUpperCase())}${t.daemon===false?"":" · DAEMON"}</div><div class="name">${id}</div><div class="vis">created ${esc(t.created)}</div><p>${esc(t.runs)}</p><dl>`;
-  if(t.sends.length) html+=`<dt>Puts on the wire</dt><dd>${t.sends.map(esc).join("<br>")}</dd>`;
+  if(t.sends.length) html+=`<dt>${esc(boardWord("sends","Sends"))}</dt><dd>${t.sends.map(esc).join("<br>")}</dd>`;
   if(t.note) html+=`<dt>Note</dt><dd>${esc(t.note)}</dd>`;
   inspect(html+"</dl>");
 }
@@ -1414,8 +1427,14 @@ document.querySelectorAll(".thread").forEach(x=>{ x.addEventListener("click",()=
    grid, builds the controls, and lights the path the rules return. Nothing here is specific to one system. */
 const CW=138,CH=70,NW=118,NH=50,X0=12,Y0=12;
 const fx=n=>X0+n.c*CW, fy=n=>Y0+n.r*CH;
-// An end's stripe is status-coloured by its level, and always drawn with the level's name beside it.
-const lvlCol=l=>l==="DELIVER"?"var(--good)":l==="WARN"?"var(--serious)":"var(--muted)";
+/* An end's stripe takes its status colour (system/RULES.md §2, flows; §4): its status when it is one of the five, else its level's,
+   DELIVER good, WARN serious, any other neutral; a status colour drawn with its glyph and a word beside it, the level's, else the status's
+   (GUIDANCE.md §1, "Status"), neutral with no glyph. */
+const END_STATUS={good:["var(--good)","✓"],warning:["var(--warning)","!"],serious:["var(--serious)","!!"],critical:["var(--critical)","✕"],neutral:["var(--muted)",""]};
+const endStatus=n=>Object.prototype.hasOwnProperty.call(END_STATUS,n.status)?n.status:n.lvl==="DELIVER"?"good":n.lvl==="WARN"?"serious":"neutral";
+const endCol=n=>END_STATUS[endStatus(n)][0], endGlyph=n=>END_STATUS[endStatus(n)][1];
+const endWord=n=>n.lvl||(endStatus(n)!=="neutral"&&n.status===endStatus(n)?n.status:"");
+const endTag=n=>[endGlyph(n),endWord(n)].filter(Boolean).join(" ");
 const flowState={}; let flowVariant=MODEL.flows[0].id;
 const flowOf=()=>MODEL.flows.find(v=>v.id===flowVariant);
 function flowStateFor(v){ if(!flowState[v.id]){ flowState[v.id]={}; v.controls.forEach(c=>flowState[v.id][c.key]=c.def); } return flowState[v.id]; }
@@ -1444,18 +1463,18 @@ function renderFlow(){
     if(n.k==="d") mk("polygon",{points:`${x+12},${y} ${x+NW-12},${y} ${x+NW},${y+NH/2} ${x+NW-12},${y+NH} ${x+12},${y+NH} ${x},${y+NH/2}`},g);
     else mk("rect",{x,y,width:NW,height:NH,rx:n.k==="t"?3:6},g);
     // The stripe's colour goes in style, not the fill attribute: .fnode.t rect would otherwise repaint it surface-grey.
-    if(n.k==="t"){ mk("rect",{x,y,width:4,height:NH,rx:1,class:"stripe",style:`fill:${lvlCol(n.lvl)}`},g); if(n.lvl) txt(g,x+NW-6,y+10,n.lvl,"lvl","end"); }
+    if(n.k==="t"){ mk("rect",{x,y,width:4,height:NH,rx:1,class:"stripe",style:`fill:${endCol(n)}`},g); if(endTag(n)) txt(g,x+NW-6,y+10,endTag(n),"lvl","end"); }
     txt(g,x+NW/2+(n.k==="t"?2:0),y+(n.t.length>1?21:28),n.t,"","middle",12);
   });
   if(F.foot) txt(svg,X0,Y0+(maxR+1)*CH+12,F.foot,"flabel");
   flowKey(F);
   highlightFlow();
 }
-/* The legend for the flow on screen: its shapes, the outcome levels its ends use (grouped by stripe colour), lit and faded, and planned
-   only where a node is (an edge is drawn planned only beside a planned node). */
+/* The legend for the flow on screen: its shapes, the status its ends take (grouped by stripe colour, each with its glyph and the words its
+   ends carry), lit and faded, and planned only where a node is (an edge is drawn planned only beside a planned node). */
 function flowKey(F){
-  const ends=new Map(); Object.values(F.nodes).filter(n=>n.k==="t").forEach(n=>{ const c=lvlCol(n.lvl), l=ends.get(c)||[]; if(n.lvl&&!l.includes(n.lvl)) l.push(n.lvl); ends.set(c,l); });
-  $("#flow-key").innerHTML=`<span><i class="hex"></i>decision</span><span><i></i>step</span>`+[...ends].map(([c,l])=>`<span><i class="end" style="border-left-color:${c}"></i>ends · ${esc(l.join(" · ")||"outcome")}</span>`).join("")+`<span><i class="ln on"></i>the path these inputs take</span><span><i class="ln off"></i>not taken</span>`+(Object.values(F.nodes).some(isPlanned)?`<span><i class="pln"></i>planned, not built</span>`:"");
+  const ends=new Map(); Object.values(F.nodes).filter(n=>n.k==="t").forEach(n=>{ const c=endCol(n), e=ends.get(c)||{g:endGlyph(n),l:[]}, w=endWord(n); if(w&&!e.l.includes(w)) e.l.push(w); ends.set(c,e); });
+  $("#flow-key").innerHTML=`<span><i class="hex"></i>decision</span><span><i></i>step</span>`+[...ends].map(([c,e])=>`<span><i class="end" style="border-left-color:${c}"></i>ends · ${e.g?esc(e.g)+" ":""}${esc(e.l.join(" · ")||"outcome")}</span>`).join("")+`<span><i class="ln on"></i>the path these inputs take</span><span><i class="ln off"></i>not taken</span>`+(Object.values(F.nodes).some(isPlanned)?`<span><i class="pln"></i>planned, not built</span>`:"");
 }
 function highlightFlow(){
   const F=flowOf(), s=flowStateFor(F), res=F.rules(s), set=new Set(res.path), svg=$("#svg-flow"), irr=new Set(res.irrelevant||[]);
@@ -2214,7 +2233,7 @@ addDisplayPlaces();
 
 /* ---------- Tabs ---------- */
 const tabs=[...document.querySelectorAll(".tab")];
-const DEFAULT_INSPECT={structure:"<p>Click a component or a datagram tag for its role, source files, threads and its place in the C4 model.</p>",threads:"<p>Click a thread for when it is created, what runs on it and what it puts on the wire.</p>",lifecycles:"<p>The lifecycle facts are on the cards themselves, each with its source.</p>"};
+const DEFAULT_INSPECT={structure:"<p>Click a component or a tag for its role, source files, threads and its place in the C4 model.</p>",threads:"<p>Click a thread for when it is created, what runs on it and what it sends.</p>",lifecycles:"<p>The lifecycle facts are on the cards themselves, each with its source.</p>"};
 displayIdle(DEFAULT_INSPECT);
 function show(id){
   tabs.forEach(t=>{ const on=t.id===id; t.setAttribute("aria-selected",String(on)); t.tabIndex=on?0:-1; document.getElementById(t.getAttribute("aria-controls")).hidden=!on; });
@@ -2243,7 +2262,7 @@ try{ const s=localStorage.getItem("dash-tab-"+location.pathname); if(s&&document
 const hash=location.hash.replace("#",""); if(hash&&document.getElementById("t-"+hash)) start="t-"+hash;
 show(start);
 
-/* ---------- The theme switch (GUIDANCE.md §1, Themes; §12, "Switch") ----------
+/* ---------- The theme switch (GUIDANCE.md §1, Themes; R-10040 (Subtyped), "Switch") ----------
    A switch in the header (the renderer adds it when the board's header has none): ☀ light at its left end, ☾ night at its right, the
    knob at the palette shown (aria-checked while night). Until it is clicked the board follows the system setting; a click picks the
    other palette and remembers it (localStorage "dashboards-theme", shared by every dashboard of the same origin) across boards and
@@ -2262,7 +2281,7 @@ show(start);
   if(mq&&mq.addEventListener) mq.addEventListener("change",label);
   if(window.MutationObserver) new MutationObserver(label).observe(root,{attributes:true,attributeFilter:["data-theme"]});
   label(); })();
-/* ---------- The inspector switch and the inspector's Hide button (GUIDANCE.md §6, "The inspector switch"; §12, "Switch") ----------
+/* ---------- The inspector switch and the inspector's Hide button (GUIDANCE.md §6, "The inspector switch"; R-10040 (Subtyped), "Switch") ----------
    A switch in the header, left of the theme switch, that shows or hides the inspector (aria-checked while shown), and in the inspector's
    head, right of its heading, the Hide button (an eye struck through and the word "Hide"), which hides it and moves the focus to the switch.
    Both drive one state, so the switch is always in step. Shown when a board opens until hidden; the choice is remembered across boards

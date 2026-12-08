@@ -68,11 +68,35 @@ const paletteLines = () => [`CHECK palette: ${palette.tokens} system-colour toke
   ...palette.problems.map(p => "CHECK palette: PALETTE IN STATUS HUE " + p), ...palette.warnings.map(w => "CHECK palette: warning: " + w),
   ...dslDashes.map(p => "CHECK dsl: " + p)];
 
+/* A board's own scripts and data blocks, read without a browser, on every pass (--auto and --no-browser included): every inline classic
+   script compiles and every JSON data block parses. A board whose MODEL lost a comma, or whose data was cut, draws nothing, and a board
+   that is its verified template plus its data gets no browser pass under --auto, so this is where it fails (SCRIPT DOES NOT COMPILE, DATA
+   DOES NOT PARSE). Compiling runs none of the code. A module script, one loaded from a file, and a block of another type (the embedded
+   workspace.dsl) are not read here; an empty data block is no data. */
+function scriptChecks() {
+  if (!src) return null;
+  const vm = require("vm"), problems = []; let scripts = 0, data = 0;
+  for (const m of src.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)) {
+    const attrs = m[1], body = m[2], type = ((/\btype\s*=\s*["']?([^"'\s>]+)/i.exec(attrs) || [])[1] || "").toLowerCase(), id = (/\bid\s*=\s*["']?([^"'\s>]+)/i.exec(attrs) || [])[1];
+    if (/\bsrc\s*=/i.test(attrs)) continue;
+    const at = src.slice(0, m.index + m[0].indexOf(">") + 1).split("\n").length, what = `the ${id ? `"${id}" ` : ""}${/json$/.test(type) ? "data block" : "script"} opened on line ${at}`;
+    if (!type || /^(text|application)\/(x-)?(java|ecma)script$/.test(type)) {
+      scripts++;
+      try { new vm.Script(body, { filename: "board-script" }); }
+      catch (e) { const ln = (/board-script:(\d+)/.exec(String(e.stack)) || [])[1]; problems.push(`SCRIPT DOES NOT COMPILE: ${what}${ln ? `, at line ${at + Number(ln) - 1} of the board` : ""}: ${e.name}: ${e.message}: the board draws nothing past it`); }
+    } else if (/json$/.test(type)) {
+      if (!body.trim()) continue; data++;
+      try { JSON.parse(body); } catch (e) { problems.push(`DATA DOES NOT PARSE: ${what}: ${e.message}: the board cannot read it`); }
+    }
+  }
+  const notScripts = problems.filter(p => /^SCRIPT/.test(p)).length, notData = problems.length - notScripts;
+  return { note: `scripts: ${scripts - notScripts} of ${scripts} script${scripts === 1 ? "" : "s"} compiled, ${data - notData} of ${data} data block${data === 1 ? "" : "s"} parsed`, problems };
+}
 /* The checks that need no browser, on every pass (--auto and --no-browser included): the registry's git-ignore check, the board links,
    and the board's data (the state block, the embedded copies of state.json, workspace.dsl and systems.json, the part references). */
 const src = fs.existsSync(page) ? fs.readFileSync(page, "utf8") : "";
-const regCheck = registryIgnored(), boardCheck = boardLinks(), stateCheck = stateChecks(), featureCheck = featureChecks(), linkCheck = deadLinks(), titleCheck = titleChecks(), nameCheck = nameChecks(), testSetCheck = testSetChecks(), termCheck = termChecks(), privateCheck = privateChecks();
-const staticChecks = [regCheck, boardCheck, stateCheck, linkCheck, featureCheck, titleCheck, nameCheck, testSetCheck, termCheck, privateCheck].filter(Boolean);
+const regCheck = registryIgnored(), boardCheck = boardLinks(), stateCheck = stateChecks(), featureCheck = featureChecks(), linkCheck = deadLinks(), titleCheck = titleChecks(), nameCheck = nameChecks(), testSetCheck = testSetChecks(), termCheck = termChecks(), privateCheck = privateChecks(), scriptCheck = scriptChecks();
+const staticChecks = [scriptCheck, regCheck, boardCheck, stateCheck, linkCheck, featureCheck, titleCheck, nameCheck, testSetCheck, termCheck, privateCheck].filter(Boolean);
 const staticLines = () => staticChecks.flatMap(c => [...(c.note ? ["CHECK " + c.note] : []), ...(c.notes || []).map(n => "CHECK " + n), ...c.problems.map(p => "CHECK " + p)]);
 const staticProblems = staticChecks.flatMap(c => c.problems);
 
@@ -216,13 +240,15 @@ window.addEventListener("load",()=>{ setTimeout(()=>{
   const dead=document.querySelectorAll('a[href="#"]').length; if(dead) console.log("CHECK links: DEAD href=# x"+dead);
   /* Times (GUIDANCE.md §6): shown in the viewer's local time, the exact UTC value kept in the <time>'s datetime and title. Checked
      against the UTC source, so the result never depends on the machine's time zone: every <time> holding a zoned stamp has it as
-     its title and does not show it raw, and no zoned ISO stamp is left as plain text (code, pre and the Source Tab excepted). */
+     its title and does not show it raw, and no zoned ISO stamp is left as plain text (code, pre and the Source Tab excepted): every
+     stamp a text node holds is counted, not only its first. */
   const ZS=/\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:?\\d{2})/;
+  const stampsIn=t=>String(t==null?"":t).match(new RegExp(ZS.source,"g"))||[];
   const times=[...document.querySelectorAll("time[datetime]")].filter(t=>ZS.test(t.getAttribute("datetime")));
   const badT=times.filter(t=>!(t.title||"").includes(t.getAttribute("datetime"))||ZS.test(t.textContent));
   const raw=[]; const tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&n.parentElement.closest("script,style,pre,code,time,#p-source")?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
-  while(tw.nextNode()){ const m=ZS.exec(tw.currentNode.nodeValue); if(m) raw.push(m[0]); }
-  console.log("CHECK times: "+times.length+" local"+(badT.length?" · RAW UTC STAMP in a <time> without its UTC title ("+badT.slice(0,3).map(t=>t.getAttribute("datetime")).join(", ")+")":"")+(raw.length?" · RAW UTC STAMP shown as text ("+raw.slice(0,3).join(", ")+"): render it with when()":""));
+  while(tw.nextNode()) raw.push(...stampsIn(tw.currentNode.nodeValue));
+  console.log("CHECK times: "+times.length+" local"+(badT.length?" · RAW UTC STAMP in a <time> without its UTC title ("+badT.slice(0,3).map(t=>t.getAttribute("datetime")).join(", ")+")":"")+(raw.length?" · RAW UTC STAMP shown as text x"+raw.length+" ("+raw.slice(0,3).join(", ")+(raw.length>3?", …":"")+"): render it with when()":""));
   dashScan("page"); console.log("CHECK dashes: "+(dashHits.size?"DASHED NOT PLANNED: "+[...dashHits].slice(0,6).map(([k,w])=>k+" ("+w+")").join("; ")+": dashed means only planned or pending; draw it solid, or mark it planned":"every dashed element is planned or pending"));
   const fullpulse=document.querySelectorAll(".fullpulse,.glow").length; console.log("CHECK fullpulse: "+fullpulse); /* reported, never limited: the in-progress FullPulse names exactly what is being worked on (plan/RULES.md §3); .glow is its class on a board drawn on an older template */
   /* the layout detectors (features.js LAYOUT): the header's two halves from 940 px, the board using most of a wide window, the Context's
@@ -601,7 +627,7 @@ paletteLines().forEach(l => { console.log(l); if (/PALETTE IN STATUS HUE|DASHED 
 if (regCheck) { if (regCheck.note) console.log("CHECK " + regCheck.note); regCheck.problems.forEach(p => { console.log("CHECK " + p); errors.push(p); }); }
 if (boardCheck) { if (boardCheck.note) console.log("CHECK " + boardCheck.note); boardCheck.problems.forEach(p => { console.log("CHECK " + p); errors.push(p); }); }
 if (stateCheck) { stateCheck.notes.forEach(n => console.log("CHECK " + n)); stateCheck.problems.forEach(p => { console.log("CHECK " + p); errors.push(p); }); }
-[linkCheck, featureCheck, titleCheck, nameCheck, testSetCheck, termCheck, privateCheck].filter(Boolean).forEach(c => { (c.notes || []).forEach(n => console.log("CHECK " + n)); c.problems.forEach(p => { console.log("CHECK " + p); errors.push(p); }); });
+[scriptCheck, linkCheck, featureCheck, titleCheck, nameCheck, testSetCheck, termCheck, privateCheck].filter(Boolean).forEach(c => { (c.notes || []).forEach(n => console.log("CHECK " + n)); c.problems.forEach(p => { console.log("CHECK " + p); errors.push(p); }); });
 console.log(`screenshot: ${shot}`);
 if (!lines.some(l => l.includes("CHECK done"))) { console.log("FAIL: the probe never completed (page did not load, or scripts aborted before the probe ran)"); process.exit(1); }
 if (errors.length) { console.log(`FAIL: ${errors.length} problem(s)`); process.exit(1); }

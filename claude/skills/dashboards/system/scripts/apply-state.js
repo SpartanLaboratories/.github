@@ -112,8 +112,10 @@ function readRequest(file) {
 }
 /* git, read only */
 const git = (root, a) => { const r = cp.spawnSync("git", ["-C", root, ...a], { encoding: "utf8" }); return r.status === 0 ? (r.stdout || "").trim() : null; };
-const run = (file, a, cwd) => new Promise(res => { const c = cp.spawn(process.execPath, [file, ...a], { cwd, windowsHide: true }); let o = "", e = "";
-  c.stdout.on("data", d => { o += d; }); c.stderr.on("data", d => { e += d; }); c.on("close", s => res({ status: s, stdout: o, stderr: e })); c.on("error", x => res({ status: 1, stdout: o, stderr: String(x) })); });
+const run = (file, a, cwd) => new Promise(res => { const t0 = Date.now(), c = cp.spawn(process.execPath, [file, ...a], { cwd, windowsHide: true }); let o = "", e = "";
+  c.stdout.on("data", d => { o += d; }); c.stderr.on("data", d => { e += d; }); c.on("close", (s, sig) => res({ status: s, signal: sig, ms: Date.now() - t0, stdout: o, stderr: e })); c.on("error", x => res({ status: 1, stdout: o, stderr: String(x) })); });
+/* a check that answered nothing, a crash of its process among them, named by its exit, so a failure never reads as an empty line */
+const silentExit = c => `check-board.js ${c.signal ? `ended by ${c.signal}` : `exited ${c.status}${c.status > 255 || c.status < 0 ? ` (0x${(c.status >>> 0).toString(16).toUpperCase().padStart(8, "0")})` : ""}`}${c.ms != null ? ` after ${c.ms} ms` : ""} with no output`;
 const HEX = /^[0-9a-f]{7,40}$/, VIS = ["Public", "Internal", "Standalone"];
 const iso = d => new Date(d).toISOString().replace(/\.\d+Z$/, "Z");
 
@@ -461,7 +463,7 @@ async function main() {
      template at the Document step's state boards (system/scripts/splice.js) */
   cks.forEach((c, i) => { const miss = (c.stdout.match(/^CHECK note: FEATURE MISSING: .*$/gm) || []).length; if (miss) S.enrich.push(`${path.relative(ROOT, pages[i]).split(path.sep).join("/")} lags its template (${miss} feature${miss === 1 ? "" : "s"} missing): the presenter splices it onto the template (system/scripts/splice.js) at the Document step's state boards`); });
   const bad = cks.map((c, i) => [c, pages[i]]).filter(([c]) => c.status !== 0);
-  if (bad.length) { S.check = "FAIL: " + bad.map(([c, p]) => `${path.relative(ROOT, p).split(path.sep).join("/")}: ${(c.stdout.split(/\r?\n/).filter(l => /^CHECK .*[A-Z]{4,} [A-Z]{2,}|^FAIL/.test(l)).slice(0, 4).join(" | ")) || (c.stderr || "").trim().split(/\r?\n/)[0]}`).join(" ; "); throw new Error("check-board.js failed on a board it would write"); }
+  if (bad.length) { S.check = "FAIL: " + bad.map(([c, p]) => `${path.relative(ROOT, p).split(path.sep).join("/")}: ${(c.stdout.split(/\r?\n/).filter(l => /^CHECK .*[A-Z]{4,} [A-Z]{2,}|^FAIL/.test(l)).slice(0, 4).join(" | ")) || (c.stderr || "").trim().split(/\r?\n/)[0] || silentExit(c)}`).join(" ; "); throw new Error("check-board.js failed on a board it would write"); }
   const deferred = cks.map(c => (c.stdout.match(/browser pass deferred \(([^)]+)\)/) || [])[1]).filter(Boolean);
   S.check = pages.length ? `pass, no browser (${pages.length} board${pages.length === 1 ? "" : "s"}; browser pass deferred to the presenter's next look: ${[...new Set(deferred)].join(", ") || "none"})` : "no board to check";
   S.result = S.wrote.length ? "ok" : "duplicate";

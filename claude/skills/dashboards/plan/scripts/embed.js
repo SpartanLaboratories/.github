@@ -4,7 +4,12 @@
 //                                     or docs/plans itself (board.json → index.html, block "board")
 //   node embed.js <folder> --check    exit 1 if the embedded copy differs from the data file
 //   node embed.js <folder> --refresh-excerpts   re-copy every statement's excerpt from the plan section it names (plan/RULES.md §2,
-//                                     "Statements"), once a fill has judged that the statement still rests on the changed section
+//                                     "Statements"), once a fill has judged that every statement still rests on its changed section
+//   node embed.js <folder> --refresh-excerpt <statement> [--refresh-excerpt <statement> …]   re-copy the named statements' excerpts
+//                                     alone, each judged to rest still on its changed section, the others kept as copied; a statement
+//                                     is "<row id>.verdict.statements[<n>]" or ".asBuilt.statements[<n>]", or with "rows[<i>]" for the row
+//                                     id, or as check.js names it; one that is not on the board, or whose section is gone, refuses the
+//                                     embed, nothing written
 // Every file goes through a temporary file and a rename (lib.js atomicWrite()), so no reader sees half of one.
 // On an issue board it first links every issue the board names to that issue's board where its dashboard.html exists in this tree,
 // and clears a link to one that does not (plan/RULES.md §1): a tracking board's units (unit.board), the parent tracking issue
@@ -69,7 +74,9 @@ function embedOne(dir, opts) {
   let json = fs.readFileSync(t.json, "utf8");
   const data = JSON.parse(json); // refuse to embed a file that does not parse
   setViewLinks(src !== dir, src !== dir ? require("./lib.js").viewParts(dir).root : null);
-  let linked; try { linked = t.id === "plan" ? resolveBoard(data, src, { refresh: !!(opts && opts.refresh) }) : []; } finally { setViewLinks(false); }
+  /* opts.refresh: true re-copies every excerpt, a list of statements theirs alone (lib.js copyExcerpts()) */
+  const refresh = opts && Array.isArray(opts.refresh) ? opts.refresh : !!(opts && opts.refresh);
+  let linked; try { linked = t.id === "plan" ? resolveBoard(data, src, { refresh }) : []; } finally { setViewLinks(false); }
   /* the repository work board and the org work board name no private repository either (plan/RULES.md §1, "Private repositories"): an issue's
      title has the name cut to "…", any other text that names one throws, nothing written (privaterefs.js; an issue board's is resolveBoard()'s) */
   if (t.id === "board") linked.push(...require("../../system/scripts/privaterefs.js").guardBoard(data, undefined, "board.json"));
@@ -179,14 +186,17 @@ function embed(dir, opts) {
 
 if (require.main === module) {
   const args = process.argv.slice(2);
-  require("../../system/scripts/cliargs.js").strict(args, { usage: "usage: node embed.js <folder> [--check | --refresh-excerpts]", flags: ["check", "refresh-excerpts"], min: 1, max: 1 });
-  const dir = args.find(a => !a.startsWith("--"));
-  if (!dir) { console.error("usage: node embed.js <folder> [--check]"); process.exit(2); }
+  const USAGE = "usage: node embed.js <folder> [--check | --refresh-excerpts | --refresh-excerpt <statement> …]";
+  const dir = require("../../system/scripts/cliargs.js").strict(args, { usage: USAGE, valued: ["refresh-excerpt"], flags: ["check", "refresh-excerpts"], min: 1, max: 1 })[0];
+  if (!dir) { console.error(USAGE); process.exit(2); }
+  /* the statements named one at a time (lib.js statementPick()); never with --refresh-excerpts, which takes them all, or --check */
+  const picks = args.map((a, i) => a === "--refresh-excerpt" ? args[i + 1] : null).filter(v => v != null);
+  if (picks.length && (args.includes("--refresh-excerpts") || args.includes("--check"))) { console.error(`--refresh-excerpt names statements one at a time: not with --refresh-excerpts or --check\n${USAGE}`); process.exit(2); }
   try {
     if (args.includes("--check")) { const r = same(dir); console.log(r.same ? `${r.t.html} embeds ${path.basename(r.t.json)} verbatim, and ${path.basename(r.t.js)} carries it` : `${r.t.html}: embedded copy DIFFERS from ${path.basename(r.t.json)}${r.reason ? " (" + r.reason + ")" : ""}`); process.exit(r.same ? 0 : 1); }
     /* the command takes the boards' short lock (lib.js lockTree()): it reads and rewrites plan.json, and an event may be running; embed(), a function, runs under its caller's */
     { const root = treeRoot(path.resolve(dir)) || null; if (root && fs.existsSync(path.join(root, "docs", "plans"))) lockTree(root, "embed.js"); }
-    const r = embed(dir, { refresh: args.includes("--refresh-excerpts") });
+    const r = embed(dir, { refresh: picks.length ? picks : args.includes("--refresh-excerpts") });
     r.linked.forEach(l => console.log(`${/: excerpt of /.test(l) ? "" : "linked "}${l}`));
     (r.slotErrors || []).forEach(m => console.error(`a mirror of the board's displays failed: ${m}`));
     console.log(`embedded ${r.json} into ${r.html} (${r.bytes} bytes) and wrote ${path.basename(r.js)} beside it`);

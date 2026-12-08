@@ -18,7 +18,7 @@
 // Each group returns [title, cases], a case [name, ok, detail]. The boards it lays are kept under <out>/halt-questions/ (the fixtures the
 // report names for a browser check).
 "use strict";
-const fs = require("fs"), path = require("path"), os = require("os"), vm = require("vm"), cp = require("child_process");
+const fs = require("fs"), path = require("path"), os = require("os"), vm = require("vm"), cp = require("child_process"), CHILD = require("./childexit.js");
 
 module.exports = function casesHaltQuestions(X) {
   const { sk, out, targets } = X;
@@ -152,13 +152,15 @@ module.exports = function casesHaltQuestions(X) {
 
   guard("check.js and fill.js: wip.asked and a snapshot's asked held to their form; a gist written by a fill, on the snapshot too", c => {
     const S = keep.resumed; if (!S) throw new Error("the first group did not run");
+    /* a check.js run's case, its child's exit added to its detail where it fails (verify/childexit.js) */
+    const cx = (r, x) => { x[2] = CHILD.withExit(x[2], r, x[1]); c.push(x); };
     const bad = copy(S.r.p); bad.wip.asked[0].step = "halted"; bad.wip.asked[1].options = ["", 3]; delete bad.wip.asked[2].asked;
     const Bb = lay("check-bad", bad), k = run(CHECK, [Bb.dir, "--auto"]), o = k.stdout + k.stderr;
-    c.push(["a question's step that is no step it halted in, an option not a string, no asked time: each fails", k.status !== 0 && /wip\.asked\[0\]\.step is the step the run halted in/.test(o) && /wip\.asked\[1\]\.options must be an array/.test(o) && /wip\.asked\[2\]\.asked is when the question was put/.test(o), o.split(/\r?\n/).filter(l => /FAIL/.test(l)).slice(0, 5).join(" | ")]);
+    cx(k, ["a question's step that is no step it halted in, an option not a string, no asked time: each fails", k.status !== 0 && /wip\.asked\[0\]\.step is the step the run halted in/.test(o) && /wip\.asked\[1\]\.options must be an array/.test(o) && /wip\.asked\[2\]\.asked is when the question was put/.test(o), o.split(/\r?\n/).filter(l => /FAIL/.test(l)).slice(0, 5).join(" | ")]);
     const wt = copy(S.r.p); delete wt.wip.asked[0].answered; const Bw = lay("check-waiting", wt), kw = run(CHECK, [Bw.dir, "--auto"]), ow = kw.stdout + kw.stderr;
-    c.push(["one still waiting on a board not stopped: a warning, never a failure", kw.status === 0 && /wip\.asked\[0\] still waits while the run is not stopped/.test(ow), ow.split(/\r?\n/).filter(l => /WARN|FAIL/.test(l)).slice(0, 5).join(" | ")]);
+    cx(kw, ["one still waiting on a board not stopped: a warning, never a failure", kw.status === 0 && /wip\.asked\[0\] still waits while the run is not stopped/.test(ow), ow.split(/\r?\n/).filter(l => /WARN|FAIL/.test(l)).slice(0, 5).join(" | ")]);
     const bv = copy(S.r.p); const V = bv.wip.history.research.find(v => v.asked); V.asked.push({ text: "" }); const Bv = lay("check-visit", bv), kv = run(CHECK, [Bv.dir, "--auto"]);
-    c.push(["a snapshot's asked not in its form fails", kv.status !== 0 && /\.asked is the questions the halt that ended the visit put to the user/.test(kv.stdout + kv.stderr), (kv.stdout + kv.stderr).split(/\r?\n/).filter(l => /FAIL/.test(l)).slice(0, 3).join(" | ")]);
+    cx(kv, ["a snapshot's asked not in its form fails", kv.status !== 0 && /\.asked is the questions the halt that ended the visit put to the user/.test(kv.stdout + kv.stderr), (kv.stdout + kv.stderr).split(/\r?\n/).filter(l => /FAIL/.test(l)).slice(0, 3).join(" | ")]);
     const ff = wr(path.join(sc, "fill-asked.json"), js({ wip: { asked: [{ text: Q69[0].text, answer: "200 and 203; every other 2xx is UpstreamError" }] } }));
     const f = run(FILL, [S.B.dir, "--fields", ff, "--root", S.B.root, "--json"]), p = JSON.parse(rd(path.join(S.B.dir, "plan.json")));
     const snap = p.wip.history.research.find(v => v.asked).asked[0];

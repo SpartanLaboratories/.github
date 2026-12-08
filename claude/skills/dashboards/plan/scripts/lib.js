@@ -335,7 +335,7 @@ function mdHeadings(md) {
 /* ---------- Statements' references and their excerpts (plan/RULES.md §2, "Statements") ----------
    A statement's ref is a relative link to a section of a Markdown file in the tree, "plan.md#5-design" (GitHub's heading anchor).
    sectionOf() reads that section: its heading, its first paragraph (the first block of prose under the heading, fenced code and tables
-   skipped, Markdown links and emphasis reduced to their text, one line, at most 600 characters) and a hash of the whole section, from
+   skipped, a quote block's ">" marks dropped, Markdown links and emphasis reduced to their text, one line, at most 600 characters) and a hash of the whole section, from
    its heading to the next heading of the same or a higher level, line endings and trailing spaces normalised. The paragraph is what the
    board shows, so a sizing in it (GUIDANCE.md §4) is elided ("…"), and so is a clause naming an internal name (elideNamed(),
    below); the hash is of the section as written. */
@@ -419,11 +419,17 @@ function sectionOf(md, anchor) {
   const hash = require("crypto").createHash("sha256").update(text).digest("hex").slice(0, 12);
   /* the first paragraph: up to the first heading of any level below this one */
   const own = lines.slice(h.line + 1, (hs[i + 1] || { line: lines.length }).line);
-  let para = [], fence = null;
-  for (const l of own) {
+  /* a quote block's ">" marks (nested ones too) are dropped and its lines read as any others, so the excerpt quotes its words, never its
+     markup; a line of marks alone is a blank line. A fence opened inside a quote closes inside it, or where the quote ends; one opened
+     outside a quote closes outside one. */
+  const QUOTE = /^ {0,3}(?:>[ \t]?)+/;
+  let para = [], fence = null, fenceQuoted = false;
+  for (const raw of own) {
+    const quoted = QUOTE.test(raw), l = quoted ? raw.replace(QUOTE, "") : raw;
+    if (fence && fenceQuoted && !quoted) fence = null;
+    if (fence) { const c = (fenceQuoted ? l : raw).match(/^ {0,3}(`{3,}|~{3,})(.*)$/); if (c && c[1][0] === fence[0] && c[1].length >= fence.length && !c[2].trim()) fence = null; continue; }
     const f = l.match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
-    if (fence) { if (f && f[1][0] === fence[0] && f[1].length >= fence.length && !f[2].trim()) fence = null; continue; }
-    if (f) { if (para.length) break; fence = f[1]; continue; }
+    if (f) { if (para.length) break; fence = f[1]; fenceQuoted = quoted; continue; }
     if (!l.trim()) { if (para.length) break; continue; }
     /* a table, a comment or a thematic break (a "---" rule) is no prose: it ends a paragraph and is never the excerpt */
     if (/^\s*\|/.test(l) || /^\s*<!--/.test(l) || /^ {0,3}([-*_])(?:\s*\1){2,}\s*$/.test(l)) { if (para.length) break; continue; }
@@ -499,15 +505,25 @@ function refNumberShown(s) {
   if (n && typeof n === "object" && n.ref === ref && typeof n.label === "string" && /^§/.test(n.label)) return { label: n.label, from: n.from === "headings" ? "headings" : "anchor" };
   const r = parseRef(ref), lead = r && /^(\d+)(?=-|$)/.exec(r.anchor); return lead ? { label: "§" + lead[1], from: "anchor" } : null;
 }
-/* Every statement on a board that carries a reference: { s, at, row, col }. */
+/* Every statement on a board that carries a reference: { s, at, row, col, i, j, cell } (i the Row's index, j the statement's, cell
+   "verdict" or "asBuilt"). */
 function statementRefs(plan) {
   const out = [];
   (Array.isArray(plan && plan.rows) ? plan.rows : []).forEach((r, i) => {
     if (!r || typeof r !== "object") return;
-    stmtList(r.verdict).forEach((s, j) => out.push({ s, at: `rows[${i}] (${r.id}).verdict.statements[${j}]`, row: r, col: "verdict" }));
-    stmtList(r.asBuilt).forEach((s, j) => out.push({ s, at: `rows[${i}] (${r.id}).asBuilt.statements[${j}]`, row: r, col: "built" }));
+    stmtList(r.verdict).forEach((s, j) => out.push({ s, at: `rows[${i}] (${r.id}).verdict.statements[${j}]`, row: r, col: "verdict", i, j, cell: "verdict" }));
+    stmtList(r.asBuilt).forEach((s, j) => out.push({ s, at: `rows[${i}] (${r.id}).asBuilt.statements[${j}]`, row: r, col: "built", i, j, cell: "asBuilt" }));
   });
   return out.filter(x => x.s.ref != null);
+}
+/* One statement named for its excerpt alone to be re-copied (embed.js --refresh-excerpt): "<row id>.verdict.statements[<j>]" or
+   "<row id>.asBuilt.statements[<j>]", or with "rows[<i>]" for the row id, or as check.js names it, "rows[<i>] (<row id>).verdict.statements[<j>]".
+   Returns a test of a statementRefs() entry, or null when the text names no statement in any of these forms. */
+function statementPick(sel) {
+  const m = /^(?:rows\[(\d+)\](?: \(([^()]*)\))?|([A-Za-z0-9][\w.-]*?))\.(verdict|asBuilt)\.statements\[(\d+)\]$/.exec(String(sel == null ? "" : sel).trim());
+  if (!m) return null;
+  const i = m[1] != null ? Number(m[1]) : null, id = m[2] != null ? m[2] : m[3], cell = m[4], j = Number(m[5]);
+  return x => x.cell === cell && x.j === j && (i == null || x.i === i) && (id == null || (x.row && x.row.id) === id);
 }
 /* The section a reference names, read from the tree: { file (absolute), section } or { error }. The file must be a Markdown file in the
    board's tree (never outside it). */
@@ -522,38 +538,47 @@ function readRef(dir, ref) {
 /* Copy each statement's excerpt (embed.js runs it before embedding, and apply-event.js with it): a statement whose reference resolves and
    that has no excerpt, or one copied from another reference (excerpt.ref differs), gets the section's heading, first paragraph and hash.
    An excerpt already copied for the same reference is kept, so a verdict is written once: when the plan section changes later, check.js
-   warns (excerptDrift()) and a fill decides; opts.refresh re-copies every excerpt (embed.js --refresh-excerpts). Returns one line
-   per change. */
+   warns (excerptDrift()) and a fill decides; opts.refresh true re-copies every excerpt (embed.js --refresh-excerpts), and a list of
+   statements (statementPick()) re-copies theirs alone (embed.js --refresh-excerpt <statement>), as a fill decides per statement which still
+   rests on its changed section. A listed statement that is not on the board, or whose reference names no section, throws, so nothing is
+   written. Returns one line per change, and one for each listed excerpt that was current already. */
 function copyExcerpts(plan, dir, opts) {
-  const changes = [], refresh = !!(opts && opts.refresh);
-  statementRefs(plan).forEach(x => {
+  const changes = [], R = opts && opts.refresh, all = statementRefs(plan);
+  const picks = Array.isArray(R) ? R.map(sel => { const t = statementPick(sel);
+    if (!t) throw new Error(`the statement ${JSON.stringify(sel)} is not named as <row id>.verdict.statements[<n>], <row id>.asBuilt.statements[<n>], or with rows[<i>] for the row id`);
+    const hit = all.filter(t); if (!hit.length) throw new Error(`no statement ${sel} with a reference is on the board`);
+    hit.forEach(x => { const g = readRef(dir, String(x.s.ref).trim()); if (g.error) throw new Error(`${x.at}: its reference ${String(x.s.ref).trim()} names no section (${g.error}), so its excerpt cannot be re-copied`); });
+    return t; }) : null;
+  const refresh = picks ? (x => picks.some(t => t(x))) : (() => !!R);
+  all.forEach(x => {
     const ref = String(x.s.ref).trim();
-    copyOne(x, ref);
+    copyOne(x, ref, refresh(x));
     /* the reference's section number until an excerpt is copied (refNumberOf()); gone once one is */
     const e2 = x.s.excerpt, has = e2 && typeof e2 === "object" && e2.ref === ref, want = has ? null : refNumberOf(dir, ref), next2 = want ? { ref, ...want } : null;
     if (JSON.stringify(x.s.refNumber === undefined ? null : x.s.refNumber) === JSON.stringify(next2)) return;
     if (next2) { x.s.refNumber = next2; changes.push(`${x.at}: no excerpt of ${ref} yet; its section number ${next2.label} read from ${next2.from === "headings" ? "the file's headings" : "the anchor alone (marked: the file is not there)"}`); }
     else { delete x.s.refNumber; changes.push(`${x.at}: its section number dropped: the excerpt names it`); }
   });
-  function copyOne(x, ref) {
+  function copyOne(x, ref, again) {
     const e = x.s.excerpt;
-    if (!refresh && e && typeof e === "object" && e.ref === ref) return;
+    if (!again && e && typeof e === "object" && e.ref === ref) return;
     const got = readRef(dir, ref); if (got.error) return;
     /* the excerpt names a qa pass as the board does, "Quality Review N" (passnames.js); its hash is the section's, as written */
     const next = { ref, heading: PN.renamePassText(got.section.heading), paragraph: PN.renamePassText(got.section.paragraph), hash: got.section.hash };
-    if (JSON.stringify(e || null) === JSON.stringify(next)) return;
+    if (JSON.stringify(e || null) === JSON.stringify(next)) { if (again && picks) changes.push(`${x.at}: excerpt of ${ref} current already (${got.section.hash}): nothing re-copied`); return; }
     x.s.excerpt = next; changes.push(`${x.at}: excerpt of ${ref} ${e ? "re-copied" : "copied"} (${got.section.hash})`);
   }
   return changes;
 }
 /* The references whose section has changed, or gone, since the excerpt was copied (check.js warns on each): [{ at, ref, kind, want }],
-   kind "missing" (no excerpt yet), "changed" (the section's hash differs), "gone" (the file or the heading is not there). */
+   kind "missing" (no excerpt yet), "changed" (the section's hash differs, with pick, the statement as embed.js --refresh-excerpt names
+   it), "gone" (the file or the heading is not there). */
 function excerptDrift(plan, dir) {
   return statementRefs(plan).map(x => {
     const ref = String(x.s.ref).trim(), got = readRef(dir, ref), e = x.s.excerpt;
     if (got.error) return { at: x.at, ref, kind: "gone", why: got.error };
     if (!e || typeof e !== "object" || e.ref !== ref) return { at: x.at, ref, kind: "missing" };
-    return e.hash !== got.section.hash ? { at: x.at, ref, kind: "changed", have: e.hash, want: got.section.hash, heading: got.section.heading } : null;
+    return e.hash !== got.section.hash ? { at: x.at, ref, kind: "changed", have: e.hash, want: got.section.hash, heading: got.section.heading, pick: `rows[${x.i}].${x.cell}.statements[${x.j}]` } : null;
   }).filter(Boolean);
 }
 /* Everything embed.js resolves from the folders on disk before it embeds an issue board: the issue links and the units' runs
@@ -2917,5 +2942,5 @@ function carryMerge(copy, tracked, base) {
   return conflicts.length ? { plan: null, conflicts, kept, overwritten } : { plan: out, conflicts, kept, overwritten };
 }
 
-module.exports = { ...LV, ...PN, PLAN_STAGES, PLAN_STAGE_NAMES, PLAN_STAGE_BRIEFS, STAGE_ROUND, CHECK_RESULTS, planPassIds, planStagesLine, existingPlanSaid, planStagesOf, seedPlanStages, planStageId, planStageName, stageRan, checkResult, planWayBack, planStageMove, planStageLine, planStageLate, planStagesClose, PLAN_STAGE_LINE, planStagesFromTrail, ARCH_STAGES, ARCH_STAGE_BRIEFS, archStagesOf, ARCH_STAGE_LINE, archStagesFromTrail, renameInto, RENAME_BUDGET_MS, stageTable, stepsBelow, stepKids, walkSteps, stepShape, settleSteps, carrySteps, stepNameOf, completeStep, planStageTable, stageKey, stageRow, stageTableFields, catchUpStageTable, stampItem, backfillStages, STAGE_KINDS, refreshSystems, atomicWrite, lockTree, RETIRED_EVENTS, STEPS_BY_LEVEL, ONE_BRANCH_STEPS, STEPS_LINES, isBranchName, oneBranch, lineInto, lineBeforeUnits, countedUnits, finalUnit, defaultBranchOf, mergePlace, isObj, systemEntry, foundationPlan, foundationFilling, clearFoundation, ghIssue, firstParagraph, boardPath, LINK_KEYS, linkKeys, linkOf, qaShown, qaRoute, qaInPlace, inPlaceWords, ordinal, QA_PASS_RE, DEP_STATES, ORG_PARENT, LOCALITIES, depLocality, localityKind, depBuild, HOLD_STATES, holdState, filingGlow, unitFiled, unitBoarded, isUnitRef, blockerOf, mapUnitBlockers, filedSummary, filedSummaries, HISTORY_FIELDS, HISTORY_STEPS, qAnswered, askedOf, answerQuestions, syncAsked, STEP_ORDER, LANDING_STEPS, landingSteps, documentSteps, DOC_TASKS, DOC_TASK_NAMES, DOC_LANDING_TASK, TEAM_TASKS, shownStep, visitKey, freezeVisit, freezeSteps, waitsOnUser, waitByOk, isStopped, waitsOf, openWait, waitSteps, outagesOf, hasOutage, outageSteps, retimePlan, RETIME_NOT, retimeWords, retimeWhat, TEAM_RECORDS, rewordPlan, rewordDigest, rewordWhat, docCommitDone, landSent, timelineRows, finishedSteps, trailStep, milestoneStep, reconstructStep, reconstructSteps, roadmapFor, roadmapDocItem, fillRoadmap, okStamp, isTime, tlShade, APPROX_SOURCES, approxBounds, timelineApproxNote, timelineLanded, TRACE_STEPS, timelineTracers, TL_FAMILIES, tlFamily, timelineFamilies, timelineSteps, tlSpan, timelineTotal, timelineLeftOut, tlBoundText, timelineLines, gitTimes, ghMergeTime, commitStep, refNumberOf, refNumberShown, STMT_STATES, stmtList, verdictWritten, statementOutcome, recordedState, closedDuplicate, mdHeadings, parseRef, verdictEntry, VERDICT_KINDS, OPTION_VERDICTS, sectionOf, refLabel, statementRefs, readRef, copyExcerpts, excerptDrift, resolveBoard, BUILDING_STATES, stagedState, builtState, unitInRun, nextUnit, closedNotPlanned, leftForLater, UNIT_LANDED, BOARDLESS_STATES, namesIssue, boardlessState, GLOW_MAP, glowFor, glowMismatch, researchGlow, Q_STATES, Q_NEEDS_FINDINGS, qState, R_PHASES, researchRows, EVENTS, SIDECAR, sidecarText, readSidecar, PANEL_FIELDS, panelFacts, reconciliation, isNoChange, RECON_WORDS, signedOffParent,shownBranch, unitBranch,repoRoot, opt, flag, registry, headingSlugs, openTag, readBlock, writeBlock, findPlans, subIssueBoard, linkSubIssueBoards,
+module.exports = { ...LV, ...PN, PLAN_STAGES, PLAN_STAGE_NAMES, PLAN_STAGE_BRIEFS, STAGE_ROUND, CHECK_RESULTS, planPassIds, planStagesLine, existingPlanSaid, planStagesOf, seedPlanStages, planStageId, planStageName, stageRan, checkResult, planWayBack, planStageMove, planStageLine, planStageLate, planStagesClose, PLAN_STAGE_LINE, planStagesFromTrail, ARCH_STAGES, ARCH_STAGE_BRIEFS, archStagesOf, ARCH_STAGE_LINE, archStagesFromTrail, renameInto, RENAME_BUDGET_MS, stageTable, stepsBelow, stepKids, walkSteps, stepShape, settleSteps, carrySteps, stepNameOf, completeStep, planStageTable, stageKey, stageRow, stageTableFields, catchUpStageTable, stampItem, backfillStages, STAGE_KINDS, refreshSystems, atomicWrite, lockTree, RETIRED_EVENTS, STEPS_BY_LEVEL, ONE_BRANCH_STEPS, STEPS_LINES, isBranchName, oneBranch, lineInto, lineBeforeUnits, countedUnits, finalUnit, defaultBranchOf, mergePlace, isObj, systemEntry, foundationPlan, foundationFilling, clearFoundation, ghIssue, firstParagraph, boardPath, LINK_KEYS, linkKeys, linkOf, qaShown, qaRoute, qaInPlace, inPlaceWords, ordinal, QA_PASS_RE, DEP_STATES, ORG_PARENT, LOCALITIES, depLocality, localityKind, depBuild, HOLD_STATES, holdState, filingGlow, unitFiled, unitBoarded, isUnitRef, blockerOf, mapUnitBlockers, filedSummary, filedSummaries, HISTORY_FIELDS, HISTORY_STEPS, qAnswered, askedOf, answerQuestions, syncAsked, STEP_ORDER, LANDING_STEPS, landingSteps, documentSteps, DOC_TASKS, DOC_TASK_NAMES, DOC_LANDING_TASK, TEAM_TASKS, shownStep, visitKey, freezeVisit, freezeSteps, waitsOnUser, waitByOk, isStopped, waitsOf, openWait, waitSteps, outagesOf, hasOutage, outageSteps, retimePlan, RETIME_NOT, retimeWords, retimeWhat, TEAM_RECORDS, rewordPlan, rewordDigest, rewordWhat, docCommitDone, landSent, timelineRows, finishedSteps, trailStep, milestoneStep, reconstructStep, reconstructSteps, roadmapFor, roadmapDocItem, fillRoadmap, okStamp, isTime, tlShade, APPROX_SOURCES, approxBounds, timelineApproxNote, timelineLanded, TRACE_STEPS, timelineTracers, TL_FAMILIES, tlFamily, timelineFamilies, timelineSteps, tlSpan, timelineTotal, timelineLeftOut, tlBoundText, timelineLines, gitTimes, ghMergeTime, commitStep, refNumberOf, refNumberShown, STMT_STATES, stmtList, verdictWritten, statementOutcome, recordedState, closedDuplicate, mdHeadings, parseRef, verdictEntry, VERDICT_KINDS, OPTION_VERDICTS, sectionOf, refLabel, statementRefs, statementPick, readRef, copyExcerpts, excerptDrift, resolveBoard, BUILDING_STATES, stagedState, builtState, unitInRun, nextUnit, closedNotPlanned, leftForLater, UNIT_LANDED, BOARDLESS_STATES, namesIssue, boardlessState, GLOW_MAP, glowFor, glowMismatch, researchGlow, Q_STATES, Q_NEEDS_FINDINGS, qState, R_PHASES, researchRows, EVENTS, SIDECAR, sidecarText, readSidecar, PANEL_FIELDS, panelFacts, reconciliation, isNoChange, RECON_WORDS, signedOffParent,shownBranch, unitBranch,repoRoot, opt, flag, registry, headingSlugs, openTag, readBlock, writeBlock, findPlans, subIssueBoard, linkSubIssueBoards,
   trackingLive, unitRun, subIssuePlan, unitRuns, mirrorUnitRuns, unitTests, mirrorUnitTests, unitLandingOf, unitLandings, mirrorUnitLandings, parentFolder, staleUnitRuns, stampMs, treeRoot, VIEW, viewParts, viewSource, viewBaseFolder, viewBaseHref, viewDirOf, VIEW_BASE_RE, withViewBase, planStamp, viewOf, notYetLanded, landedPending, unitLeft, FILING_TIME, startedSummary, STARTED_SUMMARY, unitIsTracking, startedSummaries, trackingUnitPhase, firstUnitOf, planLandedSummary, firstUnitSummary, FIRST_UNIT_SUMMARY, trackingUnitMove, trackingUnitStates, trackingUnitStale, setViewLinks, viewedFolder, viewLink, landVisit, boardFolders, boardLink, parentBoard, fixOfBoard, foldedIn, issueRefs, otherBoards, linkIssueBoards, sharedLinks, linkShared, SUB_BOARD_MARKER, ISSUE_BOARD_MARKER, linkRule, skillDir, carryMerge, CARRY_OWNED };

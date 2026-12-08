@@ -277,13 +277,16 @@ h1 a.ghn:hover{border-bottom-color:var(--ink)}
 .sp-asked{margin:6px 0 8px}
 /* the stage list of the WIP Panel, the Disclosures of the step Panel (plan/RULES.md §3, "The stage list", "Disclosures"), the Now Chip */
 .stg-strip{margin-top:10px;padding-top:2px;border-top:1px solid var(--hair)}
-.stg-rows{list-style:none;margin:5px 0 0;padding:0;display:grid;gap:0}
-.stg-row{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:1px 8px;align-items:baseline;padding:5px 8px;border-top:1px solid var(--hair);border-radius:0;min-width:0;cursor:pointer}
+/* the id column as wide as the list's longest id, at least 2.2em and at most 40% of the list (a longer id wraps inside it), shared by every row
+   through a subgrid so the names line up; an id never runs over its name, whatever its length. In a Disclosure (.stg-s) the id keeps its
+   width, at most 40% of the line, and the name takes the rest */
+.stg-rows{list-style:none;margin:5px 0 0;padding:0;display:grid;grid-template-columns:fit-content(40%) minmax(0,1fr) auto;gap:0 8px}
+.stg-row{grid-column:1/-1;display:grid;grid-template-columns:minmax(2.2em,max-content) minmax(0,1fr) auto;grid-template-columns:subgrid;gap:1px 8px;align-items:baseline;padding:5px 8px;border-top:1px solid var(--hair);border-radius:0;min-width:0;cursor:pointer}
 .stg-row:first-child{border-top:0}
 .stg-row:not(.fullpulse):hover{background:var(--surface-2)}
 .stg-row.cur{border-top-color:transparent;border-radius:2px}
 .stg-row.cur+.stg-row{border-top-color:transparent}
-.stg-row .id{font:700 14px var(--display);color:var(--ink)}
+.stg-row .id{font:700 14px var(--display);color:var(--ink);min-width:2.2em;overflow-wrap:anywhere}
 .stg-open{appearance:none;background:none;border:0;padding:0;margin:0;font:700 14px/1.35 var(--sans);text-align:left;color:var(--ink);cursor:pointer;min-width:0;overflow-wrap:anywhere}
 .stg-open:focus-visible{outline:2px solid var(--focus);outline-offset:1px;border-radius:2px}
 .stg-row .br{grid-column:2/-1;font-size:13px;line-height:1.4;color:var(--ink-2);overflow-wrap:anywhere;min-width:0}
@@ -297,7 +300,7 @@ summary.stg-s{list-style:none;cursor:pointer}
 summary.stg-s::-webkit-details-marker{display:none}
 summary.stg-s:hover{background:var(--surface-2)}
 summary.stg-s:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
-.stg-s .id{font:700 14px var(--display);color:var(--ink)}
+.stg-s .id{flex:none;max-width:40%;font:700 14px var(--display);color:var(--ink);overflow-wrap:anywhere}
 .stg-s .nm{flex:1 1 auto;color:var(--ink);min-width:0;overflow-wrap:anywhere}
 .stg-list li.todo>details>.stg-s .nm,.stg-list li.todo>details>.stg-s .id,.stg-list li.todo>.stg-s .nm,.stg-list li.todo>.stg-s .id{color:var(--ink-2)}
 .stg-list li.cur>details>.stg-s .nm,.stg-list li.cur>.stg-s .nm{font-weight:600}
@@ -329,6 +332,7 @@ summary.stg-s:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
 .stg-steps .sdot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--ink-2);border:2px solid var(--ink-2)}
 .stg-steps li.todo>.stp .sdot,.stg-steps li.todo>details>.stp .sdot{background:none;border:2px dashed var(--muted)}
 .stg-steps li.unk>.stp .sdot,.stg-steps li.unk>details>.stp .sdot{background:none;border:1px solid var(--line)}
+.stg-steps li.behind>.stp .sdot,.stg-steps li.behind>details>.stp .sdot{background:none;border:2px solid var(--ink-2)}
 .stg-steps li.cur>.stp,.stg-steps li.cur>details>.stp{color:var(--ink);font-weight:600}
 .stg-steps li.cur>.stp .id,.stg-steps li.cur>details>.stp .id{color:var(--ink)}
 .stg-steps li.cur>.stp .sdot,.stg-steps li.cur>details>.stp .sdot{background:var(--accent);border-color:var(--accent);animation:dot-fullpulse 2s ease-in-out infinite}
@@ -338,6 +342,7 @@ summary.stg-s:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
 .legend i.sdot{width:9px;height:9px;border-radius:50%;background:var(--ink-2);border:2px solid var(--ink-2)}
 .legend i.sdot.todo{background:none;border:2px dashed var(--muted)}
 .legend i.sdot.unk{background:none;border:1px solid var(--line)}
+.legend i.sdot.behind{background:none;border:2px solid var(--ink-2)}
 .legend i.sdot.cur{background:var(--accent);border-color:var(--accent)}
 .legend i.sdot.held{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent)}
 .sp-now{margin:6px 0 8px}
@@ -775,6 +780,127 @@ blockquote.excerpt p{margin:4px 0 0;color:var(--ink-2);font-size:12.5px}
 .bcard .meta a{text-decoration:none;border-bottom:1px solid var(--line)}
 pre.src{margin:0;background:var(--surface-2);border:1px solid var(--line);border-radius:0;padding:14px;font:12px/1.5 var(--mono);overflow:auto;color:var(--ink);max-height:70vh}
 pre.src .k{color:var(--link);font-weight:600} pre.src .s{color:var(--ink-2)}
+/* The Source Tab (plan/RULES.md §1, "The Source Tab"): its sub-Tabs, the plan's forms (the plandoc block, plan/scripts/sourceviews.js) at the
+   board's whole width, the inspector out of the way, and the data view. The forms' own styles are plandoc.js's, verbatim between the markers
+   below (verify/cases-source-tab.js holds them to it); the document's styles after them are the rendered copy's (mdcopy.js page()), scoped
+   to the forms, so the board's own headings, tables and code never reach the plan and the plan's never reach the board. */
+#source-tabs{margin:0 0 14px}
+.source-forms>.lede{margin:0 0 12px}
+.source-note{margin:0 0 10px;padding:7px 10px;border:1px dashed var(--line);font-size:13.5px;color:var(--ink-2)}
+#source-forms-body .pdv-plain .paper{max-width:1960px}
+/* [plandoc-css] */
+/* The plan document views (plan/scripts/plandoc.js): the annotated plan and the redline, every rule under .pdv */
+.pdv{--pdv-ins:#1546c4;--pdv-ins-bg:#e8eefc;--pdv-del:#5f6670;--pdv-del-bg:#eceef1;--pdv-good:#0ca30c;--pdv-warning:#fab219;--pdv-serious:#ec835a;--pdv-on-mark:#111110;--pdv-shadow:rgba(14,20,32,.08)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pdv{--pdv-ins:#8fb0ff;--pdv-ins-bg:#1a2540;--pdv-del:#a3aab5;--pdv-del-bg:#22262d;--pdv-shadow:rgba(0,0,0,.4)}}
+:root[data-theme="dark"] .pdv{--pdv-ins:#8fb0ff;--pdv-ins-bg:#1a2540;--pdv-del:#a3aab5;--pdv-del-bg:#22262d;--pdv-shadow:rgba(0,0,0,.4)}
+.pdv.pdv-tabs{display:flex;flex-wrap:wrap;gap:2px;max-width:1960px;margin:0 auto 12px;border-bottom:1px solid var(--line)}
+.pdv .tab{appearance:none;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:8px 12px;font:600 13px/1.2 var(--sans);color:var(--ink-2);cursor:pointer;border-radius:4px 4px 0 0}
+.pdv .tab:hover{color:var(--ink);background:var(--surface-2)}
+.pdv .tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ink)}
+.pdv.pdv-form{max-width:2720px;margin:0 auto}
+.pdv .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.pdv .form-head{max-width:1960px;margin:0 0 14px;font-size:13.5px;color:var(--ink-2)}
+.pdv .lede{margin:0 0 6px;font-size:15px;color:var(--ink)}
+.pdv .summary{margin:0 0 8px}
+.pdv .summary b{color:var(--ink);font-variant-numeric:tabular-nums}
+.pdv .legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12px;color:var(--ink-2);padding:8px 0;border-top:1px solid var(--line)}
+.pdv .legend .legend-entry{display:inline-flex;align-items:baseline;gap:6px}
+.pdv .legend .sw{display:inline-block;min-width:1.5em;text-align:center;font-style:normal;font-weight:700;border-radius:3px;background:var(--sc,var(--surface-2));color:var(--pdv-on-mark)}
+.pdv .legend .sw.num,.pdv .legend .sw.fold{background:var(--surface-2);color:var(--ink-2)}
+.pdv .legend .rule{display:inline-block;width:3px;height:1em;background:var(--sc,var(--pdv-ins));align-self:center}
+.pdv .good{--sc:var(--pdv-good)}.pdv .warning{--sc:var(--pdv-warning)}.pdv .serious{--sc:var(--pdv-serious)}.pdv .changed{--sc:var(--pdv-ins)}
+.pdv .desk{display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px;align-items:start}
+.pdv .contents-panel{position:sticky;top:max(12px,env(safe-area-inset-top,0px));max-height:calc(100vh - 24px);overflow:auto;font-size:13px;line-height:1.35}
+.pdv .contents-panel h2{font:600 11px/1.3 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 8px;border:0;padding:0}
+.pdv .contents-panel ol{list-style:none;margin:0;padding:0}
+.pdv .entries>.contents-item{border-bottom:1px solid var(--line)}
+.pdv .entries>.contents-item:first-child{border-top:1px solid var(--line)}
+.pdv .contents-disclosure,.pdv .contents-link{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:6px;align-items:baseline;width:100%;padding:7px 6px 7px 2px;font:500 13px/1.35 var(--sans);color:var(--ink);background:none;border:0;border-radius:3px;text-align:left;cursor:pointer;text-decoration:none}
+.pdv .contents-disclosure:hover,.pdv .contents-link:hover{background:var(--surface-2)}
+.pdv .chev{width:0;height:0;border:4.5px solid transparent;border-left:6px solid var(--muted);border-right:0;align-self:center;transition:transform .15s ease}
+.pdv .chev.none{border-left-color:transparent}
+.pdv .contents-disclosure[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.pdv .contents-item.cur>.contents-disclosure,.pdv .contents-item.cur>.contents-link{background:var(--surface);box-shadow:0 1px 2px var(--pdv-shadow);font-weight:600}
+.pdv .subcontents{margin:0 0 8px 20px}
+.pdv .subcontents a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:4px 6px;color:var(--ink-2);text-decoration:none;border-radius:3px}
+.pdv .subcontents a:hover{color:var(--ink);background:var(--surface-2)}
+.pdv .subcontents a[aria-current="location"]{color:var(--ink);background:var(--surface);font-weight:600}
+.pdv .subcontents li:first-child a{color:var(--muted)}
+.pdv .subcontents li.d2 a{padding-left:20px;font-size:12.5px}
+.pdv .badge{font:600 11px var(--sans);color:var(--ink);background:var(--surface-2);border-radius:8px;padding:0 6px;align-self:center;font-variant-numeric:tabular-nums}
+.pdv .paper{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 28px 24px;min-width:0}
+.pdv .blk{display:grid;grid-template-columns:minmax(0,132ch) minmax(200px,1fr);column-gap:28px;position:relative}
+.pdv .txt{min-width:0;overflow-wrap:anywhere}
+.pdv .txt table code{overflow-wrap:normal}
+.pdv .blk.flag>.txt,.pdv .blk.changed>.txt{box-shadow:-14px 0 0 -11px var(--sc)}
+.pdv .blk.changed.heavy>.txt{box-shadow:-14px 0 0 -11px var(--sc),-20px 0 0 -17px var(--sc)}
+.pdv .side{grid-column:2;font-size:13px;line-height:1.45;color:var(--ink-2);border-left:1px solid var(--line);padding:6px 0 6px 14px;min-width:0;overflow-wrap:anywhere}
+.pdv .margin-card{border-left:3px solid var(--sc);padding:3px 0 3px 10px;margin:0 0 10px}
+.pdv .margin-card>summary{cursor:pointer;color:var(--ink-2)}
+.pdv .margin-card .card-head{margin:0;color:var(--ink)}
+.pdv .margin-card .glyph{display:inline-block;min-width:1.4em;text-align:center;font-weight:700;border-radius:3px;background:var(--sc);color:var(--pdv-on-mark)}
+.pdv .margin-card .kind{font-weight:600;color:var(--ink)}
+.pdv .margin-card p{margin:4px 0 0}
+.pdv .margin-card .decided,.pdv .margin-card .loose,.pdv .departures .why{color:var(--muted);font-size:12.5px}
+.pdv .lab{display:block;font:600 11px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.pdv .margin-card .decided .lab{display:inline;margin-right:4px}
+.pdv .departures{margin-top:6px;background:var(--surface-2);border-radius:4px;padding:6px 9px}
+.pdv .departures ul{margin:2px 0 0;padding-left:16px}
+.pdv .departures .why{display:block}
+.pdv .unplaced{margin:0 0 10px;max-width:132ch}
+.pdv .chg{font:600 12px var(--sans);color:var(--pdv-ins)}
+.pdv ins{color:var(--pdv-ins);background:var(--pdv-ins-bg);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.pdv del{color:var(--pdv-del);background:var(--pdv-del-bg);text-decoration:line-through;text-decoration-thickness:1.5px}
+.pdv ins::before,.pdv ins::after,.pdv del::before,.pdv del::after{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.pdv ins::before{content:" [inserted text: "}.pdv ins::after{content:" end of inserted text] "}
+.pdv del::before{content:" [struck text: "}.pdv del::after{content:" end of struck text] "}
+.pdv .legend ins::before,.pdv .legend ins::after,.pdv .legend del::before,.pdv .legend del::after{content:none}
+.pdv ins.block,.pdv del.block{display:block;border-radius:2px;margin:10px 0;padding:0 6px}
+.pdv ins.block{text-decoration:none;box-shadow:inset 3px 0 0 var(--pdv-ins)}
+.pdv ins.block *{color:inherit}
+.pdv del.block *{color:inherit;text-decoration:inherit}
+.pdv .list-diff{list-style:none;padding-left:0}
+.pdv .list-diff li{display:flex;gap:8px;margin:2px 0}
+.pdv .list-diff li.d1{padding-left:22px}.pdv .list-diff li.d2{padding-left:44px}.pdv .list-diff li.d3{padding-left:66px}
+.pdv .list-diff .mk{flex:none;min-width:1.2em;color:var(--muted)}
+.pdv .code-diff .line{display:block}
+.pdv .code-diff ins.line,.pdv .code-diff del.line{text-decoration:none}
+.pdv .code-diff del.line{text-decoration:line-through}
+.pdv .code-diff .mk{display:inline-block;width:1.4em;color:var(--muted);user-select:none}
+.pdv tr.row-edited td{background:color-mix(in srgb,var(--pdv-ins-bg) 45%,transparent)}
+.pdv tr.row-inserted td{background:var(--pdv-ins-bg)}
+.pdv tr.row-struck td{background:var(--pdv-del-bg)}
+.pdv .unchanged-disclosure{margin:6px 0;font-size:13px;color:var(--muted)}
+.pdv .unchanged-disclosure>summary{cursor:pointer;padding:6px 0;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line)}
+.pdv .unchanged-disclosure[open]>summary{margin-bottom:8px}
+.pdv .unchanged-disclosure .txt{font-size:15px;color:var(--ink)}
+.pdv :target{scroll-margin-top:12px}
+@media (max-width:1180px){.pdv .blk{grid-template-columns:minmax(0,1fr)}.pdv .side{grid-column:1;border-left:0;border-top:1px dashed var(--line);padding:8px 0 10px;margin:-2px 0 8px}}
+@media (max-width:900px){.pdv .desk{grid-template-columns:minmax(0,1fr)}.pdv .contents-panel{position:static;max-height:none;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px 14px}.pdv .paper{padding:8px 16px 20px}.pdv .blk.flag>.txt,.pdv .blk.changed>.txt{box-shadow:-10px 0 0 -7px var(--sc)}}
+@media (prefers-reduced-motion:reduce){.pdv .chev{transition:none}}
+/* [/plandoc-css] */
+#p-source :is(.pdv-doc,.pdv .txt){font:15px/1.6 var(--sans);color:var(--ink);overflow-wrap:anywhere}
+#p-source :is(.pdv-doc,.pdv .txt) a{color:var(--link)}
+#p-source :is(.pdv-doc,.pdv .txt) :is(h1,h2,h3,h4,h5,h6){font-family:var(--sans);font-weight:700;letter-spacing:normal;text-transform:none;line-height:1.3;margin:1.4em 0 .5em;text-wrap:balance;color:var(--ink)}
+#p-source :is(.pdv-doc,.pdv .txt) h1{font-size:26px}
+#p-source :is(.pdv-doc,.pdv .txt) h2{font-size:21px;border-bottom:1px solid var(--line);padding-bottom:4px}
+#p-source :is(.pdv-doc,.pdv .txt) h3{font-size:17px}
+#p-source :is(.pdv-doc,.pdv .txt) :is(h4,h5,h6){font-size:15px}
+#p-source :is(.pdv-doc,.pdv .txt) .anchor{float:left;margin-left:-20px;width:20px;color:var(--muted);text-decoration:none;opacity:0}
+#p-source :is(.pdv-doc,.pdv .txt) :is(h1,h2,h3,h4,h5,h6):hover .anchor,#p-source .pdv .anchor:focus{opacity:1}
+#p-source :is(.pdv-doc,.pdv .txt) code{font-family:var(--mono);font-size:.9em;background:var(--surface-2);border:0;border-radius:3px;padding:1px 4px;overflow-wrap:anywhere}
+#p-source :is(.pdv-doc,.pdv .txt) pre{background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;font:13px/1.5 var(--mono);max-height:none}
+#p-source :is(.pdv-doc,.pdv .txt) pre code{background:none;padding:0;overflow-wrap:normal}
+#p-source :is(.pdv-doc,.pdv .txt) blockquote{margin:0 0 1em;padding:2px 14px;border-left:3px solid var(--line);color:var(--ink-2)}
+#p-source :is(.pdv-doc,.pdv .txt) .tbl{overflow-x:auto;margin:0 0 1em}
+#p-source :is(.pdv-doc,.pdv .txt) table{border-collapse:collapse;font-size:14px;width:auto}
+#p-source :is(.pdv-doc,.pdv .txt) :is(th,td){border:1px solid var(--line);padding:5px 9px;vertical-align:top;text-align:left}
+#p-source :is(.pdv-doc,.pdv .txt) th{background:var(--surface-2);font:600 14px/1.4 var(--sans);text-transform:none;letter-spacing:normal;color:var(--ink)}
+#p-source :is(.pdv-doc,.pdv .txt) hr{border:0;border-top:1px solid var(--line);margin:1.5em 0}
+#p-source :is(.pdv-doc,.pdv .txt) li.task{list-style:none}
+#p-source :is(.pdv-doc,.pdv .txt) li.task input{margin:0 6px 0 -18px}
+#p-source .pdv-doc{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 28px 24px;margin:0}
+@media (max-width:900px){#p-source .pdv-doc{padding:8px 16px 20px}}
 
 /* chain (tracking boards): the units as a dependency graph in landing order */
 .chainsvg{display:block;max-width:none}
@@ -1592,11 +1718,23 @@ table.runrows tr.runrows-row.sel{background:color-mix(in srgb,var(--ink) 7%,tran
     <div class="legend" id="chain-key"></div>
   </section>
 
+  <!-- The Source Tab (plan/RULES.md §1, "The Source Tab"): what the board is made from, read-only. On an issue board first its plan, in up to
+       three forms (Plan, Annotated plan, Redline: the plandoc block, plan/scripts/sourceviews.js), then its data view (Data); on a tracking
+       board, or an issue board whose plan is not carried, its data view alone. -->
   <section class="view" role="tabpanel" id="p-source" aria-labelledby="t-source" hidden>
+    <div class="seg stabs" role="tablist" aria-label="Source" id="source-tabs" hidden></div>
+    <div class="source-forms" id="source-forms" hidden>
+      <p class="lede" id="source-forms-lede"></p>
+      <div id="source-forms-body"></div>
+      <div class="legend" id="source-forms-key"></div>
+    </div>
+    <div class="ssub" role="tabpanel" id="p-source-data" aria-labelledby="t-source">
     <h2>plan.json <small id="source-small">the committed file, embedded verbatim</small></h2>
     <p class="lede">Written at each event of the run; the few fields kept as data only are left out of this view.</p>
+    <p class="source-note" id="source-note" hidden></p>
     <pre class="src" id="source-view" tabindex="0"></pre>
     <div class="legend" id="source-key"></div>
+    </div>
   </section>
 </div>
 
@@ -2340,6 +2478,10 @@ table.runrows tr.runrows-row.sel{background:color-mix(in srgb,var(--ink) 7%,tran
   ]
 }
 </script>
+<!-- The plan's forms of the Source Tab, rendered from plan.md at every embed (plan/scripts/sourceviews.js). Do not edit here: re-embed. -->
+<script type="application/json" id="plandoc">
+{}
+</script>
 
 <script>
 "use strict";
@@ -2453,6 +2595,10 @@ const STAMP_RE=/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?
 const utcIso=s=>{ const d=new Date(String(s).replace(" ","T")); return isNaN(d)?null:d.toISOString().replace(/\.000Z$/,"Z"); };
 const LOCAL_FMT={day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",timeZoneName:"short"};
 const when=v=>{ const s=String(v==null?"":v).trim(), u=STAMP_RE.test(s)&&utcIso(s); return u?`<time datetime="${u}" title="${u} (UTC)">${esc(new Date(u).toLocaleString(undefined,LOCAL_FMT))}</time>`:esc(s); };
+/* A text that quotes its times, as an event writes a correction under the notes (plan/RULES.md §2): rich(), each zoned ISO stamp
+   outside a code span drawn as when() draws it, so no stamp is left as plain text. */
+const STAMP_IN=/(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2}))/;
+const richTimes=s=>String(s==null?"":s).split("`").map((part,i)=>i%2?`<code>${esc(part)}</code>`:part.split(STAMP_IN).map((x,j)=>j%2?when(x):linkRefs(x)).join("")).join("");
 /* the local date of a stamp (a roadmap's "as of"), a date as written */
 const day=v=>{ const s=String(v==null?"":v).trim(), u=STAMP_RE.test(s)&&utcIso(s); return u?`<time datetime="${u}" title="${u} (UTC)">${esc(new Date(u).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}))}</time>`:esc(s); };
 function localizeTimes(root){ (root||document).querySelectorAll("time[datetime]").forEach(t=>{ const u=STAMP_RE.test(t.getAttribute("datetime"))&&utcIso(t.getAttribute("datetime")); if(!u||t.dataset.local) return;
@@ -3027,7 +3173,7 @@ const KEY_DISC=`<span><span class="mono" aria-hidden="true">▸</span> click a r
 const KEY_STG_OPEN=`<span><span class="mono" aria-hidden="true">▸</span> click a stage to open it in the step Panel</span>`;
 const KEY_STG_RUN=`<span><i class="gl"></i>a stage in a FullPulse: at work now</span>`;
 const KEY_STG_HELD=`<span><i class="hold"></i>a stage, the Ring alone: paused while the run waits on you</span>`;
-const KEY_STEP={done:`<span><i class="sdot"></i>a step done</span>`,cur:`<span><i class="sdot cur"></i>a step at work now: the one a progress note names, else the first not done, and every step it lies under</span>`,held:`<span><i class="sdot held"></i>a step at work, the Ring alone: paused while the run waits on you</span>`,todo:`<span><i class="sdot todo"></i>dashed: a step to come</span>`,unk:`<span><i class="sdot unk"></i>a step of a stage not started, unmarked</span>`};
+const KEY_STEP={done:`<span><i class="sdot"></i>a step done</span>`,cur:`<span><i class="sdot cur"></i>a step at work now: the one a progress note names, else the first not done, and every step it lies under</span>`,held:`<span><i class="sdot held"></i>a step at work, the Ring alone: paused while the run waits on you</span>`,behind:`<span><i class="sdot behind"></i>a step before the one at work, not recorded done yet</span>`,todo:`<span><i class="sdot todo"></i>dashed: a step to come</span>`,unk:`<span><i class="sdot unk"></i>a step of a stage not started, unmarked</span>`};
 /* the stages at a glance, in the WIP Panel. o: run, the key of the run ("own" or a unit's issue); compact, on a tracking board's unit Card */
 function stageStrip(R,step,keys,held,o){ const sg=stgList(R); if(step!=="implementation"||!sg.length) return "";
   const cur=sg.find(x=>x.state==="current"), done=sg.filter(x=>x.state==="done").length;
@@ -3054,14 +3200,17 @@ const reportHtml=x=>x.state==="done"&&typeof x.report==="string"&&x.report.trim(
    (DISC_OPEN, by its key); a leaf a plain row. */
 const stepKids=s=>Array.isArray(s&&s.steps)?s.steps.filter(y=>y&&typeof y==="object"&&!Array.isArray(y)&&typeof y.id==="string"):[];
 const stepKey=id=>String(id==null?"":id).replace(/`/g,"").trim().toLowerCase();
-const STEP_SR={done:"done",cur:"at work",todo:"to come",unk:"not started"};
-/* the marks of a stage's steps, a Map of each step to done, cur, todo or unk: mode "cur" (the current stage, said the ids the live notes name), "done", "todo" (not started: unmarked, a recorded step done) */
+const STEP_SR={done:"done",cur:"at work",behind:"before the step at work, not recorded done yet",todo:"to come",unk:"not started"};
+/* the marks of a stage's steps, a Map of each step to done, cur, behind, todo or unk: mode "cur" (the current stage, said the ids the live notes name), "done", "todo" (not started: unmarked, a recorded step done).
+   In the current stage a step not done that lies before a step at work, in the stage's order, is behind it, never to come: a note may name a later step before the step-complete of an earlier one is applied */
 function stepMarks(x,said,mode){ const M=new Map(), walk=(L,f,up)=>L.forEach(s=>{ f(s,up); walk(stepKids(s),f,[...up,s]); }), top=stepKids(x), dn=s=>s.state==="done";
   if(mode!=="cur"){ walk(top,s=>M.set(s,mode==="done"||dn(s)?"done":"unk"),[]); return M; }
   walk(top,s=>M.set(s,dn(s)?"done":"todo"),[]);
   const want=new Set((said||[]).map(stepKey)), hits=[]; walk(top,(s,up)=>{ if(!dn(s)&&want.has(stepKey(s.id))) hits.push([...up,s]); },[]);
   if(!hits.length){ const first=(L,up)=>{ for(const s of L){ if(dn(s)) continue; const k=stepKids(s); if(!k.length) return [...up,s]; return first(k,[...up,s])||[...up,s]; } return null; }, f=first(top,[]); if(f) hits.push(f); }
   hits.forEach(p=>p.forEach(y=>{ if(M.get(y)!=="done") M.set(y,"cur"); }));
+  const order=[]; walk(top,s=>order.push(s),[]); const last=Math.max(-1,...hits.map(p=>order.indexOf(p[p.length-1])));
+  order.forEach((s,i)=>{ if(i<last&&M.get(s)==="todo") M.set(s,"behind"); });
   return M; }
 /* the number of the innermost step at work under s, or null */
 function stepInner(s,M,num){ let c=s,n=num; for(;;){ const K=stepKids(c), i=K.findIndex(k=>M.get(k)==="cur"); if(i<0) return c===s?null:n; c=K[i]; n=`${n}-${i+1}`; } }
@@ -3077,7 +3226,7 @@ function stepLi(s,ctx,num){ const m=ctx.M.get(s)||"unk", K=stepKids(s), aria=m==
 function stageStepsHtml(x,o,keys,no,mode){ const st=stepKids(x); if(!st.length) return "";
   const said=mode==="cur"?Object.values(PROG[o.issue]||{}).map(p=>p&&p.step).filter(v=>typeof v==="string"):[], M=stepMarks(x,said,mode), ctx={M,key:discKey(o,"stage",x.id||x.name),stage:x.id||x.name,used:new Set(),disc:false};
   const h=`<div class="stg-h">${mode==="cur"?"Inside the stage":"Its steps"}</div>${stepsList(st,ctx,String(no))}`;
-  ["done","cur","todo","unk"].forEach(m=>{ if(ctx.used.has(m)) keys.add(m==="cur"&&o.held?KEY_STEP.held:KEY_STEP[m]); });
+  ["done","cur","behind","todo","unk"].forEach(m=>{ if(ctx.used.has(m)) keys.add(m==="cur"&&o.held?KEY_STEP.held:KEY_STEP[m]); });
   if(ctx.disc) keys.add(KEY_DISC);
   return h; }
 /* [/steps-block] */
@@ -4447,8 +4596,61 @@ function renderChain(){
 }
 
 /* ---------- Source ---------- */
+/* The Source Tab (plan/RULES.md §1, "The Source Tab"). What the board is made from, read-only: on an issue board its plan's forms, Plan, Annotated plan and Redline, each a sub-Tab, from the
+   plandoc block (plan/scripts/sourceviews.js, rendered from plan.md at every embed; a form with nothing to show is not carried), then its data
+   view, Data. The forms are drawn once, at the Tab's first opening; the reader's last chosen sub-Tab is remembered in the browser. A link
+   to plan.md anywhere on the board (a statement's "(§n)" reference among them) opens the Tab at that section, in the form last chosen. */
+let PLANDOC={}; try{ PLANDOC=JSON.parse(document.getElementById("plandoc").textContent||"{}")||{}; }catch(e){ PLANDOC={}; }
+const SRC_KEY="dashboards-source-form", SRC_PRE={plain:"pdv-p-",annotated:"pdv-a-",redline:"pdv-r-"};
+const SRC_WORD={plain:"plan.md as it stands, rendered",annotated:"each decided statement's answer in the margin beside the paragraph it points at",redline:"the plan marked against the version it replaced"};
+const srcForms=()=>Array.isArray(PLANDOC&&PLANDOC.forms)?PLANDOC.forms.filter(f=>f&&SRC_PRE[f.form]!=null&&typeof f.html==="string"&&typeof f.label==="string"):[];
+let SRC_FORM=null, SRC_BUILT=false;
+function srcRemembered(){ try{ const f=localStorage.getItem(SRC_KEY); return f==="data"||srcForms().some(x=>x.form===f)?f:null; }catch(e){ return null; } }
+function srcRemember(f){ try{ localStorage.setItem(SRC_KEY,f); }catch(e){} }
+/* a place inside a form: its folds opened first, then scrolled to; the address is left alone (the board's own deep links live there) */
+function srcGo(id){ const el=document.getElementById(id); if(!el||!el.closest("#p-source")) return false; let d=el.closest("details"); while(d){ d.open=true; d=d.parentElement&&d.parentElement.closest("details"); } el.scrollIntoView({block:"start"}); return true; }
+/* the sub-Tab shown: a plan form or the data view; slug, a section of plan.md (its GitHub anchor) to open the form at */
+function srcShow(form,slug){ const F=srcForms(); if(form!=="data"&&!F.some(f=>f.form===form)) form=F.length?F[0].form:"data"; SRC_FORM=form;
+  [...document.querySelectorAll("#source-tabs .stab")].forEach(t=>{ const on=t.dataset.form===form; t.setAttribute("aria-selected",String(on)); t.tabIndex=on?0:-1; });
+  F.forEach(f=>{ const p=document.getElementById("pdv-"+f.form); if(p) p.hidden=f.form!==form; });
+  $("#source-forms").hidden=form==="data"; $("#p-source-data").hidden=form!=="data";
+  if(form!=="data"){ $("#source-forms-lede").innerHTML=`${esc(SRC_WORD[form]||"")}. Read-only: <a href="plan.md" data-plan-file="1">plan.md</a> is authoritative on any conflict.`;
+    $("#source-forms-key").innerHTML=F.map(f=>`<span><b>${esc(f.label)}</b> ${esc(SRC_WORD[f.form]||"")}</span>`).join("")+`<span><b>Data</b> the board's data view, plan.json</span>`; }
+  if(slug){ if(!srcGo(SRC_PRE[form]+slug)&&form!=="plain"&&F.some(f=>f.form==="plain")){ srcShow("plain",slug); return; } }
+  srcSpy(); }
+/* the forms drawn once, their sub-Tabs with them; a tracking board, or an issue board whose plan is not carried, shows its data view alone */
+function srcBuild(){ if(SRC_BUILT) return; SRC_BUILT=true; const F=srcForms(), row=$("#source-tabs");
+  const note=$("#source-note"); if(!F.length&&PLANDOC&&typeof PLANDOC.note==="string"){ note.innerHTML=`${esc(PLANDOC.note)} <a href="plan.md" data-plan-file="1">plan.md</a>`; note.hidden=false; }
+  if(!F.length){ row.hidden=true; $("#source-forms").hidden=true; $("#p-source-data").hidden=false; SRC_FORM="data"; return; }
+  $("#source-forms-body").innerHTML=F.map(f=>f.html).join("");
+  row.innerHTML=F.map(f=>`<button class="stab" role="tab" id="pdv-tab-${esc(f.form)}" data-form="${esc(f.form)}" aria-controls="pdv-${esc(f.form)}" aria-selected="false" tabindex="-1">${esc(f.label)}</button>`).join("")+`<button class="stab" role="tab" id="t-source-data" data-form="data" aria-controls="p-source-data" aria-selected="false" tabindex="-1">Data</button>`;
+  $("#p-source-data").setAttribute("aria-labelledby","t-source-data"); row.hidden=false;
+  const tabsEls=[...row.querySelectorAll(".stab")];
+  tabsEls.forEach((t,i)=>{ t.addEventListener("click",()=>{ srcShow(t.dataset.form,""); srcRemember(t.dataset.form); });
+    t.addEventListener("keydown",e=>{ const k=e.key, j=k==="ArrowRight"?i+1:k==="ArrowLeft"?i-1:k==="Home"?0:k==="End"?tabsEls.length-1:null; if(j==null) return; e.preventDefault(); const n=tabsEls[(j+tabsEls.length)%tabsEls.length]; n.focus(); n.click(); }); });
+  /* a link to a place in a form opens its fold first; the contents Panels' Disclosures open their subcontents in place */
+  const body=$("#source-forms-body");
+  body.addEventListener("click",e=>{ const b=e.target.closest("button.contents-disclosure");
+    if(b){ const open=b.getAttribute("aria-expanded")==="true", sub=document.getElementById(b.getAttribute("aria-controls")); b.setAttribute("aria-expanded",String(!open)); if(sub) sub.hidden=open; if(!open) srcGo(b.dataset.target); return; }
+    const a=e.target.closest("a[data-id]"); if(a&&a.closest(".contents-panel")){ e.preventDefault(); srcGo(a.dataset.id); return; }
+    const h=e.target.closest("a[href^='#']"); if(h){ const id=decodeURIComponent(h.getAttribute("href").slice(1)); if(document.getElementById(id)&&document.getElementById(id).closest("#p-source")){ e.preventDefault(); srcGo(id); } } });
+  body.addEventListener("keydown",e=>{ if(e.key!=="Escape") return; const sub=e.target.closest(".subcontents"); if(!sub) return; const b=body.querySelector(`[aria-controls='${sub.id}']`); if(b){ b.setAttribute("aria-expanded","false"); sub.hidden=true; b.focus(); } });
+  let ticking=false; addEventListener("scroll",()=>{ if(!ticking){ ticking=true; setTimeout(()=>{ ticking=false; srcSpy(); },60); } },{passive:true}); }
+/* where the reader is in the annotated plan or the redline: the entry, and the sub-entry, of the last place above the top of the view */
+function srcSpy(){ if(!SRC_FORM||SRC_FORM==="data"||SRC_FORM==="plain"||CUR_TAB!=="source") return; const p=document.getElementById("pdv-"+SRC_FORM), nav=p&&p.querySelector(".contents-panel"); if(!nav) return;
+  let best=null, bestId=null; [...nav.querySelectorAll("[data-id],[data-target]")].forEach(m=>{ const id=m.dataset.id||m.dataset.target, el=document.getElementById(id); if(!el||!el.getClientRects().length) return; if(el.getBoundingClientRect().top<=120&&(!best||(best.compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING))){ best=el; bestId=id; } });
+  nav.querySelectorAll("[aria-current]").forEach(x=>x.removeAttribute("aria-current")); nav.querySelectorAll(".contents-item.cur").forEach(x=>x.classList.remove("cur"));
+  if(!bestId) return; const link=nav.querySelector(`.subcontents a[data-id='${CSS.escape(bestId)}']`), owner=link||nav.querySelector(`[data-target='${CSS.escape(bestId)}'],.contents-link[data-id='${CSS.escape(bestId)}']`); if(!owner) return;
+  const li=owner.closest(".contents-item"); if(li) li.classList.add("cur"); if(link&&link.closest("li:not(:first-child)")) link.setAttribute("aria-current","location"); }
+/* the Source Tab opened at a section of plan.md, in the form last chosen (the data view never: a reference reads the plan) */
+function openPlanAt(slug){ show("t-source"); const r=srcRemembered(), F=srcForms(); srcShow(r&&r!=="data"&&F.some(f=>f.form===r)?r:"plain",slug||""); if(!slug) $("#p-source").scrollIntoView({block:"start"}); }
+/* a link to this board's plan.md (a "(§n)" reference, a roadmap's section, the Source Tab's own) opens the Tab when the board carries its plan;
+   a modified click, a board with no plan carried, or the Source Tab's link to the file itself keeps the link's own target */
+document.addEventListener("click",e=>{ if(e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||!srcForms().length) return; const a=e.target.closest&&e.target.closest("a[href]"); if(!a||a.dataset.planFile) return;
+  const m=/^(?:\.\/)?plan\.md(?:#(.*))?$/i.exec(a.dataset.md||a.getAttribute("href")||""); if(!m) return; e.preventDefault(); let s=""; try{ s=decodeURIComponent(m[1]||""); }catch(x){ s=m[1]||""; } openPlanAt(s); });
 const DATA_ONLY=["level","proposedLevel"];
 function renderSource(){
+  srcBuild(); if(!SRC_FORM){ const r=srcRemembered(); srcShow(r||(srcForms().length?srcForms()[0].form:"data"),""); }
   /* the sizing an older landed board still holds (level, unit.level, proposedLevel) is never shown (GUIDANCE.md §4; plan/scripts/levels.js) */
   const j=esc(JSON.stringify(PLAN,(k,v)=>DATA_ONLY.includes(k)?undefined:v,2));
   $("#source-view").innerHTML=j.replace(/^(\s*)(&quot;[^&]*?&quot;)(:)/gm,'$1<span class="k">$2</span>$3').replace(/(:\s)(&quot;.*&quot;)(,?)$/gm,'$1<span class="s">$2</span>$3');
@@ -4491,7 +4693,7 @@ function renderContext(){
   const shared=[`<li>${wbLink("Repository work board")} — every run in the repository</li>`,`<li>${linkOr(sharedLink("repoBoard"),"Repository state board")} — the repository as built</li>`,...SYSTEMS.filter(s=>boardHref(s)).map(s=>`<li><span class="sw" data-sys="${esc(s.slug)}"></span><a href="${esc(boardHref(s))}">${esc(s.name)}</a> — its system board</li>`)];
   cards.push(`<div class="card"><h3>Plans and documents</h3><ul class="docs">${docs.map(d=>`<li>${d.path?refHtml(d.path,d.label||d.path):`<b>${esc(d.label||"")}</b>`}${d.note?` — ${rich(d.note)}`:""}</li>`).join("")}${shared.join("")}</ul></div>`);
   const notes=PLAN.notes||{}; const nk=Object.keys(notes).filter(k=>notes[k]&&(!Array.isArray(notes[k])||notes[k].length));
-  if(nk.length) cards.push(`<div class="card notes"><h3>Notes</h3>${nk.map(k=>Array.isArray(notes[k])?`<p><b>${esc(k)}.</b></p><ul>${notes[k].map(x=>`<li>${typeof x==="string"?rich(x):`${rich(x.what||"")}${x.when?` <small>(${esc(x.when)})</small>`:""}`}</li>`).join("")}</ul>`:`<p><b>${esc(k)}.</b> ${rich(notes[k])}</p>`).join("")}</div>`);
+  if(nk.length) cards.push(`<div class="card notes"><h3>Notes</h3>${nk.map(k=>Array.isArray(notes[k])?`<p><b>${esc(k)}.</b></p><ul>${notes[k].map(x=>`<li>${typeof x==="string"?richTimes(x):`${richTimes(x.what||"")}${x.when?` <small>(${when(x.when)})</small>`:""}`}</li>`).join("")}</ul>`:`<p><b>${esc(k)}.</b> ${richTimes(notes[k])}</p>`).join("")}</div>`);
   $("#context").innerHTML=cards.join(""); paint($("#context"));
   /* the Context's legend (GUIDANCE.md §2): exactly what its cards drew */
   const cx=$("#context"), ck=[];
@@ -4603,9 +4805,12 @@ function displayTabWired(T,btn){ if(T.sub!=="tests") return; const k=T.id; if(!T
    block is the same text in the issue board's, the repository work board's and the org work board's slot (verify/cases-prp-a3-findings.js).
    passFindingCounts(p): a pass's findings as recorded, "counted" (its total: the kinds' counts, else the severities'; its kinds in order, each
    zero left out; its severities in order, minor then other, each zero left out), "uncounted" (no count recorded) or "running" (no verdict yet). slotBarFindings(qa, slots, o): the row under a SlotBar of
-   `slots` slots drawn from the passes `qa` in the SlotBar's order: under each slot its count and its kinds ("test 2 · code 1"), "not used"
-   under an empty one, "in progress" under the pass running, "?" over "not recorded" under a pass that counts nothing, then "findings, pass by
-   pass: 3 → 5". A pass with no verdict on a closed board reads as its SlotBar reads it: o.none(p) true (the template's own reading:
+   `slots` slots drawn from the passes `qa` in the SlotBar's order: under each slot its count, then its severities ("minor 1 · other 2"),
+   then its kinds ("test 2 · code 1"), each zero left out, in the order of a Quality Review's findings line (GUIDANCE.md §4, "A qa pass is
+   named "Quality Review N""); a pass counted by kind only its count and its kinds, one counted by severity only its severities over "by
+   kind not recorded"; "not used" under an empty slot, "in progress" under the pass running, "?" over "not recorded" under a pass that
+   counts nothing, then "findings, pass by pass: 3 → 5", or under one pass counted what stands under each slot. A screen reader is given
+   each pass's findings line (findingsLineText()). A pass with no verdict on a closed board reads as its SlotBar reads it: o.none(p) true (the template's own reading:
    qaResult() on an issue board, qaKey() on a work board), else o.closed and the pass recorded running; it is drawn with the template's glyph
    for it alone, the words "no verdict recorded" left to the template, which says them once. o.running(p), where given, is the template's
    reading of a pass running; o.line false, no line. The Quality Reviews Tile calls it, and any other SlotBar of passes calls it the same way.
@@ -4620,12 +4825,13 @@ function passFindingCounts(p){ const none={state:"uncounted",total:null,kinds:[]
   const sum=a=>a.reduce((t,[,n])=>t+n,0), rank=(o,k)=>{ const i=o.indexOf(k); return i<0?o.length:i; }, inOrder=(a,o)=>a.filter(([,n])=>n>0).sort((x,y)=>rank(o,x[0])-rank(o,y[0])), kinds=inOrder(f,ORDER);
   return {state:"counted",total:sum(f)||sum(s),kinds,byKind:kinds.length>0,severities:inOrder(s,SEVERITY)}; }
 function findingKindsText(F){ return F.kinds.map(([k,n])=>`${k} ${n}`).join(" · "); }
+function findingSeveritiesText(F){ return F.severities.map(([k,n])=>`${k} ${n}`).join(" · "); }
 function findingsCount(n){ return `${n} finding${n===1?"":"s"}`; }
 /* the glyph the template draws for a pass with no verdict on a closed board (QA_RES.none on an issue board, QA.none on a work board) */
 function noVerdictGlyph(){ try{ if(typeof QA_RES!=="undefined"&&QA_RES&&QA_RES.none) return QA_RES.none.g; }catch(e){} try{ if(typeof QA!=="undefined"&&QA&&QA.none) return QA.none.g; }catch(e){} return "–"; }
 function slotBarFindings(qa,slots,o){ o=o||{}; const ps=Array.isArray(qa)?qa:[], n=Math.max(ps.length,Number.isInteger(slots)&&slots>0?slots:0); if(!n) return "";
   const ask=(f,p)=>{ try{ return typeof f==="function"&&!!f(p); }catch(e){ return false; } };
-  const cells=[], said=[], seq=[]; let counted=0;
+  const cells=[], said=[], seq=[]; let counted=0, bySeverity=false;
   for(let i=0;i<n;i++){ const p=ps[i];
     if(!p||typeof p!=="object"){ cells.push(`<span class="slotbar-finding unused"><small>not used</small></span>`); said.push(`a ${REVIEW} not used`); continue; }
     const F=passFindingCounts(p), name=passName(p.pass!=null?p.pass:i+1);
@@ -4633,9 +4839,9 @@ function slotBarFindings(qa,slots,o){ o=o||{}; const ps=Array.isArray(qa)?qa:[],
     if(noVerdict){ cells.push(`<span class="slotbar-finding none"><b>${dEsc(noVerdictGlyph())}</b></span>`); said.push(`${name}: no verdict recorded`); continue; }
     if(typeof o.running==="function"?ask(o.running,p):F.state==="running"){ cells.push(`<span class="slotbar-finding"><small>in progress</small></span>`); said.push(`${name}: in progress`); continue; }
     if(F.state!=="counted"){ seq.push("?"); cells.push(`<span class="slotbar-finding"><b>?</b><small>not recorded</small></span>`); said.push(`${name}: findings not recorded`); continue; }
-    counted++; seq.push(String(F.total)); const k=F.total===0?"no findings":F.byKind?findingKindsText(F):"by kind not recorded";
-    cells.push(`<span class="slotbar-finding"><b>${F.total}</b><small>${dEsc(k)}</small></span>`); said.push(`${name}: ${findingsCount(F.total)}${F.byKind?` (${F.kinds.map(([x,m])=>`${x} ${m}`).join(", ")})`:""}`); }
-  const line=o.line===false||!counted?"":counted>1?`findings, pass by pass: ${seq.join(" → ")}`:`under each slot: its ${REVIEW}'s findings, by kind`;
+    counted++; seq.push(String(F.total)); const v=F.total>0?findingSeveritiesText(F):"", k=F.total===0?"no findings":F.byKind?findingKindsText(F):"by kind not recorded"; if(v) bySeverity=true;
+    cells.push(`<span class="slotbar-finding"><b>${F.total}</b>${v?`<small>${dEsc(v)}</small>`:""}<small>${dEsc(k)}</small></span>`); said.push(`${name}: ${findingsLineText(F)}`); }
+  const line=o.line===false||!counted?"":counted>1?`findings, pass by pass: ${seq.join(" → ")}`:`under each slot: its ${REVIEW}'s findings, ${bySeverity?"by severity, then by kind":"by kind"}`;
   return `<div class="slotbar-findings" role="img" aria-label="${dEsc(`findings under each slot: ${said.join("; ")}`)}">${cells.join("")}</div>${line?`<div class="slotbar-findings-line">${dEsc(line)}</div>`:""}`; }
 function findingsLineText(F){ const parts=[F.severities,F.kinds].map(a=>a.map(([k,n])=>`${n} ${k}`).join(", ")).filter(Boolean); return findingsCount(F.total)+(parts.length?` (${parts.join("; ")})`:""); }
 function passFindingsLabel(p){ const F=passFindingCounts(p);
@@ -5506,7 +5712,11 @@ function rrSlots(run,slots,o){ const ps=rrPasses(run); if(!ps.length) return `<s
     const d=o.result(p), nm=passName(p.pass!=null?p.pass:i+1); said.push(`${nm}: ${d.l}`); return `<i class="runrows-slot ${dEsc(d.c)}" title="${dEsc(`${nm}: ${d.l}`)}"><b aria-hidden="true">${dEsc(d.g)}</b></i>`; }).join("");
   let counts=""; try{ if(typeof slotBarFindings==="function") counts=slotBarFindings(ps,n,{none:p=>!!o.none(p),running:()=>false}); }catch(e){ counts=""; }
   return `<div class="runrows-slots"><div class="runrows-slotbar" role="img" aria-label="${dEsc(`${PASS_NAME}s: ${said.join("; ")}`)}">${cells}</div>${counts}</div>`; }
-function rrFindings(p){ const f=rrRun(p.findings)?Object.entries(p.findings).filter(([,n])=>rrInt(n)):[]; if(!f.length) return p.verdict==="running"?"":"findings not recorded";
+/* a pass's findings in the inspector: its findings line (GUIDANCE.md §4, "A qa pass is named "Quality Review N""), the count, then the
+   severities, then the kinds, in the words the findings' own slot gives (passFindingCounts(), findingsLineText()); in a tree without that
+   slot, the count and the kinds */
+function rrFindings(p){ if(typeof passFindingCounts==="function"&&typeof findingsLineText==="function"){ const F=passFindingCounts(p); return F.state==="running"?"":F.state==="uncounted"?"findings not recorded":findingsLineText(F); }
+  const f=rrRun(p.findings)?Object.entries(p.findings).filter(([,n])=>rrInt(n)):[]; if(!f.length) return p.verdict==="running"?"":"findings not recorded";
   const ORDER=["documentation","test","code"], r=k=>{ const i=ORDER.indexOf(k); return i<0?ORDER.length:i; }, t=f.reduce((s,[,n])=>s+n,0), kinds=f.filter(([,n])=>n>0).sort((a,b)=>r(a[0])-r(b[0]));
   return `${t} finding${t===1?"":"s"}${kinds.length?` (${kinds.map(([k,n])=>`${k} ${n}`).join(", ")})`:""}`; }
 /* the groups in the order of their first landing, each group's runs in the order they landed (a run with no landing time recorded after
@@ -5814,7 +6024,7 @@ function show(id,keep){
   const inBuilt=BUILT_SUBS.includes(name0); if(inBuilt) BUILT_SUB=name0;
   const top=inBuilt?"t-built":id;
   /* the Landing Order tab gives its graph the whole width and puts the inspector under it, as cards */
-  const stage=document.querySelector(".stage"); if(stage){ stage.classList.toggle("below",name0==="landing-order"); stage.classList.toggle("solo",name0==="steps"&&!DISPLAY_IN_STEPS); }
+  const stage=document.querySelector(".stage"); if(stage){ stage.classList.toggle("below",name0==="landing-order"); stage.classList.toggle("solo",name0==="steps"&&!DISPLAY_IN_STEPS||name0==="source"); }
   tabs.forEach(t=>{ const on=t.id===top; t.setAttribute("aria-selected",String(on)); t.tabIndex=on?0:-1; document.getElementById(t.getAttribute("aria-controls")).hidden=!on; });
   bstabs.forEach(t=>{ const on=bsubOf(t)===BUILT_SUB; t.setAttribute("aria-selected",String(on)); t.tabIndex=on?0:-1; const p=document.getElementById(t.getAttribute("aria-controls")); if(p) p.hidden=!on; });
   const name=name0;
@@ -6023,10 +6233,13 @@ const hash=decodeURIComponent(location.hash.replace("#",""));
 let start="t-design"; if(hash&&document.getElementById("t-"+hash)) start="t-"+hash; else if(hash==="timeline"||hash==="p-timeline") start="t-design"; else if(hash==="chain"&&document.getElementById("t-landing-order")) start="t-landing-order"; /* the tab's old name */
 else if(/^impact\./.test(hash)&&document.getElementById("t-impact")) start="t-impact"; /* an Impact card, "#impact.<entry>" */
 else if(/^tests\.(added|amended|relevant|other)$/.test(hash)&&document.getElementById("t-tests")){ start="t-tests"; TESTS_SUB=hash.slice(6); } /* a sub-Tab of Tests, "#tests.<sub>" */
+/* a sub-Tab of Source, "#source.plan", "#source.annotated", "#source.redline", "#source.data" (plan/RULES.md §1, "The Source Tab") */
+const SRC_START=/^source\.(plan|annotated|redline|data)$/.exec(hash); if(SRC_START) start="t-source";
 if(/^tests\.[\w-]+$/.test(hash)&&TESTS_EXTRA.includes(hash.slice(6))){ start="t-tests"; TESTS_SUB=hash.slice(6); } /* a sub-Tab of Tests a display adds */
 show(start);
+if(SRC_START) srcShow(SRC_START[1]==="plan"?"plain":SRC_START[1],"");
 if(/^impact\./.test(hash)) goImpact(hash.slice("impact.".length));
-else if(hash&&hash!=="chain"&&!/^tests\./.test(hash)&&!document.getElementById("t-"+hash)){ const [rowId,col,optId]=hash.split("."); if(ROWS.some(r=>r.id===rowId)){
+else if(hash&&hash!=="chain"&&!/^tests\./.test(hash)&&!SRC_START&&!document.getElementById("t-"+hash)){ const [rowId,col,optId]=hash.split("."); if(ROWS.some(r=>r.id===rowId)){
   /* "#<row>.<verdict|built>.s<n>" opens statement n's reference, its excerpt in the inspector */
   if(/^s\d+$/.test(optId||"")&&["verdict","built"].includes(col)){ select(rowId,col); inspectRef(rowId,col,+optId.slice(1)); }
   else select(rowId,COLS.some(c=>c.key===col)?col:"gap",optId); const el=document.getElementById("row-"+rowId); if(el) el.scrollIntoView({block:"center"}); } }

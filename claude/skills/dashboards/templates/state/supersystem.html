@@ -44,7 +44,7 @@ h1,h2,h3{text-wrap:balance}
 .crumbs a{text-decoration:none}
 /* The header's tools right of the breadcrumb: the inspector switch and the theme switch (GUIDANCE.md §6, §12), which the renderer adds to the header. */
 .systools{float:right;display:flex;gap:6px;align-items:center;margin:14px 0 4px 12px}
-/* The header's switches (GUIDANCE.md §12, "Switch"): a track with a knob that slides to the side of the state shown, a real toggle
+/* The header's switches (R-10040 (Subtyped), "Switch"; R-1116 (2. Specific elements), "Switch"): a track with a knob that slides to the side of the state shown, a real toggle
    (role="switch", aria-checked) in the boards' neutrals, never the accent or a status colour. The theme switch's ends are ☀ light and
    ☾ night, its knob at the palette shown; the inspector switch's knob stands right, its track filled, while the inspector is shown. The
    knob slides in a short transition, and jumps under reduced motion. */
@@ -136,7 +136,7 @@ h1{font-size:28px;margin:4px 0 2px;letter-spacing:-.01em;font-family:var(--mono)
 .linkbtn{appearance:none;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font:12px var(--mono);padding:5px 8px;border-radius:4px;cursor:pointer;text-align:left}
 .linkbtn:hover{border-color:var(--ink)}
 .tchip{display:inline-block;font:11px var(--mono);padding:3px 6px;border:1px solid var(--line);border-radius:3px;margin:2px 4px 0 0;color:var(--ink-2)}
-.tchip.server{border-left:3px solid var(--server)}.tchip.client{border-left:3px solid var(--client)}
+.tchip.server{border-left:3px solid var(--server)}.tchip.client{border-left:3px solid var(--client)}.tchip.wire{border-left:3px solid var(--wire)}
 /* Legends. Every tab carries one .legend (the C4 tab's is .c4-legend): its colour grouping, then its line and shape encodings,
    ending with planned. check-board.js fails a tab without a visible one. */
 .legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin:10px 0 0;font-size:12px;color:var(--ink-2)}
@@ -176,7 +176,7 @@ h1{font-size:28px;margin:4px 0 2px;letter-spacing:-.01em;font-family:var(--mono)
 .node.chip .s{font-family:var(--mono);font-size:8.5px}
 .node.sel rect{stroke:var(--on);stroke-width:3}
 
-/* datagram flow svg */
+/* decision path svg */
 .fnode{cursor:default}
 .fnode rect,.fnode polygon{fill:var(--surface);stroke:var(--line);stroke-width:1.5}
 .fnode.t rect{fill:var(--surface-2)}
@@ -357,6 +357,12 @@ pre.dsl .c{color:var(--muted)} pre.dsl .k{color:var(--server);font-weight:600} p
 .guarantee-card code{color:var(--ink)}
 .guarantee-card .gap{color:var(--muted);font-style:italic}
 .guarantee-card .badge{margin-left:2px}
+/* a planned element in a guarantee card (a card, a row, an item, a badge) is drawn as the Guarantees' legend says, dashed and faded
+   (GUIDANCE.md §1, "Line and fill encodings"; system/RULES.md §5), its dash in --muted, which shows in either theme where the hairline does not */
+.guarantee-card.planned{border-style:dashed;border-color:var(--muted);opacity:.6}
+.guarantee-card tr.planned{opacity:.6}.guarantee-card tr.planned>*{border-top:1px dashed var(--muted)}
+.guarantee-card :is(li,p,span).planned:not(.badge){opacity:.6;outline:1px dashed var(--muted);outline-offset:2px}
+.guarantees .badge.planned{border-style:dashed;border-color:var(--muted);opacity:.6}
 
 /* Wide desktop (16:9 screens, GUIDANCE.md §6): the board uses most of the window, so the C4 canvas, the thread columns, the
    lifecycle cards, the Guarantees and the Context get room; a diagram drawn to a fixed aspect grows to at most 1280 px wide, so it
@@ -567,7 +573,9 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
 #slot-s65 .part-row.sel>td,#slot-s65 .module-row.sel>td{background:var(--surface-2)}
 #slot-s65 .part-row.sel>td:first-child,#slot-s65 .module-row.sel>td:first-child{box-shadow:inset 3px 0 0 var(--on)}
 #slot-s65 .part-row:focus-visible,#slot-s65 .module-row:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
-#slot-s65 .part-row.planned>td,#slot-s65 .module-row.planned>td{border-top-style:dashed;opacity:.6}
+/* a planned Row is dashed and faded (GUIDANCE.md §1, "Line and fill encodings"), its cells' top dash in --muted, which shows in either theme where
+   the hairline does not; the width stays the cell's own, so the narrow layout's borderless cells draw none */
+#slot-s65 .part-row.planned>td,#slot-s65 .module-row.planned>td{border-top-style:dashed;border-top-color:var(--muted);opacity:.6}
 #slot-s65 .part-row.planned>td:first-child,#slot-s65 .module-row.planned>td:first-child{border-left-style:dashed}
 #slot-s65 .part-row.archived>td,#slot-s65 .module-row.archived>td{opacity:.6}
 #slot-s65 .none-cell{font-style:italic;color:var(--muted)}
@@ -767,7 +775,6 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
 .gtbl tbody th{font:600 11.5px var(--mono);color:var(--ink);white-space:nowrap}
 .gtbl thead th{font:600 10px var(--sans);color:var(--muted);text-transform:uppercase;letter-spacing:.05em;border-top:0}
 .gtbl td.n,.gtbl thead th.n{text-align:right;font-variant-numeric:tabular-nums}
-.gtbl tr.planned{opacity:.6}.gtbl tr.planned>*{border-top-style:dashed}
 .tbl td:first-child{white-space:nowrap}
 </style>
 </head>
@@ -859,7 +866,7 @@ span.draw-failed{display:inline-block;margin:0 4px;padding:0 5px;font-size:11px}
 
   <section class="view" role="tabpanel" id="p-datagrams" aria-labelledby="t-datagrams" hidden>
     <h2>Which system does a consumer pick?</h2>
-    <p class="lede">Pick what the consumer needs; the path lights up and ends at the system to depend on. <!-- fill: a decision that crosses systems — which module a consumer picks, which system routes a request, which one owns a failure. Name the view after it. MODEL.flows takes the system board's shape; an end with sys:"slug" takes that system's colour, one with lvl a status colour. --></p>
+    <p class="lede">Pick what the consumer needs; the path lights up and ends at the system to depend on. <!-- fill: a decision that crosses systems — which module a consumer picks, which system routes a request, which one owns a failure. Name the view after it. MODEL.flows takes the system board's shape; an end with sys:"slug" takes that system's colour, any other the status colour of its status, else of its lvl. --></p>
     <div class="ctl" id="flow-ctl"></div>
     <p class="outcome" id="outcome"></p>
     <svg id="svg-flow" viewBox="0 0 980 300" role="img" aria-label="Cross-system decision path"></svg>
@@ -1274,6 +1281,8 @@ const MODEL = {
     deps:[["alpha","beta","api"],["gamma","beta","would depend on"]]
   },
   // Threads and processes, keyed by name: sys (owning system's slug), kind ("thread" | "process"), created, runs, note, issues.
+  // words (optional, system/RULES.md §2): the board's own words where the template names neutrally, each key optional, each falling back to the
+  // template's word; here threads:{eager, lazy, cond, process}, the Threads legend's words. Leave it out for the neutral words.
   threads:{
     "alpha-worker":{sys:"system-alpha",kind:"thread",created:"eagerly, at construction",runs:"what runs on it.",note:""},
     "beta-io":{sys:"system-beta",kind:"thread",created:"lazily, on first use",runs:"what runs on it.",note:""},
@@ -1281,7 +1290,8 @@ const MODEL = {
     "gamma-loop":{sys:"system-gamma",kind:"thread",created:"planned — not built",runs:"what the architecture says it will run.",note:"Planned: its plan is in the Context Panel."}
   },
   // Decision paths: the system board's shape (controls, a node grid, edges, rules(state) → {path, outcome, irrelevant}).
-  // An end (k:"t") with sys:"slug" takes that system's colour; one with lvl a status colour; planned:true draws it dashed.
+  // An end (k:"t") with sys:"slug" takes that system's colour; any other the status colour of its status (good | warning | serious | critical |
+  // neutral), else of its lvl (DELIVER good, WARN serious, any other neutral), drawn with its glyph beside the level's word; planned:true draws it dashed.
   flows:[
     {id:"pick",label:"which system",kicker:"DECISION PATH",runsOn:"",foot:"the consumer's choice, before any code runs",
      controls:[{key:"need",label:"Consumer needs",def:"a",options:[["a","A"],["b","B"],["c","C"]]},{key:"rt",label:"Runtime",def:"jvm",options:[["jvm","JVM"],["other","other"]]}],
@@ -1353,9 +1363,11 @@ function selectThread(id){
   inspect(html+"</dl>");
 }
 document.querySelectorAll(".thread").forEach(x=>{ x.addEventListener("click",()=>selectThread(x.dataset.t)); x.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); selectThread(x.dataset.t); } }); });
-/* the Threads legend: exactly the marks its threads draw (GUIDANCE.md §2) */
+/* The board's own word at a key of MODEL.words ("threads.eager" …), else the template's neutral one (system/RULES.md §2) */
+function boardWord(key,fallback){ const v=String(key).split(".").reduce((o,k)=>o&&typeof o==="object"?o[k]:undefined,MODEL.words); return typeof v==="string"&&v.trim()?v.trim():fallback; }
+/* the Threads legend: exactly the marks its threads draw (GUIDANCE.md §2), in the system board's words unless MODEL.words.threads gives the board's own */
 { const TH=[...document.querySelectorAll("#p-threads .thread")], has=sel=>TH.some(x=>x.querySelector(sel)), planned=TH.some(x=>x.classList.contains("planned")||!!x.querySelector(".pill.planned")||isPlanned(MODEL.threads[x.dataset.t]));
-  $("#threads-key").innerHTML=sysKey(TH.filter(x=>x.dataset.sys).map(x=>x.dataset.sys),"sbar")+(has(".pill.eager")?`<span><span class="pill eager">eager</span>started at construction</span>`:"")+(has(".pill.lazy")?`<span><span class="pill lazy">lazy</span>started on first use</span>`:"")+(has(".pill.cond")?`<span><span class="pill cond">if …</span>only under a condition</span>`:"")+(has(".k")?`<span><span class="k">process</span>a child process, not a thread</span>`:"")+(planned?`<span><span class="pill planned">planned</span>planned, not built</span>`:""); }
+  $("#threads-key").innerHTML=sysKey(TH.filter(x=>x.dataset.sys).map(x=>x.dataset.sys),"sbar")+(has(".pill.eager")?`<span><span class="pill eager">eager</span>${esc(boardWord("threads.eager","created at start-up"))}</span>`:"")+(has(".pill.lazy")?`<span><span class="pill lazy">lazy</span>${esc(boardWord("threads.lazy","created on first use"))}</span>`:"")+(has(".pill.cond")?`<span><span class="pill cond">if …</span>${esc(boardWord("threads.cond","only under a condition"))}</span>`:"")+(has(".k")?`<span><span class="k">process</span>${esc(boardWord("threads.process","a process of its own, not a thread"))}</span>`:"")+(planned?`<span><span class="pill planned">planned</span>planned, not built</span>`:""); }
 
 /* =========================================================================
    C4 — a Structurizr DSL reader for the subset this workspace uses (hierarchical
@@ -1625,8 +1637,14 @@ function openC4(elementId){ show("t-c4"); const vi=["component","container"].map
    The system board's renderer, with one addition: an end with sys:"slug" is coloured and labelled by that system. */
 const CW=138,CH=70,NW=118,NH=50,X0=12,Y0=12;
 const fx=n=>X0+n.c*CW, fy=n=>Y0+n.r*CH;
-const lvlCol=l=>l==="DELIVER"?"var(--good)":l==="WARN"?"var(--serious)":"var(--muted)";
-const endCol=n=>n.sys?sysColour(n.sys):lvlCol(n.lvl), endTag=n=>n.sys?"":(n.lvl||"");
+/* An end's stripe: a system's colour first, then its status colour (system/RULES.md §2, flows; §4): its status when it is one of the five,
+   else its level's, DELIVER good, WARN serious, any other neutral; a status colour drawn with its glyph and a word beside it, the level's,
+   else the status's (GUIDANCE.md §1, "Status"), neutral with no glyph. */
+const END_STATUS={good:["var(--good)","✓"],warning:["var(--warning)","!"],serious:["var(--serious)","!!"],critical:["var(--critical)","✕"],neutral:["var(--muted)",""]};
+const endStatus=n=>Object.prototype.hasOwnProperty.call(END_STATUS,n.status)?n.status:n.lvl==="DELIVER"?"good":n.lvl==="WARN"?"serious":"neutral";
+const endCol=n=>n.sys?sysColour(n.sys):END_STATUS[endStatus(n)][0], endGlyph=n=>n.sys?"":END_STATUS[endStatus(n)][1];
+const endWord=n=>n.sys?"":n.lvl||(endStatus(n)!=="neutral"&&n.status===endStatus(n)?n.status:"");
+const endTag=n=>[endGlyph(n),endWord(n)].filter(Boolean).join(" ");
 const flowState={}; let flowVariant=MODEL.flows[0].id;
 const flowOf=()=>MODEL.flows.find(v=>v.id===flowVariant);
 function flowStateFor(v){ if(!flowState[v.id]){ flowState[v.id]={}; v.controls.forEach(c=>flowState[v.id][c.key]=c.def); } return flowState[v.id]; }
@@ -1662,11 +1680,11 @@ function renderFlow(){
   flowKey(F);
   highlightFlow();
 }
-/* The legend for the flow on screen: shapes, then each end colour with the systems or levels that use it, lit and faded, and planned
-   only where a node is (an edge is drawn planned only beside a planned node). */
+/* The legend for the flow on screen: shapes, then each end colour with the systems or words that use it (a status colour with its glyph),
+   lit and faded, and planned only where a node is (an edge is drawn planned only beside a planned node). */
 function flowKey(F){
-  const ends=new Map(); Object.values(F.nodes).filter(n=>n.k==="t").forEach(n=>{ const c=endCol(n), l=ends.get(c)||[], name=n.sys?((sysPlainOf(n.sys)||sysTop(n.sys)||{}).name||n.sys):n.lvl; if(name&&!l.includes(name)) l.push(name); ends.set(c,l); });
-  $("#flow-key").innerHTML=`<span><i class="hex"></i>decision</span><span><i></i>step</span>`+[...ends].map(([c,l])=>`<span><i class="end" style="border-left-color:${c}"></i>ends · ${esc(l.join(" · ")||"outcome")}</span>`).join("")+`<span><i class="ln on"></i>the path these inputs take</span><span><i class="ln off"></i>not taken</span>`+(Object.values(F.nodes).some(isPlanned)?`<span><i class="pln"></i>planned, not built</span>`:"");
+  const ends=new Map(); Object.values(F.nodes).filter(n=>n.k==="t").forEach(n=>{ const c=endCol(n), e=ends.get(c)||{g:endGlyph(n),l:[]}, name=n.sys?((sysPlainOf(n.sys)||sysTop(n.sys)||{}).name||n.sys):endWord(n); if(name&&!e.l.includes(name)) e.l.push(name); ends.set(c,e); });
+  $("#flow-key").innerHTML=`<span><i class="hex"></i>decision</span><span><i></i>step</span>`+[...ends].map(([c,e])=>`<span><i class="end" style="border-left-color:${c}"></i>ends · ${e.g?esc(e.g)+" ":""}${esc(e.l.join(" · ")||"outcome")}</span>`).join("")+`<span><i class="ln on"></i>the path these inputs take</span><span><i class="ln off"></i>not taken</span>`+(Object.values(F.nodes).some(isPlanned)?`<span><i class="pln"></i>planned, not built</span>`:"");
 }
 function highlightFlow(){
   const F=flowOf(), s=flowStateFor(F), res=F.rules(s), set=new Set(res.path), svg=$("#svg-flow"), irr=new Set(res.irrelevant||[]);
@@ -2761,7 +2779,7 @@ let start="t-systems"; try{ const s=localStorage.getItem("dash-tab-"+location.pa
 const hash=location.hash.replace("#",""); if(hash&&document.getElementById("t-"+hash)) start="t-"+hash;
 show(start);
 
-/* ---------- The theme switch (GUIDANCE.md §1, Themes; §12, "Switch") ----------
+/* ---------- The theme switch (GUIDANCE.md §1, Themes; R-10040 (Subtyped), "Switch") ----------
    A switch in the header (the renderer adds it when the board's header has none): ☀ light at its left end, ☾ night at its right, the
    knob at the palette shown (aria-checked while night). Until it is clicked the board follows the system setting; a click picks the
    other palette and remembers it (localStorage "dashboards-theme", shared by every dashboard of the same origin) across boards and
@@ -2780,7 +2798,7 @@ show(start);
   if(mq&&mq.addEventListener) mq.addEventListener("change",label);
   if(window.MutationObserver) new MutationObserver(label).observe(root,{attributes:true,attributeFilter:["data-theme"]});
   label(); })();
-/* ---------- The inspector switch and the inspector's Hide button (GUIDANCE.md §6, "The inspector switch"; §12, "Switch") ----------
+/* ---------- The inspector switch and the inspector's Hide button (GUIDANCE.md §6, "The inspector switch"; R-10040 (Subtyped), "Switch") ----------
    A switch in the header, left of the theme switch, that shows or hides the inspector (aria-checked while shown), and in the inspector's
    head, right of its heading, the Hide button (an eye struck through and the word "Hide"), which hides it and moves the focus to the switch.
    Both drive one state, so the switch is always in step. Shown when a board opens until hidden; the choice is remembered across boards

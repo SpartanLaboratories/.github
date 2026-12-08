@@ -105,7 +105,7 @@ module.exports = function cases28(X) {
   guard("a slug or a folder name made from an issue's title left out of the grade check as the title is; the title itself still flagged", c => {
     const masked = ["70-grade-reader", "docs/plans/70-grade-reader", "docs/plans/55-http-client-stack/70-grade-reader/plan.md#3-design", "71-grade-check/", "../70-grade-reader/dashboard.html",
       "see 70-grade-reader/plan.md", "`docs/plans/70-grade-reader`", "\"slug\": \"70-grade-reader\"", "\"folder\": \"docs/plans/55-http-client-stack/70-grade-reader\"", "55-http-client-stack/70-grade-reader/2f43cfc3/tests/index.html"].filter(t => LR.levelRefs(t).length);
-    c.push(["levelRefs() leaves a slug out where a path puts it: alone, the plan folder, a board's path and link, a report's copy, a path a text cites, a Source view's quoted slug and folder", !masked.length, JSON.stringify(masked.map(t => [t, LR.levelRefs(t)]))]);
+    c.push(["levelRefs() leaves a slug out where a path puts it: alone, the plan folder, a board's path and link, a report's copy, a path a text cites, a data view's quoted slug and folder", !masked.length, JSON.stringify(masked.map(t => [t, LR.levelRefs(t)]))]);
     /* the slug inside a branch's name */
     const branches = ["feat/issue-70-grade-reader", "fix/70-grade-reader", "issue-70-grade-reader", "\"branch\": \"feat/issue-70-grade-reader\"", "as-is at `feat/issue-70-grade-reader` @ 2f43cfc", "origin/feat/issue-70-grade-reader",
       "the run's branch docs/issue-39-grade-tools.", "(chore/issue-24-grade-hygiene)"].filter(t => LR.levelRefs(t).length);
@@ -136,7 +136,7 @@ module.exports = function cases28(X) {
     const pg = planPage("slug-page", S1), nb = run(checker, [pg, "--auto", "--no-browser"]);
     c.push(["check-board.js without a browser: the page passes, no grade in its data (the level-phrases probe), its title flagged", nb.status === 0 && !/no grade in the board's data/.test(nb.stdout) && /ISSUE TITLE NAMES A GRADE: #70/.test(nb.stdout), (nb.stdout || "").split(/\r?\n/).filter(l => /grade|^FAIL/i.test(l)).join(" | ").slice(0, 300)]);
     const bp = run(checker, [pg, "--out", path.join(sc, "slug-page-check")]);
-    c.push(["…and in the browser: no grade shown, the slug and the folder the board prints (its Source view) left out", notRun(bp) ? false : bp.status === 0 && /CHECK grades: none shown/.test(bp.stdout), notRun(bp) ? NEEDS_BROWSER : (bp.stdout || "").split(/\r?\n/).filter(l => /grades|^FAIL/.test(l)).join(" | ").slice(0, 300)]);
+    c.push(["…and in the browser: no grade shown, the slug and the folder the board prints (its data view) left out", notRun(bp) ? false : bp.status === 0 && /CHECK grades: none shown/.test(bp.stdout), notRun(bp) ? NEEDS_BROWSER : (bp.stdout || "").split(/\r?\n/).filter(l => /grades|^FAIL/.test(l)).join(" | ").slice(0, 300)]);
   });
 
   /* 3. rows before research: an issue board at research with no rows is a defect */
