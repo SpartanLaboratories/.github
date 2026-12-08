@@ -820,7 +820,7 @@ function applyEvent(orig, ev, facts, req, now) {
          before it was built, at a time not recorded); the touched Rows' as-built states as an implementation-stage derives them; the step
          unmoved, no trail line, no wip.event, no wip.detail, wip.updated alone moving (below). Refused, nothing written, off the implementation
          step, on a tracking board or a board with no wip.stages, for a stage or a facts.stages entry the board does not know, without
-         facts.stages, with facts.remediation (a fix pass the user finished is closed by the run's implementation-stage), and for a stage
+         facts.stages or with one that leaves out a stage the board holds, with facts.remediation (a fix pass the user finished is closed by the run's implementation-stage), and for a stage
          recorded done with a time. A second late update of the same stage replaces its report. */
       if (late && facts.event.trim() === "implementation-stage") {
         if (!said) refuse("late-update carries no facts.stage, the implementation stage it records");
@@ -836,6 +836,10 @@ function applyEvent(orig, ev, facts, req, now) {
         if (!Array.isArray(facts.stages) || !facts.stages.length) refuse("late-update: a late update of an implementation stage carries facts.stages, every stage's id and name with its state as it then stands");
         const off = facts.stages.filter(s => !s || typeof s.id !== "string" || !have.some(x => x.id === s.id.trim()));
         if (off.length) refuse(`late-update: facts.stages names ${off.map(s => JSON.stringify(s && s.id != null ? s.id : null)).join(", ")}, no stage of this board: a late update records the stages the board holds (a revised stage table comes with an implementation-stage)`);
+        /* every stage the board holds, none left out: the merge takes facts.stages as the whole list, so a stage it left out would be dropped
+           (KotlinBottools #64 lost s2 to s9 to a late update naming s1 alone) */
+        const left = have.filter(x => !facts.stages.some(s => s.id.trim() === x.id)).map(x => x.id);
+        if (left.length) refuse(`late-update: facts.stages leaves out ${left.join(", ")}: a late update carries every stage the board holds, each with its state as it then stands (its stages: ${have.map(x => x.id).join(", ")}); a revised stage table comes with an implementation-stage`);
         const mine = facts.stages.find(s => s.id.trim() === said);
         if (!mine || mine.state !== "done") refuse(`late-update: facts.stages gives ${said} as ${mine ? JSON.stringify(mine.state) : "nothing"}: the stage a late update records is done`);
         if (X0.state === "done" && X0.late !== true) refuse(`late-update: ${said} is recorded done already${X0.finished ? ` (finished ${X0.finished})` : ""}: a late update records only a stage built while the run was halted`);

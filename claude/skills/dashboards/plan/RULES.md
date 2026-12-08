@@ -1479,7 +1479,8 @@ its stages, so the implementation step keeps its visits (the one the halt ended,
 `qa-pass` that ends it) and the wait between them is not counted (§2). A second late update of a stage recorded late replaces its report, the
 only rewording a late stage has (`reword` finds a report by its time, and this one has none). **Refused**, nothing written: on a board not at
 its implementation step (or halted to resume there), on a tracking board, on a board with no `wip.stages`, for a stage or a `facts.stages`
-entry the board does not hold (a revised stage table comes with an `implementation-stage`), without `facts.stages` or with the stage not
+entry the board does not hold (a revised stage table comes with an `implementation-stage`), with a `facts.stages` that leaves out a stage
+the board holds (the list is every stage, and a stage left out would be dropped), without `facts.stages` or with the stage not
 `done` in it, with `facts.remediation`, for a stage recorded done with a time, on a board that has landed or was cancelled, and with a
 `facts.at` or an `--at`. **A fix pass the user finished** needs no late update (the user's answer 17 a): the run's `implementation-stage`
 with `facts.remediation`, sent after its check, closes the fixes' sub-step at its own time, after the wait, as any fix's report does (§4, its

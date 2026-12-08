@@ -116,6 +116,8 @@ module.exports = function casesLateImplementation(X) {
     no("a stage the board does not hold", late(ev, "S9", states("done", "current", "todo"), "x"), /"S9" is no implementation stage of this board/);
     no("without facts.stages", ev("late-update", { event: "implementation-stage", stage: "S1", detail: "x" }, ["--arrived", TA]), /carries facts\.stages/);
     no("a facts.stages entry the board does not hold", late(ev, "S1", [...states("done", "current", "todo"), { id: "S4", name: "More", state: "todo" }], "x"), /facts\.stages names "S4", no stage of this board/);
+    no("a facts.stages that leaves out a stage the board holds (KotlinBottools #64: s1 alone dropped s2 to s9)", late(ev, "S1", states("done", "current", "todo").slice(0, 2), "x"), /facts\.stages leaves out S3: a late update carries every stage the board holds/);
+    no("a facts.stages that names the recorded stage alone", late(ev, "S1", states("done", "current", "todo").slice(0, 1), "x"), /facts\.stages leaves out S2, S3/);
     no("the stage not done in facts.stages", late(ev, "S1", states("current", "todo", "todo"), "x"), /gives S1 as "current"/);
     no("with facts.remediation", ev("late-update", { event: "implementation-stage", stage: "S1", detail: "x", stages: states("done", "current", "todo"), remediation: { pass: 1, route: "remediation", steps: [] } }, ["--arrived", TA]), /closed by the run's implementation-stage with facts\.remediation/);
     no("with --at", late(ev, "S1", states("done", "current", "todo"), "x", ["--at", TA]), /late-update carries no time and is given none/);
