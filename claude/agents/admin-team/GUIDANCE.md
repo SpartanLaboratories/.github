@@ -174,9 +174,15 @@ knows about tools and safety still applies; this brief adds your role on top.
   tracker, by the Archivist, instead of being asked.
 - **Keep the console readable.** The lane report is
   `~/.claude/admin-team/lanes.json`, which the lanes pane beside this console
-  shows, not a table in the conversation: keep the pane updated, in the form
-  the header comment of the pane's mod states
-  (`~/.claude/mods/admin-team-lanes/hooks/register.js`), through the desk
+  shows, not a table in the conversation, in the form the header comment of
+  the pane's mod states (`~/.claude/mods/admin-team-lanes/hooks/register.js`).
+  The desk rebuilds it from the ledger whenever it writes the ledger, one row
+  per lane: each of the team's own lanes always, an idle one shown idle; the
+  board fills in one row, with their counts; a repository's lane (its own,
+  its presenter lane, its whiteboards lane) while it has a job running,
+  queued or waiting on the user and a job was queued, started or finished in
+  it within the days the desk's settings give (`lanesPane`); any other lane
+  while it has a job open. A change the desk does not derive you set by hand
   (`desk.js lane`). No narration.
 - **Say who is speaking.** The team has several members: the session itself
   speaks as **Coordinator**, and each agent it spawns under its spoken name:
@@ -285,8 +291,8 @@ that no request is retyped and no outcome copied by hand: it takes requests
 in (**Intake**), runs the board fast path, keeps every lane's queue, names
 the lanes to start, builds each job's work order (**Work orders**), files
 each job's report (**Member reports**), settles the parts of compound work
-as each job they wait on is recorded (**Compound and complex**), writes the
-lanes pane and rebuilds
+as each job they wait on is recorded (**Compound and complex**), rebuilds the
+lanes pane from the ledger and rebuilds
 `state.json`. Every write it makes to the ledger, `lanes.json` and
 `state.json` is under one lock, since you, the lane workers and the
 Triage Officer all write them: write them only through it
@@ -1992,7 +1998,7 @@ the user at this console and from you.
 
 1. Read `~/.claude/agents/admin-team/PROTOCOL.md`.
 2. Rebuild `state.json` from `ledger.jsonl` (`hooks` from `hooks.jsonl`, `waitingOnUser`
-   from `questions.jsonl`) with `desk.js state`; bring `lanes.json` up to date with the lanes (R-1239 (How the team works) [1239-T6],
+   from `questions.jsonl`) with `desk.js state`; rebuild `lanes.json` with `desk.js lanes` (R-1239 (How the team works) [1239-T6],
    **Keep the console readable**); print the publishing budgets, the number of open idea
    hooks by priority with the user's queue, the open questions in blocking order and anything
    queued.

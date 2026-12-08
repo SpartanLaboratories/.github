@@ -6,8 +6,9 @@
 // for a run's board events, or holds them while their board is held and applies them on its release; queues every
 // other request in its lane for the lane's worker; names the lanes whose work waits with no worker, for the
 // Coordinator to start; builds each job's work order; files each job's full report,
-// records its outcome, settles the parts of compound work that wait on it, and generates its reply; writes the lanes
-// pane. Work whose follow-ups the rules fix (a land, an apply: its settings' compound.atStart), and a request no rule
+// records its outcome, settles the parts of compound work that wait on it, and generates its reply; rebuilds the lanes
+// pane from the ledger, one row per lane, whenever it writes the ledger. Work whose follow-ups the rules fix (a
+// land, an apply: its settings' compound.atStart), and a request no rule
 // routes, waits in the Triage Officer's lane under its own id until the Triage Officer places it (desk.js place): the
 // first with its parts, each in its lane and in the order of their dependencies, its own job among them; the second in
 // the lane and after the jobs it gives. Its requester's ack says Received until then, and Accepted, with its lane and
@@ -94,7 +95,11 @@
 //                                             classed at the start waits in the Triage Officer's lane for its placing,
 //                                             unless --classed (placed already)
 //   node desk.js raise <event> --github <g> --worktree <w> [...]   a step the team raises itself, recorded
-//   node desk.js lane --lane <l> --job <text> --state <s> [--detail <d>] [--match <old job prefix>]
+//   node desk.js lane --lane <l> --job <text> --state <s> [--detail <d>] | lane --lane <l> --clear
+//                                             a row set by hand (lane-set in the ledger), for a change the desk does not
+//                                             derive: for one of the team's lanes it stands until the lane's next job
+//                                             change; for any other lane until it is set again or cleared
+//   node desk.js lanes [--dry]                rebuilds lanes.json from the ledger and prints its rows (--dry: prints only)
 //   node desk.js append --json '<one event>' | append <file.json>   a ledger line (or an array), stamped now
 //   node desk.js state [--dry]                rebuilds state.json from the ledger and the Archivist's records
 //   node desk.js open [--list]                the open requests, read only: their count per state, the older ones (listed
@@ -178,7 +183,11 @@ function withLock(fn) {
     }
   }
   lockHeld = true;
-  try { return fn(); } finally { lockHeld = false; try { fs.unlinkSync(LOCK); } catch (e) { /* gone */ } }
+  try { return fn(); } finally {
+    // the lanes pane, rebuilt from the ledger once the call's writes are in, before the lock is let go
+    if (lanesDirty) try { lanesRebuild(); } catch (e) { console.log('note lanes.json not rebuilt: ' + (e && e.message || e)); }
+    lockHeld = false; try { fs.unlinkSync(LOCK); } catch (e) { /* gone */ }
+  }
 }
 
 // Replaces a file whole: a temporary file moved into place, retried while a reader holds the file (the lanes pane
@@ -203,6 +212,7 @@ function readLedger() {
   return r.events;
 }
 const pending = [];
+let lanesDirty = false;   // the ledger written since lanes.json was last rebuilt
 function emit(e) { pending.push(Object.assign({ ts: nowIso() }, e)); }
 function flush() {
   if (!pending.length) return;
@@ -212,6 +222,7 @@ function flush() {
   if (cur.length && !cur.endsWith('\n')) die('the ledger does not end with a newline: nothing appended', 3);
   fs.appendFileSync(LEDGER, text);
   pending.length = 0;
+  lanesDirty = true;
 }
 
 // What the ledger says now: the requests, the queues per lane, the workers, the fills, the held reply lines and the lanes'
@@ -512,7 +523,7 @@ function settleReplies() {
       }
     }
     if (heldAny) ensureSendReplies(D);
-    flush(); lanesSave();
+    flush();
   });
 }
 // One send-replies job queued or running in the replies lane is enough: it sends each status report as its minute ends.
@@ -522,32 +533,134 @@ function ensureSendReplies(D) {
   enqueueOne({ id: 'admin-team/replies/send-' + Date.now().toString(36), lane, action: 'send-replies', member: memberOf(lane, null), request: {} }, D);
 }
 
-let lanesDoc = null;
-// A row the lanes pane reads: an object with "lane", "job" and "state" text, and "detail" text or none. The pane refuses the
-// whole file for one row that is not, so a row that is not is dropped when the file is read, and the next save repairs it.
+// The lanes pane (R-1239 (How the team works), Keep the console readable): lanes.json, one row per lane, rebuilt whole
+// from the ledger by every call that writes the ledger, so no row outlives the job it shows. A row is an object with
+// "lane", "job" and "state" text, and "detail" text or none, the form the pane's mod reads; the pane refuses the whole
+// file for one row that is not. The lanes: the team's own (the settings' lanesPane.lanes), each shown idle while it has
+// no work; the board fills, all in one row (lanesPane.fills); a repository's lane (its own, its presenter lane, its
+// whiteboards lane) while it has a job open and a job was queued, started or finished in it within the last
+// lanesPane.repositoryDays days; any other lane while it has a job open; and a lane given a row by hand (desk.js lane).
+// The file's other keys (the questions export's "questions") are kept as they are. A lane's state:
+// waiting on you while a job of it waits on the user (needs-user), else running while one is started, else queued
+// while one is queued, else idle. Its job names the job that waits, runs or is next; its detail what more there is.
 const laneRowOk = l => !!l && typeof l === 'object' && !Array.isArray(l) && ['lane', 'job', 'state'].every(k => typeof l[k] === 'string')
   && (l.detail == null || typeof l.detail === 'string');
-function lanesLoad() {
-  if (!lanesDoc) {
-    try { lanesDoc = JSON.parse(fs.readFileSync(LANES, 'utf8')); } catch (e) { lanesDoc = null; }
-    if (!lanesDoc || typeof lanesDoc !== 'object' || Array.isArray(lanesDoc)) lanesDoc = { v: 1, lanes: [] };
-    if (!Array.isArray(lanesDoc.lanes)) lanesDoc.lanes = [];
-    const bad = lanesDoc.lanes.length - (lanesDoc.lanes = lanesDoc.lanes.filter(laneRowOk)).length;
-    if (bad) notes.push(`lanes.json: ${bad} row${bad === 1 ? '' : 's'} the lanes pane cannot read dropped`);
-  }
-  return lanesDoc;
-}
 // A job's action for its row: a request line with none (a state line's job alone) has the id's last part in its place.
 const actionText = r => r.action || String(r.id || '').split('/').pop() || 'job';
-function laneSet(lane, job, state, detail, match) {
-  if (typeof lane !== 'string' || !lane) return;   // a job that holds no lane has no row
-  job = String(job); state = String(state);
-  const j = lanesLoad();
-  let row = match ? j.lanes.find(l => l.lane === lane && String(l.job || '').startsWith(match)) : j.lanes.find(l => l.lane === lane && l.job === job);
-  if (!row) { row = { lane, job, state }; j.lanes.unshift(row); }
-  row.job = job; row.state = state; if (detail) row.detail = String(detail); else delete row.detail;
+const jobText = r => { const q = r.request || {}; return `${actionText(r)}${q.github ? ' ' + shortRepo(q.github) : ''}${q.issue != null ? ' #' + q.issue : ''}`; };
+const boardText = b => { const [g, i] = String(b).split('#'); return `${shortRepo(g)} #${i}`; };
+const PANE = () => CONFIG.lanesPane || {};
+const FILL_LANE = /^board-fill(:|$)/;
+const REPO_LANE = /^((presenter|whiteboards):)?[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
+const cut = (s, n) => { s = String(s || ''); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
+function laneRows(D, L) {
+  const P = PANE(), fillsLane = P.fills || 'board fills';
+  // each lane's open jobs, its latest job change (a line of it that is not a row set by hand), its latest job event (a
+  // job queued, placed, started or given an outcome in it), and the rows set by hand, the latest for each lane
+  const open = {}, lastAt = {}, jobAt = {}, byHand = {};
+  for (const r of Object.values(D.req)) if (r.lane && !FILL_LANE.test(r.lane) && !D.TERMINAL.has(r.state)) (open[r.lane] = open[r.lane] || []).push(r);
+  const laneOfLine = j => j.lane || (j.token && D.workers[j.token] && D.workers[j.token].lane) || (/^fill-/.test(j.event || '') ? fillsLane : null);
+  for (const j of L) {
+    const kind = j.event || j.type;
+    if (kind === 'lane-set' || kind === 'lane-cleared') { byHand[j.lane] = kind === 'lane-set' ? j : null; continue; }
+    if (kind === 'state' || kind === 'request-placed' || LEDGER_READ.isRequest(j)) {
+      const jl = j.lane || (j.id && D.req[j.id] && D.req[j.id].lane);
+      if (jl && String(j.ts) > (jobAt[jl] || '')) jobAt[jl] = String(j.ts);
+    }
+    let lane = laneOfLine(j); if (!lane) continue;
+    if (FILL_LANE.test(lane)) lane = fillsLane;
+    if (!lastAt[lane] || String(j.ts) > lastAt[lane]) lastAt[lane] = String(j.ts);
+  }
+  // a repository's lane with a job open keeps its row only while a job event in it is recent
+  const days = typeof P.repositoryDays === 'number' ? P.repositoryDays : 3;
+  const since = new Date(Date.now() - days * 86400000).toISOString();
+  const names = [];
+  const add = l => { if (l && !names.includes(l)) names.push(l); };
+  (P.lanes || []).forEach(add); add(fillsLane);
+  Object.keys(open).filter(l => !REPO_LANE.test(l) || (jobAt[l] || '') >= since).sort().forEach(add);
+  Object.keys(byHand).filter(l => byHand[l]).sort().forEach(add);
+  const rows = [];
+  for (const lane of names) {
+    const hand = byHand[lane];
+    // a row set by hand stands for one of the team's lanes until the lane's next job change; for any other, until set
+    // again or cleared
+    if (hand && (!lastAt[lane] || String(hand.ts) > lastAt[lane])) { const row = { lane, job: hand.job, state: hand.state }; if (hand.detail) row.detail = hand.detail; if (laneRowOk(row)) { rows.push(row); continue; } }
+    rows.push(lane === fillsLane ? fillsRow(D, lane) : laneRow(D, lane, open[lane] || []));
+  }
+  return rows;
 }
-function lanesSave() { if (lanesDoc) writeWhole(LANES, JSON.stringify(lanesDoc, null, 2) + '\n'); }
+function laneRow(D, lane, jobs) {
+  const by = s => jobs.filter(r => r.state === s).sort((a, b) => String(a.at).localeCompare(String(b.at)));
+  const waiting = by('needs-user').reverse(), running = by('started'), queue = (D.queues[lane] || []).filter(r => jobs.includes(r));
+  const ready = queue.length ? readyOf(D, queue, lane) : [];
+  const live = D.live.filter(w => w.lane === lane);
+  const more = [];
+  const cutOff = r => { const w = r.token && D.workers[r.token]; return w && w.state === 'ended' ? `${jobText(r)}: its worker ended (${cut(w.why || 'ended', 60)})` : null; };
+  let state, job = '';
+  if (waiting.length) {
+    state = 'waiting on you'; job = jobText(waiting[0]);
+    if (waiting[0].waitingOn) more.push(cut(waiting[0].waitingOn, 120));
+    if (waiting.length > 1) more.push(`${waiting.length} jobs wait on you`);
+    if (running.length) more.push('running ' + jobText(running[0]));
+  } else if (running.length) {
+    state = 'running'; job = jobText(running[0]);
+    const c = cutOff(running[0]); if (c) more.push(c);
+  } else if (queue.length) {
+    state = 'queued'; job = jobText(ready[0] || queue[0]);
+    if (!ready.length) more.push('none ready: ' + cut(notReadyWhy(D, queue[0], lane), 100));
+    else if (!live.length) more.push('no worker yet');
+  } else state = 'idle';
+  if (queue.length && state !== 'queued') more.push(`${queue.length} queued`);
+  else if (queue.length > 1) more.push(`${queue.length} queued`);
+  // the board lane (the desk's own): the boards held, and the events each holds
+  const held = Object.values(D.holds);
+  if (lane === 'board-update' && held.length) more.push(`${held.length} board${held.length === 1 ? '' : 's'} held: ` + held.map(h => { const n = (D.heldOn[h.board] || []).length; return `${boardText(h.board)} (${n} event${n === 1 ? '' : 's'} held)`; }).join(', '));
+  const row = { lane, job, state }; if (more.length) row.detail = more.join('; ');
+  return row;
+}
+// Why a queued job is not ready, as readyOf finds it.
+function notReadyWhy(D, r, lane) {
+  if (r.waitingOn) return r.waitingOn;
+  if (!r.member) return 'queued with no member, before the desk: the Coordinator\'s';
+  const after = (r.after || []).filter(a => !settledFor(D, r, a));
+  if (after.length) return 'after ' + after.join(', ');
+  if (r.action === 'land') return 'its qa is not ready';
+  return lane === PUB() ? 'its repository\'s lane is running a job on it' : 'the publishing lane is working in this repository';
+}
+// The board fills, all in one row: how many run and how many are queued (a held one among them), and which.
+function fillsRow(D, lane) {
+  const all = [...new Set([...Object.values(D.fillJobs), ...Object.values(D.fills).filter(f => f.state)])];
+  const running = all.filter(f => f.state === 'running'), queued = all.filter(f => f.state === 'queued'), held = all.filter(f => f.state === 'held');
+  const state = running.length ? 'running' : queued.length + held.length ? 'queued' : 'idle';
+  const list = (running.length ? running : queued.length ? queued : held).map(f => boardText(f.board));
+  const row = { lane, job: state === 'idle' ? '' : [...new Set(list)].join(', '), state };
+  if (state !== 'idle') {
+    const ended = running.filter(f => f.token && D.workers[f.token] && D.workers[f.token].state === 'ended');
+    row.detail = `${running.length} running, ${queued.length + held.length} queued` + (held.length ? ` (${held.length} held until ${cut(held[0].cause, 60)})` : '')
+      + (ended.length ? `; ${ended.length} running with ${ended.length === 1 ? 'its worker' : 'their workers'} ended` : '');
+  }
+  return row;
+}
+// Rebuilds lanes.json from the ledger, its other keys kept; writes it only when it changed, so the pane reads it again
+// only then. The questions export writes the same file by its own read and rename, without the lock: a file that
+// changed while the new text was made is read again, three times at most.
+function lanesRebuild() {
+  const L = readLedger();
+  const rows = laneRows(derive(L), L);
+  const look = () => { try { const st = fs.statSync(LANES); return { text: fs.readFileSync(LANES, 'utf8'), stamp: st.mtimeMs + ' ' + st.size }; } catch (e) { return { text: null, stamp: null }; } };
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const cur = look();
+    let doc = null; try { doc = JSON.parse(String(cur.text).replace(/^\uFEFF/, '')); } catch (e) { /* none yet, or not JSON */ }
+    if (!doc || typeof doc !== 'object' || Array.isArray(doc)) doc = {};
+    const text = JSON.stringify(Object.assign({ v: 1 }, doc, { v: 1, lanes: rows }), null, 2) + '\n';
+    if (cur.text === text) break;
+    if (look().stamp !== cur.stamp) continue;
+    writeWhole(LANES, text);
+    break;
+  }
+  lanesDirty = false;
+  return rows;
+}
 
 // ---------------------------------------------------------------------------------------------------------------
 // Intake
@@ -633,7 +746,6 @@ function intake() {
         emit(Object.assign({}, base, { request: q, member, priorityAsked: asked || undefined })); emit({ type: 'state', id: q.id, attempt: q.attempt, state: 'queued', lane });
         if (asked) { enqueueOne(prioritySpec(q, lane, position), D); n.priority++; }
         queueReply(f.replyTo, f.fromName, reply(q, 'ack', { lane, position }, null));
-        laneSet(lane, `${shortRepo(q.github)}${q.issue ? ' #' + q.issue : ''}: ${q.action} queued`, 'queued');
         flush(); D = derive(readLedger());
         n.queued++;
         continue;
@@ -652,7 +764,6 @@ function intake() {
       n.coordinator++;
     }
     flush();
-    lanesSave();
   });
   if (!DRY) { fs.mkdirSync(WORK, { recursive: true }); fs.writeFileSync(cursorFile, JSON.stringify(Object.assign({ transcript: file }, next)) + '\n'); }
   return n;
@@ -702,7 +813,6 @@ function boardEvent(q, f, base, D) {
     emit({ type: 'state', id: q.id, attempt: q.attempt, state: 'queued', lane, waitingOn: `the board hold on ${board} (${hold.why}): applied in its order on its release` });
     emit({ event: 'board-event-held', board, request: q.id, arrived: base.arrived });
     queueReply(f.replyTo, f.fromName, reply(q, 'progress', { lane, result: { held: true, applied: false } }, 'received and held: the board is being updated; it is applied in its order once the update is complete; go on, nothing to resend'));
-    holdRow(board, D, 1);
     return;
   }
   applyBoardEvent(q, f, base, D);
@@ -723,12 +833,6 @@ function laysNewBoard(q, D) {
   if (root && folder) return !fs.existsSync(path.join(root, folder, 'plan.json'));
   if (root && fs.existsSync(path.join(root, 'docs', 'plans'))) return !folderFound(q);
   return !Object.values(D.req).some(r => r.id !== q.id && r.request && r.request.action === 'plan-board' && r.request.github === q.github && r.request.issue === q.issue);
-}
-// The lanes pane's row for a board's hold: its events held, and why it is held.
-function holdRow(board, D, more) {
-  const h = D.holds[board], n = (D.heldOn[board] || []).length + (more || 0);
-  const [g, i] = String(board).split('#');
-  laneSet('board-update', `${shortRepo(g)} #${i}: held, ${n} event${n === 1 ? '' : 's'} waiting`, 'held', h ? h.why : null, `${shortRepo(g)} #${i}:`);
 }
 // The fast path proper, and the fill hold: what intake does with a run's event its rules let through, and what the
 // release of a board hold does with each event held.
@@ -763,7 +867,6 @@ function applyBoardEvent(q, f, base, D) {
   if (r.enrich !== 'yes') {
     emit({ type: 'state', id: q.id, attempt: q.attempt, state: 'done', lane, result });
     queueReply(f.replyTo, f.fromName, reply(q, 'done', { lane, position: 0, result: { applied: (r.applied || []).slice(0, 6), enrich: 'no', check: r.check || null, arrival: r.arrival || null, committed: false } }, `applied${r.arrival ? '; ' + String(r.arrival).slice(0, 160) : ''}`));
-    laneSet(lane, `${shortRepo(q.github)} #${q.issue}: ${q.event} applied`, 'done', null, `${shortRepo(q.github)} #${q.issue}:`);
     return;
   }
   // enrich: yes. A reason a fill can act on queues a fill, or folds into the one queued; when every reason is one no
@@ -780,14 +883,12 @@ function applyBoardEvent(q, f, base, D) {
     else if (cur && cur.state === 'queued') emit({ event: 'fill-folded', board, request: q.id });
     else emit({ event: 'fill-held', board, job: 'admin-team/presenter/fill-' + safe(board) + '-' + Date.now().toString(36), requests: [q.id], cause: u.cause, template: tpl, github: q.github, issue: q.issue });
     queueReply(f.replyTo, f.fromName, reply(q, 'progress', { lane, result: { applied: (r.applied || []).slice(0, 6), enrich: 'held', why: unfillable.slice(0, 2) } }, `applied; what is left waits until ${u.cause}, then a fill`));
-    laneSet('board-fill:' + board, `${shortRepo(q.github)} #${q.issue}: fill held until ${u.cause}`, 'queued', null, `${shortRepo(q.github)} #${q.issue}:`);
     return;
   }
   if (cur && (cur.state === 'queued' || cur.state === 'held')) emit({ event: cur.state === 'held' ? 'fill-held-folded' : 'fill-folded', board, request: q.id });
   else emit({ event: 'fill-queued', board, job: 'admin-team/presenter/fill-' + safe(board) + '-' + Date.now().toString(36), requests: [q.id], reasons: fillable, github: q.github, issue: q.issue, view: view || undefined });
   if (cur && cur.state === 'held') emit({ event: 'fill-released', board, why: 'a reason a fill can act on arrived' });
   queueReply(f.replyTo, f.fromName, reply(q, 'progress', { lane, result: { applied: (r.applied || []).slice(0, 6), enrich: 'yes', why: fillable.slice(0, 3) } }, 'applied; a fill follows for what the documents decide'));
-  laneSet('board-fill:' + board, `${shortRepo(q.github)} #${q.issue}: fill queued (${fillable.length} reason${fillable.length > 1 ? 's' : ''})`, 'queued', null, `${shortRepo(q.github)} #${q.issue}:`);
 }
 const arrivedOf = base => base.arrived;
 function hasLeftRows(D, board) {
@@ -998,7 +1099,6 @@ function recordOutcome(job, lines, full, data, agent, member, token, context) {
       queueReply(r.replyTo, r.from, reply(r.request, 'done', { lane: 'board-fill:' + fill.board, position: 0, result: Object.assign({ filled: true, committed: false }, data && data.result || {}) }, `the board is filled${data && data.left && data.left !== 'none' ? '; left off: ' + String(data.left).slice(0, 160) : ''}`));
     }
     for (const id of (fill.heldEvents || [])) forYou.push(`raise again now, in order: ${id} (held for the fill ${job})`);
-    laneSet('board-fill:' + fill.board, `${fill.board}: filled`, 'done', null, `${shortRepo(String(fill.board).split('#')[0])} #`);
     return out;
   }
   const id = job.replace(/#\d+$/, ''); const r = D.req[id];
@@ -1015,7 +1115,6 @@ function recordOutcome(job, lines, full, data, agent, member, token, context) {
     const D2 = derive(readLedger().concat(pending)); const quiet = Date.now() - Date.parse(D2.lastReplyAt || 0);
     if (Object.values(D2.held).some(h => h.length) || quiet < 1000 * (CONFIG.replies.lingerSeconds || 0)) ensureSendReplies(D2);
   }
-  laneSet(r.lane, `${shortRepo(r.request && r.request.github)}${r.request && r.request.issue ? ' #' + r.request.issue : ''}: ${actionText(r)} ${kind}`, kind === 'done' ? 'done' : kind === 'needs-user' ? 'waiting on you' : kind, null, `${shortRepo(r.request && r.request.github)}${r.request && r.request.issue ? ' #' + r.request.issue : ''}:`);
   // the parts of compound work that read this job's outcome, the recipe's edge cases, a follow-up for the Triage Officer
   const parts = settleParts(r, kind, data, D);
   // The reply: the request's own, or, for a part that carries the work's (a post-merge job), the work's.
@@ -1143,8 +1242,6 @@ function placeCmd(id) {
     const placeRoot = (lane, member, after, ahead) => {
       emit({ event: 'request-placed', id, attempt: root.attempt, lane, member, after: after.length ? after : undefined, ahead: ahead || undefined, from: root.lane, by });
       emit({ type: 'state', id, attempt: root.attempt, state: 'queued', lane });
-      const q = root.request || {};
-      laneSet(lane, `${shortRepo(q.github)}${q.issue ? ' #' + q.issue : ''}: ${actionText(root)} queued`, 'queued');
       if (!D.live.find(w => w.lane === lane && w.member === member)) needed.add(`${lane} (${member})`);
       said.push(`PLACED ${id} in ${lane} (${member})${after.length ? ', after ' + after.join(', ') : ''}`);
     };
@@ -1200,7 +1297,7 @@ function placeCmd(id) {
     emit({ event: 'compound-parts', request: id, lane, parts: parts.length ? parts : undefined, left: left.length ? left : undefined, by });
     if (left.length) said.push('LEFT OUT ' + left.join('; '));
     said.push(`ACCEPTED ${id}: ${lane}, place ${position}${root.replyTo ? '' : ' (a request of the team\'s own: no reply)'}`);
-    flush(); lanesSave();
+    flush();
   });
   said.forEach(l => say(l));
   settleReplies();
@@ -1215,7 +1312,6 @@ function enqueueOne(spec, D) {
   emit(Object.assign({ type: 'request', id: spec.id, attempt: 1, from: 'admin-team', lane: spec.lane, member, after: spec.after && spec.after.length ? spec.after : undefined, ahead: spec.ahead || undefined,
     holdLane: spec.holdLane || undefined, cluster: spec.cluster || undefined, parent: spec.parent || undefined, brief: spec.brief || undefined }, spec.part || {}, { request: q }));
   emit({ type: 'state', id: spec.id, attempt: 1, state: 'queued', lane: spec.lane });
-  laneSet(spec.lane, `${actionText(q)}${q.github ? ' ' + shortRepo(q.github) : ''}${q.issue ? ' #' + q.issue : ''}: queued`, 'queued');
   const live = D.live.find(w => w.lane === spec.lane && w.member === member);
   if (!live) needed.add(`${spec.lane} (${member})`);
   return { id: spec.id, lane: spec.lane, member };
@@ -1238,7 +1334,7 @@ function report(agent, job) {
   if (!full && lines.length > CONFIG.statusLines + 2) { full = status; notes.push(`agent ${agent} gave its whole report as its hand-back: filed as the full report; its first lines stand as the status`); }
   if (!full) notes.push(`${job}: no full report given (desk.js full-report) and none in agent ${agent}'s transcript: its hand-back is filed as its report`);
   let out;
-  withLock(() => { out = recordOutcome(job, lines, full, parseBlock(lines), agent, meta.agentType || null, null); flush(); lanesSave(); });
+  withLock(() => { out = recordOutcome(job, lines, full, parseBlock(lines), agent, meta.agentType || null, null); flush(); });
   if (given && !DRY) try { fs.unlinkSync(givenFile(job)); } catch (e) { /* gone */ }
   say(lines.slice(0, CONFIG.statusLines).join('\n'));
   say('full: ' + out);
@@ -1319,7 +1415,6 @@ function nextOf(lane, token) {
     if (n.fill) {
       const x = n.fill;
       emit({ event: 'fill-started', board: x.board, job: x.job, token, agent: w.agent || null }); flush();
-      laneSet(lane, `${x.board}: filling`, 'running', null, `${shortRepo(String(x.board).split('#')[0])} #`); lanesSave();
       say(`NEXT ${x.job} fill of ${x.board} (${x.requests.length} event${x.requests.length > 1 ? 's' : ''}): started`);
       say(buildFillPrompt(x, D, token));
       return;
@@ -1339,8 +1434,7 @@ function startedByWorker(job, token) {
     emit({ type: 'state', id, attempt: r.attempt, state: 'started', lane: r.lane, agent: w.agent || null, token });
     // its Started line, for the requester's status report (R-1251)
     if (r.replyTo) queueReply(r.replyTo, r.from, reply(r.request || { id: r.id, attempt: r.attempt }, 'progress', { lane: r.lane, position: 0 }, null));
-    laneSet(r.lane, `${shortRepo(r.request && r.request.github)}${r.request && r.request.issue ? ' #' + r.request.issue : ''}: ${actionText(r)} running`, 'running', null, `${shortRepo(r.request && r.request.github)}${r.request && r.request.issue ? ' #' + r.request.issue : ''}:`);
-    flush(); lanesSave();
+    flush();
   });
   settleReplies();
   say('started ' + job + (heldCount ? ': its Started line is held for the status report' : ''));
@@ -1373,7 +1467,7 @@ function done(job, token) {
     out = recordOutcome(job, lines, full, blk, w.agent || null, w.member || null, token, ctx);
     // what is the Coordinator's is left for its next desk call, not printed to the worker
     for (const x of forYou.splice(0)) emit({ event: 'for-coordinator', from: job, text: x });
-    flush(); lanesSave();
+    flush();
   });
   settleReplies();
   say('filed ' + out + (ctx != null ? ' · your context ' + ctx + ' tokens' : ''));
@@ -1397,7 +1491,7 @@ function handback(job, token) {
     res = enqueueOne({ id: 'admin-team/unique/handback-' + safe(id).slice(-48) + '-' + Date.now().toString(36), lane: CONFIG.unroutedTo, action: 'handback', member: memberOf(CONFIG.unroutedTo, null), parent: id, brief,
       request: { github: opts.github || q.github || null, issue: opts.issue ? Number(opts.issue) : (q.issue == null ? null : q.issue), for: id, priority: opts.priority ? true : null,
         wants: { member: opts.member, action: opts.action, lane: opts.lane && opts.lane !== true ? opts.lane : null } } }, D);
-    flush(); lanesSave();
+    flush();
   });
   say('HANDED BACK ' + res.id + ' to the Triage Officer: wait for it with desk.js wait \'' + res.id + '\'');
   if (needed.size) say('START-NEEDED ' + [...needed].join(', ') + ' — send the Coordinator this line');
@@ -1499,7 +1593,7 @@ function enqueue() {
       res = enqueueOne({ id, lane: opts.lane, action: opts.action, member: opts.member || null, ahead: !!opts.ahead, parent: opts.parent || null, brief,
         cluster: opts.cluster && opts.cluster !== true ? opts.cluster : null, after, replaceQueued: !!opts.replace, request, part: reads ? { fromJob: reads } : undefined }, D);
     }
-    flush(); lanesSave();
+    flush();
   });
   say(cres ? `WAITING ${res.id} in ${res.lane} for its placing with its parts, by its classing ${cres.id} (${cres.member}); it goes to ${opts.lane} when placed`
     : 'QUEUED ' + res.id + ' in ' + res.lane + ' (' + res.member + ')');
@@ -1778,7 +1872,7 @@ function started(job, agent) {
     const D = derive(readLedger());
     if (D.workers[job]) emit({ event: 'worker-agent', lane: D.workers[job].lane, token: job, agent });
     else { const id = job.replace(/#\d+$/, ''); const r = D.req[id]; if (!r) die('no job ' + job); emit({ type: 'state', id, attempt: r.attempt, state: 'started', lane: r.lane, agent }); }
-    flush(); lanesSave();
+    flush();
   });
   say('recorded ' + job + ' → ' + agent);
 }
@@ -1812,7 +1906,7 @@ function raise(event) {
     if (!h || !h.teamEvents) return;
     held = { type: 'board-event', github: opts.github, issue: q.issue, event, facts: q.facts, view: !!opts.view, by: 'the team', why: opts.why || null, held: true,
       key: 'raise-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), raisedAt: opts.at || nowIso(), spec: Object.assign({}, spec, { at: opts.at || nowIso() }), result: `held: the board hold on ${board} (${h.why})` };
-    emit(held); holdRow(board, D, 1); flush(); lanesSave();
+    emit(held); flush();
   });
   if (held) { say(`HELD ${event} on ${board}: ${held.result.replace(/^held: /, '')} takes the team's events; it is applied at ${held.raisedAt} on the release`); return; }
   const { status, j, result } = runRaise(spec, q);
@@ -1866,10 +1960,9 @@ function holdCmd() {
       if (h) { said.push(`ALREADY ${b} is held since ${h.at} by ${h.by}${h.job ? ' (' + h.job + ')' : ''}: ${h.why}; nothing written for it`); continue; }
       emit({ event: 'board-hold', board: b, why, teamEvents: opts['team-events'] ? true : undefined, by, job: job || undefined, token: token || undefined });
       D.holds[b] = { board: b, why };
-      holdRow(b, D, 0);
       said.push(`HOLD ${b}: its run events are acknowledged and held, not applied${opts['team-events'] ? ', and the team\'s too' : ''}; release it with desk.js release --boards ${b} once its update is complete`);
     }
-    flush(); lanesSave();
+    flush();
   });
   said.forEach(l => say(l));
 }
@@ -1904,11 +1997,9 @@ function releaseCmd() {
         applied++;
         flush(); D = derive(readLedger());
       }
-      const [g, i] = b.split('#');
-      laneSet('board-update', `${shortRepo(g)} #${i}: released, ${applied} held event${applied === 1 ? '' : 's'} applied`, 'done', null, `${shortRepo(g)} #${i}:`);
       said.push(`RELEASED ${b}${h ? '' : ' (no hold stood)'}: ${applied} held event${applied === 1 ? '' : 's'} applied in their order of arrival`);
     }
-    flush(); lanesSave();
+    flush();
   });
   said.forEach(l => say(l));
   printOut();
@@ -1931,10 +2022,26 @@ function holdsCmd() {
   lines.forEach(l => say(l)); stale.forEach(l => say('STALE ' + l));
   if (!lines.length && !stale.length) say('NONE no board is held');
 }
+// A row set by hand (lane-set in the ledger): the lane's row in its place until the lane's next job change, or, for a
+// lane with no job, until it is set again or cleared (lane-cleared). One row per lane: --match, which picked a lane's
+// row by its job's start, is accepted and has nothing left to pick.
 function lane() {
-  if (!opts.lane || !opts.job || !opts.state) die('lane --lane <l> --job <text> --state <running|queued|done|waiting on you> [--detail <d>] [--match <prefix>]');
-  withLock(() => { laneSet(opts.lane, opts.job, opts.state, opts.detail || null, opts.match || null); lanesSave(); });
+  const usage = 'lane --lane <l> --job <text> --state <running|queued|idle|waiting on you|...> [--detail <d>] | lane --lane <l> --clear';
+  if (typeof opts.lane !== 'string') die(usage);
+  if (opts.clear) { withLock(() => { emit({ event: 'lane-cleared', lane: opts.lane }); flush(); }); say('lane ' + opts.lane + ': cleared'); return; }
+  const row = { lane: opts.lane, job: opts.job === true ? '' : opts.job, state: opts.state };
+  if (typeof opts.detail === 'string') row.detail = opts.detail;
+  if (!laneRowOk(row)) die(usage);
+  withLock(() => { emit(Object.assign({ event: 'lane-set' }, row)); flush(); });
   say('lane ' + opts.lane + ': ' + opts.state);
+}
+// The lanes pane rebuilt now, and its rows printed.
+function lanesCmd() {
+  let rows = [];
+  withLock(() => { rows = lanesRebuild(); });
+  const by = {}; for (const r of rows) by[r.state] = (by[r.state] || 0) + 1;
+  say(`lanes.json${DRY ? ' (dry)' : ''}: ${rows.length} rows (` + Object.entries(by).map(([k, v]) => v + ' ' + k).join(', ') + ')');
+  for (const r of rows) say(`  ${r.lane} | ${r.job} | ${r.state}${r.detail ? ': ' + r.detail : ''}`);
 }
 function find(text) {
   const re = new RegExp(text, 'i'); const lim = parseInt(opts.limit || '20', 10); const hits = [];
@@ -1994,6 +2101,7 @@ try {
   else if (cmd === 'next') nextOf(opts.lane, opts.token);
   else if (cmd === 'worker-done') workerDone(opts.lane, opts.token);
   else if (cmd === 'lane') lane();
+  else if (cmd === 'lanes') lanesCmd();
   else if (cmd === 'raise') raise(pos[1]);
   else if (cmd === 'append') append();
   else if (cmd === 'state') state();
@@ -2004,5 +2112,7 @@ try {
   else if (cmd === 'hold') holdCmd();
   else if (cmd === 'release') releaseCmd();
   else if (cmd === 'holds') holdsCmd();
-  else die('commands: turn, intake, started, report, full-report, prompt, reply, claim, next, done, handback, wait, handoff, worker-done, priority, parts, replies, enqueue, raise, lane, append, state, open, fills, find, startup, watch, hold, release, holds');
+  else die('commands: turn, intake, started, report, full-report, prompt, reply, claim, next, done, handback, wait, handoff, worker-done, priority, parts, replies, enqueue, raise, lane, lanes, append, state, open, fills, find, startup, watch, hold, release, holds');
+  // a ledger write made outside the lock still rebuilds the lanes pane, under it
+  if (lanesDirty && !DRY) withLock(() => {});
 } catch (e) { console.log('FAILED ' + (e && e.stack || e)); process.exit(1); }

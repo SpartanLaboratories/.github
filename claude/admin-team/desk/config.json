@@ -218,6 +218,26 @@
       ]
     }
   },
+  "lanesPane": {
+    "lanes": [
+      "direction",
+      "nomenclature",
+      "mirror",
+      "publishing",
+      "presenter:skills",
+      "board-update",
+      "archive-hooks",
+      "archive-questions",
+      "archive-predicted",
+      "archive-sessions",
+      "graphify-build",
+      "graphify-refresh",
+      "unique",
+      "replies"
+    ],
+    "fills": "board fills",
+    "repositoryDays": 3
+  },
   "maxFills": 3,
   "statusLines": 10,
   "unfillable": [
