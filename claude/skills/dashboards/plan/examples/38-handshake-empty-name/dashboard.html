@@ -277,13 +277,16 @@ h1 a.ghn:hover{border-bottom-color:var(--ink)}
 .sp-asked{margin:6px 0 8px}
 /* the stage list of the WIP Panel, the Disclosures of the step Panel (plan/RULES.md §3, "The stage list", "Disclosures"), the Now Chip */
 .stg-strip{margin-top:10px;padding-top:2px;border-top:1px solid var(--hair)}
-.stg-rows{list-style:none;margin:5px 0 0;padding:0;display:grid;gap:0}
-.stg-row{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:1px 8px;align-items:baseline;padding:5px 8px;border-top:1px solid var(--hair);border-radius:0;min-width:0;cursor:pointer}
+/* the id column as wide as the list's longest id, at least 2.2em and at most 40% of the list (a longer id wraps inside it), shared by every row
+   through a subgrid so the names line up; an id never runs over its name, whatever its length. In a Disclosure (.stg-s) the id keeps its
+   width, at most 40% of the line, and the name takes the rest */
+.stg-rows{list-style:none;margin:5px 0 0;padding:0;display:grid;grid-template-columns:fit-content(40%) minmax(0,1fr) auto;gap:0 8px}
+.stg-row{grid-column:1/-1;display:grid;grid-template-columns:minmax(2.2em,max-content) minmax(0,1fr) auto;grid-template-columns:subgrid;gap:1px 8px;align-items:baseline;padding:5px 8px;border-top:1px solid var(--hair);border-radius:0;min-width:0;cursor:pointer}
 .stg-row:first-child{border-top:0}
 .stg-row:not(.fullpulse):hover{background:var(--surface-2)}
 .stg-row.cur{border-top-color:transparent;border-radius:2px}
 .stg-row.cur+.stg-row{border-top-color:transparent}
-.stg-row .id{font:700 14px var(--display);color:var(--ink)}
+.stg-row .id{font:700 14px var(--display);color:var(--ink);min-width:2.2em;overflow-wrap:anywhere}
 .stg-open{appearance:none;background:none;border:0;padding:0;margin:0;font:700 14px/1.35 var(--sans);text-align:left;color:var(--ink);cursor:pointer;min-width:0;overflow-wrap:anywhere}
 .stg-open:focus-visible{outline:2px solid var(--focus);outline-offset:1px;border-radius:2px}
 .stg-row .br{grid-column:2/-1;font-size:13px;line-height:1.4;color:var(--ink-2);overflow-wrap:anywhere;min-width:0}
@@ -297,7 +300,7 @@ summary.stg-s{list-style:none;cursor:pointer}
 summary.stg-s::-webkit-details-marker{display:none}
 summary.stg-s:hover{background:var(--surface-2)}
 summary.stg-s:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
-.stg-s .id{font:700 14px var(--display);color:var(--ink)}
+.stg-s .id{flex:none;max-width:40%;font:700 14px var(--display);color:var(--ink);overflow-wrap:anywhere}
 .stg-s .nm{flex:1 1 auto;color:var(--ink);min-width:0;overflow-wrap:anywhere}
 .stg-list li.todo>details>.stg-s .nm,.stg-list li.todo>details>.stg-s .id,.stg-list li.todo>.stg-s .nm,.stg-list li.todo>.stg-s .id{color:var(--ink-2)}
 .stg-list li.cur>details>.stg-s .nm,.stg-list li.cur>.stg-s .nm{font-weight:600}
@@ -329,6 +332,7 @@ summary.stg-s:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
 .stg-steps .sdot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--ink-2);border:2px solid var(--ink-2)}
 .stg-steps li.todo>.stp .sdot,.stg-steps li.todo>details>.stp .sdot{background:none;border:2px dashed var(--muted)}
 .stg-steps li.unk>.stp .sdot,.stg-steps li.unk>details>.stp .sdot{background:none;border:1px solid var(--line)}
+.stg-steps li.behind>.stp .sdot,.stg-steps li.behind>details>.stp .sdot{background:none;border:2px solid var(--ink-2)}
 .stg-steps li.cur>.stp,.stg-steps li.cur>details>.stp{color:var(--ink);font-weight:600}
 .stg-steps li.cur>.stp .id,.stg-steps li.cur>details>.stp .id{color:var(--ink)}
 .stg-steps li.cur>.stp .sdot,.stg-steps li.cur>details>.stp .sdot{background:var(--accent);border-color:var(--accent);animation:dot-fullpulse 2s ease-in-out infinite}
@@ -338,6 +342,7 @@ summary.stg-s:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
 .legend i.sdot{width:9px;height:9px;border-radius:50%;background:var(--ink-2);border:2px solid var(--ink-2)}
 .legend i.sdot.todo{background:none;border:2px dashed var(--muted)}
 .legend i.sdot.unk{background:none;border:1px solid var(--line)}
+.legend i.sdot.behind{background:none;border:2px solid var(--ink-2)}
 .legend i.sdot.cur{background:var(--accent);border-color:var(--accent)}
 .legend i.sdot.held{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent)}
 .sp-now{margin:6px 0 8px}
@@ -4836,7 +4841,7 @@ const KEY_DISC=`<span><span class="mono" aria-hidden="true">▸</span> click a r
 const KEY_STG_OPEN=`<span><span class="mono" aria-hidden="true">▸</span> click a stage to open it in the step Panel</span>`;
 const KEY_STG_RUN=`<span><i class="gl"></i>a stage in a FullPulse: at work now</span>`;
 const KEY_STG_HELD=`<span><i class="hold"></i>a stage, the Ring alone: paused while the run waits on you</span>`;
-const KEY_STEP={done:`<span><i class="sdot"></i>a step done</span>`,cur:`<span><i class="sdot cur"></i>a step at work now: the one a progress note names, else the first not done, and every step it lies under</span>`,held:`<span><i class="sdot held"></i>a step at work, the Ring alone: paused while the run waits on you</span>`,todo:`<span><i class="sdot todo"></i>dashed: a step to come</span>`,unk:`<span><i class="sdot unk"></i>a step of a stage not started, unmarked</span>`};
+const KEY_STEP={done:`<span><i class="sdot"></i>a step done</span>`,cur:`<span><i class="sdot cur"></i>a step at work now: the one a progress note names, else the first not done, and every step it lies under</span>`,held:`<span><i class="sdot held"></i>a step at work, the Ring alone: paused while the run waits on you</span>`,behind:`<span><i class="sdot behind"></i>a step before the one at work, not recorded done yet</span>`,todo:`<span><i class="sdot todo"></i>dashed: a step to come</span>`,unk:`<span><i class="sdot unk"></i>a step of a stage not started, unmarked</span>`};
 /* the stages at a glance, in the WIP Panel. o: run, the key of the run ("own" or a unit's issue); compact, on a tracking board's unit Card */
 function stageStrip(R,step,keys,held,o){ const sg=stgList(R); if(step!=="implementation"||!sg.length) return "";
   const cur=sg.find(x=>x.state==="current"), done=sg.filter(x=>x.state==="done").length;
@@ -4863,14 +4868,17 @@ const reportHtml=x=>x.state==="done"&&typeof x.report==="string"&&x.report.trim(
    (DISC_OPEN, by its key); a leaf a plain row. */
 const stepKids=s=>Array.isArray(s&&s.steps)?s.steps.filter(y=>y&&typeof y==="object"&&!Array.isArray(y)&&typeof y.id==="string"):[];
 const stepKey=id=>String(id==null?"":id).replace(/`/g,"").trim().toLowerCase();
-const STEP_SR={done:"done",cur:"at work",todo:"to come",unk:"not started"};
-/* the marks of a stage's steps, a Map of each step to done, cur, todo or unk: mode "cur" (the current stage, said the ids the live notes name), "done", "todo" (not started: unmarked, a recorded step done) */
+const STEP_SR={done:"done",cur:"at work",behind:"before the step at work, not recorded done yet",todo:"to come",unk:"not started"};
+/* the marks of a stage's steps, a Map of each step to done, cur, behind, todo or unk: mode "cur" (the current stage, said the ids the live notes name), "done", "todo" (not started: unmarked, a recorded step done).
+   In the current stage a step not done that lies before a step at work, in the stage's order, is behind it, never to come: a note may name a later step before the step-complete of an earlier one is applied */
 function stepMarks(x,said,mode){ const M=new Map(), walk=(L,f,up)=>L.forEach(s=>{ f(s,up); walk(stepKids(s),f,[...up,s]); }), top=stepKids(x), dn=s=>s.state==="done";
   if(mode!=="cur"){ walk(top,s=>M.set(s,mode==="done"||dn(s)?"done":"unk"),[]); return M; }
   walk(top,s=>M.set(s,dn(s)?"done":"todo"),[]);
   const want=new Set((said||[]).map(stepKey)), hits=[]; walk(top,(s,up)=>{ if(!dn(s)&&want.has(stepKey(s.id))) hits.push([...up,s]); },[]);
   if(!hits.length){ const first=(L,up)=>{ for(const s of L){ if(dn(s)) continue; const k=stepKids(s); if(!k.length) return [...up,s]; return first(k,[...up,s])||[...up,s]; } return null; }, f=first(top,[]); if(f) hits.push(f); }
   hits.forEach(p=>p.forEach(y=>{ if(M.get(y)!=="done") M.set(y,"cur"); }));
+  const order=[]; walk(top,s=>order.push(s),[]); const last=Math.max(-1,...hits.map(p=>order.indexOf(p[p.length-1])));
+  order.forEach((s,i)=>{ if(i<last&&M.get(s)==="todo") M.set(s,"behind"); });
   return M; }
 /* the number of the innermost step at work under s, or null */
 function stepInner(s,M,num){ let c=s,n=num; for(;;){ const K=stepKids(c), i=K.findIndex(k=>M.get(k)==="cur"); if(i<0) return c===s?null:n; c=K[i]; n=`${n}-${i+1}`; } }
@@ -4886,7 +4894,7 @@ function stepLi(s,ctx,num){ const m=ctx.M.get(s)||"unk", K=stepKids(s), aria=m==
 function stageStepsHtml(x,o,keys,no,mode){ const st=stepKids(x); if(!st.length) return "";
   const said=mode==="cur"?Object.values(PROG[o.issue]||{}).map(p=>p&&p.step).filter(v=>typeof v==="string"):[], M=stepMarks(x,said,mode), ctx={M,key:discKey(o,"stage",x.id||x.name),stage:x.id||x.name,used:new Set(),disc:false};
   const h=`<div class="stg-h">${mode==="cur"?"Inside the stage":"Its steps"}</div>${stepsList(st,ctx,String(no))}`;
-  ["done","cur","todo","unk"].forEach(m=>{ if(ctx.used.has(m)) keys.add(m==="cur"&&o.held?KEY_STEP.held:KEY_STEP[m]); });
+  ["done","cur","behind","todo","unk"].forEach(m=>{ if(ctx.used.has(m)) keys.add(m==="cur"&&o.held?KEY_STEP.held:KEY_STEP[m]); });
   if(ctx.disc) keys.add(KEY_DISC);
   return h; }
 /* [/steps-block] */

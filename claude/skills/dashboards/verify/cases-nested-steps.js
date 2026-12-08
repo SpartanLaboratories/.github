@@ -274,7 +274,21 @@ module.exports = function casesNestedSteps(X) {
     /* a live note names a step */
     ctx.PROG = { 38: { "rookie-dev-1": { step: "E15" } } };
     const d3 = draw(rec, "cur", {}, 2), L3 = lis(d3.h); ctx.PROG = {};
-    c.push(["from a note: the step it names (its id's case aside) and its parent at work, the first not done to come", L3[2] === "cur" && L3[14] === "todo" && L3[17] === "cur" && /at 2-3-15/.test(d3.h), js(L3)]);
+    c.push(["from a note: the step it names (its id's case aside) and its parent at work, the steps not done before it behind it, never to come, the rest to come", L3[2] === "cur" && L3.slice(14, 17).every(x => x === "behind") && L3[17] === "cur" && L3.slice(18).every(x => x === "todo") && /at 2-3-15/.test(d3.h), js(L3)]);
+    c.push(["… the steps behind it said to a screen reader and named in the Legend, a hollow ring", /class="stp-st">, before the step at work, not recorded done yet</.test(d3.h) && d3.keys.some(k => /class="sdot behind"/.test(k) && /a step before the one at work, not recorded done yet/.test(k)) && /\.stg-steps li\.behind>\.stp \.sdot[^{]*\{background:none;border:2px solid var\(--ink-2\)\}/.test(PB) && /\.legend i\.sdot\.behind\{/.test(PB), js(d3.keys)]);
+    /* a note names 9-6 before the step-complete of 9-5 is applied; 9-5 is behind it, never to come */
+    const nine = { id: "S9", name: "Corrections", state: "current", steps: ["log", "fix", "wording", "prose", "contributing", "record", "close"].map(id => ({ id, name: id })) };
+    nine.steps.slice(0, 4).forEach(s => { s.state = "done"; s.finished = T0; });
+    ctx.PROG = { 38: { "implementer": { step: "record" } } }; const d3b = draw(copy(nine), "cur", {}, 9), L3b = lis(d3b.h);
+    c.push(["9-5: a note naming 9-6 before 9-5's step-complete is applied: 9-5 behind, 9-6 at work, 9-7 to come", js(L3b) === js(["done", "done", "done", "done", "behind", "cur", "todo"]), js(L3b)]);
+    const nine2 = copy(nine); nine2.steps[4].state = "done"; nine2.steps[4].finished = T1; const d3c = draw(nine2, "cur", {}, 9), L3c = lis(d3c.h);
+    c.push(["… once it is applied, 9-5 done and nothing behind, the Legend naming no step behind", js(L3c) === js(["done", "done", "done", "done", "done", "cur", "todo"]) && !d3c.keys.some(k => /sdot behind/.test(k)), js(L3c)]);
+    /* two notes: every step not done before the later one is behind, a step with steps of its own included, the step under the earlier one at work */
+    const nest = { id: "S3", name: "Three", state: "current", steps: [{ id: "a", name: "A" }, { id: "b", name: "B", steps: [{ id: "b1", name: "B1" }, { id: "b2", name: "B2" }] }, { id: "c", name: "C" }, { id: "d", name: "D" }, { id: "e", name: "E" }] };
+    ctx.PROG = { 38: { one: { step: "a" }, two: { step: "d" } } }; const d3d = draw(copy(nest), "cur", {}, 3), L3d = lis(d3d.h); ctx.PROG = {};
+    c.push(["two notes: both steps at work, the parent and its steps and the step between them behind, the step after them to come", js(L3d) === js(["cur", "behind", "behind", "behind", "behind", "cur", "todo"]), js(L3d)]);
+    const d3e = draw({ ...copy(nest), state: "todo" }, "todo", {}, 4);
+    c.push(["a stage to come draws no step behind: unmarked", lis(d3e.h).every(x => x === "unk"), js(lis(d3e.h))]);
     /* "19 steps" while none is done or at work, and closed */
     const fresh = copy(S2); fresh.steps[0].state = "done"; fresh.steps[0].finished = T0;
     const d4 = draw(fresh, "cur", {}, 2);
