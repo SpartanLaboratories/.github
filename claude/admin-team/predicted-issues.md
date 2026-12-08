@@ -139,7 +139,7 @@ The permission system raises the denial.
 ## An encountered issue is not in this tracker
 
 ```json
-{"id":"p9","count":55,"last":"2026-12-07"}
+{"id":"p9","count":57,"last":"2026-12-08"}
 ```
 
 - **Proposed resolution:** add it as a new entry with count 1, then prompt the
@@ -376,6 +376,14 @@ The permission system raises the denial.
   - 2026-12-07, by about 03:54Z: a committed state board drew nothing, its data not parsing, and the board check
     had passed it without a browser, a case no entry holds; added as "A committed state board draws nothing, its
     data not parsing, and the board check passed it without a browser pass".
+  - 2026-12-08, by 05:04Z: the lanes pane drew nothing, the desk having written a lane row with no `lane` for a
+    job that holds none, which the pane's parser refuses with the whole file, a case no entry holds; added as "The
+    desk records a job that holds no lane and writes a lane row the lanes pane refuses, which leaves the whole pane
+    empty". Counted late.
+  - 2026-12-08, by 05:27Z: a skill fix's mirror-sync was queued for the skill's whole folder, not the two files
+    the fix changed, and carried another job's unfinished edits to the public mirror, a case no entry holds (the
+    mirror-sync entries are about its standing checkout, its scans and its rule check); added as "A skill fix's
+    mirror-sync names the skill's whole folder, and carries another job's unfinished edits to the public mirror".
 
 ## A count changes in this mirrored file
 
@@ -1984,3 +1992,16 @@ A state-boards job refreshes a repository's state board and leaves its MODEL, th
 - **Predicted:** the admin team, on meeting it, 2026-12-08.
 - **Encounters:**
   - 2026-12-08, by 05:04Z: the user reported at the console that the lanes pane was empty. `lanes.json` held two such rows: the 308th, `{"job":": undefined done","state":"done"}`, with no `lane`, which makes the parser refuse the file, and the 410th, `{"lane":"SpartanLaboratories/OrganizationPage","job":": undefined done","state":"done"}`, which it accepts. The Direction manager's fix was queued the same minute. As the team's ledger records it (the user's direction and the fix's request), with both rows read by the Archivist in `lanes.json` and still there at 05:05Z, the fix not yet placed.
+
+## A skill fix's mirror-sync names the skill's whole folder, and carries another job's unfinished edits to the public mirror
+
+```json
+{"id":"p109","count":1,"last":"2026-12-08"}
+```
+
+A Presenter job fixes a defect in a few files of the dashboards skill and names its mirror-sync under `followUp` in words that name the folder ("mirror-sync skills/dashboards for …"), its `issues:` line listing the files. The mirror-sync is queued for the whole folder, and its executor copies `~/.claude/skills/dashboards/` whole, so it carries every file there that differs from the mirror, the edits of another Presenter job still running in the same skill among them. The rule asks for the paths the fix changed: R-1242 (Service: dashboards), **Skill fixes**, "queue from yourself a `mirror-sync` in the `mirror` lane for exactly those paths". The public mirror then holds a build's unfinished, unverified edits ahead of its own landing and its own mirror-sync. Read by the Archivist in the team's ledger (the follow-up's brief, the mirror-sync's request and outcome, the build's start), in the mirror-sync's full report and in `agents/admin-team/GUIDANCE.md` (**Skill fixes**); the files the commit carried as the mirror-sync's report and the Coordinator give them, the commit itself not re-read by the Archivist.
+
+- **Proposed resolution:** a skill fix's mirror-sync names exactly the files the Presenter's report lists, never the folder; the Triage Officer's rules, or the desk's follow-up recipe for a skill fix, carry the report's file list into the mirror-sync's paths. Whether to undo the extra files a folder-wide sync carried, or leave them until the unfinished build's own mirror-sync, is the user's.
+- **Predicted:** the admin team, on meeting it, 2026-12-08.
+- **Encounters:**
+  - 2026-12-08, by 05:27Z: the Presenter's plan-board job for KotlinBottools #64 (`admin-team/presenter-SpartanLaboratories-KotlinBottools/plan-board-mxe942zs`) fixed a defect in `skills/dashboards/plan/scripts/lib.js` and `skills/dashboards/verify/cases-late-implementation.js`, its `followUp` "mirror-sync skills/dashboards for the lib.js and verify case fix". The Triage Officer classed it (`admin-team/unique/follow-up-nLaboratories-KotlinBottools_plan-board-mxe942zs-mxe9afnz`) and queued `admin-team/mirror/mirror-sync-mxe9b3be` for "the changed path skills/dashboards/ (the whole folder …)". The mirror lane's executor copied the folder whole: commit `c449af8` in the organization's `.github` repository, 05:27:39Z, 258 files changed, the scans and the rule check clean. Beside the two files it carried the in-progress edits of the Presenter's Source Tab build (`admin-team/presenter-skills/source-tab-build-3`, started 04:43:04Z, still running and not verified): `plan/RULES.md`, `GUIDANCE.md`, `templates/work/dashboard.html`, `plan/scripts/sourceviews.js` (new), `verify/cases-source-tab.js` (new), `check.js`, `embed.js`, `plandoc.js`, `plandoc-render.js`, `mdcopy.js` and others. No secret and no private repository's name was carried (KotlinBottools is public). Whether to undo the extra files is open for the user. As the team's ledger and the mirror-sync's report record it, read by the Archivist; the list of the build's files as the Coordinator gives it, not re-read by the Archivist.
