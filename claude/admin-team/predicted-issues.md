@@ -713,15 +713,15 @@ Any event but `cancelled` ends a halt (`plan/RULES.md` §4). A run that revises 
 ## A stale repeat of a stage's closing event reopens a later stage
 
 ```json
-{"id":"p32","count":0,"last":null}
+{"id":"p32","count":1,"last":"2026-12-10"}
 ```
 
-`facts.stages` gives every stage's state, and a stage named `current` again loses its end. A closing event sent a second time with the states as they were when it was first sent, after a later stage has closed, names that later stage `current`: the board reopens it and loses its end time, report and result. Its step records survive. A repeat with the states as the board has them changes nothing.
+`facts.stages` gives every stage's state, and a stage named `current` again loses its end. A closing event sent a second time with the states as they were when it was first sent, after a later stage has closed, names that later stage `current`: the board reopens it and loses its end time, report and result. Its step records survive. A repeat with the states as the board has them changes nothing. The same follows from a delayed delivery: a stage event first sent before a later one, with its own id, delivered and applied only after the later one, its stage states older than the board's; the arrival check (`apply-event.js --arrived`) then also replaces its time with the arrival. Counted here, the Archivist's reading: the board's consequence is this entry's, a later stage reopened by stale stage states, though the event is not sent again. It is not "A run's re-sent event, a higher attempt of a request already answered, is applied a second time by the fast path once a later event has come in" (p103), a higher attempt of one request.
 
 - **Proposed resolution:** a repeat is sent with the stages as they stand, never as they stood; the implementer's "Events not sent" carry each event's own facts, so the run sends them in order before anything later. If one still arrives stale, the presenter restores the stage's record from the event that closed it.
 - **Predicted:** the presenter, on building nested stage steps, 2026-11-12.
 - **Encounters:**
-  - None yet.
+  - 2026-12-10, applied at 23:55:46Z: KotlinBottools #64's run sent two `implementation-stage` requests, `programming-4c/64/32` (s3, s4 done; s5 current; `facts.at` 22:57:23Z) and `/33` (s5 done; s6 current; `facts.at` 23:05:12Z), while the team session was offline, then `/34` (arrived 23:05:31Z, saying it replaces both) and `/35` (arrived 23:22:13Z; s6 done, s7 current), both applied and filled. The two older requests were delivered at 23:53:50Z through a bridge address and applied over the newer state at 23:55:46Z with `--arrived` 23:53:50Z, by the fast path of the Coordinator's `desk.js intake --dry` (the entry "The desk's dry run applies a run's board events on the fast path, though its option says it writes nothing" (p111)): each `facts.at` replaced by the arrival (off by 3387 s and 2918 s), s6 named current again and losing its end time and report, s7 back to todo, s5's start, end and report replaced, the status line and last event `/33`'s, and the trail gaining "s4 done; s5 current" after its entry for s7. The parent tracking boards and the live work board were re-embedded from that state. Not repeats of a closing event but two requests with their own ids, older than the board's state and replaced by their sender. The repair is put to the user at the console (ledger `question-asked` `console/kbt64-board-repair`). As the team's ledger records it (`coordinator-correction` `console/kbt64-late-events`, corrected by `/2`, and `predicted-issue-encounter` p32), read by the Archivist; the board's state as the Coordinator read it in its `plan.json`, not re-read by the Archivist.
 
 ## Step events move the start of a later open-points wait
 
@@ -2042,3 +2042,16 @@ The Triage Officer, sending a requester's status report in the `replies` lane, s
   - 2026-12-08, 01:28:43Z: request `programming-4c/64/29`'s line, `reply-drift` in the team's ledger. What was changed in it is not recorded here.
   - 2026-12-08, 05:32:13Z: request `programming-4c/64/31`'s line, `reply-drift` in the team's ledger. What was changed in it is not recorded here.
   - 2026-12-08, 16:55:31Z: request `Resolve issue 1/4/39`, SpartanLabsBuildFramework #4's board-fill line: the worker left `plan.js` out of the line's `paths` list. The desk reported DRIFT, the worker sent the line as printed, and later runs of the check confirmed it. Job `admin-team/replies/send-mxextvlk#1`. The `reply-drift` event read by the Archivist in the team's ledger; the rest as the Coordinator gives it.
+
+## The desk's dry run applies a run's board events on the fast path, though its option says it writes nothing
+
+```json
+{"id":"p111","count":1,"last":"2026-12-10"}
+```
+
+The desk's `--dry` option is given in its header as "writes nothing; prints what it would" (`desk/desk.js`, the options for every command). It stops the desk's own writes, the ledger, `lanes.json`, `state.json` and the prompts, but not the fast path: `runFastPath` runs no `apply-event.js` only under `--no-apply` ("intake, raise and release run no apply-event.js; for tests"), and checks no `--dry`. A dry intake, turn, raise or release that meets a board event so applies it for real, writing the issue board, its parent tracking boards and the live work board, while no ledger line records the application. Read by the Archivist in `desk/desk.js` (the options in its header, and `runFastPath`, whose only guard is `--no-apply`); the dry run's writes as the Coordinator gives them, not re-run by the Archivist.
+
+- **Proposed resolution:** not decided: the desk's `--dry` runs no `apply-event.js`, as `--no-apply` does, a change to `desk/desk.js` for the Direction manager at the user's direction. Until then, the Coordinator runs no intake, turn, raise or release with `--dry` without `--no-apply`.
+- **Predicted:** the admin team, on meeting it, 2026-12-10.
+- **Encounters:**
+  - 2026-12-10, at 23:55:46Z: the Coordinator ran `desk.js intake --dry` to see what the desk would do with KotlinBottools #64's two late requests (`programming-4c/64/32` and `/33`) before the turn's intake. It wrote no ledger line, but its fast path ran `apply-event.js` for both, which wrote the issue board, its parent tracking boards and the live work board (the board's consequence is the encounter of "A stale repeat of a stage's closing event reopens a later stage" (p32) that day). The intake was then run with `--no-apply`, so the two requests were recorded without a second application; no ledger line recorded the application until the Coordinator's correction. As the team's ledger records it (`coordinator-correction` `console/kbt64-late-events`, corrected by `/2`), read by the Archivist.
