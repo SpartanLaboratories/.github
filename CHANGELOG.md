@@ -41,3 +41,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   read as information.
 - The resolve-issue Dokka check no longer lists which repositories use Dokka; whether the
   repository applies the Dokka plugin decides it.
+- The planner and rookie-dev credit the admin team, not the old `version-control-manager`
+  agent, with research commits, plan placeholders and branching.

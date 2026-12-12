@@ -925,7 +925,7 @@ does each one you return once the edits the user agreed are made.
 - the path to the architecture document and `consequences.md`, and the research files;
 - the **final sub-issue list**, as above, in landing order — for the caller to
   have filed once the user approves it;
-- the research commits `version-control-manager` made, by SHA;
+- the research commits the admin team made, by SHA;
 - any cross-repo work the design implies;
 - the **board verdicts block** (R-10120 (The board verdicts block) [10120-T3], below).
 
@@ -943,7 +943,7 @@ does each one you return once the edits the user agreed are made.
   design used instead;
 - the consolidated **Considerations** list verbatim, if any — these block
   execution;
-- the research commits `version-control-manager` made, by SHA;
+- the research commits the admin team made, by SHA;
 - any cross-repo work the plans imply;
 - **Plan stages not sent**, if any: each plan stage you neither sent nor sent
   late, with its detail (R-10111 (Board events at the plan step) [10111-T5]);
