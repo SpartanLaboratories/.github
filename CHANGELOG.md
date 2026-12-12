@@ -39,3 +39,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   that escalates gets its board; a mid-run escalation into grade 4 under
   `--accept-escalation` is no longer listed as a stop; and a clean overlap on a `done` reply is
   read as information.
+- The resolve-issue Dokka check no longer lists which repositories use Dokka; whether the
+  repository applies the Dokka plugin decides it.

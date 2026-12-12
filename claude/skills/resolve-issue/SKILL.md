@@ -839,9 +839,7 @@ boards (task 6):
    after that second review are fixed on the spot (a short `rookie-dev` pass,
    or wording directly) with no further review.
 3. **Dokka check** (grades 1–3, only where the repository applies the
-   `org.jetbrains.dokka` plugin in a build file or convention plugin — today
-   MyGameTools does, with Dokka 2 in its V2 plugin mode; WebTools, GeneralTools
-   and MyGameServer do not). Run the repository's Dokka task — `dokkaGenerate`
+   `org.jetbrains.dokka` plugin in a build file or convention plugin). Run the repository's Dokka task — `dokkaGenerate`
    (or the `dokkaGeneratePublicationHtml` the repository's CI runs) under
    Dokka 2, `dokkaHtml` under Dokka 1. It must complete cleanly: no warnings,
    none about undocumented public API or unresolved KDoc links among them.
