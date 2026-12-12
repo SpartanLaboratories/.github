@@ -34,7 +34,8 @@ Work **one** GitHub issue toward resolution using the project's agents — or,
 named on a planned tracking issue, its sub-issues
 (see R-1254 (Tracking issues and run modes) [1254-T1]). Follow the steps in order.
 Within a run, wait for each spawned agent to
-finish before starting the next. All version control runs through the
+finish before starting the next. A chain's members are sessions, not agents
+of one run: under `concurrent`, several run at once (**Chain members**). All version control runs through the
 **`admin team` session**: load the `admin-team` skill and send it requests
 (it launches the team if it is not running). The team's executor acts
 autonomously except at the team's gates
@@ -176,8 +177,7 @@ sub-issues yet is not planned: work it as an ordinary issue, at its grade.
   expanded into its own sub-issues, in the same mode, by the session that
   holds the chain. A sub-issue that turns out to be grade 4 is planned as
   usual; once the user approves its sub-issues (or `--no-signoff` does) and
-  they are filed, they take its place in the chain (under `consecutive`, the
-  chain session finds them when it next reads the order).
+  they are filed, they take its place in the chain (the chain session finds them when it next reads the order).
 - **The end of a chain.** The landing of a tracking issue's last open
   sub-issue closes it: the admin team's `land` gives that landing's pull
   request a closing keyword for the tracking issue beside the issue's own,
@@ -187,12 +187,13 @@ sub-issues yet is not planned: work it as an ordinary issue, at its grade.
   sub-issue still open keeps its tracking issue open, whether or not it is
   a unit of the plan, and the land's reply names it.
 - **Flags.** The prompt flags given apply to every run in the chain, nested
-  plans and the sub-issues filed into it included (R-1256 (Prompt flags) [1256-T8]); under
-  `consecutive`, each member is started with them.
+  plans and the sub-issues filed into it included (R-1256 (Prompt flags) [1256-T8]); each
+  member is started with them.
 - **Isolation.** `consecutive` works in the main checkout, one sub-issue at a
   time: each member runs there, and the chain session changes nothing in the
   checkout while one runs. `concurrent` gives each in-flight sub-issue its
-  own git worktree: an `allocate-worktree` request to the admin team, whose
+  own git worktree: its member's first request, `allocate-worktree`, to the
+  admin team, whose
   reply carries the path (a short one — Windows' 260-character path limit
   breaks deep repos under long paths), passed as the repo to every agent of
   that run. The team removes the worktree once the run lands.
@@ -208,29 +209,32 @@ sub-issues yet is not planned: work it as an ordinary issue, at its grade.
 - **Halts.** When one run waits on the user, only what depends on it waits.
   `consecutive` waits at that sub-issue, whose member asks the user in its
   own session, in the app or over Remote Control; `concurrent` keeps running
-  every sub-issue that does not depend on it and starts nothing it blocks
-  until it lands, and asks the user's questions one at a time, each saying
-  which sub-issue it is for.
+  every member that does not depend on it and starts nothing it blocks
+  until it lands; each member asks its questions in its own session, as
+  under `consecutive`, saying which sub-issue it is for.
 - **Per sub-issue,** steps 1–8 apply unchanged, including the grade re-check:
   a label the check disagrees with is still the user's call, unless
   `--accept-grade` answers it. Invoking a mode
   is the user's go-ahead for every run in the chain, so no per-issue
   "shall I proceed"; a member takes it from its `--chain`.
-- **Report** each sub-issue's step 8 as it lands (under `consecutive`, the
-  member's, from its result file). When the chain ends or everything left is
+- **Report** each sub-issue's step 8 as it lands (the member's, from its result
+  file). When the chain ends or everything left is
   waiting on the user, add a chain summary: what landed, what is in flight,
   what waits and on what, what remains, whether the tracking issue closed
   (or which sub-issues keep it open: **The end of a chain**), the decisions
-  taken by default in each run (R-1256 (Prompt flags) [1256-T9]) and, under `consecutive`, any
-  member whose stop was refused, with its id, for the user to stop.
+  taken by default in each run (R-1256 (Prompt flags) [1256-T9]) and any member whose stop was
+  refused, or that the app started and the user has not archived, with its
+  id, for the user to stop or archive.
 
 ## Chain members
 {"name":"Chain members","code":"G-S-RI-C","id":1255}
 
-Under `consecutive`, the session the user invoked holds the chain and runs no
-sub-issue itself, so its context keeps the order and the members' reports,
+Under `consecutive` and `concurrent`, the session the user invoked holds the
+chain and runs no sub-issue itself, so its context keeps the order and the members' reports,
 never a run's work. Each sub-issue runs in a **member**: a session of its
 own, started for it in the main checkout, that runs steps 1–8 on it alone.
+Under `concurrent`, several members run at once, each in the worktree it
+allocates (**Isolation**).
 
 - **The chain folder** is `docs/plans/.live/chain/<n>/` in the main checkout,
   `<n>` the tracking issue. Before it writes there, the chain session checks
@@ -240,7 +244,9 @@ own, started for it in the main checkout, that runs steps 1–8 on it alone.
   there: the mode, the prompt flags in force, and one line per member as it
   starts one (the sub-issue, the member's session name and its id).
 - **Starting a member.** For the next open, unblocked sub-issue in landing
-  order, once `git status` is clean, start the member as a linked session of
+  order (under `concurrent`, for every open, unblocked sub-issue with no
+  member yet, at the chain's start and after each landing), once `git
+  status` is clean in the main checkout, start the member as a linked session of
   the desktop app, nested under the chain session in its sidebar, with the
   app's session tool `mcp__ccd_session__start_session`: `initiation`
   `user_asked`, `context` `fresh`, `use_worktree` false (the main checkout),
@@ -264,7 +270,9 @@ own, started for it in the main checkout, that runs steps 1–8 on it alone.
 - **A member** is a run invoked with `--chain <n>`. Before anything else it
   checks that its issue is an open sub-issue of `<n>` and that the chain folder
   holds `chain.md`; if either fails, it stops and asks the user. Otherwise it
-  runs steps 1–8 on its issue as any run does, with the invocation as its
+  runs steps 1–8 on its issue as any run does (under `concurrent`, after its
+  `allocate-worktree` request, in the worktree the reply names:
+  **Isolation**), with the invocation as its
   step-1 go-ahead ("Per sub-issue"), and does nothing else: it expands no
   nested plan, starts no other issue, and sets aside the session-start
   hook's open-issue list as every run does (step 1, **Target**). A wait it
@@ -277,7 +285,8 @@ own, started for it in the main checkout, that runs steps 1–8 on it alone.
   does, after its handoff when it stops with work unfinished
   (R-1128 (Session handoffs) [1128-T5]): the chain session ends it once it
   reads the line ("When a member ends").
-- **Waiting.** The chain session waits for that line with the `Monitor` tool
+- **Waiting.** The chain session waits for that line, one wait per running
+  member, with the `Monitor` tool
   (loaded as the `admin-team` skill loads it): `until grep -q '^ended:'
   "docs/plans/.live/chain/<n>/<sub-issue>.md" 2>/dev/null; do sleep 15; done;
   echo ended`, with a deadline of 30 minutes, the most `Monitor` allows; never
@@ -297,27 +306,30 @@ own, started for it in the main checkout, that runs steps 1–8 on it alone.
   at the user's word once the sub-issue is taken up (a new run on it finds
   the run in progress: step 1, **Handoff**).
 - **When a member ends,** end its session, since a member has no tool that
-  ends its own. For a member the app started, ask the user to archive it, and
-  on their yes archive it with `mcp__ccd_session_mgmt__archive_session` and
-  its id ("Starting a member"). For one the launcher started, run `claude
-  stop <id>` with its id: its conversation is kept, and `claude attach <id>`
-  reopens it; never remove it with `claude rm`. If the stop is refused, tell
-  the user and go on: the chain summary names the member ("Report"). Then
-  relay its report. After `landed` or `planned`, read the order again (a
-  grade-4 member's filed sub-issues take its place, "Nested plans") and
-  start the next member, or,
-  with no open sub-issue left, end the chain with its summary: the last
-  landing has closed the tracking issue ("The end of a chain"). After
-  `stopped`, the chain ends with its summary, since each sub-issue lands
-  before the next one starts.
+  ends its own, where that needs no answer from the user: for one the
+  launcher started, run `claude stop <id>` with its id: its conversation is
+  kept, and `claude attach <id>` reopens it; never remove it with `claude
+  rm`. If the stop is refused, tell the user and go on: the chain summary
+  names the member ("Report"). Then relay its report. After `landed` or
+  `planned`, read the order again (a grade-4 member's filed sub-issues take
+  its place, "Nested plans") and start the next member (under `concurrent`,
+  every one the landing unblocked), or, with no open sub-issue left and no
+  member running, end the chain with its summary: the last landing has
+  closed the tracking issue ("The end of a chain"). After `stopped`, under
+  `consecutive` the chain ends with its summary, since each sub-issue lands
+  before the next one starts; under `concurrent` the members that do not
+  depend on it go on ("Halts"). Only then, for a member the app started, ask
+  the user whether to archive it, and on their yes archive it with
+  `mcp__ccd_session_mgmt__archive_session` and its id ("Starting a member").
+  The question holds nothing up: the chain goes on while it waits.
 - **The chain session sends the admin team nothing about a sub-issue.** Each
   run's requests come from its member alone, sent through the `admin-team`
   skill as any run sends them (the team's record and address:
   R-1249 (Finding the team) [1249-T2]), so the team
   never takes a member for a new session taking a run up.
 - **A chain taken up.** The chain folder is the chain's state, and the chain
-  session leaves no handoff. A session invoked again with `consecutive` on the
-  same tracking issue reads `chain.md` (its flags, unless the invocation names
+  session leaves no handoff. A session invoked again with the chain's mode on
+  the same tracking issue reads `chain.md` (its flags, unless the invocation names
   others, as "Flags in force" says) and the members' files. A member with no
   `ended:` line that `claude agents --json` still lists as running
   ("Waiting") is waited on, never started again; one with neither is a member
@@ -411,12 +423,16 @@ every prompt waits on the user as the steps say.
     list (step 4), a third failed `qa` pass (step 5), `BLOCKED — system
     unresolved` (step 6, task 6);
   - a prompt marked **Must ask**;
-  - a move into or out of grade 4: at the step-1 check against the recorded
+  - a move into or out of grade 4 at the step-1 check against the recorded
     grade, and an `ESCALATE — grade` that proposes grade 3 for a one-unit
-    architecture;
+    architecture. A mid-run escalation into grade 4 is not one: under
+    `--accept-escalation` it goes on to the architecture, where
+    `--no-signoff` decides whether the run waits (the flag's row above);
   - a working tree that is not clean (step 1);
-  - the admin team's `needs-user` replies (its gate, a failed publish), which
-    wait at its console;
+  - the admin team's `needs-user` replies (its gate), which wait at its
+    console. A failed publish is not one: the `land` replies `done` with
+    `result.release.status` `failed`, and the team asks the user at its
+    console whether to retry or drop it (step 7);
   - the harness's permission prompts.
 
   In a chain, each stops only its own sub-issue
@@ -460,6 +476,12 @@ Never finish bigger work under a smaller grade, and never re-grade without the
 user; `--accept-escalation` is the user's answer in advance (R-1256 (Prompt flags) [1256-T10]).
 The same applies to the **diff check** in step 4.
 
+A grade-1 run has no board until it escalates. On resuming at the new grade,
+send `sized` first, as step 1 would have at that grade (the folder, the
+grade, the baseline and the step the board starts at), with the escalation in
+its `detail`, then go on from step 2; the `escalated` event is for a run that
+already has a board.
+
 ## Halted — at any step
 {"name":"Halted — at any step","code":"G-S-RI-H","id":1258}
 
@@ -483,7 +505,8 @@ Send the `halted` event when the run becomes halted, not when the wait begins
 **Grade 1 skips this step.** The issue text is the spec.
 
 Spawn `planner` with the repo-qualified issue reference (`<owner>/<repo>#<n>`),
-the issue text, the confirmed **grade**, and the follow-ups the user put
+the issue text, the confirmed **grade**, the topic branch step 1 created, and
+the follow-ups the user put
 inside this run (step 1, **Follow-ups**). For grade 2, pass
 `model: "sonnet"`; grades 3 and 4 use the planner's own model. The planner
 scales its pipeline to the grade (see R-1226 (Work grades) [1226-T1]) and writes
@@ -546,6 +569,9 @@ these shapes; route on it:
 - **`ESCALATE — grade`** — see R-1257 (Escalation — at any step) [1257-T2] above.
 - **`COMPLETE`** — the plan is drafted (grades 2–3), or the architecture is
   signed off and the sub-issue list is final (grade 4). Continue to step 3.
+- **`VERIFIED`** — the report on verifying an existing plan (below): route
+  on its verdict as that paragraph says.
+- **`RECONCILED`** — the reconcile-plan task is done (step 6, task 4).
 
 A halt is not a failure and not a reason to fill in the gap yourself.
 
@@ -559,8 +585,9 @@ If instead an **issue-specific plan document already exists** for this exact
 issue (its own doc, scoped to just this issue, not a multi-issue epic plan),
 do not have `planner` redo the design from scratch. Spawn `planner` to
 **verify** the existing draft instead: re-check its factual/codebase claims
-against current `master` and sanity-check its design decisions, then report a
-verdict plus any concrete additions or modifications — not a rewritten plan
+against current `master` and sanity-check its design decisions, then report `VERIFIED`
+with a verdict (`sound`, `needs edits` or `unsound`) plus any concrete
+additions or modifications — not a rewritten plan
 document. The verification runs no research and sends no `researched`; the
 run's `sized` names `plan` as its next step, and its `detail` says it is
 checking the existing plan and names the plan document it is based on (for
@@ -759,7 +786,7 @@ with the pause and ends with the commit of step 4, **Built by the user**.
 Runs after the last `qa` verdict — `PASS`, or `CHANGES REQUESTED` with every
 fix minor and fixed on the spot — and at grade 4 straight after step 3. From
 its first task on, only documents change on the branch, and the Dokka
-configuration a level-2 documentation finding needs (task 2). Report it on the issue
+configuration a level-2 documentation finding needs at grades 2–3 (task 2). Report it on the issue
 board with the `document` event (see R-1264 (Plan-board events (grades 2–4, every run)) [1264-T8] below): send it when
 the step starts and at every task change, so each task's state stays current,
 with `tasks` giving the id, name and state of every task the grade and the
@@ -792,6 +819,9 @@ boards (task 6):
    a `README.md` or `CHANGELOG.md` conflict with the merge left open: fix the
    markers in those files in the worktree and resend the same `id` with
    `attempt + 1`; the team's executor finishes the merge.
+   A `done` reply can carry `result.overlap` too: files both the base and
+   the branch changed that merged cleanly. That is information, not a
+   conflict, and nothing is resent for it.
 1. **Documentation review** (grades 1–3). Spawn `documentation-reviewer` over
    the change set (`git diff --merge-base <base-branch>` plus untracked
    files). It reviews the inline
@@ -800,8 +830,10 @@ boards (task 6):
 2. **Reconcile documentation** (grades 1–3). Spawn `rookie-dev` for a short
    pass that applies the findings to the inline documentation (KDoc, line
    comments), to any document the findings name and, for a level-2 finding,
-   to the Dokka configuration it names, changing **no behaviour, API or
-   test**. Then spawn `documentation-reviewer` once more, over the same
+   to the Dokka configuration it names (grades 2–3), changing **no
+   behaviour, API or test**. Grade 1 changes no build file, so at grade 1 a
+   finding that needs a Dokka configuration change is an `ESCALATE — grade`
+   (**Escalation — at any step**). Then spawn `documentation-reviewer` once more, over the same
    change set (`git diff --merge-base <base-branch>` plus untracked files),
    which now holds the reconcile's edits. Findings left
    after that second review are fixed on the spot (a short `rookie-dev` pass,
@@ -827,6 +859,9 @@ boards (task 6):
    `research/README.md`, and every open point this run raised settled — as a
    deviation in `final-implementation.md`, or as a follow-up or known gap in
    `consequences.md`. **No open point is committed open**, whatever raised it.
+   The planner returns `RECONCILED`, listing the documents it reconciled
+   and where each open point was settled; one it lists as unsettled goes
+   back to it before task 5.
    At **grade 4** the planner wrote `consequences.md` at sign-off; the task only
    confirms the architecture and `consequences.md` are final.
 5. **README and CHANGELOG** (grades 1–3). Spawn `rookie-dev` for a short pass
@@ -898,7 +933,7 @@ sends none.
 
 | Moment | `event` | Facts |
 |--------|---------|-------|
-| Step 1 sized (the run's first action after sizing) | `sized` | the request's `folder` and `grade`, and in `facts`: `baseline`, the baseline sha; `systems`, the issue's systems if known; `step`, the step the board starts at (`interview`, `research` or `plan`); when the run verifies an existing plan (step 2), a `detail` saying it is checking the existing plan and naming the plan document it is based on |
+| Step 1 sized (the run's first action after sizing), or a grade-1 run resumed at a higher grade (its first action there: **Escalation — at any step**) | `sized` | the request's `folder` and `grade`, and in `facts`: `baseline`, the baseline sha; `systems`, the issue's systems if known; `step`, the step the board starts at (`interview`, `research` or `plan`); when the run verifies an existing plan (step 2), a `detail` saying it is checking the existing plan and naming the plan document it is based on |
 | The run is halted (see R-1258 (Halted — at any step) [1258-T2]) | `halted` | what waits on the user; for every question it puts to the user, in any step, `questions`: each question's text (and its options, if any); then `resumed` with the answer's gist |
 | Research questions being drafted (sent by the planner itself) | `research-planning` | `drafted`: questions drafted so far |
 | A research batch spawned (sent by the planner itself) | `research-started` | `researching`: per question, its slug and the board Row ids it bears on (`[]` for none) |
@@ -963,7 +998,7 @@ run's boards with the previous landing's landed state — the parent tracking bo
 (its filed units, its unit landed, the next one up) and the previously landed sibling's issue
 board as `landed` — from the main checkout's live view, so the run's branch
 carries them and they ride its document-landing commit. A grade-1 run sends no
-`sized`, and its landing carries the repository's pending corrections all the
+`sized` unless it escalates (**Escalation — at any step**), and its landing carries the repository's pending corrections all the
 same: the team seeds them onto its branch when it accepts its `state-boards`
 request, and the document-landing commit carries the paths the reply names
 (R-10127 (Board lanes) [10127-T9], Seeding). There is no separate corrections work
@@ -987,11 +1022,10 @@ re-syncs; `needs-rework` on a conflict it cannot resolve itself); opens the PR, 
 keywords also close the issue's tracking issue when this landing closes the last of its
 open sub-issues, and each tracking issue above it that closes in turn
 (R-1254 (Tracking issues and run modes) [1254-T5], **The end of a chain**; `result.tracking`); merges; posts the
-**issue-resolution comment** (steps taken + links to any plan/design docs); files
-an upstream issue if the work exposed one; deletes the branch and any worktree
+**issue-resolution comment** (steps taken + links to any plan/design docs); deletes the branch and any worktree
 it allocated; considers the release — its publisher releases a moved
 published-module version to Maven Central when the monthly budget allows
-(`result.release` in the reply: `published`, `deferred`, `failed` or `none`);
+(`result.release.status` in the reply: `published`, `deferred`, `failed` or `none`);
 and shows the landed state in the live view. No board commit and no version
 bump happen in the land. Wait for the reply: a `needs-rework` means
 a conflict the team cannot resolve itself — re-verify and resend the same
@@ -1001,7 +1035,8 @@ a `needs-user` means a gate is waiting on the user at the team's console.
 
 **Grade 4** lands the planning documents only: a `docs:` PR that says
 `Refs #<n>` — never `Closes` — and no version bump. After the `done` reply,
-send a `file-sub-issues` request with the **user-approved** list: the team
+send a `file-sub-issues` request with the **user-approved** list and
+`approval`: `sign-off`, or `no-signoff` when the flag approved it: the team
 files each as a sub-issue of this issue, records its proposed grade in its own state (never on GitHub), and
 its landing-order dependencies as *blocked by* links, labels this issue
 `type: tracking`, and adds a comment listing the sub-issues. The issue stays
@@ -1012,10 +1047,22 @@ send nothing and the list goes back to the user.
 
 - Relay the `done` reply's **result** as-is.
 - Surface a `needs-user` reply to the user: a gate waits at the team's
-  console. A failed publish is put to the user there too (`result.release`).
-  Any downstream-consumer coordination the executor flagged rather than filed
+  console.
+- A `done` reply whose `result.release.status` is `failed` has landed the
+  change; only the publish failed. Tell the user, with the reply's reason,
+  that the team asks at its console whether to retry or drop it; the run
+  sends nothing more about it.
+- Any downstream-consumer coordination the executor flagged rather than filed
   is in the result.
 - Do not re-run or second-guess the team's completed steps.
+- **An upstream defect.** The land files no issue. When the work exposed a
+  defect in a repository this project depends on (upstream), send the admin
+  team a `file-issue` request after the `done` reply: `github`, the
+  repository the fix belongs in; `title` and `body`, the problem and a
+  proposed fix; `surfacedIn`, this repository and issue (`owner/repo#n`).
+  Its `done` carries `result.issue` and `result.filed` (`false` when an open
+  issue already covers it). A defect in a downstream consumer is never filed
+  (step 8).
 
 ## 8. Report
 {"name":"8. Report","code":"G-S-RI-R","id":1266}
@@ -1036,17 +1083,20 @@ send nothing and the list goes back to the user.
 - The dashboards `presenter` created or updated, with their merged links, and
   anything it reported as not shown.
 - The commits / PR / merge / issue comment that landed, by reference, and any
-  upstream issue `version-control-manager` filed.
+  upstream issue the run's `file-issue` filed, or the open one it found
+  (`result.issue`, `result.filed`).
 - The release outcome from `result.release`: published (coordinates, tags,
   release URLs), deferred (reason and the month's usage), failed, or none.
 - Anything handed back to the user: `rookie-dev` blockers, escalations,
-  unresolved planner open decisions, and `version-control-manager`'s **Stopped — needs you**
-  items (a failed publish, downstream-consumer coordination).
+  unresolved planner open decisions, a failed publish waiting on the user's
+  retry or drop at the admin team's console, and any downstream-consumer
+  coordination the land's result flagged.
 - The **decisions taken by default** under the run's prompt flags, each as
   R-1256 (Prompt flags) [1256-T20] lists it, its readings included, or that none was taken. They stay in this report:
   never on a board or in a document.
 - If the work exposed a defect in a repo that *consumes* the project (downstream),
-  report it as coordination — do not file it. `version-control-manager` files upstream-only.
+  report it as coordination — do not file it: `file-issue` files upstream
+  only (step 7).
 
 A run that finishes (resolved, a step taken, or planned) leaves a handoff,
 `~/.claude/handoffs/<owner>-<repo>-<issue>.md`, only when something it leaves
@@ -1056,4 +1106,4 @@ describes, holding only that and pointing at the run's
 
 Do not start a second issue. One issue per `/resolve-issue` — except in the
 `consecutive` and `concurrent` modes above, which work every sub-issue of one
-planned tracking issue (under `consecutive`, each in a member of its own).
+planned tracking issue (each in a member of its own).

@@ -289,6 +289,23 @@ with `exit <n> — SUITE FAILED` and still list the per-set breakdown so the
 failing set is visible. If it could not run, say
 `Test run: not executed — <reason>` and skip the table.
 
+After the table, list each test class the run executed, and count the
+classes of the modules the change leaves untouched:
+
+```
+Classes run:
+  ProfileStoreTest   core  component   core/src/test/kotlin/…/ProfileStoreTest.kt   4 ✓  0 ✗  0 skip
+Not run (untouched modules, classes per set):
+  server   component 14  ·  integration 6  ·  none 2
+```
+
+Under **Classes run**, one row per class with its module, test set, path and
+counts. Under **Not run**, each untouched module with its test classes
+counted per test set (`none` for a class in no set), counted from the source
+tree, never run. A /resolve-issue run copies both into its `qa-pass` event's
+`tests` (`ran`, `other.byModule`). When the suite could not run, give
+neither.
+
 ## Boundaries
 {"name":"Boundaries","code":"G-A-TI-B","id":1175}
 

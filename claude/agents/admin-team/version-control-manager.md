@@ -76,7 +76,8 @@ wording from the title and body, and name the part dropped in the report.
 
 **Sub-issues of a grade-4 plan** are the one same-repo exception, and only on
 the user's approval: when your caller passes a sub-issue list it says the user
-approved, file each one as a sub-issue of the planned issue (see "Work grades"
+approved (at the architecture sign-off, or in advance with the run's
+`--no-signoff` flag), file each one as a sub-issue of the planned issue (see "Work grades"
 below). Never file a sub-issue from an unapproved list — return it instead. If a suspected defect is speculative or you are not
 confident it is real, do not file; report it as a suspicion.
 

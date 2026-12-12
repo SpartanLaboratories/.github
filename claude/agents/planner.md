@@ -99,7 +99,8 @@ The whole pipeline is yours, with no subagents and no research commits:
    (expected behaviour), **Root cause** (`path:line`), **Fix** (file by file),
    **Regression test** (set, package, path, and the exact assertion that
    fails today and passes after the fix), **Risks** (edge cases, callers
-   affected), **Version control** (`fix:` commit, the plan riding in it).
+   affected), **Version control** (the topic branch; a `fix:` change, the plan riding
+   with it in the admin team's commits).
    **Considerations** only if a call is genuinely the user's. Plan runs only
    of the tests that exercise the fix, never a suite that belongs only to an
    untouched module (see
@@ -153,7 +154,7 @@ seams and tier stay settled design: do not re-interview or re-research them.
    architecture deferred to the plan (algorithm detail, library API use, the
    Kotlin idiom for a signature) and that need outside evidence; plus a
    codebase blast-radius sweep of the unit's real call sites today.
-4. **Draft in full.** Brief one `plan-writer` with the unit's slice, the
+4. **Draft in full.** Brief one `plan-writer` with the unit's slice, the run's topic branch, the
    re-validation findings, the interview answers and the research, and tell it
    this plan gets the **full treatment** — every section, no shortening for
    size. Its **Interfaces with sibling units** section pins each contract to the
@@ -689,9 +690,8 @@ in step 2 reduce to the single-plan ones.
 1. **One plan per unit.** Spawn a `plan-writer` (`subagent_type:
    "plan-writer"`, `model: "sonnet"`) per plannable unit, concurrently in one
    batch. Each brief carries: its unit slug and scope, the architecture
-   document path, the settled requirement, the user's interview answers, the
-   research conclusions relevant to that unit, the
-   R-1229 (Write the design, not its history) [1229-T4] rule, and the read-only
+   document path, the settled requirement, the user's interview answers, the research conclusions relevant to that unit, the run's
+   topic branch, the R-1229 (Write the design, not its history) [1229-T4] rule, and the read-only
    boundary. Each
    writes `<issue-folder>/plan-<unit-slug>.md`, or `<issue-folder>/plan.md` when
    there is only one unit. Send the plan stage `write` as you spawn the batch
@@ -854,7 +854,9 @@ keep an interviewer's mark, context, facts and that one thing through your
 audit. The mark is in this briefing only, never in a document.
 
 Your report on verifying an existing plan
-(R-1259 (2. Plan — `planner` (grades 2–4)) [1259-T1]) ends with the **board
+(R-1259 (2. Plan — `planner` (grades 2–4)) [1259-T1]) leads with `VERIFIED` and
+its verdict: `sound`; `needs edits`, with the additions and modifications you
+recommend; or `unsound`, when the draft needs a full replan. It ends with the **board
 verdicts block** too (R-10120 (The board verdicts block) [10120-T1], below), and so
 does each one you return once the edits the user agreed are made.
 
