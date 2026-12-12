@@ -585,7 +585,7 @@ append rather than reorder.
    contracts; the `stop` / `close` members and what they free; the `api` dependencies from the
    build file or the published POM.
 6. Map the Context: the open issues (`gh issue list --state open`); for each tracking issue its
-   sub-issues (`gh issue view <n> --json subIssues,parent`); the repository's roadmap document,
+   sub-issues (the GraphQL `subIssues` and `parent` fields, read with `gh api graphql`: `gh issue view --json` does not offer them); the repository's roadmap document,
    if it keeps one. Each issue a roadmap item claims goes under that item; the open issues no
    item claims are the unscheduled ones. Link the issue boards that amended the system. Fill `BOARDS`
    with every issue the board names whose `docs/plans/…/dashboard.html` exists in the tree (§2, "Board

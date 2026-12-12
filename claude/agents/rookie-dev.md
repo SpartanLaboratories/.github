@@ -82,6 +82,14 @@ changes how you work:
   it passes, or fails for some other reason, stop and report it: the root
   cause is not what the plan says. Then make the fix and run the test again to
   see it pass, then the build and the rest of the suite.
+  When the fix is already in place before the test exists (the user built it
+  during a /resolve-issue implementation pause), prove the test against the
+  base instead: check the base out in a scratch detached worktree outside the
+  repository (`git worktree add --detach <scratch path> <base-branch>`), copy
+  the test in, run it and record it failing there for the reason the plan
+  predicts, then remove the worktree (`git worktree remove --force <scratch
+  path>`) and run the test on the branch to see it pass. If it passes on the
+  base, or cannot run there, stop and report it, as above.
 - **Grade 3** — work as below.
 
 At any grade, if the work as the plan specifies it would cross its grade (a
