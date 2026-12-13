@@ -188,11 +188,14 @@ every board writer, both checkers and the companions' scripts take:
 - **What names one.** Its `owner/name` and its `name#n` wherever they stand, a value that is its name under a `repo`, `repository` or `name`
   key, and on its own a name in CamelCase or a name in lower case that can't be read as a word or a number: either two or more parts of
   lower-case letters and digits joined by `-`, `_` or `.`, with a letter somewhere in the name (`some-tool`, `some_tool`, `some.tool`,
-  `kit_2024`; the user's decision q-412, 2a), or a single part that holds both a lower-case letter and a digit (`tool2`), each found standing
-  alone, exactly as it is written. A name of letters alone, in lower case or capitalised, of digits alone, or of digits and separators alone
-  is a plain word: it names the repository only beside one of those forms in the same text; alone it reads as the word and is left, and so is
-  "GitHub <word>", GitHub's own. A name written in another spelling than its own (a CamelCase name in lower case, a joined name with other
-  joins) is not matched. A joined word that is no private repository's name, or that only begins or ends one, is no find.
+  `kit_2024`; the user's decision q-412, 2a), or a single part that holds both a lower-case letter and a digit (`tool2`), each found exactly
+  as it is written, standing alone or as a part of a longer word where a hyphen, an underscore, a dot or a slash borders it (`8-SomeTool-split`,
+  `9-some-tool-move`, `x_some_tool.md`; the user's decision q-786, a). A name of letters alone, in lower case or capitalised, of digits alone,
+  or of digits and separators alone is a plain word: it names the repository only beside one of those forms in the same text; alone, and as
+  a part of a longer word, it reads as the word and is left, and so is "GitHub <word>", GitHub's own. A name written in another spelling than
+  its own (a CamelCase name in lower case, a joined name with other joins) is not matched. A word that is no private repository's name, or
+  that holds one with a letter or a digit joined on (`SomeTools`, `MySomeTool`, `some-tool2`), is no find; where a longer private
+  repository's name holds a shorter one, a text that holds only the longer names only the longer.
 - **A quotation is elided.** An issue's title (the fields above, quoted verbatim) and a statement's excerpt (§2, "Statements") are quoted text:
   there the name is cut to "…", as a quotation elides what it cannot show, and nothing else in the quote changes. `embed.js` elides it as it
   copies an excerpt.

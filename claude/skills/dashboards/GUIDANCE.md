@@ -747,7 +747,9 @@ own (below, "A widening's sweep").
   (`~/.claude/cache/dashboards/sweeps.json`); under the verification only a case's own. The finders given so far: the private repositories'
   (R-1195 (1. Files) [1195-T5], "Private repositories"), whose widenings are a name in lower case with hyphens on its own
   (`lower-case-hyphened`) and any other lower-case name on its own, in parts joined by an underscore or a dot with a letter somewhere in
-  the name or in one part that holds both a lower-case letter and a digit (`lower-case-joined-or-digit`). Verified by `verify/cases-sweep.js` and `verify/cases-prp-wc-sweep.js`.
+  the name or in one part that holds both a lower-case letter and a digit (`lower-case-joined-or-digit`), and any name found on its own
+  as a part of a longer word too, where a hyphen, an underscore, a dot or a slash borders it (`inside-joined-word`). Verified by
+  `verify/cases-sweep.js` and `verify/cases-prp-wc-sweep.js`.
 
 Weighed for every type: the sweep checks every board type a rule applies to, as above. It fixes in place on issue boards, tracking boards,
 the repository work board, the org work board and view copies, whose data a writer rewrites with its embedded copy and sidecar. On a

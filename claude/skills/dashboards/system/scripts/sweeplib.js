@@ -39,7 +39,8 @@ const RULES = {
   "private-repositories": { cite: 'plan/RULES.md §1, "Private repositories"', code: "PRIVATE REPOSITORY", module: "./privaterefs.js",
     closed: { file: "plan/RULES.md", section: "Private repositories" },
     widenings: [{ id: "lower-case-hyphened", leaveOut: { without: ["lower-case-hyphened"] } },
-      { id: "lower-case-joined-or-digit", leaveOut: { without: ["lower-case-joined-or-digit"] } }] }
+      { id: "lower-case-joined-or-digit", leaveOut: { without: ["lower-case-joined-or-digit"] } },
+      { id: "inside-joined-word", leaveOut: { without: ["inside-joined-word"] } }] }
 };
 function rule(id) {
   const r = RULES[id];

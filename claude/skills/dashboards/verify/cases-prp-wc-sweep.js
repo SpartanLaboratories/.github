@@ -199,7 +199,7 @@ module.exports = function casesWcSweep(X) {
     const all = swept(tree([wide()], [["docs/dashboards/system-alpha/index.html", STATE]]), recFile(), ["--at", "2026-11-20T01:00:00Z"]);
     c.push(["without --widening the same boards keep every find, as built", all.r.status === 0 && all.s.finds === 6 && !all.s.refusedBefore, js([all.s.error, all.s.finds])]);
     const rf = recFile(), u = swept(root, rf, ["--widening", "no-such-widening"]);
-    c.push(["an unknown widening is refused, naming the rule's widenings, nothing recorded", u.r.status === 2 && /--widening no-such-widening: the rule private-repositories has no such widening \(system\/scripts\/sweeplib\.js RULES: lower-case-hyphened, lower-case-joined-or-digit\)/.test(u.s.error || "") && readRec(rf) === null, js(u.s)]);
+    c.push(["an unknown widening is refused, naming the rule's widenings, nothing recorded", u.r.status === 2 && /--widening no-such-widening: the rule private-repositories has no such widening \(system\/scripts\/sweeplib\.js RULES: lower-case-hyphened, lower-case-joined-or-digit, inside-joined-word\)/.test(u.s.error || "") && readRec(rf) === null, js(u.s)]);
     const rs = recFile(); swept(tree([named()]), rs, ["--at", "2026-11-18T01:00:00Z"]); const held = readRec(rs);
     const v = sweep(["run", RULE, "--repo", "acme/widgets", "--tree", root, "--placed", "2026-11-25", "--widening", "lower-case-hyphened"], rs);
     c.push(["a widening's sweep is refused while another placement's stage stands in the repository, the record untouched", v.r.status === 2 && /the warning stage of private-repositories placed 2026-11-17 still stands in acme\/widgets/.test(v.s.error || "") && readRec(rs) === held, js(v.s)]);
@@ -222,7 +222,7 @@ module.exports = function casesWcSweep(X) {
     const found = FORMS.filter(f => PR.privateRefs(`It runs in ${f} today.`, S).length);
     c.push(["no other spelling than a name's own is matched: underscores, dots, one word, another case", found.length === 0, js(found)]);
     const texts = [...FORMS.map(f => `It runs in ${f} today.`), "Rehearsed in hidden-ledger.", "See acme/VaultKeeper#4.", "VaultKeeper-old and Support", "{\"repo\": \"hidden-ledger\"}"];
-    const wider = texts.filter(t => { const a = PR.privateRefs(t, S), b = PR.privateRefs(t, S, { without: ["lower-case-hyphened"] }); return b.some(x => !a.includes(x)); });
+    const wider = texts.filter(t => { const a = PR.privateRefs(t, S); return Object.keys(PR.WIDENINGS).some(id => PR.privateRefs(t, S, { without: [id] }).some(x => !a.includes(x))); });
     c.push(["the option that leaves a widening out matches nothing the rule does not: no new form", wider.length === 0, js(wider)]);
   });
 

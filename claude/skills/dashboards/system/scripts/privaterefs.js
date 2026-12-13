@@ -33,9 +33,13 @@
 // number (the widening "lower-case-joined-or-digit"; plan/RULES.md §1, "Private repositories"): either two or more parts of lower-case letters
 // and digits joined by "-", "_" or ".", with a letter somewhere in the name (some_tool, some.tool, kit_2024), or a single part that holds both
 // a lower-case letter and a digit (tool2). A name of letters alone, of digits alone, or of digits and separators alone stays a plain word for
-// that widening. A name made only of letters, in lower case or capitalised, is a plain word (a repository named after an ordinary word): it
-// names the repository only beside one of those forms in the same text, and alone it reads as the word and is left. Case and spelling matter: a plain-word name in lower case is never the name, every lower-case form is found only exactly as it is
-// written, and a name written in another spelling than its own (some_tool for some-tool) is no find.
+// that widening. Each of those names on its own is also found as a part of a longer word, where a hyphen, an underscore, a dot or a slash
+// borders it and no letter or digit touches it (8-SomeTool-split, x_some-tool.md; the widening "inside-joined-word"); where a longer private
+// name holds a shorter one, a text that holds only the longer names only the longer. A name made only of letters, in lower case or
+// capitalised, is a plain word (a repository named after an ordinary word): it names the repository only beside one of those forms in the same
+// text, and alone it reads as the word and is left, inside a longer word too. Case and spelling matter: a plain-word name in lower case is never
+// the name, every lower-case form is found only exactly as it is written, and a name written in another spelling than its own (some_tool for
+// some-tool, sometool for SomeTool) is no find.
 "use strict";
 const fs = require("fs"), path = require("path"), os = require("os"), cp = require("child_process");
 const SKILL = path.resolve(__dirname, "..", "..");
@@ -62,17 +66,30 @@ const joined = n => !hyphened(n) && (/^(?=[a-z0-9._-]*[a-z])[a-z0-9]+(?:[-_.][a-
    form reads as a plain-word name does: found only in its other forms, or beside one of them. */
 const WIDENINGS = {
   "lower-case-hyphened": "a name in lower case with hyphens, found on its own (plan/RULES.md §1, \"Private repositories\")",
-  "lower-case-joined-or-digit": "a name in lower case in parts joined by an underscore or a dot, with a letter somewhere in the name, or in one part that holds both a lower-case letter and a digit, found on its own (plan/RULES.md §1, \"Private repositories\")"
+  "lower-case-joined-or-digit": "a name in lower case in parts joined by an underscore or a dot, with a letter somewhere in the name, or in one part that holds both a lower-case letter and a digit, found on its own (plan/RULES.md §1, \"Private repositories\")",
+  "inside-joined-word": "a CamelCase name, or a lower-case name of the widenings above, found as a part of a longer word too, where a hyphen, an underscore, a dot or a slash borders it, exactly as it is written (plan/RULES.md §1, \"Private repositories\")"
 };
 const leftOut = (opts, id) => !!(opts && Array.isArray(opts.without) && opts.without.includes(id));
 /* a name that names the repository on its own, wherever it stands */
 const distinct = (n, opts) => camel(n) || (hyphened(n) && !leftOut(opts, "lower-case-hyphened")) || (joined(n) && !leftOut(opts, "lower-case-joined-or-digit"));
 /* a name standing on its own: no name character before it, and none after it but a full stop that ends the sentence ("… owner/name.") */
 const alone = n => `(?<![\\w.-])${esc(n)}(?![\\w-]|\\.[\\w-])`;
+/* a name on its own or as a part of a longer word: no letter or digit touching it on either side, so a hyphen, an underscore, a dot or a slash
+   may border it ("8-SomeTool-split", "x_some-tool.md"; the widening "inside-joined-word") */
+const part = n => `(?<![A-Za-z0-9])${esc(n)}(?![A-Za-z0-9])`;
+const inside = opts => !leftOut(opts, "inside-joined-word");
 const pairs = privates => [...(privates || [])].map(k => String(k).split("/")).filter(p => p.length === 2 && p[0] && p[1]);
-const strongForms = ([o, n], opts) => [`(?<![\\w.-])${esc(o)}/${esc(n)}#\\d+`, `(?<![\\w.-])${esc(o)}/${esc(n)}(?![\\w-]|\\.[\\w-])`, `(?<![\\w.-])${esc(n)}#\\d+`, ...(distinct(n, opts) ? [alone(n)] : [])];
+const strongForms = ([o, n], opts) => [`(?<![\\w.-])${esc(o)}/${esc(n)}#\\d+`, `(?<![\\w.-])${esc(o)}/${esc(n)}(?![\\w-]|\\.[\\w-])`, `(?<![\\w.-])${esc(n)}#\\d+`, ...(distinct(n, opts) ? [inside(opts) ? part(n) : alone(n)] : [])];
+/* a text with every longer private name that holds this one cut out, so that a name found as a part of a longer word is not found where it is
+   only a piece of a longer private name ("some-tool" in "some-tool-old", both private): the text then names the longer only */
+function withoutLonger(text, n, all, opts) {
+  let s = text;
+  all.filter(([, m]) => m.length > n.length && m.includes(n)).sort((a, b) => b[1].length - a[1].length)
+    .forEach(p => strongForms(p, opts).forEach(f => { s = s.replace(new RegExp(f, "g"), "\u0000"); }));
+  return s;
+}
 /* A quoted text (an issue's title, an excerpt) with each private repository's name elided with "…", as a quotation elides a name it cannot
-   show: owner/name#n, owner/name, name#n and a CamelCase name or a lower-case name in parts or with a digit (distinct()) wherever they stand, and with them in the same
+   show: owner/name#n, owner/name, name#n and a CamelCase name or a lower-case name in parts or with a digit (distinct()) wherever they stand, a part of a longer word included, and with them in the same
    text a name that is a plain word, which alone reads as the word and is left ("GitHub <word>", GitHub's own, is left beside them too). Longer names first, so a name that begins another (a name and the same name with a suffix) never leaves a piece. */
 function elidePrivate(text, privates) {
   if (typeof text !== "string" || !text) return { text, n: 0 };
@@ -85,13 +102,14 @@ function elidePrivate(text, privates) {
   return { text: s, n };
 }
 /* The private repositories a text names: its owner/name, its name#n, a JSON value that is its name under a repo, repository or name key, or
-   a CamelCase name or a lower-case name in parts or with a digit (distinct()) on its own; a plain-word name is a word of its own, and its forms above are what identify the repository.
+   a CamelCase name or a lower-case name in parts or with a digit (distinct()) on its own or as a part of a longer word (part()); a plain-word name is a word of its own, and its forms above are what identify the repository.
+   Where a longer private name holds a shorter one, the shorter is not found where it is only a piece of the longer (withoutLonger()).
    opts.without leaves widenings out (WIDENINGS). */
 function privateRefs(text, privates, opts) {
-  const out = [], t = String(text == null ? "" : text);
-  pairs(privates).forEach(([o, n]) => {
+  const out = [], t = String(text == null ? "" : text), all = pairs(privates);
+  all.forEach(([o, n]) => {
     const forms = [...strongForms([o, n], opts), `"(?:repo|repository|name)":\\s*"${esc(n)}"`];
-    if (new RegExp(forms.join("|")).test(t)) out.push(`${o}/${n}`);
+    if (new RegExp(forms.join("|")).test(inside(opts) ? withoutLonger(t, n, all, opts) : t)) out.push(`${o}/${n}`);
   });
   return out;
 }

@@ -21,6 +21,8 @@
 // 5. The other lower-case forms of a name (plan/RULES.md §1, "Private repositories"): a sweep finds a name with an underscore, a dot or a
 //    digit already on a board, and the sweep of their widening (--widening lower-case-joined-or-digit) keeps only the texts it newly fails,
 //    listing a CamelCase name, a quoted title, a name with hyphens and an owner/name apart as refused before it.
+// 6. A name as a part of a longer word (plan/RULES.md §1, "Private repositories"): the sweep of its widening
+//    (--widening inside-joined-word) keeps only a slug and a file name that hold one, listing the bare names apart as refused before it.
 // No case reads GitHub, this machine's caches or the skill's own rule file: the private repositories are verify/fixtures/private-repositories.json,
 // the org work board's repositories a list of the case's own, the record a file of the case's own (DASHBOARDS_SWEEPS), and the rule's line on
 // closed boards a stand-in rule file of the case's own (DASHBOARDS_RULES_TREE).
@@ -308,6 +310,27 @@ module.exports = function casesSweep(X) {
     c.push(["…and the record holds no text", !/tally9|quill_vault|rook\.engine|hidden-ledger|VaultKeeper|Support/.test(rd(rec)), rd(rec).slice(0, 300)]);
     const r1 = run(CHECK, [dir], envWith(rec));
     c.push(["so check.js warns on the summary the widening newly fails, naming the sweep, and fails the name with hyphens the rule refused before it", warns(r1).some(l => /KEPT BY A SWEEP: plan\.json .*impact\.summary/.test(l)) && fails(r1).some(l => /^FAIL.*PRIVATE REPOSITORY: plan\.json .*function/.test(l)) && !fails(r1).some(l => /impact\.summary/.test(l)), [fails(r1).join(" | "), warns(r1).filter(l => /PRIVATE/.test(l)).join(" | ")].join(" || ")]);
+  });
+
+  /* a name as a part of a longer word, already on a board (plan/RULES.md §1, "Private repositories", "What names one";
+     GUIDANCE.md §11, "A widening's sweep") */
+  guard("a name as a part of a longer word already on a board: a sweep finds it, and its widening's sweep keeps only what it newly fails (sweep.js run --widening inside-joined-word)", c => {
+    const SW = require(sk("system/scripts/sweeplib.js")), WID = "inside-joined-word";
+    const SUM = "Its notes are in docs/plans/8-VaultKeeper-split/.", EXC = "Run the rewrite from 9-hidden-ledger-move first.", FN = "Rehearsed in hidden-ledger before the swap.", LINE = "<p>Its fixtures come from x_quill_vault.md.</p>";
+    const parts = () => { const p = named(); p.impact = { ...(p.impact || {}), summary: SUM }; p.function = FN;
+      p.rows[1].verdict.statements[0].excerpt = { ...(p.rows[1].verdict.statements[0].excerpt || {}), paragraph: EXC }; return p; };
+    const STATE = rd(tp("templates/state/system.html")).replace("<footer>", `<p>Its tests run against acme/rook.engine.</p>\n${LINE}\n<footer>`);
+    const state = [["docs/dashboards/system-alpha/index.html", STATE]];
+    const p = parts(), root = tree([p], state), dir = path.join(root, ...p.folder.split("/")), rec = path.join(sc, `record-${++n}.json`);
+    const w = swept(root, rec, ["--widening", WID]), e = (() => { try { return JSON.parse(rd(rec)).sweeps[0].repositories[0]; } catch (x) { return { texts: [] }; } })();
+    c.push(["the widening's sweep runs, its widening named", w.r.status === 0 && w.s.widening === WID && e.widening === WID, js([w.s.error, w.s.widening])]);
+    if (w.r.status !== 0) return;
+    c.push(["only the texts the widening newly fails are kept: the summary's slug, the excerpt's slug and the page's file name", js(e.texts.slice().sort()) === js([SW.textHash(SUM), SW.textHash(EXC), SW.lineHash(LINE)].sort()), js(e.texts)]);
+    const rb = (w.s.refusedBefore || []).map(x => x.at).sort();
+    c.push(["the others are listed apart, as refused before it: the CamelCase name, the quoted title, the bare name with hyphens and the owner/name on the page", rb.length === 4 && rb.includes("rows[0].gap.summary") && rb.includes("issueTitle") && rb.includes("function") && rb.some(a => /^its page, line \d+$/.test(a)), js(w.s.refusedBefore)]);
+    c.push(["…and the record holds no text", !/quill_vault|rook\.engine|hidden-ledger|VaultKeeper/.test(rd(rec)), rd(rec).slice(0, 300)]);
+    const r1 = run(CHECK, [dir], envWith(rec));
+    c.push(["so check.js warns on the slug the widening newly fails, naming the sweep, and fails the bare name the rule refused before it", warns(r1).some(l => /KEPT BY A SWEEP: plan\.json .*impact\.summary/.test(l)) && fails(r1).some(l => /^FAIL.*PRIVATE REPOSITORY: plan\.json .*function/.test(l)) && !fails(r1).some(l => /impact\.summary/.test(l)), [fails(r1).join(" | "), warns(r1).filter(l => /PRIVATE/.test(l)).join(" | ")].join(" || ")]);
   });
 
   return groups;
