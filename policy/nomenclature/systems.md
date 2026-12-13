@@ -2,8 +2,9 @@
 <!-- {"name":"Systems — the system types and the adoption state","code":"P-N-S","id":151} -->
 
 The names of the kinds of system the organization builds, for its system boards, for telling one
-system from another, and for how its systems are thought of in general: the system types, and,
-for a system of a Traditional type, its adoption state and the classifiers of what it adds.
+system from another, and for how its systems are thought of in general: the system types and
+their property sheets, and, for a system of a Traditional type, its adoption state, its additions
+and their augmentation classes.
 
 ## System types
 <!-- {"name":"System types","code":"P-N-S-ST","id":1338} -->
@@ -38,6 +39,27 @@ Traditional and Novel, and the types under Traditional.
 {"term":"Networking","not":[]}
 ```
 
+## Property sheets
+<!-- {"name":"Property sheets","code":"P-N-S-PS","id":1342} -->
+
+A system type can have a **property sheet**: the values a system of that type records, so that
+systems of the type can be told apart and compared at a glance. Each value on it is a
+**property**. Only the types below have one.
+
+| Type | Property | What it is |
+|------|----------|------------|
+| **Networking** | **Data Format** | the format of the data the system sends and receives, such as JSON |
+| **Networking** | **API Style** | the style of the interface the system offers, such as REST |
+| **Networking** | **Protocol** | the protocol the system communicates over, such as HTTP |
+
+```jsonl
+{"term":"property sheet","not":[]}
+{"term":"property","not":[]}
+{"term":"Data Format","not":[]}
+{"term":"API Style","not":[]}
+{"term":"Protocol","not":[]}
+```
+
 ## Adoption states
 <!-- {"name":"Adoption states","code":"P-N-S-AS","id":1339} -->
 
@@ -47,7 +69,7 @@ organization's standard system of that type. A standard system below 1.0 counts 
 | State | What it is |
 |-------|------------|
 | **standard** | the repository uses the standard system, changing only the settings it provides |
-| **augmented** | the repository uses the standard system with code of its own added; each addition has a classifier (Classifiers, below) |
+| **augmented** | the repository uses the standard system with code of its own added; each addition has an augmentation class (Augmentation classes, below) |
 | **declined** | the repository declines to use the standard system, whether or not it builds its own system instead, and gives its justification |
 | **unstandardized** | no standard system of the type exists |
 | **intended** | the repository has not adopted a standard system below 1.0 |
@@ -63,21 +85,23 @@ organization's standard system of that type. A standard system below 1.0 counts 
 {"term":"delinquent","not":[]}
 ```
 
-## Classifiers
-<!-- {"name":"Classifiers","code":"P-N-S-CL","id":1340} -->
+## Augmentation classes
+<!-- {"name":"Augmentation classes","code":"P-N-S-CL","id":1340} -->
 
-Each addition an augmented system makes to the standard system has a classifier. The classifier
-says where the standard system stands on that functionality, not where the repository's own code
-stands.
+An **addition** is functionality an augmented system adds to the standard system, in code of its
+repository's own. Each addition has an **augmentation class**: where the standard system stands on
+that functionality, not where the repository's own code stands.
 
-| Classifier | What it is |
-|------------|------------|
+| Augmentation class | What it is |
+|--------------------|------------|
 | **unconsidered** | the standard system makes no mention of it |
 | **planned** | it is on the standard system's plan or roadmap only |
 | **partial** | the standard system implements it, with part of the functionality missing |
 | **excluded** | the standard system explicitly does not plan it |
 
 ```jsonl
+{"term":"addition","not":[]}
+{"term":"augmentation class","not":[]}
 {"term":"unconsidered","not":[]}
 {"term":"planned","not":[]}
 {"term":"partial","not":[]}
