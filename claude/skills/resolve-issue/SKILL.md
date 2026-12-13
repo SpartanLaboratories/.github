@@ -545,9 +545,12 @@ boards (task 6):
    conflict, and nothing is resent for it.
 1. **Documentation review** (grades 1–3). Spawn `documentation-reviewer` over
    the change set (`git diff --merge-base <base-branch>` plus untracked
-   files). It reviews the inline
-   documentation (documentation level 1) before the generated API reference
-   (documentation level 2), and reports findings only; keep its report.
+   files), with no `model` or `effort`: its file sets them. It runs on Haiku
+   in two passes over every file, the first at medium effort and the second
+   at extra high, each reviewing the inline documentation (documentation
+   level 1) before the generated API reference (documentation level 2), and
+   reports every finding of either pass, with the **Effort delta** between
+   them; keep its report.
 2. **Reconcile documentation** (grades 1–3). Spawn `rookie-dev` for a short
    pass that applies the findings to the inline documentation (KDoc, line
    comments), to any document the findings name and, for a level-2 finding,
@@ -556,9 +559,16 @@ boards (task 6):
    finding that needs a Dokka configuration change is an `ESCALATE — grade`
    (**Escalation — at any step**). Then spawn `documentation-reviewer` once more, over the same
    change set (`git diff --merge-base <base-branch>` plus untracked files),
-   which now holds the reconcile's edits. Findings left
-   after that second review are fixed on the spot (a short `rookie-dev` pass,
-   or wording directly) with no further review.
+   which now holds the reconcile's edits; it runs its two passes again.
+   Findings left after that second review are fixed on the spot (a short
+   `rookie-dev` pass, or wording directly) with no further review.
+   **The effort delta — `admin team`: `log-hook`.** Once the second review's
+   report is in, send the admin team one `log-hook` (fire-and-forget), at
+   every grade that runs this task: `area` `documentation-review`; `text`
+   the issue, then each review's **Effort delta** lines as its report gives
+   them, the first review's labelled `first review` and the second's `second
+   review`; `links` the issue as `owner/repo#n`. Nothing in the run waits on
+   it, and nothing in it changes the run.
 3. **Dokka check** (grades 1–3, only where the repository applies the
    `org.jetbrains.dokka` plugin in a build file or convention plugin). Run the repository's Dokka task — `dokkaGenerate`
    (or the `dokkaGeneratePublicationHtml` the repository's CI runs) under
