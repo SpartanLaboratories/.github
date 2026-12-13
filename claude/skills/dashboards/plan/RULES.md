@@ -602,7 +602,7 @@ architecture have no Known gaps section (what they could not establish is an Ass
 
 Around them: `basis` (`plan` until the impact is reconciled, `as-built` once it is: two values,
 and never a third), a `summary` of two to four lines, `release`
-(`bump`: `none` · `fix` · `feat` · `major`, the `version`, an optional `note`, and `unreleased: true` where the change's downstream effect lands on a **new artifact that has never been released**: no existing version moves, so `bump` is `none`, and the artifact's first release is its own; the artifact is recorded as a downstream entry of kind `artifact`, and the Consequences Tab's version Badge says "new, unreleased"; and `nothingPublished: true` where the change touches **no published artifact**: no module it changes is a published module (the `publisher` agent brief, "A published module"), as `consequences.md`'s published-artifacts section records, so no consumer of a published artifact can see a difference and no version moves: `bump` is `none`, the release warnings count none of its downstream effects (§8), and the Consequences Tab's version Badge says "nothing published". A unit entry's `release` takes either mark), `none` (a plain
+(`bump`: `none` · `fix` · `feat` · `major`, the `version`, an optional `note`, and `unreleased: true` where the change's downstream effect lands on a **new artifact that has never been released**: no existing version moves, so `bump` is `none`, and the artifact's first release is its own; the artifact is recorded as a downstream entry of kind `artifact`, and the Consequences Tab's version Badge says "new, unreleased"; and `nothingPublished: true` where the change touches **no published artifact**: no module it changes is a published module (the `publisher` agent brief, "A published module"), as `consequences.md`'s published-artifacts section records, so no consumer of a published artifact can see a difference and no version moves: `bump` is `none`, the release warnings count none of its downstream effects (§8), and the Consequences Tab's version Badge says "nothing published"; and `rides: "<version>"` where the change **lands into a version already set and not yet released** on the branch it lands into, and is released with it (the user's decisions q-775, a, and q-820, 1a to 3a): no version moves, so `bump` is `none`; the mark is that version, a version such as `3.0.0`, and stands in place of `version`, which is left out; the release warnings are quiet (§8); and the Consequences Tab's version Badge says "rides <version>, unreleased", a unit Card's the same. A unit entry's `release` takes any of the marks), `none` (a plain
 statement of why no downstream impact is recorded, or `null`), `changes[]` (each difference from
 the planned impact, as column 4 records them: `what`, `why`, `when`, `ref`, and optionally `entry`,
 the entry it changed as `<section>.<index>` such as `api.0`, and `system`; on a tracking board also
@@ -774,7 +774,8 @@ at phone width.
   downstream effect moves no version (`release.bump` `none`), and the Tab says so explicitly. A change whose effect lands only
   on a new, unreleased artifact moves no version either; it carries `release.unreleased: true` instead of a `none` statement. A
   change that touches no published artifact moves no version, whatever its downstream entries record; it carries
-  `release.nothingPublished: true` instead of a `none` statement.
+  `release.nothingPublished: true` instead of a `none` statement. A change that lands into a version already set and not yet released on
+  the branch it lands into moves no version either; it carries `release.rides`, that version, in place of `release.version`.
 - **Tracking boards** show the initiative's own impact, from the tracking issue's `consequences.md`,
   then a **Units** section: one Card per unit Row, from `impact.units[]` (`unit`: the Row id,
   `basis`, `summary`, `release`, `source`, `link`, and `changes[]`, the unit's own differences from
@@ -1642,6 +1643,22 @@ warns on a board that holds it (`BOARD MARKED UPDATING`), never fails it, so a b
 
 While the run waits on the user the dot holds still. The live repository work board (§5) does the same with
 `board.js`; the committed repository work board reads "not live · as of" its generation.
+
+**Sound** (GUIDANCE.md §6, "Sound"). A board that follows a live run on this machine announces each step and each stage the run
+completes, as its redraw finds it: a chime the board makes itself, two rising notes for a step and one short note for a stage, then the
+spoken clip that names it ("Research complete.", "Check and accept complete."). A **step** is complete when `wip.step` moves on from it to any
+step but `halted`, `escalated` or `cancelled`: a halt, an escalation or a cancellation completes nothing, and neither does the resume from one.
+The merge completes as the run lands; `landed` is the run's end and is never announced. The remediation step is announced by the name its
+route gives it ("Correction complete.", "Resolution complete."). A **stage** is complete when it turns `done` or ends another round: a plan or
+architecture stage is announced by its id, and an implementation stage, whose name is free text, as "Stage complete.". A stage recorded late
+completed nothing at that time. One update speaks once per run, and a step comes before its stages. A tracking board also announces each
+unit's run it mirrors (`unit.live`). The live repository work board (§5) announces each run's step from its rows, and the live org work
+board (§10) each repository's runs' steps. What a board reads in its first twelve seconds is the state it opened on, and is not announced.
+An update older than the data shown completes nothing: for example, the tracked file shown again in place of a fresher view copy.
+One completion is spoken once across the boards open on this machine: the first board able to play it claims it for three minutes. The
+clips are in `templates/sounds/`, each with its transcript in `sounds.json`. `plan/scripts/sounds.js` copies them into each checkout's
+git-ignored `docs/plans/.live/sounds/` whenever `board.js --live` or `org-board.js` writes the live view there. They are never committed,
+so a board opened anywhere else plays the chime alone. The case: `verify/cases-sound.js`.
 
 **A tracking board's strip is a set of Cards** once it has units: (1) the tracking issue's own
 phase — its step, steps line and detail — with the chain's progress (landed of all, complete) and the chain of units as a StepBar (above, "The chain is a StepBar"), its blockers and its landing; (2) one Card per unit in
@@ -2834,7 +2851,7 @@ the rest not adding up to the totals; `FOOTPRINT RECORD MALFORMED`), or one on a
 an impact change
 whose `entry` is not `<section>.<index>` or names no entry (the As built Tab would link a Card
 that is not there), a unit entry's change that names an `entry`, an impact change's `unit` on an
-issue board or naming no unit Row, a `none` that is not `true`, a `release.unreleased` that is not `true`, a `release.nothingPublished` that is not `true`, a no-change entry (`none: true`) on
+issue board or naming no unit Row, a `none` that is not `true`, a `release.unreleased` that is not `true`, a `release.nothingPublished` that is not `true`, a `release.rides` that is not a version (a change's or a unit entry's), a no-change entry (`none: true`) on
 an issue board, without its `unit` or naming an `entry`, a work-board Row's `reconciliation` that is
 neither `null` nor one of the three states, a work-board Row's or unscheduled issue's `unassigned` that is
 not `true` or sits beside a `system` (§5), a work-board Row's `status` the board does not draw, a
@@ -2890,9 +2907,11 @@ summary and no `none` statement); an `impact.none` that the entries contradict; 
 `impact.dump` holds as a new interface or abstract class, which can be implemented; a release that
 does not fit the work (a change with a downstream effect and no version bump; a change with no
 downstream effect that does not say so in `impact.none` — both quiet where `release.unreleased` marks a new, unreleased
-artifact or `release.nothingPublished` records that the change touches no published artifact; a `release.unreleased` beside a
+artifact, `release.nothingPublished` records that the change touches no published artifact or `release.rides` the version already set and
+not yet released that it rides; a `release.unreleased` beside a
 bump other than `none`, or with no downstream entry of kind `artifact`; a `release.nothingPublished` beside a bump other than
-`none`, or beside `release.unreleased`; a bump with
+`none`, or beside `release.unreleased`; a `release.rides`, a change's or a unit entry's, beside a bump other than `none`, beside
+`release.version` (the mark stands in its place), or beside `release.unreleased` or `release.nothingPublished`; a bump with
 no downstream effect; a
 breaking entry outside a major release, on an issue board; a tracking plan that moves a
 version itself); from `impact.dump`, never a failure: a class or member the dumps lost while no entry records a removal or a breaking
