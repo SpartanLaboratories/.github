@@ -1933,8 +1933,10 @@ function turn() {
 }
 // A lane worker's prompt: its lane and token, the rule it follows read first, the desk by its full path, its first command.
 const workerPrompt = (lane, token) => `You are the lane worker of the lane '${lane}', token ${token} (R-149 (Lane worker)). First read ~/.claude/agents/admin-team/LANE-WORKER.md and follow it. The desk is ~/.claude/admin-team/desk/desk.js: run it by that full path. Your first command: ${DESK_CMD} claim --lane '${lane}' --token ${token}`;
+// A lane whose settings give it a model (laneModels) has its worker started on that model, over its member's own.
+const laneModel = lane => (CONFIG.laneModels || {})[lane];
 function printOut(extra) {
-  for (const s of starts) say(`START ${s.member} for lane ${s.lane} token ${s.token} → Agent ${s.member}, background, prompt: "${workerPrompt(s.lane, s.token)}" Then: desk.js started ${s.token} --agent <its id>`);
+  for (const s of starts) say(`START ${s.member} for lane ${s.lane} token ${s.token} → Agent ${s.member}, background, ${laneModel(s.lane) ? `model ${laneModel(s.lane)}, ` : ''}prompt: "${workerPrompt(s.lane, s.token)}" Then: desk.js started ${s.token} --agent <its id>`);
   for (const l of extra || []) say(l);
   for (const x of forYou) say('FOR YOU ' + x);
   for (const x of notes) say('note ' + x);

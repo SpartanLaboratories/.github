@@ -354,8 +354,11 @@ by a lane worker: one background agent of the member whose job is at the
 lane's head, which takes the lane's jobs in order, one at a time, and ends
 when none is left for it (R-149 (Lane worker) [149-T1]). Start each the desk names,
 with the line it prints (`subagent_type` the member, `run_in_background:
-true`, the prompt naming the lane and the token), and record its agent id
-(`desk.js started <token> --agent <id>`). The desk names a lane at your
+true`, `model` where the line names one, the prompt naming the lane and the
+token), and record its agent id (`desk.js started <token> --agent <id>`). A
+lane the desk's settings give a model (`laneModels` in
+`~/.claude/admin-team/desk/config.json`) has its workers run on that model
+over their member's own. The desk names a lane at your
 next desk call after work reaches it with no worker there: a message, a
 worker's end (its task notification), or a `START-NEEDED` line a worker or
 the Triage Officer sends you. A lane whose next job is another

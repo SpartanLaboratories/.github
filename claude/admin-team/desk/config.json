@@ -130,6 +130,9 @@
   "rotateAtTokens": {
     "replies": 100000
   },
+  "laneModels": {
+    "replies": "haiku"
+  },
   "wantedStaleMinutes": 10,
   "waitSeconds": 150,
   "compound": {
