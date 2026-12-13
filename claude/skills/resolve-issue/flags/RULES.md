@@ -89,7 +89,7 @@ every prompt waits on the user as the steps say.
   Every call counts against the tool's one cap of $5 a calendar month
   (UTC), whoever makes it.
 - **Stops no flag removes.** Under any flags, the run still stops at:
-  - a prompt with no recommendation: `rookie-dev`'s **Not done / blocked**
+  - a prompt with no recommendation: `implementer`'s **Not done / blocked**
     list (step 4), a third failed `qa` pass (step 5), `BLOCKED — system
     unresolved` (step 6, task 6);
   - a prompt marked **Must ask**;

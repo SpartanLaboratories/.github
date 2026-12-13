@@ -142,7 +142,7 @@
             "Halted — at any step": "H",
             "2. Plan — `planner` (grades 2–4)": "PL",
             "3. Branch — confirm the branch, `branch-cut`": "B",
-            "4. Implement — `rookie-dev` (grades 1–3)": "I",
+            "4. Implement — `implementer` (grades 1–3)": "I",
             "5. QA — `qa` (grades 1–3)": "Q",
             "6. Document (every grade)": "D",
             "7. Land it — `admin team`: `land`": "L",
@@ -295,8 +295,8 @@
             "Hard boundaries": "B"
           }
         },
-        "agents/rookie-dev.md": {
-          "segment": "RD",
+        "agents/implementer.md": {
+          "segment": "IM",
           "sections": {
             "Hard boundaries": "B",
             "Work grades": "G",

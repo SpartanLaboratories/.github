@@ -69,7 +69,7 @@ skill runs a different pipeline per grade:
 |------|---------------------|---------------------|-------------------------|------------------------|
 | 2. Plan | skipped | `planner` (grade 2, Sonnet) | `planner` (grade 3) | `planner` (grade 4) |
 | 3. Branch | confirm the branch | confirm the branch; `branch-cut` | confirm the branch; `branch-cut` | confirm the branch; `branch-cut` |
-| 4. Implement | `rookie-dev` from the issue text | `rookie-dev`, test-first | `rookie-dev` | **skipped** |
+| 4. Implement | `implementer` from the issue text | `implementer`, test-first | `implementer` | **skipped** |
 | 5. QA | `qa grade:1` | `qa grade:2` | `qa grade:3` | **skipped** |
 | 6. Document | `admin team`: `prepare-landing` (sync, no bump); documentation review and reconcile; Dokka check; README only; `admin team`: `state-boards` | `admin team`: `prepare-landing` (sync, version bump if any); documentation review and reconcile; Dokka check; `planner` reconciles the plan; README and CHANGELOG; `admin team`: `state-boards` | `admin team`: `prepare-landing` (sync, version bump if any); documentation review and reconcile; Dokka check; `planner` reconciles the plan; README and CHANGELOG; `admin team`: `state-boards` | `admin team`: `prepare-landing` (sync, no bump); architecture and `consequences.md` confirmed final; `admin team`: `state-boards` draws the planned systems |
 | 7. Land | `admin team`: `land` | `admin team`: `land` | `admin team`: `land` | `admin team`: `land` (docs PR with `Refs`) then `file-sub-issues` (on the route line, `file-sub-issues` with `into` alone) |
@@ -352,25 +352,30 @@ Under `--no-implement`, step 4 opens with the pause (**Built by the user**).
 bump), the confirmation that the architecture and `consequences.md` are final,
 and its `state-boards` task, which draws the planned systems dashed.
 
-## 4. Implement — `rookie-dev` (grades 1–3)
-{"name":"4. Implement — `rookie-dev` (grades 1–3)","code":"G-S-RI-I","id":1261}
+## 4. Implement — `implementer` (grades 1–3)
+{"name":"4. Implement — `implementer` (grades 1–3)","code":"G-S-RI-I","id":1261}
 
-- **Grade 1:** spawn `rookie-dev` with the issue text as its spec, the
+- **Grade 1:** spawn `implementer` with the issue text as its spec, the
   follow-ups the user put inside this run (step 1, **Follow-ups**), the work
   grade, and "comment and documentation changes only — no executable line may
   change; if the issue needs one, stop and report `ESCALATE — grade`; commit
   nothing".
-- **Grade 2:** spawn `rookie-dev` with the plan document path, the grade,
+- **Grade 2:** spawn `implementer` with the plan document path, the grade,
   and "implement it on the current branch, **test-first**: write the regression
   test, run it and record it failing, then fix; commit nothing".
-- **Grade 3:** spawn `rookie-dev` with the plan document path, the grade,
+- **Grade 3:** spawn `implementer` with the plan document path, the grade,
   and "implement it on the current branch; commit nothing".
-- **Grades 2–3, a plan with a stage table:** also give `rookie-dev` the fields
+- **Grades 2–3, a plan with a stage table:** also give `implementer` the fields
   its board events need (R-1153 (Board events (when you run inside a /resolve-issue run)) [1153-T3]).
+
+**Its model and effort.** `implementer`'s file sets Opus at medium effort.
+Each time the run spawns it, in this step or a later one, compare the run's
+own model and effort with those and pass the higher of each: the run's
+`model` where its model is the higher, its `effort` where its effort is.
 
 **Built by the user (`--no-implement`, grades 2 and 3).** The run starts no
 implementation pass before the user has built: it pauses first, and spawns
-`rookie-dev` only for what the user leaves.
+`implementer` only for what the user leaves.
 
 - **When it pauses.** Before the first build, once step 3 has sent
   `branch-cut`; after a re-plan an escalation sends the run back to; before a
@@ -400,7 +405,7 @@ implementation pass before the user has built: it pauses first, and spawns
   session, or as a new run on the issue that reads the handoff (step 1,
   **Handoff**, which sets `restarted`). Either way, send `resumed` with the
   gist of the user's word, clear the handoff, then:
-  1. **The check.** Spawn `rookie-dev` with the plan document path, the
+  1. **The check.** Spawn `implementer` with the plan document path, the
      grade, what the pass was to build, the change set as it stands (`git
      diff --merge-base <base-branch> --stat`, the untracked files from `git
      status --porcelain`, and the commits on the branch past its base, `git
@@ -417,7 +422,7 @@ implementation pass before the user has built: it pauses first, and spawns
      done. Put each deviation to the user for its reasoning, one halt for
      them all; it carries no recommendation, so it waits under any flag.
   3. **The rest.** Where there is a deviation to log or something left,
-     resume the same `rookie-dev` with `SendMessage`: to log each deviation
+     resume the same `implementer` with `SendMessage`: to log each deviation
      in `final-implementation.md`, with the reasoning the user gave, and to
      build the rest of what the pass was to build on what is in place, as the
      grade's brief above says, changing nothing in place save as the plan
@@ -431,7 +436,7 @@ implementation pass before the user has built: it pauses first, and spawns
   blocked** list, an escalation, and the diff check over the whole change
   set, the user's part included. At a fix pass, the rest of step 5 applies
   instead.
-- **The commit.** Once `rookie-dev` has built what the user left, with no
+- **The commit.** Once `implementer` has built what the user left, with no
   **Not done / blocked** list and no escalation, and after the diff check
   (at a fix pass, before the next `qa` pass or step 6), send the admin team
   a `commit` request (the `admin-team` skill) with the issue, the branch,
@@ -468,9 +473,9 @@ Then:
 Spawn `qa` with `grade:<N>` over the change set (`git diff --merge-base
 <base-branch>` plus untracked files), the plan document path (or, for grade 1,
 the issue text) and, for grade 2, the recorded fail-before/pass-after test
-run: `rookie-dev`'s or, for a fix the user built (step 4, **Built by the
+run: `implementer`'s or, for a fix the user built (step 4, **Built by the
 user**), the one the user gave; for a fix the user
-built before its test, the run against the base that `rookie-dev` recorded. QA
+built before its test, the run against the base that `implementer` recorded. QA
 gates the **tests and the code** only — the test-inspector and the code-reviewer
 (grade 1: the code-reviewer alone, checking that the diff is comments and
 documentation only and matches the issue); documentation is reviewed in step 6.
@@ -484,15 +489,15 @@ this one and every re-run, send the `qa-pass` event with `verdict: "running"`
   fallout: a misplaced or misnamed test, a small mechanical code fix that
   changes no behaviour, public API or design. Route on the tags in the
   report's **Severity** section; an untagged finding is `other`. Fix them on
-  the spot (a short `rookie-dev` pass), then re-run the change's own tests
+  the spot (a short `implementer` pass), then re-run the change's own tests
   (the test-inspector's run, not a full `qa` pass). If they pass, record what
   was fixed for step 8 and go on to step 6 **without another `qa` pass**; if
   they fail, the fixes were not minor after all: go on as for a remediation
   pass (below), which counts toward the three `qa` passes.
-- **CHANGES REQUESTED, otherwise** -> do a remediation pass: `rookie-dev` for a
-  code or test gap; `planner` then `rookie-dev` if the plan itself is wrong.
+- **CHANGES REQUESTED, otherwise** -> do a remediation pass: `implementer` for a
+  code or test gap; `planner` then `implementer` if the plan itself is wrong.
   When the plan re-pass gates only part of the fixes, split them: the fixes
-  the re-pass could change wait for it, and the rest go to `rookie-dev` at
+  the re-pass could change wait for it, and the rest go to `implementer` at
   once, beside the re-pass (the board shows both sub-steps current). Judge
   the split each time; when in doubt, a fix waits.
   Then re-run `qa`, without asking the user. **At most three `qa` passes** in
@@ -564,7 +569,7 @@ boards (task 6):
    level 1) before the generated API reference (documentation level 2), and
    reports every finding of either pass, with the **Effort delta** between
    them; keep its report.
-2. **Reconcile documentation** (grades 1–3). Spawn `rookie-dev` for a short
+2. **Reconcile documentation** (grades 1–3). Spawn `implementer` for a short
    pass that applies the findings to the inline documentation (KDoc, line
    comments), to any document the findings name and, for a level-2 finding,
    to the Dokka configuration it names (grades 2–3), changing **no
@@ -574,7 +579,7 @@ boards (task 6):
    change set (`git diff --merge-base <base-branch>` plus untracked files),
    which now holds the reconcile's edits; it runs its two passes again.
    Findings left after that second review are fixed on the spot (a short
-   `rookie-dev` pass, or wording directly) with no further review.
+   `implementer` pass, or wording directly) with no further review.
    **The effort delta — `admin team`: `log-hook`.** Once the second review's
    report is in, send the admin team one `log-hook` (fire-and-forget), at
    every grade that runs this task: `area` `documentation-review`; `text`
@@ -606,14 +611,14 @@ boards (task 6):
    back to it before task 5.
    At **grade 4** the planner wrote `consequences.md` at sign-off; the task only
    confirms the architecture and `consequences.md` are final.
-5. **README and CHANGELOG** (grades 1–3). Spawn `rookie-dev` for a short pass
+5. **README and CHANGELOG** (grades 1–3). Spawn `implementer` for a short pass
    from the plan's **Documentation impact** section and the as-built record
    (`final-implementation.md`): the README delta R-135 (READMEs and CHANGELOGs) [135-T5]
    calls for, proportional (none when the change leaves
    the project's external shape as it was), and a CHANGELOG entry in the Keep a
    Changelog layout (`### Added` / `### Changed` / `### Fixed` / `### Removed`
    / `### Deprecated` / `### Security`) — under `## [X.Y.Z] - <date>` when
-   `prepare-landing` bumped a version (pass `rookie-dev` the entries of its
+   `prepare-landing` bumped a version (pass `implementer` the entries of its
    `done` reply's `result.versions`), in a repository whose modules carry
    their own versions under one `## [<artifactId> <version>] - <date>`
    section per published module the bump moved, else under
@@ -699,7 +704,7 @@ a conflict the team cannot resolve itself — re-verify and resend the same
 `attempt + 1` (with `result.conflicts`, fix the markers as in step 6, task 0).
 A `needs-rework` with `result.checks` means a check on the pull request
 failed and nothing was merged: treat each failed check as a qa finding, fix it
-with a `rookie-dev` pass, have the team commit the fix (a `commit` request),
+with a `implementer` pass, have the team commit the fix (a `commit` request),
 run `qa` again, then resend the `land` with the same `id` and `attempt + 1`;
 a `needs-user` means a gate is waiting on the user at the team's console.
 A `stopped` means a step of the land failed: without `result.merge` nothing was
@@ -781,7 +786,7 @@ branch into the default branch
   (`result.issue`, `result.filed`).
 - The release outcome from `result.release`: published (coordinates, tags,
   release URLs), deferred (reason and the month's usage), failed, or none.
-- Anything handed back to the user: `rookie-dev` blockers, escalations,
+- Anything handed back to the user: `implementer` blockers, escalations,
   unresolved planner open decisions, a failed publish waiting on the user's
   retry or drop at the admin team's console, and any downstream-consumer
   coordination the land's result flagged.

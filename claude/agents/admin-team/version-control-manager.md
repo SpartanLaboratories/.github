@@ -545,7 +545,7 @@ Conform to whatever you find. On top of that, the user's global
   bodies, commit messages, release notes, tag messages — names the machinery that
   produced it: the grade in any form ("grade 3", "a grade-3 change", "Label grade: 3"; a
   numbered test or documentation level is the project's own and stays), the pipeline and
-  its agents (`/resolve-issue`, planner, rookie-dev, qa, presenter, publisher,
+  its agents (`/resolve-issue`, planner, implementer, qa, presenter, publisher,
   version-control-manager, the admin team), session names, request ids, ledger or board-event names,
   "the user approved at the console", AI or Claude mentions, scratchpad or other
   machine-local paths. Describe the work in the project's own terms. A caller's

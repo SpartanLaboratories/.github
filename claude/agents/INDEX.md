@@ -8,7 +8,7 @@ The briefs of the agents, one file each, and the admin team's folder, which hold
 - R-121 (Plan writer) [121-T1]
 - R-122 (Architect) [122-T1]
 - R-123 (Researcher) [123-T1]
-- R-124 (Rookie dev) [124-T1]
+- R-124 (Implementer) [124-T1]
 - R-125 (Test inspector) [125-T1]
 - R-107 (Verifier) [107-T1]
 - R-108 (Code reviewer) [108-T1]
