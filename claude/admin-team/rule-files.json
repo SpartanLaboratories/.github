@@ -137,9 +137,6 @@
         "skills/resolve-issue/SKILL.md": {
           "sections": {
             "1. Pick and size the issue": "P",
-            "Tracking issues and run modes": "T",
-            "Chain members": "C",
-            "Prompt flags": "F",
             "Escalation — at any step": "E",
             "Halted — at any step": "H",
             "2. Plan — `planner` (grades 2–4)": "PL",
@@ -147,7 +144,6 @@
             "4. Implement — `rookie-dev` (grades 1–3)": "I",
             "5. QA — `qa` (grades 1–3)": "Q",
             "6. Document (every grade)": "D",
-            "Plan-board events (grades 2–4, every run)": "PE",
             "7. Land it — `admin team`: `land`": "L",
             "8. Report": "R"
           }
@@ -426,6 +422,22 @@
             "Never": "N",
             "Report": "R"
           }
+        },
+        "skills/resolve-issue/chains/RULES.md": {
+          "sections": {
+            "Tracking issues and run modes": "T",
+            "Chain members": "C"
+          }
+        },
+        "skills/resolve-issue/flags/RULES.md": {
+          "sections": {
+            "Prompt flags": "F"
+          }
+        },
+        "skills/resolve-issue/board-events/RULES.md": {
+          "sections": {
+            "Plan-board events (grades 2–4, every run)": "E"
+          }
         }
       },
       "folders": {
@@ -467,12 +479,21 @@
         },
         "general": {
           "segment": "G"
+        },
+        "skills/resolve-issue/chains": {
+          "segment": "CH"
+        },
+        "skills/resolve-issue/flags": {
+          "segment": "FL"
+        },
+        "skills/resolve-issue/board-events": {
+          "segment": "BE"
         }
       }
     }
   },
   "ids": {
-    "marks": { "1": 4, "2": 34, "3": 149, "4": 1334, "5": 10180 },
+    "marks": { "1": 4, "2": 38, "3": 149, "4": 1334, "5": 10180 },
     "retired": []
   },
   "pointers": {

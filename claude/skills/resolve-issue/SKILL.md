@@ -35,7 +35,7 @@ named on a planned tracking issue, its sub-issues
 (see R-1254 (Tracking issues and run modes) [1254-T1]). Follow the steps in order.
 Within a run, wait for each spawned agent to
 finish before starting the next. A chain's members are sessions, not agents
-of one run: under `concurrent`, several run at once (**Chain members**). All version control runs through the
+of one run: under `concurrent`, several run at once (**Chain members**, in `chains/RULES.md`). All version control runs through the
 **`admin team` session**: load the `admin-team` skill and send it requests
 (it launches the team if it is not running). The team's executor acts
 autonomously except at the team's gates
@@ -47,6 +47,20 @@ instead), and **sub-issues** are filed only from a list the user approved,
 in advance with `--no-signoff` (see R-1256 (Prompt flags) [1256-T2]) or when asked. You
 yourself never commit, push, merge, tag, publish, label, or file/comment on an
 issue, and never spawn `version-control-manager`.
+
+**Reference files.** Three sets of rules sit in folders beside this file, under
+`~/.claude/skills/resolve-issue/`, and a run reads each one only when it applies, at the point
+named here:
+
+- `chains/RULES.md` (Tracking issues and run modes; Chain members): when the target is a tracking
+  issue, a mode word is given, or the invocation carries `--chain <n>`. Read it in step 1, once the
+  target is known and before it is sized.
+- `flags/RULES.md` (Prompt flags): when the invocation carries any prompt flag. Read it in step 1,
+  before the step-1 report.
+- `board-events/RULES.md` (Plan-board events): at grades 2–4, before the first plan-board fact of
+  step 2. A grade-1 run never reads it.
+
+A pointer in this file to one of those sections is answered by that file.
 
 The grades are defined in R-143 (Work grades) [143-T2]. This
 skill runs a different pipeline per grade:
@@ -94,7 +108,7 @@ and asks for no exception (R-1256 (Prompt flags) [1256-T3]).
   `--confidence-threshold` value its row in the flags' table does not take, stops
   the run before anything else: ask the user what it meant. If the number names a **planned
   tracking issue**, or a mode word is given, see
-  R-1254 (Tracking issues and run modes) [1254-T2] below. If `$ARGUMENTS` is any other issue number, that is the issue.
+  R-1254 (Tracking issues and run modes) [1254-T2] in `chains/RULES.md`. If `$ARGUMENTS` is any other issue number, that is the issue.
   Otherwise list open issues oldest-first —
   `gh issue list --repo <repo> --state open --json number,title,createdAt,labels,url --limit 200 --jq 'sort_by(.createdAt)'`
   — and take the earliest one that is **not** labelled `blocked`, `wontfix`,
@@ -152,321 +166,6 @@ and asks for no exception (R-1256 (Prompt flags) [1256-T3]).
   before the branch exists still gets one from the team's executor, as a
   backstop.
 
-## Tracking issues and run modes
-{"name":"Tracking issues and run modes","code":"G-S-RI-T","id":1254}
-
-A **planned tracking issue** is an open issue labelled `type: tracking` (a
-roadmap or a grade-4 plan) that has open sub-issues. A tracking issue with no
-sub-issues yet is not planned: work it as an ordinary issue, at its grade.
-
-- **Order.** The landing order comes from the sub-issues' *blocked by* links;
-  ties keep the order of the tracking issue's sub-issue list. A sub-issue is
-  **unblocked** when every issue blocking it is closed. Read both from
-  the GraphQL `subIssues` and `blockedBy` connections, which `gh issue view
-  --json` does not offer, in one call:
-  `gh api graphql -f query='query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){issue(number:$n){subIssues(first:100){nodes{number state blockedBy(first:50){nodes{number state}}}}}}}' -f o=<owner> -f r=<repo> -F n=<n>`.
-- **`/resolve-issue <n>`** on a planned tracking issue: run steps 1–8 on its
-  **next** unblocked sub-issue in landing order — one sub-issue, one run.
-- **`/resolve-issue <n> consecutive`**: run steps 1–8 on every open sub-issue in
-  landing order, one after another, each in a session of its own
-  (R-1255 (Chain members) [1255-T2]). Each lands before the next one starts.
-- **`/resolve-issue <n> concurrent`**: start steps 1–8 at once on every open,
-  unblocked sub-issue. Whenever one lands, start every sub-issue it unblocked.
-  Keep going until every sub-issue is done.
-- **A mode word with no number** takes the oldest open planned tracking issue.
-- **Nested plans.** A sub-issue that is itself a planned tracking issue is
-  expanded into its own sub-issues, in the same mode, by the session that
-  holds the chain. A sub-issue that turns out to be grade 4 is planned as
-  usual; once the user approves its sub-issues (or `--no-signoff` does) and
-  they are filed, they take its place in the chain (the chain session finds them when it next reads the order).
-- **The end of a chain.** The landing of a tracking issue's last open
-  sub-issue closes it: the admin team's `land` gives that landing's pull
-  request a closing keyword for the tracking issue beside the issue's own,
-  and one for each tracking issue above it that the same merge leaves with
-  every sub-issue closed, so a nested plan's last landing also closes the
-  plan it is a unit of when nothing else of that plan is open (step 7). A
-  sub-issue still open keeps its tracking issue open, whether or not it is
-  a unit of the plan, and the land's reply names it.
-- **Flags.** The prompt flags given apply to every run in the chain, nested
-  plans and the sub-issues filed into it included (R-1256 (Prompt flags) [1256-T8]); each
-  member is started with them.
-- **Isolation.** `consecutive` works in the main checkout, one sub-issue at a
-  time: each member runs there, and the chain session changes nothing in the
-  checkout while one runs. `concurrent` gives each in-flight sub-issue its
-  own git worktree: its member's first request, `allocate-worktree`, to the
-  admin team, whose
-  reply carries the path (a short one — Windows' 260-character path limit
-  breaks deep repos under long paths), passed as the repo to every agent of
-  that run. The team removes the worktree once the run lands.
-- **Landing one at a time** is the admin team's job: its lane lands one
-  change set at a time, brings each branch up to date with `master` when the
-  run's Document step opens (`prepare-landing`), and checks the base has not
-  moved again before each merge. The state boards and README are brought up to
-  date on the branch in the Document step, not inside the land. A
-  `needs-rework` reply means a conflict at the sync the team cannot resolve
-  itself, or its
-  content names the pipeline or a grade: re-verify or reword per the
-  skill and resend.
-- **Halts.** When one run waits on the user, only what depends on it waits.
-  `consecutive` waits at that sub-issue, whose member asks the user in its
-  own session, in the app or over Remote Control; `concurrent` keeps running
-  every member that does not depend on it and starts nothing it blocks
-  until it lands; each member asks its questions in its own session, as
-  under `consecutive`, saying which sub-issue it is for.
-- **Per sub-issue,** steps 1–8 apply unchanged, including the grade re-check:
-  a label the check disagrees with is still the user's call, unless
-  `--accept-grade` answers it. Invoking a mode
-  is the user's go-ahead for every run in the chain, so no per-issue
-  "shall I proceed"; a member takes it from its `--chain`.
-- **Report** each sub-issue's step 8 as it lands (the member's, from its result
-  file). When the chain ends or everything left is
-  waiting on the user, add a chain summary: what landed, what is in flight,
-  what waits and on what, what remains, whether the tracking issue closed
-  (or which sub-issues keep it open: **The end of a chain**), the decisions
-  taken by default in each run (R-1256 (Prompt flags) [1256-T9]) and any member whose stop was
-  refused, or that the app started and the user has not archived, with its
-  id, for the user to stop or archive.
-
-## Chain members
-{"name":"Chain members","code":"G-S-RI-C","id":1255}
-
-Under `consecutive` and `concurrent`, the session the user invoked holds the
-chain and runs no sub-issue itself, so its context keeps the order and the members' reports,
-never a run's work. Each sub-issue runs in a **member**: a session of its
-own, started for it in the main checkout, that runs steps 1–8 on it alone.
-Under `concurrent`, several members run at once, each in the worktree it
-allocates (**Isolation**).
-
-- **The chain folder** is `docs/plans/.live/chain/<n>/` in the main checkout,
-  `<n>` the tracking issue. Before it writes there, the chain session checks
-  that git ignores it (`git check-ignore -q docs/plans/.live/chain`) and, if
-  not, adds the line `docs/plans/.live/` to `.git/info/exclude`, as the admin
-  team does for its live view. At the chain's start it writes `chain.md`
-  there: the mode, the prompt flags in force, and one line per member as it
-  starts one (the sub-issue, the member's session name and its id).
-- **Starting a member.** For the next open, unblocked sub-issue in landing
-  order (under `concurrent`, for every open, unblocked sub-issue with no
-  member yet, at the chain's start and after each landing), once `git
-  status` is clean in the main checkout, start the member as a linked session of
-  the desktop app, nested under the chain session in its sidebar, with the
-  app's session tool `mcp__ccd_session__start_session`: `initiation`
-  `user_asked`, `context` `fresh`, `use_worktree` false (the main checkout),
-  the member's session name `<owner>-<repo>-<sub-issue>` (its handoff key,
-  R-1128 (Session handoffs) [1128-T4]) as its `title`, the
-  `prompt` `/resolve-issue <sub-issue> --chain <n> <flags>` with the chain's
-  flags, and a `background` naming the chain on `<n>` it is a member of. The
-  member's id is the `local_…` session id the tool returns.
-- **Where the app's session tool is not available** (a chain run from a
-  terminal or over Remote Control), run the member launcher instead from the
-  main checkout with the member's session name, the sub-issue,
-  the tracking issue and the chain's flags as one argument, empty when none is
-  in force. Git Bash: `cmd //c "$USERPROFILE/.claude/skills/resolve-issue/launch-member.cmd"
-  <name> <sub-issue> <n> "<flags>"`. It starts the member with `claude --bg`,
-  with no window and Remote Control-enabled, running `/resolve-issue
-  <sub-issue> --chain <n> <flags>`, and prints `backgrounded · <id> · <name>`.
-  The member's id is that line's `<id>`; without the line, it is the
-  `jobId` in the member's record in `~/.claude/sessions/` (the one whose
-  `name` is the member's), or the `id` of its entry in `claude agents --json`.
-  If that launch is refused, stop the chain and show the user the command.
-- **A member** is a run invoked with `--chain <n>`. Before anything else it
-  checks that its issue is an open sub-issue of `<n>` and that the chain folder
-  holds `chain.md`; if either fails, it stops and asks the user. Otherwise it
-  runs steps 1–8 on its issue as any run does (under `concurrent`, after its
-  `allocate-worktree` request, in the worktree the reply names:
-  **Isolation**), with the invocation as its
-  step-1 go-ahead ("Per sub-issue"), and does nothing else: it expands no
-  nested plan, starts no other issue, and sets aside the session-start
-  hook's open-issue list as every run does (step 1, **Target**). A wait it
-  makes in a Bash command stops at the Bash tool's 10 minutes, so a longer one is a loop of
-  waits of at most 10 minutes, each armed again until what it waits for
-  arrives. At step 8 it writes its report to `<sub-issue>.md` in the chain
-  folder and then, as that file's last line, `ended: landed`, `ended: planned`
-  (grade 4, its sub-issues filed) or `ended: stopped` (handed back to the user,
-  or abandoned), with a reason in a few words. That line is the last thing it
-  does, after its handoff when it stops with work unfinished
-  (R-1128 (Session handoffs) [1128-T5]): the chain session ends it once it
-  reads the line ("When a member ends").
-- **Waiting.** The chain session waits for that line, one wait per running
-  member, with the `Monitor` tool
-  (loaded with `ToolSearch` `select:Monitor`, as the `admin-team` skill
-  loads it): `until grep -q '^ended:'
-  "docs/plans/.live/chain/<n>/<sub-issue>.md" 2>/dev/null; do sleep 15; done;
-  echo ended`, with a deadline of 30 minutes, armed again after each one as
-  below; never
-  a Bash `sleep`, which the Bash tool stops at 10 minutes. For a member the
-  app started, the app's note that the member ended a turn wakes the chain
-  session too, and either one wakes it to read the member's file: a turn end
-  with no `ended:` line is a member waiting on the user, not done, and the
-  `Monitor` wait stays armed, since the app sends no note after a turn the
-  user drove in the member or a turn that failed. When the deadline passes
-  with no `ended:` line, check that the member is alive: for a member the app
-  started, its row, under its id, in `mcp__ccd_session_mgmt__list_sessions`
-  with `{"linked": true}`, with `live` true; for one the launcher started, an
-  entry in `claude agents --json` with the member's `name`, `kind`
-  `background` and a `pid`. Either means it is still running or waiting on
-  the user, so arm the same wait again. Neither means its process is gone: it
-  stopped before ending, so tell the user and halt the chain, which goes on
-  at the user's word once the sub-issue is taken up (a new run on it finds
-  the run in progress: step 1, **Handoff**).
-- **When a member ends,** end its session, since a member has no tool that
-  ends its own, where that needs no answer from the user: for one the
-  launcher started, run `claude stop <id>` with its id: its conversation is
-  kept, and `claude attach <id>` reopens it; never remove it with `claude
-  rm`. If the stop is refused, tell the user and go on: the chain summary
-  names the member ("Report"). Then relay its report. After `landed` or
-  `planned`, read the order again (a grade-4 member's filed sub-issues take
-  its place, "Nested plans") and start the next member (under `concurrent`,
-  every one the landing unblocked), or, with no open sub-issue left and no
-  member running, end the chain with its summary: the last landing has
-  closed the tracking issue ("The end of a chain"). After `stopped`, under
-  `consecutive` the chain ends with its summary, since each sub-issue lands
-  before the next one starts; under `concurrent` the members that do not
-  depend on it go on ("Halts"). Only then, for a member the app started, ask
-  the user whether to archive it, and on their yes archive it with
-  `mcp__ccd_session_mgmt__archive_session` and its id ("Starting a member").
-  The question holds nothing up: the chain goes on while it waits.
-- **The chain session sends the admin team nothing about a sub-issue.** Each
-  run's requests come from its member alone, sent through the `admin-team`
-  skill as any run sends them (the team's record and address:
-  R-1249 (Finding the team) [1249-T2]), so the team
-  never takes a member for a new session taking a run up.
-- **A chain taken up.** The chain folder is the chain's state, and the chain
-  session leaves no handoff. A session invoked again with the chain's mode on
-  the same tracking issue reads `chain.md` (its flags, unless the invocation names
-  others, as "Flags in force" says) and the members' files. A member with no
-  `ended:` line that `claude agents --json` still lists as running
-  ("Waiting") is waited on, never started again; one with neither is a member
-  that stopped before ending, as "Waiting" says. A member whose file has its
-  `ended:` line and that is still listed has not been stopped: stop it and
-  relay its report, as "When a member ends" says.
-
-## Prompt flags
-{"name":"Prompt flags","code":"G-S-RI-F","id":1256}
-
-A prompt flag is the user's answer, given in advance for this run, to the
-prompts it covers: the run takes the prompt's recommendation instead of
-waiting. The global `CLAUDE.md` makes this an exception to
-R-1125 (Never Guess Intent — Ask) [1125-T2] and to its grade re-check and escalation rules. With no flag,
-every prompt waits on the user as the steps say.
-
-| Flag | The prompts it answers with their recommendation |
-|------|--------------------------------------------------|
-| `--no-questions` | The planner's `HALT — interview` (the grade-2 intent check included) and `HALT — research`; a non-empty **Considerations** list, the one an architecture brings included (step 2); a verification pass's recommended additions and modifications (step 2), each applied as recommended. The run resumes the same planner with the recommendations as the answers, as it would with the user's. |
-| `--no-signoff` | `HALT — architecture`: the design is approved as proposed, and with it the sub-issue list it proposes, so step 7 files that list with no second halt. A re-pass's proposed amendment to its parent architecture (step 2) is approved as proposed. An architecture's Considerations stay questions: without `--no-questions` the run waits on them alone. |
-| `--accept-grade` | The step-1 grade question: when the recorded grade and the run's check disagree, or none is recorded, the run's check is the run's grade. |
-| `--accept-escalation` | An `ESCALATE — grade` that proposes a higher grade, and the step-4 diff check: the run resumes at the grade the evidence shows (R-1257 (Escalation — at any step) [1257-T1]). An escalation into grade 4 then goes to the architecture, where `--no-signoff` decides whether the run waits. |
-| `--unattended` | All four above, and the step-1 go-ahead ("confirm before proceeding"). A find the admin team blocks for internal names is reworded, never resent asking for an exception. |
-| `--confirm-before-land` | None: it adds one halt (below). It combines with any of the others. |
-| `--no-implement` | None: it adds a halt before each pass of the build, for the user to build it (below). It combines with any of the others. |
-| `--confidence-threshold <value>` | None: it sets the run's threshold for a recommendation's evaluation (below), 0.70 without it. Its value is a number from 0.00 to 1.00, a reading below it being too low, or a letter, A, B, C, D or F, a lowercase one taken as its capital, that letter or better being enough (A is 0.90, B 0.80, C 0.70, D 0.60, F any reading). It combines with any of the others. |
-
-- **A recommendation, or a wait.** A flag answers only a prompt that carries a
-  recommendation; a prompt with none waits on the user under any flag. The
-  planner's and the interviewer's briefs require one on every question,
-  Consideration and proposal they return. The run's own prompts carry theirs:
-  its grade check at step 1, the grade an escalation or the diff check proposes.
-- **Must ask.** A question, Consideration or proposal marked **Must ask**
-  waits on the user under any flag. The interviewer, the planner and the run
-  mark one that turns on:
-  - a breaking change, or whether one is acceptable;
-  - a possible loss of data;
-  - a release or publish timing call;
-  - a seam's stability tier its author is not confident of
-    (R-10029 (Placing a seam) [10029-T1]);
-  - a recommendation Jev's evaluation puts below the run's threshold, or one
-    it could not evaluate, which the run marks (**A recommendation's
-    evaluation**, below).
-
-  The mark is in a report only, never in a document or a board-event fact.
-- **A recommendation's evaluation.** The run has a recommendation evaluated
-  with the general confidence tool,
-  `node ~/.claude/tools/jev/confidence/confidence.js` (its header says how):
-  the question, its options, the facts its author lists and the context its
-  author names, as text, never which option is recommended or the reasons
-  for it; with two facts or more, the tool's deciding-fact question goes in
-  its `extra`, for Jev to pick the fact that would most change the answer.
-  A recommendation that joins two or more options of its question is a
-  combined option, added to them as an option of its own, lettered after
-  the last (`d: a and c`); one that is another answer altogether is added
-  the same way. The question is put with it among its options, and it is
-  evaluated as any other option, the tool told which options it joins. A
-  recommendation on a question with no options is sent as a proposal of its
-  own, its text without its reasons, and has a Noul and a Score only. The
-  run evaluates at two moments, never ahead of them:
-  - **Before a flag takes a recommendation.** Each recommendation a flag
-    would take is evaluated before the flag takes it, however many come at
-    once. The run marks it **Must ask** when the recommended option's
-    reading is below the run's threshold (0.70, below which a reading's
-    letter is D or F, unless `--confidence-threshold` sets another): until
-    the user picks one of Jev's three readings, the lowest of those asked of
-    the Choice (asked in both orders), the Noul and the Score; or when the
-    Noul on whether any option fits is below it; or when the tool gives no
-    number (the key missing, TypeSafe unreachable or refusing, the month's
-    cap reached).
-  - **As it brings a question to the user.** Every question the run brings
-    to the user with a recommendation, whether no flag covers it or a mark
-    makes it wait, is put with its evaluation: each reading from 0.00 to
-    1.00 with its letter (A 0.90 and up, B 0.80 to 0.89, C 0.70 to 0.79, D
-    0.60 to 0.69, F below 0.60) and the model that gave it, and the one
-    thing that would change it, as its author gave it, tagged with the
-    author (`interviewer`, `planner`, or `run` for the run's own), and as
-    Jev picks it among the facts, tagged `Jev`; when both name the same
-    fact, it is one line with both tags. With one fact, Jev's line is that
-    fact; with none, there is no Jev line. A recommendation evaluated
-    before a flag would take it is put with that evaluation, not evaluated
-    again. Of the questions put together that have no evaluation yet, the
-    first five in the order put are evaluated and the rest are put with no
-    number; a question put with no number says why. A question with no
-    recommendation is put with no number.
-
-  Every call counts against the tool's one cap of $5 a calendar month
-  (UTC), whoever makes it.
-- **Stops no flag removes.** Under any flags, the run still stops at:
-  - a prompt with no recommendation: `rookie-dev`'s **Not done / blocked**
-    list (step 4), a third failed `qa` pass (step 5), `BLOCKED — system
-    unresolved` (step 6, task 6);
-  - a prompt marked **Must ask**;
-  - a move into or out of grade 4 at the step-1 check against the recorded
-    grade, and an `ESCALATE — grade` that proposes grade 3 for a one-unit
-    architecture. A mid-run escalation into grade 4 is not one: under
-    `--accept-escalation` it goes on to the architecture, where
-    `--no-signoff` decides whether the run waits (the flag's row above);
-  - a working tree that is not clean (step 1);
-  - the admin team's `needs-user` replies (its gate), which wait at its
-    console. A failed publish is not one: the `land` replies `done` with
-    `result.release.status` `failed`, and the team asks the user at its
-    console whether to retry or drop it (step 7);
-  - the harness's permission prompts.
-
-  In a chain, each stops only its own sub-issue
-  (R-1254 (Tracking issues and run modes) [1254-T3], **Halts**).
-- **What a default leaves behind.** A prompt a flag answers is no halt: the run
-  sends no `halted` or `resumed` for it, and no board-event fact, document or
-  comment names the prompt, the flag or the default; the choice shows only as
-  the design, the grade or the work it settles. The run keeps, for step 8, the
-  **decisions taken by default**: each prompt, the options it offered, the
-  recommendation taken with its readings (each with its letter, and the
-  model that gave them), the flag that took it, and where the choice now
-  shows.
-- **Flags in force.** The step-1 report names the flags in force, with
-  `--confidence-threshold`'s value. A handoff the run leaves with work
-  unfinished names them, and a run that takes it up keeps them; flags named in
-  the invocation that takes it up replace them. In a chain they apply to every
-  sub-issue run (R-1254 (Tracking issues and run modes) [1254-T4], **Flags**).
-- **`--confirm-before-land`.** Once step 6's tasks are done, before its final
-  `document` event and the document-landing commit, the run halts and puts the
-  decisions taken by default to the user (or says none was taken), as for any
-  halt; its `halted` event names the landing as what waits, never a default.
-  The user's answer lands the run as it stands, or names decisions to reopen:
-  each goes back to the step that took it as the user's answer there, and the
-  run resumes from that step, carrying forward what is still valid, as on an
-  escalation.
-- **`--no-implement`.** At grades 2 and 3, the run halts before each
-  implementation pass it would start, for the user to build what the pass
-  would, then takes the work up again from what it finds built (step 4,
-  **Built by the user**). At grades 1 and 4 it has no effect, and the step-1
-  report says so.
-
 ## Escalation — at any step
 {"name":"Escalation — at any step","code":"G-S-RI-E","id":1257}
 
@@ -500,7 +199,7 @@ itself.
   remains: nothing is being actioned, so the run is halted then.
 
 Send the `halted` event when the run becomes halted, not when the wait begins
-(see R-1264 (Plan-board events (grades 2–4, every run)) [1264-T1] below).
+(see R-1264 (Plan-board events (grades 2–4, every run)) [1264-T1] in `board-events/RULES.md`).
 
 ## 2. Plan — `planner` (grades 2–4)
 {"name":"2. Plan — `planner` (grades 2–4)","code":"G-S-RI-PL","id":1259}
@@ -628,7 +327,7 @@ and the note "confirm only", and carry forward the name, base and head its
 `done` reply reports. The team records the grade only if it changed since
 step 1 (an escalation) and never creates the branch here: a `needs-rework`
 reply means the branch does not exist and nothing was created. Then, at grades 2–4, send the `branch-cut` event with the
-branch and the plan's stages (R-1264 (Plan-board events (grades 2–4, every run)) [1264-T4] below). A run whose branch
+branch and the plan's stages (R-1264 (Plan-board events (grades 2–4, every run)) [1264-T4] in `board-events/RULES.md`). A run whose branch
 already exists still sends `branch-cut` after `plan-accepted`, with its stages.
 Under `--no-implement`, step 4 opens with the pause (**Built by the user**).
 
@@ -694,7 +393,7 @@ implementation pass before the user has built: it pauses first, and spawns
      is in place and what is left) or not started, with `path:line`
      evidence, and each deviation from the plan".
   2. **The record.** For each stage reported built, oldest first, send its
-     `late-update` (R-1264 (Plan-board events (grades 2–4, every run)) [1264-T5] below): the board draws it done with
+     `late-update` (R-1264 (Plan-board events (grades 2–4, every run)) [1264-T5] in `board-events/RULES.md`): the board draws it done with
      no time. At a fix pass with every fix made, send the event the pass
      would end with, an `implementation-stage` with `remediation`, its fixes
      done. Put each deviation to the user for its reasoning, one halt for
@@ -729,7 +428,7 @@ implementation pass before the user has built: it pauses first, and spawns
 plan's stage table, or nest steps under one of its steps, when they only lay
 out work the plan already holds; anything else goes back to `planner` for a
 re-pass. Either way it then sends `implementation-stage`
-(R-1264 (Plan-board events (grades 2–4, every run)) [1264-T6] below).
+(R-1264 (Plan-board events (grades 2–4, every run)) [1264-T6] in `board-events/RULES.md`).
 
 Then:
 
@@ -760,7 +459,7 @@ documentation only and matches the issue); documentation is reviewed in step 6.
 Keep its gate verdict, the test-inspector **Test run** block, the code review,
 and the path to the visual test report. At grades 2–3, just before each pass,
 this one and every re-run, send the `qa-pass` event with `verdict: "running"`
-(R-1264 (Plan-board events (grades 2–4, every run)) [1264-T7] below).
+(R-1264 (Plan-board events (grades 2–4, every run)) [1264-T7] in `board-events/RULES.md`).
 
 - **PASS** -> step 6.
 - **CHANGES REQUESTED, every fix minor** — each is easily made and has no
@@ -793,7 +492,7 @@ Runs after the last `qa` verdict — `PASS`, or `CHANGES REQUESTED` with every
 fix minor and fixed on the spot — and at grade 4 straight after step 3. From
 its first task on, only documents change on the branch, and the Dokka
 configuration a level-2 documentation finding needs at grades 2–3 (task 2). Report it on the issue
-board with the `document` event (see R-1264 (Plan-board events (grades 2–4, every run)) [1264-T8] below): send it when
+board with the `document` event (see R-1264 (Plan-board events (grades 2–4, every run)) [1264-T8] in `board-events/RULES.md`): send it when
 the step starts and at every task change, so each task's state stays current,
 with `tasks` giving the id, name and state of every task the grade and the
 repository apply to; a task they do not, such as the Dokka check where Dokka
@@ -932,89 +631,7 @@ same `id` with `attempt + 1`. Then step 7.
 The presenter is not a pipeline step: it runs as a service of the `admin team`
 session, building the state boards on the run's `state-boards` request (task 6)
 and keeping the **issue board** true from the `plan-board` events you send at
-each step transition (see R-1264 (Plan-board events (grades 2–4, every run)) [1264-T9] below).
-
-## Plan-board events (grades 2–4, every run)
-{"name":"Plan-board events (grades 2–4, every run)","code":"G-S-RI-PE","id":1264}
-
-At each of these moments send the admin team a `plan-board` request (the
-`admin-team` skill; fire-and-forget) with the `event` and the facts you have.
-The presenter keeps the issue's board — `docs/plans/<…>/<issue>-<slug>/dashboard.html`
-— and the repository work board true from it. Grade 1 has no plan folder and
-sends none.
-
-| Moment | `event` | Facts |
-|--------|---------|-------|
-| Step 1 sized (the run's first action after sizing), or a grade-1 run resumed at a higher grade (its first action there: **Escalation — at any step**) | `sized` | the request's `folder` and `grade`, and in `facts`: `baseline`, the baseline sha; `systems`, the issue's systems if known; `step`, the step the board starts at (`interview`, `research` or `plan`); when the run verifies an existing plan (step 2), a `detail` saying it is checking the existing plan and naming the plan document it is based on |
-| The run is halted (see R-1258 (Halted — at any step) [1258-T2]) | `halted` | what waits on the user; for every question it puts to the user, in any step, `questions`: each question's text (and its options, if any); then `resumed` with the answer's gist |
-| Research questions being drafted (sent by the planner itself) | `research-planning` | `drafted`: questions drafted so far |
-| A research batch spawned (sent by the planner itself) | `research-started` | `researching`: per question, its slug and the board Row ids it bears on (`[]` for none) |
-| A researcher returned (sent by the planner itself) | `research-returned` | `returned`: the question slug and its findings path |
-| Verification of the findings starts (sent by the planner itself) | `verification-started` | — |
-| Research verified, or nothing to research (sent by the planner itself, when R-10108 (2.2 Research) [10108-T1], "Board events during research", says) | `researched` | the research README path; none when nothing was researched |
-| Grade-4 sign-off: the user approves the architecture, as proposed or with changes (step 2); it closes the architecture stage report and opens write consequences, the board staying at its architecture step until `plan-accepted` | `architecture-signed-off` | the architecture path, the approved unit list; `detail`: one plain sentence giving the result of the stage it closes |
-| A plan stage opens, on a grade-3 plan a `plan-writer` drafts, or an architecture stage at grade 4 (sent by the planner itself, when R-10111 (Board events at the plan step) [10111-T6] says; `report` by the run where step 2 says) | `plan-stage` | `stage`: the stage it opens (`write`, `check`, `consequences` or `report`, or the pass's first stage to go back to it, `re-pass` on a sub-issue; at grade 4 `write`, `check` or `report`); `detail`: one plain sentence giving the result of the stage it closes |
-| A plan or architecture stage passed over, recorded late with no time (sent by the planner itself for one it finds it passed over, and by the run for those step 2 says, never `report`); an implementation stage the check found built during an implementation pause (sent by the run: step 4, **Built by the user**) | `late-update` | `event`: `plan-stage`, or `implementation-stage` for an implementation stage, which also carries `stages`, every stage's id and name with its state as it then stands; `stage`: the stage; `detail`: one plain sentence giving its result; no `at` |
-| The plan accepted: planner COMPLETE, once whatever its report put to the user is answered (step 2); at grade 4 it closes write consequences | `plan-accepted` | the plan path, consequences path; `verdicts`: the board verdicts block of the planner's report that leads to the event, copied as it stands (step 2; R-10120 (The board verdicts block) [10120-T5]), left out when the report carries none; `detail`: one plain sentence giving the result of the stage it closes |
-| Step 3 done | `branch-cut` | branch, worktree, `stages`: every stage of the plan, its id and name |
-| A stage of the plan's stage table ends; each rookie-dev report on a plan without one, and each remediation report | `implementation-stage` | the stage, `stages`: every stage's id and name with its state (`done`, `current`, `todo`), `final-implementation.md` path, deviations; a closing check stage's entry in `stages` also carries `result` (`passed` or `failed`), and the stage's report goes in `detail`, as its end report, written by whoever carries the stage out; during a remediation loop also `remediation`: the qa pass it answers, the route (`on-the-spot` / `remediation` / `re-plan-then-remediation`) and its sub-steps with their state; `tests`: the test classes the stage added or amended (`added`/`amended`: class, module, testSet, path, tests, rows). It names no `step`. A stage's end is sent by `rookie-dev` for the stages it builds (R-1153 (Board events (when you run inside a /resolve-issue run)) [1153-T4]), and by the run for a stage it carries out itself, when the stage ends and before its next request. When `rookie-dev` returns, the run sends no `implementation-stage` for a stage it reported: only the events its report lists under **Events not sent**, and its own (a remediation's report, a halt, an escalation) |
-| The plan's stage table revised while a stage runs (steps added, or a step given steps of its own) | `implementation-stage` | `stages` as they stand, none closed, so the board reads the revised table and its nested steps; `detail`, the run's latest report. It names no `step` |
-| Each step the plan's stage table names completes, at any depth (one event per step, however long the list) | `step-complete` | `stage`, the stage's id; `stepId`, the step's id; no `detail` and no report. It names no `step`. The run sends it for a step it carries out itself, when the step completes and before its next request; `rookie-dev` sends it for its own (R-1153 (Board events (when you run inside a /resolve-issue run)) [1153-T5]), and the run sends only those its report lists under **Events not sent**, once it returns |
-| Just before each `qa` pass is spawned | `qa-pass` | `qa: {pass: N, verdict: "running"}`, `at` |
-| Each qa verdict | `qa-pass` | pass number, verdict, finding counts by kind (test, code) and by `severity` (`minor` — easily made, no fallout — and `other`), the route step 5 takes from them, `rows`: the board Row ids the findings touch, report path; `tests`: what the qa run ran (`ran`: class, module, passed, failed, skipped) and the counts of the untouched modules' tests (`other.byModule`) from the test-inspector report |
-| Step 6 starts, each task change in it, and once more before the document-landing commit | `document` | `tasks`: every applicable task's id and name with its state (`done`, `current`, `todo`), like `implementation-stage`'s `stages` — ids `documentation-review`, `reconcile-documentation`, `dokka-check`, `reconcile-plan`, `readme-changelog`, `state-boards` (the board adds `document-landing`, which the run need not send); once `prepare-landing` replied, the code-landing sha |
-| An escalation | `escalated` | the proposed grade and evidence |
-| The run is abandoned | `cancelled` | the reason |
-
-**Progress reviews.** Every agent in this run's tree writes a progress note every 10 minutes
-it runs (its agent file, "Progress review every 10 minutes"):
-`docs/plans/.live/progress/<issue>/<name>.js` in the checkout, git-ignored, deleted when the
-agent finishes. The board's step Panel shows the notes live; they need no event. When you
-brief a subagent, give it the issue number so it can name the file.
-
-On **every** event but `late-update` also send `at` (the ISO time the moment
-happened, so a queued event keeps its true time; read it from the clock with
-`date -u +%FT%TZ` at that moment, never rounded or estimated), and `open`
-whenever an open point is raised or resolved:
-`[{text, raised, ref?, resolved?}]` — e.g. a plan inconsistency the
-implementer raises for the planner, or an item left to the maintainer; read
-`raised` and `resolved` from the clock the same way, at the moment the point is
-raised or resolved. During a remediation loop, `implementation-stage` also
-carries `rows`: the board Row ids the fixes touch.
-
-**Correcting your own record.** The run corrects its own events on its own
-board, never the team's, through two more events: `retime` for an event's
-recorded time, until it sends `land`, and `reword` for its recorded text, until
-the document-landing commit. When the team's reply says the arrival check
-replaced an event's `at`, send a `retime` with your own clock reading and the
-reason. Their facts and limits: R-10138 (`plan-board` fields) [10138-T1]. The
-implementer and the planner may each correct the board events they sent
-themselves, the same two ways
-(R-1153 (Board events (when you run inside a /resolve-issue run)) [1153-T6]; R-10108 (2.2 Research) [10108-T2],
-"Board events during research"); the team's reply to one lands in your
-conversation, as every reply to a subagent's request does
-(R-1272 (6. Subagents) [1272-T1]).
-
-The team raises the issue board's `state-boards` step itself inside the
-`state-boards` request of step 6, the commit task (`document-landing`) inside
-that request and the `commit` after it, and `landed` itself inside `land`; the
-board's landing steps are `landing → merge → landed`. When the presenter fixes
-a defect in the `dashboards` skill during any of this, the team syncs those
-files to the `.github` mirror itself; step 8 mentions them if the `done`
-reply lists them.
-
-**Boards at the start of a run.** When a run is sized, the team lays its
-board in seconds, so it can be viewed as the work begins, with its Gap and
-Considered filled behind it; no board is laid ahead of a run. It also seeds the
-run's boards with the previous landing's landed state — the parent tracking board
-(its filed units, its unit landed, the next one up) and the previously landed sibling's issue
-board as `landed` — from the main checkout's live view, so the run's branch
-carries them and they ride its document-landing commit. A grade-1 run sends no
-`sized` unless it escalates (**Escalation — at any step**), and its landing carries the repository's pending corrections all the
-same: the team seeds them onto its branch when it accepts its `state-boards`
-request, and the document-landing commit carries the paths the reply names
-(R-10127 (Board lanes) [10127-T9], Seeding). There is no separate corrections work
-in any landing.
+each step transition (see R-1264 (Plan-board events (grades 2–4, every run)) [1264-T9] in `board-events/RULES.md`).
 
 ## 7. Land it — `admin team`: `land`
 {"name":"7. Land it — `admin team`: `land`","code":"G-S-RI-L","id":1265}
@@ -1033,7 +650,8 @@ checks the base has not moved since the `prepare-landing` sync (if it has, it
 re-syncs; `needs-rework` on a conflict it cannot resolve itself); opens the PR, whose closing
 keywords also close the issue's tracking issue when this landing closes the last of its
 open sub-issues, and each tracking issue above it that closes in turn
-(R-1254 (Tracking issues and run modes) [1254-T5], **The end of a chain**; `result.tracking`); merges; posts the
+(R-1254 (Tracking issues and run modes) [1254-T5], **The end of a chain**; `result.tracking`); waits for the PR's
+checks to pass; merges; posts the
 **issue-resolution comment** (steps taken + links to any plan/design docs); deletes the branch and any worktree
 it allocated; considers the release — its publisher releases a moved
 published-module version to Maven Central when the monthly budget allows
@@ -1042,12 +660,17 @@ and shows the landed state in the live view. No board commit and no version
 bump happen in the land. Wait for the reply: a `needs-rework` means
 a conflict the team cannot resolve itself — re-verify and resend the same
 `id` with
-`attempt + 1` (with `result.conflicts`, fix the markers as in step 6, task 0);
+`attempt + 1` (with `result.conflicts`, fix the markers as in step 6, task 0).
+A `needs-rework` with `result.checks` means a check on the pull request
+failed and nothing was merged: treat each failed check as a qa finding, fix it
+with a `rookie-dev` pass, have the team commit the fix (a `commit` request),
+run `qa` again, then resend the `land` with the same `id` and `attempt + 1`;
 a `needs-user` means a gate is waiting on the user at the team's console.
 A clean re-sync inside the `land` merges new base commits with no re-test (the
-team never runs a change's tests); the repository's required CI checks on the
-pull request are the only guard there, so say so in step 8 when the reply
-reports a re-sync.
+team never runs a change's tests). The `land` waits for the pull request's
+checks before it merges, and they are then the only test of the merged
+result, so say so in step 8 when the reply reports a re-sync, and say when
+the reply reports that no check ran.
 
 **Grade 4** lands the planning documents only: a `docs:` PR that says
 `Refs #<n>` — never `Closes` — and no version bump. After the `done` reply,
