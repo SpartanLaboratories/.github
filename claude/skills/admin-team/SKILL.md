@@ -155,7 +155,8 @@ lines yourself by the table.
 
 Never resend a request verbatim (the harness drops identical repeats): a retry
 is the same `id` with `attempt` raised. A reply that cites an `id` you did not
-send is not yours; ignore it.
+send is not yours, save one a subagent of yours sent under your address
+(R-1272 (6. Subagents) [1272-T4]); ignore it.
 
 ## 6. Subagents
 {"name":"6. Subagents","code":"G-S-AT-SU","id":1272}
