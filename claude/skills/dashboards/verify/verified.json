@@ -1052,7 +1052,7 @@
       ]
     },
     "templates/state/supersystem.html": {
-      "sha256": "7c10beab78fb9f1bf11175ec1ca195208f1c8dd5877d07084efef7f0792349c7",
+      "sha256": "db9e53353132e6f6c268c37d142e7329d530e1bcb6572e6a36706ecedcd9607d",
       "verified": "2026-12-13",
       "fixtures": [
         "placeholder"
@@ -1309,6 +1309,11 @@
           "sha256": "7c10beab78fb9f1bf11175ec1ca195208f1c8dd5877d07084efef7f0792349c7",
           "verified": "2026-12-13",
           "file": "supersystem/7c10beab78fb.html"
+        },
+        {
+          "sha256": "db9e53353132e6f6c268c37d142e7329d530e1bcb6572e6a36706ecedcd9607d",
+          "verified": "2026-12-13",
+          "file": "supersystem/db9e53353132.html"
         }
       ]
     },

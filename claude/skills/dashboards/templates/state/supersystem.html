@@ -1206,7 +1206,8 @@ const isPlanned=x=>!!x&&typeof x==="object"&&(x.planned===true||x.kind==="planne
 /* an archived system's row (registry status "archived"; GUIDANCE.md §1, "Archived"): solid and faded, with its ⊟ archived tag, never dashed */
 const sysArchived=ref=>typeof ref==="string"&&ref.startsWith("sys:")&&!!bySlug(ref.slice(4))&&bySlug(ref.slice(4)).status==="archived";
 function applyParts(root){ (root||document).querySelectorAll("[data-part]").forEach(e=>{ e.classList.toggle("planned",partPlanned(e.dataset.part)); e.classList.toggle("archived",sysArchived(e.dataset.part)); });
-  document.querySelectorAll(".thread[data-t]").forEach(e=>{ const t=MODEL.threads[e.dataset.t]; if(t) e.classList.toggle("planned",isPlanned(t)); }); }
+  document.querySelectorAll(".thread[data-t]").forEach(e=>{ const t=MODEL.threads[e.dataset.t]; if(t) e.classList.toggle("planned",isPlanned(t)); });
+  threadsKey(); }
 function paintSystems(root){ (root||document).querySelectorAll("[data-sys]").forEach(e=>{ e.style.setProperty("--c",sysColour(e.dataset.sys)); e.classList.toggle("archived",isArchivedSys(e.dataset.sys)); }); }
 /* Legend entries for a set of systems: one per top-level system, in slot order, then "other" when any folded. */
 function sysKey(slugs,cls){ const hs=[...new Set(slugs.map(sysTop).filter(Boolean))].filter(h=>sysSlot(h.slug)).sort((a,b)=>sysSlot(a.slug)-sysSlot(b.slug)), arch=slugs.some(isArchivedSys), more=slugs.some(s=>!sysSlot(s)&&!isArchivedSys(s)&&!sysPlain(s)), plain=[...new Set(slugs.map(sysPlainOf).filter(Boolean))];
@@ -1436,8 +1437,9 @@ function selectThread(id){
 document.querySelectorAll(".thread").forEach(x=>{ x.addEventListener("click",()=>selectThread(x.dataset.t)); x.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); selectThread(x.dataset.t); } }); });
 /* The board's own word at a key of MODEL.words ("threads.eager" …), else the template's neutral one (system/RULES.md §2) */
 function boardWord(key,fallback){ const v=String(key).split(".").reduce((o,k)=>o&&typeof o==="object"?o[k]:undefined,MODEL.words); return typeof v==="string"&&v.trim()?v.trim():fallback; }
-/* the Threads legend: exactly the marks its threads draw (GUIDANCE.md §2), in the system board's words unless MODEL.words.threads gives the board's own */
-{ const TH=[...document.querySelectorAll("#p-threads .thread")], has=sel=>TH.some(x=>x.querySelector(sel)), planned=TH.some(x=>x.classList.contains("planned")||!!x.querySelector(".pill.planned")||isPlanned(MODEL.threads[x.dataset.t]));
+/* the Threads legend: exactly the marks its threads draw (GUIDANCE.md §2), in the system board's words unless MODEL.words.threads gives the board's own.
+   Drawn by applyParts(), once the C4 model is read: a thread tied to a DSL element (part) is planned by that element's tag, which el() reads */
+function threadsKey(){ const TH=[...document.querySelectorAll("#p-threads .thread")], has=sel=>TH.some(x=>x.querySelector(sel)), planned=TH.some(x=>x.classList.contains("planned")||!!x.querySelector(".pill.planned")||isPlanned(MODEL.threads[x.dataset.t]));
   $("#threads-key").innerHTML=sysKey(TH.filter(x=>x.dataset.sys).map(x=>x.dataset.sys),"sbar")+(has(".pill.eager")?`<span><span class="pill eager">eager</span>${esc(boardWord("threads.eager","created at start-up"))}</span>`:"")+(has(".pill.lazy")?`<span><span class="pill lazy">lazy</span>${esc(boardWord("threads.lazy","created on first use"))}</span>`:"")+(has(".pill.cond")?`<span><span class="pill cond">if …</span>${esc(boardWord("threads.cond","only under a condition"))}</span>`:"")+(has(".k")?`<span><span class="k">process</span>${esc(boardWord("threads.process","a process of its own, not a thread"))}</span>`:"")+(planned?`<span><span class="pill planned">planned</span>planned, not built</span>`:""); }
 
 /* =========================================================================
