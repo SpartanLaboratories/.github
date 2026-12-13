@@ -1,11 +1,11 @@
-# Vocabulary — grades, levels, sets and evaluated options
-{"name":"Vocabulary — grades, levels, sets and evaluated options","code":"G-N-VO","id":112}
+# Vocabulary — grades, levels, sets, evaluated options, steps and stages
+{"name":"Vocabulary — grades, levels, sets, evaluated options, steps and stages","code":"G-N-VO","id":112}
 
 The words for three scales, how much work an issue is, where a piece of documentation sits, and
-which group a test belongs to, and for how an option of a question put at the team's console
-fares in its evaluation. Each word names one thing and means what this file says wherever it
-is used. The rules that use a word are at the home its entry names; this file says what the word
-means and holds none of those rules (R-1000 (Single source) [1000-T2]).
+which group a test belongs to, for how an option of a question put at the team's console fares in
+its evaluation, and for the parts of the resolve-issue pipeline. Each word names one thing and
+means what this file says wherever it is used. The rules that use a word are at the home its entry
+names; this file says what the word means and holds none of those rules (R-1000 (Single source) [1000-T2]).
 
 ## The three words
 {"name":"The three words","code":"G-N-VO-W","id":1060}
@@ -64,4 +64,26 @@ Gold Star question.
 
 ```jsonl
 {"term":"Gold Star","not":[]}
+```
+
+## The resolve-issue pipeline
+{"name":"The resolve-issue pipeline","code":"G-N-VO-P","id":1343}
+
+### step
+{"name":"step","code":"G-N-VO-P-1","id":10185}
+The formal name for a step of the resolve-issue pipeline: one of the numbered steps of
+R-16 (The resolve-issue skill) [16-T2]. A part of a step is a stage.
+
+```jsonl
+{"term":"step","not":[]}
+```
+
+### stage
+{"name":"stage","code":"G-N-VO-P-2","id":10186}
+The formal name for a part of a step. A part of a stage is a substage, or is named by its full
+stage number: the stage's number and the substage's, joined by a hyphen, as in "stage 1-2" for
+substage 2 of stage 1.
+
+```jsonl
+{"term":"stage","not":[]}
 ```
