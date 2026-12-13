@@ -991,8 +991,9 @@ real time; every other presenter job runs in its repository's
   time replaced. A point carried forward with the times the board already holds is not checked.
   It applies what the event's facts alone decide: the step, the stages, the research questions, the
   FullPulse, the wait state, the trail entry and open points, and at `plan-accepted` the verdicts
-  the run sends (R-10100 (The verdicts at plan acceptance) [10100-T6]); your reply names each Row it
-  left to the fill and why (its summary's `verdicts` line; `--json`: `verdicts.left`). It then rewrites the board's `plan.js`,
+  the run sends (R-10100 (The verdicts at plan acceptance) [10100-T6]); your `progress` reply names
+  each Row it left to the fill and why (its summary's `verdicts` line; `--json`: `verdicts.left`),
+  and the `done` after the fill repeats only the Rows the fill still left. It then rewrites the board's `plan.js`,
   re-embeds the parent tracking board and regenerates the live work board, in seconds. Reply `done` as
   soon as it exits clean. When its output says `enrich: yes`, queue a presenter run in plan-board mode
   in a fill lane (below), save as **A fill that cannot fill** and **Events fold into a queued fill**
