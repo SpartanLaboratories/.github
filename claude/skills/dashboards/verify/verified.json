@@ -827,7 +827,7 @@
       ]
     },
     "templates/state/system.html": {
-      "sha256": "8c65fdede0e61245f09ed5b8b3ef8602b5c2fcbd498adb5c23e9c5f9b5282764",
+      "sha256": "3732942a353cd130d9c8913f1e44a8f20bd51604e39fdd80685ad3015e6024f9",
       "verified": "2026-12-13",
       "fixtures": [
         "placeholder"
@@ -1033,11 +1033,21 @@
           "sha256": "8c65fdede0e61245f09ed5b8b3ef8602b5c2fcbd498adb5c23e9c5f9b5282764",
           "verified": "2026-12-13",
           "file": "system/8c65fdede0e6.html"
+        },
+        {
+          "sha256": "782ba82166eb6a7185aaee8a96a3bdb6f5ee1d2858f31e7aa391305e1f94c446",
+          "verified": "2026-12-13",
+          "file": "system/782ba82166eb.html"
+        },
+        {
+          "sha256": "3732942a353cd130d9c8913f1e44a8f20bd51604e39fdd80685ad3015e6024f9",
+          "verified": "2026-12-13",
+          "file": "system/3732942a353c.html"
         }
       ]
     },
     "templates/state/supersystem.html": {
-      "sha256": "6709baa06662274bd1ce007b7b99cba73d0c83a802787b2b84d915edf1dc62ea",
+      "sha256": "7c10beab78fb9f1bf11175ec1ca195208f1c8dd5877d07084efef7f0792349c7",
       "verified": "2026-12-13",
       "fixtures": [
         "placeholder"
@@ -1284,6 +1294,16 @@
           "sha256": "6709baa06662274bd1ce007b7b99cba73d0c83a802787b2b84d915edf1dc62ea",
           "verified": "2026-12-13",
           "file": "supersystem/6709baa06662.html"
+        },
+        {
+          "sha256": "43524b5f78733843c39d29b847f763275023756dc74c47249542b8ccb22a521a",
+          "verified": "2026-12-13",
+          "file": "supersystem/43524b5f7873.html"
+        },
+        {
+          "sha256": "7c10beab78fb9f1bf11175ec1ca195208f1c8dd5877d07084efef7f0792349c7",
+          "verified": "2026-12-13",
+          "file": "supersystem/7c10beab78fb.html"
         }
       ]
     },

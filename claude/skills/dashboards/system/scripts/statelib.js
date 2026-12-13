@@ -251,8 +251,8 @@ function stateVsRegistry(s, e, kind, all) {
   cmp("asIs.ref", a.ref, b.ref); cmp("asIs.sha", a.sha, b.sha); cmp("asIs.date", a.date, b.date);
   cmp("lastAmended.issue", la.issue, lb.issue);
   if (kind === "system") { cmp("version", s.version, e.version);
-    /* the system type, its facts and the adoption state, inherited values resolved, as apply-state.js copies them (systemtypes.js) */
-    if (all) { const T = require("./systemtypes.js"), want = T.stateFields(all, e); ["systemType", "systemTypeFacts", "adoption"].forEach(f => cmp(f, s[f], want[f])); } }
+    /* the system type, its property sheet and the adoption state, inherited values resolved, as apply-state.js copies them (systemtypes.js) */
+    if (all) { const T = require("./systemtypes.js"), want = T.stateFields(all, e); ["systemType", "propertySheet", "adoption"].forEach(f => cmp(f, s[f], want[f])); } }
   return d;
 }
 

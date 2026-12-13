@@ -233,7 +233,7 @@ The header names the ref and short SHA the board reflects, drawn from `state.jso
 Context Panel; every count on the board is counted. Each Chip is a Tag, its label then its value,
 `<span class="chip"><span class="ck">version</span> <b>2.0.0a</b></span>` (a bare value such as the platform gets its label,
 "platform"); the template's CSS shows the intro (crumbs, title, function) on the left half of a wide screen and the Tags as Cards in
-the right half beside it, and stacks them under 940 px (R-1187 (6. Boards are self-contained) [1187-T8], "The header"). A system board also carries its **visibility** as a Tag ("visibility public", "internal · org", "internal · repo", the registry's, §7) and, when the system is archived, a "status ⊟ archived" Tag (admin-team/dashboards-skill/35); and, where it records one, its **system type** as a Tag ("system type Traditional › Common › Networking", its path from the top, §7), drawn from state.json before the as-is stamp, never hand-written: `apply-state.js` copies `systemType`, `systemTypeFacts` and `adoption` into state.json at the stamp, inherited values resolved, as it copies `colour`, and `check-board.js` fails a copy that differs from the registry (`STATE DISAGREES WITH REGISTRY`) or is out of its form (`STATE INVALID`). A board written before the labels keeps its
+the right half beside it, and stacks them under 940 px (R-1187 (6. Boards are self-contained) [1187-T8], "The header"). A system board also carries its **visibility** as a Tag ("visibility public", "internal · org", "internal · repo", the registry's, §7) and, when the system is archived, a "status ⊟ archived" Tag (admin-team/dashboards-skill/35); and, where it records one, its **system type** as a Tag ("system type Traditional › Common › Networking", its path from the top, §7), drawn from state.json before the as-is stamp, never hand-written: `apply-state.js` copies `systemType`, `propertySheet` and `adoption` into state.json at the stamp, inherited values resolved, as it copies `colour`, and `check-board.js` fails a copy that differs from the registry (`STATE DISAGREES WITH REGISTRY`) or is out of its form (`STATE INVALID`). A board written before the labels keeps its
 Chips, which the same CSS lays out alike, until the splice (§8) relabels them where their content says what they are (a version, the
 as-is stamp, the C4 model, the systems count), removes an old "last amended by" Chip and reports any other for the presenter to label. The header also carries the **inspector Switch** and the
 **theme Switch** (R-1187 (6. Boards are self-contained) [1187-T9], "The inspector Switch"; R-1182 (1. Colour coding) [1182-T26], Themes; R-10040 (Subtyped) [10040-T1], "Switch"), which the template's renderer adds right of the
@@ -482,15 +482,16 @@ Row is tied to it (`data-part="sys:<slug>"`), dashed while the registry says pla
 archived system's Row, tied the same way, is solid and faded with its ⊟ archived Tag (admin-team/dashboards-skill/35), and states what
 its last release still guarantees.
 
-**The system type's cards** (§7). A system board draws, from state.json, the type card of a type whose card lists fields (in this slice,
-Networking), headed by the type's name, each field with its value or a gap; and, on a system of a Traditional type, the **Adoption state**
-card: the state's glyph and word, the standard with its version, then the justification of a declined one or the additions of an augmented
-one, each with its classifier's neutral Badge, a planned one dashed, its ref a link where the standard records it. The glyphs are in the
-neutral ramp, never a status glyph: standard ≡, augmented ≡+, declined ⊘, unstandardized ∅, intended →≡, and delinquent ≢, which alone is
-marked in the warning colour (the user's decision of 2026-12-13). A supersystem or repository state board, once any system records a type, draws
-the Adoption state card with one Row per system (a system of no Traditional type says no adoption state applies, one with none recorded is
-a gap), and a type card for each type with card fields, one Row for each system of that type only: unlike the other Cards, which give every
-system a Row. The Guarantees' Legend names the states drawn and the classifier Badge. All of it is drawn by the template's script; nothing is
+**The system type's cards** (§7). A system board draws, from state.json, the **property sheet** of a type that has one (in this slice,
+Networking), headed by the type's name, each **property** by its name (Data Format, API Style, Protocol; never its registry key) with its
+value or a gap; and, on a system of a Traditional type, the **Adoption state** card: the state's glyph and word, the standard with its
+version, then the justification of a declined one or the additions of an augmented one, each with its augmentation class's neutral Badge,
+a planned one dashed, its ref a link where the standard records it. The glyphs are in the neutral ramp, never a status glyph: standard ≡,
+augmented ≡+, declined ⊘, unstandardized ∅, intended →≡, and delinquent ≢, which alone is marked in the warning colour (the user's
+decision of 2026-12-13). A supersystem or repository state board, once any system records a type, draws the Adoption state card with one
+Row per system (a system of no Traditional type says no adoption state applies, one with none recorded is a gap), and the property sheet
+of each type that has one, one Row for each system of that type only: unlike the other Cards, which give every system a Row. The
+Guarantees' Legend names the states drawn and the augmentation class Badge. All of it is drawn by the template's script; nothing is
 hand-written.
 
 ## 6. Context on a system board
@@ -552,20 +553,25 @@ copy (`node scripts/embed.js systems.json index.html systems`).
 **System type and adoption state** (the user's decisions of 2026-12-13). The terms are R-151 (Systems — the system types and the
 adoption state) [151-T3]; the record is R-1341 (The system type and adoption state of each system) [1341-T2], and the principle R-10184 (Adopt the standard system) [10184-T1]. Three
 fields, apart from `kind`, which they do not replace; a part takes its parent system's where it records none, as `visibility`; the
-repository's own entry records none of them. The tree, its card fields, the states and the classifiers are `scripts/systemtypes.js`'s, and
-the two state templates carry the same values in one block (`verify/cases-system-types.js` holds them equal):
+repository's own entry records none of them. The tree, its property sheets with their properties' names, the states and the augmentation
+classes are `scripts/systemtypes.js`'s, and the two state templates carry the same values in one block (`verify/cases-system-types.js`
+holds them equal):
 - `systemType`: one node of the tree, any node, not only a leaf: `traditional` (Traditional), `novel` (Novel), `meta` (Meta, under
   Traditional), `build`, `failure`, `logging`, `testing` (under Meta), `primitive` and `common` (under Traditional), `networking`
   (Networking, under Common). A board draws it as its path from the top ("Traditional › Common › Networking").
-- `systemTypeFacts`: `{field: value}`, only the fields its type's card lists, each a non-empty string. In this slice only Networking's
-  card lists fields: `format`, `api`, `protocol`.
+- `propertySheet`, the system's property sheet: `{key: value}`, only the properties its type's property sheet lists, each a non-empty
+  string. In this slice only Networking has a property sheet: **Data Format** (`dataFormat`), **API Style** (`apiStyle`) and
+  **Protocol** (`protocol`); a board and a message name each property by its term, its key at most beside it.
 - `adoption`: only on a system whose type falls under Traditional: `state`, one of `standard`, `augmented`, `declined`,
   `unstandardized`, `intended`; `standard` `{repo: "owner/repo", version}`, on every state but `unstandardized`, where it is absent;
-  `justification` on `declined` and only there; `additions`, non-empty, on `augmented` and only there, each `{what, classifier, ref?}`,
-  its `classifier` one of `unconsidered`, `planned`, `partial`, `excluded` (where the standard system stands on that addition, not
-  where the repository's own code does), its `ref` required on `planned` (the standard's issue or plan) and on `excluded` (where the
-  exclusion is recorded). **delinquent** is never recorded: the board works it out, a recorded `intended` whose standard's version is
-  stable (1.0 or above, with no pre-release suffix such as `-SNAPSHOT`), and draws it in place of intended.
+  `justification` on `declined` and only there; `additions`, non-empty, on `augmented` and only there, each `{what,
+  augmentationClass, ref?}`, its `augmentationClass` one of `unconsidered`, `planned`, `partial`, `excluded` (where the standard
+  system stands on that addition, not where the repository's own code does), its `ref` required on `planned` (the standard's issue or
+  plan) and on `excluded` (where the exclusion is recorded). **delinquent** is never recorded: the board works it out, a recorded
+  `intended` whose standard's version is stable (1.0 or above, with no pre-release suffix such as `-SNAPSHOT`), and draws it in place
+  of intended.
+The names these fields had before the user's decision of 2026-12-13 (`systemTypeFacts`, an addition's `classifier`, the properties
+`format` and `api`) are refused (`REGISTRY INVALID`, `STATE INVALID`), never read in place of the new ones.
 No repository's registry is filled by this rule: a system's type and state are recorded by later board work, from the repository's facts.
 
 **Status is the code's.** A system's `status` is derived from the system itself: built while one of its `paths` (relative to the
@@ -576,7 +582,7 @@ count; while a subsystem is not classified (`core` unset), or none is core, the 
 presenter (`enrich: yes`). There is no partly built state: its board draws each subsystem solid or dashed by that subsystem's own status.
 **Archived is the user's**: an `archived` system keeps that status whatever its code paths say (the code decides only between built and
 planned), counts as built for its supersystem's rule, and its board keeps its last stamp; `check-board.js` fails a status or a visibility
-outside these values, or a system type, its facts or an adoption record out of their form (`REGISTRY INVALID`). Its order sets the colour slots
+outside these values, or a system type, its property sheet or an adoption record out of their form (`REGISTRY INVALID`). Its order sets the colour slots
 for both sets of boards, an archived system's place still counted though it holds no slot (R-1182 (1. Colour coding) [1182-T30]): reordering it recolours every system board and every issue board, so
 append rather than reorder.
 
@@ -680,7 +686,7 @@ its verified template plus its data gets no browser pass to show it. Compiling r
 block that is not JSON or not in its form (`STATE UNREADABLE`, `STATE INVALID`), one that is not the `state.json` beside the board
 (`STATE EMBED DIFFERS`), a state naming a system the registry does not list or disagreeing with its registry entry on the stamp, the
 last amendment or the version (`STATE UNKNOWN SYSTEM`, `STATE DISAGREES WITH REGISTRY`), an embedded `workspace.dsl` or `systems.json`
-that is not its file (`DSL EMBED DIFFERS`, `REGISTRY EMBED DIFFERS`), a part reference naming nothing (`PART UNKNOWN`, §2), a structure map taller than 1000×812 (`STRUCTURE CANVAS TOO TALL`, §2), and on a supersystem or repository state board a registry status other than built, planned or archived, or a visibility other than public, internal-org or internal-repo, or a system type, its facts or an adoption record out of their form (`REGISTRY INVALID`, §7: a type not in the tree, or on the repository's own entry; facts with no type, a field its card does not list or an empty value; a state not one of the five recorded, delinquent recorded by hand, an adoption state on a system of no Traditional type, a standard missing, present on unstandardized or not owner/repo, a justification or additions on the wrong state, an addition with no `what`, a classifier outside the four, or a planned or excluded one with no `ref`), warning on a system with no visibility (`VISIBILITY UNSET`, an archived one excepted; admin-team/dashboards-skill/35), with no system type of its own or inherited (`SYSTEM TYPE UNSET`), of a Traditional type with no adoption state (`ADOPTION STATE UNSET`), each an archived one excepted, and on a field its type's card lists with no value (`SYSTEM TYPE FACT MISSING`, drawn as a gap). It fails a
+that is not its file (`DSL EMBED DIFFERS`, `REGISTRY EMBED DIFFERS`), a part reference naming nothing (`PART UNKNOWN`, §2), a structure map taller than 1000×812 (`STRUCTURE CANVAS TOO TALL`, §2), and on a supersystem or repository state board a registry status other than built, planned or archived, or a visibility other than public, internal-org or internal-repo, or a system type, its property sheet or an adoption record out of their form (`REGISTRY INVALID`, §7: a type not in the tree, or on the repository's own entry; a property sheet with no type, a property its type's property sheet does not list or an empty value; a state not one of the five recorded, delinquent recorded by hand, an adoption state on a system of no Traditional type, a standard missing, present on unstandardized or not owner/repo, a justification or additions on the wrong state, an addition with no `what`, an augmentation class outside the four, or a planned or excluded one with no `ref`), warning on a system with no visibility (`VISIBILITY UNSET`, an archived one excepted; admin-team/dashboards-skill/35), with no system type of its own or inherited (`SYSTEM TYPE UNSET`), of a Traditional type with no adoption state (`ADOPTION STATE UNSET`), each an archived one excepted, and on a property its type's property sheet lists with no value (`PROPERTY MISSING`, drawn as a gap). It fails a
 public surface not in its form (`STATE INVALID`: only `apply-state.js` writes one, §2; its error form is in its form, and warned,
 `SURFACE NOT RECORDED`) and, on a supersystem or repository state board every entry's, on a system board its own entry's, its ancestors'
 and the repository's, a `referenceSite` that is not an absolute `https://` URL ending in `/` (`REGISTRY INVALID`, §7); it warns on a

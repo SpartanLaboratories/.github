@@ -325,8 +325,9 @@ async function main() {
       if (e.kind === "system") { s.version = e.version == null ? null : e.version;
         /* a system under Internal Tooling draws its board in the plain ink (GUIDANCE.md §1): the registry decides, the board reads state.colour */
         if (PAL.colourSlots(R.systems).plain(e.slug)) s.colour = "plain"; else delete s.colour;
-        /* the system type, its facts and the adoption state (system/RULES.md §2, §7): the registry's, inherited values resolved, as colour is */
-        { const T = require("./systemtypes.js"), want = T.stateFields(R.systems, e); ["systemType", "systemTypeFacts", "adoption"].forEach(k => { if (want[k] !== undefined) s[k] = want[k]; else delete s[k]; }); } }
+        /* the system type, its property sheet and the adoption state (system/RULES.md §2, §7): the registry's, inherited values resolved, as colour
+           is; a copy under the property sheet's old name (systemTypeFacts) is dropped, the registry's propertySheet written in its place */
+        { const T = require("./systemtypes.js"), want = T.stateFields(R.systems, e); ["systemType", "propertySheet", "adoption"].forEach(k => { if (want[k] !== undefined) s[k] = want[k]; else delete s[k]; }); delete s.systemTypeFacts; } }
       /* the display build's blocks of state.json (verify/slots.json), each owned by one job: one that fails is a note, the stamp goes on */
       try {
       /* slot s108 begin */

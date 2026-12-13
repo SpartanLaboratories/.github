@@ -1559,11 +1559,13 @@ renderState();
    holds them equal); the terms are R-151 (Systems — the system types and the adoption state). A system's type is one node of the tree, drawn
    as its path from the top. A system of a Traditional type has an adoption state, each drawn with its glyph in the neutral ramp, delinquent
    alone in the warning colour. Delinquent is never recorded: the board works it out, an intended standard at a stable version (1.0 or above,
-   with no pre-release suffix). An addition's classifier is a neutral Badge, a planned one dashed; its ref links where the standard records it. */
+   with no pre-release suffix). A type's property sheet names each property by its term (ST_PROPERTIES), never by its registry key. An
+   addition's augmentation class is a neutral Badge, a planned one dashed; its ref links where the standard records it. */
 const ST_TYPES=[{id:"traditional",name:"Traditional",parent:null},{id:"novel",name:"Novel",parent:null},{id:"meta",name:"Meta",parent:"traditional"},{id:"build",name:"Build",parent:"meta"},{id:"failure",name:"Failure",parent:"meta"},{id:"logging",name:"Logging",parent:"meta"},{id:"testing",name:"Testing",parent:"meta"},{id:"primitive",name:"Primitive",parent:"traditional"},{id:"common",name:"Common",parent:"traditional"},{id:"networking",name:"Networking",parent:"common"}];
-const ST_CARDS={networking:["format","api","protocol"]};
+const ST_CARDS={networking:["dataFormat","apiStyle","protocol"]};
+const ST_PROPERTIES={dataFormat:"Data Format",apiStyle:"API Style",protocol:"Protocol"};
 const ST_STATES=[{k:"standard",g:"≡"},{k:"augmented",g:"≡+"},{k:"declined",g:"⊘"},{k:"unstandardized",g:"∅"},{k:"intended",g:"→≡"},{k:"delinquent",g:"≢",warn:true,derived:true}];
-const ST_CLASSIFIERS=["unconsidered","planned","partial","excluded"];
+const ST_AUGMENTATION_CLASSES=["unconsidered","planned","partial","excluded"];
 const stType=id=>ST_TYPES.find(t=>t.id===id)||null;
 const stPath=id=>{ const out=[]; let t=stType(id); while(t&&out.length<ST_TYPES.length){ out.unshift(t); t=stType(t.parent); } return out; };
 const stPathText=id=>stPath(id).map(t=>t.name).join(" › ");
@@ -1581,27 +1583,27 @@ const stRef=(r,words)=>{ const s=String(r==null?"":r).trim(), m=/^([\w.-]+\/[\w.
 function stAdoptionHtml(a,full){ const k=stShown(a); if(!k) return "";
   let h=`<p>${stStateHtml(k)}${a.standard?` · ${stStandard(a)}`:""}${k==="delinquent"?` <small>recorded intended; the standard's version is stable</small>`:""}</p>`;
   if(a.state==="declined"&&a.justification) h+=full?`<p>${stEsc(a.justification)}</p>`:"";
-  if(a.state==="augmented"&&Array.isArray(a.additions)&&a.additions.length) h+=full?`<p>additions <small>${a.additions.length}</small></p><ul>${a.additions.map(x=>{ const pl=x&&x.classifier==="planned";
-    return `<li${pl?' class="planned"':""}>${stEsc(x&&x.what)} <span class="badge st-cls${pl?" planned":""}">${stEsc(x&&x.classifier)}</span>${x&&x.ref?` ${stRef(x.ref,pl?"its plan":"its record")}`:""}</li>`; }).join("")}</ul>`:` <small>${a.additions.length} addition${a.additions.length===1?"":"s"}</small>`;
+  if(a.state==="augmented"&&Array.isArray(a.additions)&&a.additions.length) h+=full?`<p>additions <small>${a.additions.length}</small></p><ul>${a.additions.map(x=>{ const pl=x&&x.augmentationClass==="planned";
+    return `<li${pl?' class="planned"':""}>${stEsc(x&&x.what)} <span class="badge st-cls${pl?" planned":""}">${stEsc(x&&x.augmentationClass)}</span>${x&&x.ref?` ${stRef(x.ref,pl?"its plan":"its record")}`:""}</li>`; }).join("")}</ul>`:` <small>${a.additions.length} addition${a.additions.length===1?"":"s"}</small>`;
   return h; }
 /* the Guarantees' Legend entries for what the block drew in the section */
 function stLegend(sec){ if(!sec) return []; const shown=[...new Set([...sec.querySelectorAll(".st-state")].map(e=>e.textContent.trim().split(/\s+/).pop()))];
   return [shown.length?`<span>${ST_STATES.filter(S=>shown.includes(S.k)).map(S=>stStateHtml(S.k)).join(" ")} the adoption state: where the repository stands on the standard system of its type${shown.includes("delinquent")?"; delinquent, in the warning colour, is worked out by the board: an intended standard at a stable version":""}</span>`:"",
-    sec.querySelector(".st-cls")?`<span><span class="badge st-cls">classifier</span> an addition's classifier: where the standard system stands on it, not the repository's own code${sec.querySelector(".st-cls.planned")?"; dashed: planned":""}</span>`:""]; }
+    sec.querySelector(".st-cls")?`<span><span class="badge st-cls">augmentation class</span> an addition's augmentation class: where the standard system stands on it, not the repository's own code${sec.querySelector(".st-cls.planned")?"; dashed: planned":""}</span>`:""]; }
 /* ---------- System types and adoption states: end ---------- */
 
 /* the system's type and its adoption state on its board (system/RULES.md §2, §5): drawn from state.json, which apply-state.js copies from the
    registry at the stamp, never by hand: the "system type" Tag in the header, its path from the top, before the as-is stamp; in the
-   Guarantees Panel, the type's card where its type lists card fields, each field's value or a gap, and the Adoption state card of a system of a
-   Traditional type. A system with no type records none of them and draws none. */
+   Guarantees Panel, the type's property sheet where its type has one, each property by its name with its value or a gap, and the Adoption
+   state card of a system of a Traditional type. A system with no type records none of them and draws none. */
 function renderTypes(){ const S=STATE||{}, chips=document.querySelector("header .chips"), at=document.getElementById("chip-asis");
   const old=document.getElementById("chip-type"); if(old) old.remove();
   if(S.systemType&&stType(S.systemType)&&chips){ const c=document.createElement("span"); c.className="chip"; c.id="chip-type"; c.innerHTML=`<span class="ck">system type</span> <b>${stEsc(stPathText(S.systemType))}</b>`; chips.insertBefore(c,at&&at.parentNode===chips?at:null); }
   const G=document.querySelector("section.guarantees .guarantee-cards"); if(!G) return;
   G.querySelectorAll(".st-card").forEach(e=>e.remove());
   if(!stType(S.systemType)) return;
-  const card=ST_CARDS[S.systemType], f=S.systemTypeFacts&&typeof S.systemTypeFacts==="object"?S.systemTypeFacts:{};
-  if(card) G.insertAdjacentHTML("beforeend",`<div class="guarantee-card st-card" id="st-type-card"><h3>${stEsc(stType(S.systemType).name)}</h3><dl class="st-facts">${card.map(k=>`<dt>${stEsc(k)}</dt><dd>${typeof f[k]==="string"&&f[k].trim()?stEsc(f[k]):'<span class="gap">not recorded</span>'}</dd>`).join("")}</dl></div>`);
+  const card=ST_CARDS[S.systemType], f=S.propertySheet&&typeof S.propertySheet==="object"?S.propertySheet:{};
+  if(card) G.insertAdjacentHTML("beforeend",`<div class="guarantee-card st-card" id="st-type-card"><h3>${stEsc(stType(S.systemType).name)} property sheet</h3><dl class="st-facts">${card.map(k=>`<dt>${stEsc(ST_PROPERTIES[k]||k)}</dt><dd>${typeof f[k]==="string"&&f[k].trim()?stEsc(f[k]):'<span class="gap">not recorded</span>'}</dd>`).join("")}</dl></div>`);
   if(stTraditional(S.systemType)) G.insertAdjacentHTML("beforeend",`<div class="guarantee-card st-card" id="st-adoption-card"><h3>Adoption state</h3>${stAdoptionHtml(S.adoption,true)||'<p><span class="gap">no adoption state recorded</span></p>'}</div>`); }
 renderTypes();
 
