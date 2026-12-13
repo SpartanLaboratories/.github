@@ -16,6 +16,7 @@ The state boards are the repository's architecture documentation, browsable and 
 The state boards record the system type of each system and, for each system of a Traditional system
 type, its adoption state, with the justification of a declined system and the classifier of each
 addition of an augmented one, in the terms of [R-151 (Systems — the system types and the adoption state)](../nomenclature/systems.md "151-T2").
+A delinquent system is a gap.
 
 ## The work boards
 <!-- {"name":"The work boards","code":"P-D-B-WB","id":1102} -->
