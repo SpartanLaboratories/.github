@@ -46,7 +46,8 @@ spec is missing, say so and review for correctness alone.
    cannot show it, by the code itself. Name any that are not.
 4. **The regression test proves the fix** (grade 2). It exercises the root
    cause the plan names, its recorded run failed before the fix for that
-   reason, and it passes now. A test that would have passed without the fix
+   reason (for a fix built before its test, its recorded run against the
+   base), and it passes now. A test that would have passed without the fix
    proves nothing — flag it.
 5. **The diff stays inside its grade.** Grade 1: only comments, KDoc and
    Markdown change. Grade 2: no public signature, persisted or shared state, or

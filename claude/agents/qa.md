@@ -111,6 +111,13 @@ Emit one report:
   any finding both reviewers touch (e.g. a logic bug no test catches), and what the smallest set of
   changes to reach `PASS` would be. End with the suite result (pass/fail
   counts) and the path to the test-inspector's visual report.
+- **## Severity** - one line per finding of either sub-report, in their
+  order, tagged `minor` or `other`. A finding is `minor` only when it is
+  easily made and has no fallout: a misplaced or misnamed test, or a small
+  mechanical code fix that changes no behaviour, public API or design. Every
+  other finding, and any you are unsure of, is `other`. End with the counts
+  (`M minor, O other`). The tags add to the sub-reports; they do not re-rank
+  them.
 
 Do not soften, merge, or re-rank the sub-reports' individual findings - relay
 them faithfully and let the summary do the synthesis.
