@@ -156,6 +156,14 @@
       }
     }
   },
+  "modelSettings": {
+    "claude-sonnet-5-5": {
+      "autoCompactWindow": 390000
+    },
+    "claude-opus-5-5": {
+      "autoCompactWindow": 390000
+    }
+  },
   "autoUpdatesChannel": "latest",
   "theme": "dark",
   "remoteControlAtStartup": true,
