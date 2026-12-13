@@ -100,6 +100,7 @@ a{text-underline-offset:3px}
 .switch-knob{position:absolute;top:2px;left:2px;width:10px;height:10px;border-radius:1px;background:var(--ink-2);transition:transform .18s ease}
 .switch[aria-checked="true"] .switch-track{background:color-mix(in srgb,var(--ink-2) 35%,var(--surface))}
 .switch[aria-checked="true"] .switch-knob{transform:translateX(12px);background:var(--ink)}
+.switch.waiting .switch-knob{opacity:.4}
 .switch-end{font-size:12px;color:var(--muted)}
 .switch[aria-checked="false"] .switch-end.off,.switch[aria-checked="true"] .switch-end.on{color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.switch-track,.switch-knob{transition:none}}
@@ -1973,7 +1974,7 @@ const haltLabel=(s,c)=>s==="remediation"?routeName(c&&c.route):stepLabel(s,c);
 const REMEDIATION_NOTE="Correction or Resolution after a Quality Review; each step is recorded as it runs";
 const PROGRESS_NOTE="a progress note: a report of the work as it happens";
 /* a progress note by the work it reports, [the stem its file name begins with, the label]: stems, so the board carries no file's name (noteLabel()). A Quality Review's checks by the check, "documentation check", "code check", "test check" (GUIDANCE.md §11, "A Quality Review's checks by the check"; passnames.js NOTE_WORK, verify/cases-check-labels.js holds noteLabel() to it) */
-const NOTE_WORK=[["plann","planning"],["interview","interview"],["research","research"],["verif","verification"],["archit","architecture"],["plan-wr","plan writing"],["rookie-d","implementation"],["test-insp","test check"],["qa",PASS_NAME],["code-rev","code check"],["documentation-rev","documentation check"]];
+const NOTE_WORK=[["plann","planning"],["interview","interview"],["research","research"],["verif","verification"],["archit","architecture"],["plan-wr","plan writing"],["implementer","implementation"],["rookie-d","implementation"],["test-insp","test check"],["qa",PASS_NAME],["code-rev","code check"],["documentation-rev","documentation check"]];
 const EVENT_STEP={sized:"sizing","research-planning":"research","research-started":"research","research-returned":"research","research-verifying":"research","research-complete":"research",interview:"interview","architecture-signed-off":"architecture","sub-issues-filed":"sub-issues","boards-created":"boards","plan-accepted":"plan","branch-cut":"branch","implementation-stage":"implementation","qa-pass":"qa",document:"document",landing:"landing","state-boards":"state-boards",merge:"merge",landed:"landed"};
 function raisedWords(raised){ const s=String(raised==null?"":raised).trim(); if(!s) return ""; let m=/^implementation-stage(?:\s+(\S+))?$/i.exec(s);
   if(m) return `raised during ${STEP_NAME.implementation}${m[1]?`, stage ${/^S\d+$/i.test(m[1])?m[1].slice(1):m[1]}`:""}`;
@@ -3717,10 +3718,13 @@ const IMP_TIER={"stable-core":"Stable Core","supported-extension":"Supported Ext
 const UNRELEASED="new, unreleased: its first release is its own";
 /* release.nothingPublished: the change touches no published artifact, as consequences.md's published-artifacts section records, so no version moves */
 const NOTHING_PUBLISHED="nothing published";
+/* release.rides: the change lands into a version already set and not yet released on the branch it lands into, and is released with it, so no
+   version moves; the mark is that version, standing in place of release.version, and reads "rides <version>, unreleased" */
+const ridesOf=rel=>!!rel&&typeof rel.rides==="string"&&rel.rides.trim()!=="";
 const IMP_BUMP={none:"no version moves",fix:"fix · a bugfix release",feat:"feat · a feature release",major:"major · a breaking release"};
-/* the version Badge's words: the bump, then the mark (release.unreleased, release.nothingPublished; a mark that is not true is not drawn), then the
-   version; short, a unit Card's, "new, unreleased" alone */
-const releaseWords=(rel,short)=>[IMP_BUMP[rel.bump],rel.unreleased===true?(short?"new, unreleased":UNRELEASED):"",rel.nothingPublished===true?NOTHING_PUBLISHED:"",rel.version||""].filter(Boolean).join(" · ");
+/* the version Badge's words: the bump, then the mark (release.unreleased, release.nothingPublished; a mark that is not true is not drawn;
+   release.rides, its version, in place of release.version), then the version; short, a unit Card's, "new, unreleased" alone */
+const releaseWords=(rel,short)=>[IMP_BUMP[rel.bump],rel.unreleased===true?(short?"new, unreleased":UNRELEASED):"",rel.nothingPublished===true?NOTHING_PUBLISHED:"",ridesOf(rel)?`rides ${rel.rides.trim()}, unreleased`:"",ridesOf(rel)?"":rel.version||""].filter(Boolean).join(" · ");
 const ibadge=(d,word,cls)=>{ const c=cls!==undefined?cls:d.cls||""; return `<span class="badge${c?" "+c:""}"><b aria-hidden="true">${esc(d.g)}</b>${esc(word||d.label)}</span>`; };
 /* a required adaptation's badge takes its entry's colour: red where not adapting breaks, yellow otherwise */
 const needCls=x=>x.need==="required"?COMPAT[compatOf("adaptation",x)].cls:"";
@@ -3770,6 +3774,7 @@ function renderImpact(){
   const used=(k,f)=>[...new Set(impItems(k).map(f).filter(Boolean))];
   /* a release mark drawn on the version Badge or on a unit Card's */
   const relMark=k=>(rel&&rel[k]===true)||units.some(r=>{ const e=uEntries.get(r.id); return !!(e&&e.release&&IMP_BUMP[e.release.bump]&&e.release[k]===true); });
+  const relRides=ridesOf(rel)||units.some(r=>{ const e=uEntries.get(r.id); return !!(e&&e.release&&IMP_BUMP[e.release.bump]&&ridesOf(e.release)); });
   /* compatibility first: the red and yellow cards drawn, and the pill where a card carries one */
   const cards=[...document.querySelectorAll("#impact-body .icard")], cmpUsed=k=>cards.filter(c=>c.dataset.compat===k);
   const cmpKey=k=>{ const cs=cmpUsed(k); if(!cs.length) return ""; const C=COMPAT[k];
@@ -3780,7 +3785,7 @@ function renderImpact(){
     +used("downstream",x=>IMP_EFFECT[x.effect]?x.effect:null).map(k=>`<span>${ibadge(IMP_EFFECT[k])} effect downstream</span>`).join("")
     +used("adaptation",x=>IMP_NEED[x.need]?x.need+"|"+needCls(x):null).map(kc=>{ const [k,c]=kc.split("|"); return `<span>${ibadge(IMP_NEED[k],k==="none"?"":`${IMP_NEED[k].label} change`,c)} what a consumer must change${c==="critical"?": not adapting breaks it":c==="warning"?": it does not break":""}</span>`; }).join("")
     +used("api",x=>IMP_CHANGE[x.change]?x.change:null).map(k=>`<span>${ibadge(IMP_CHANGE[k])} API change</span>`).join("")
-    +(rel?`<span><span class="badge">version · …</span> the release this change takes${relMark("unreleased")?"; new, unreleased: the artifact has no release yet, so no existing version moves":""}${relMark("nothingPublished")?"; nothing published: the change touches no published artifact, so no version moves":""}</span>`:"");
+    +(rel?`<span><span class="badge">version · …</span> the release this change takes${relMark("unreleased")?"; new, unreleased: the artifact has no release yet, so no existing version moves":""}${relMark("nothingPublished")?"; nothing published: the change touches no published artifact, so no version moves":""}${relRides?"; rides …, unreleased: the change lands into the version named, already set and not yet released, and is released with it, so no version moves":""}</span>`:"");
   if(noneBox) key+=`<span><i class="inb"></i>box: no downstream impact recorded${I?"":" yet"}</span>`;
   key+=(typeof hook==="function"?hook("impact-legend"):"");
   $("#impact-key").innerHTML=key; paint($("#impact-key"));
@@ -5394,6 +5399,86 @@ tabKeys(stabs,id=>{ showTestsSub(id.replace("t-tests-","")); try{ history.replac
   if(window.MutationObserver) new MutationObserver(()=>{ const g=gesture; if(!g||shown()||!g.closest||g.closest('[role="tab"],[role="switch"],.hide-button')) return; set(true); }).observe(ins,{childList:true,subtree:true,characterData:true});
   label(); })();
 
+/* ---------- Sound (GUIDANCE.md §6, "Sound"; plan/RULES.md §3, "Sound") ----------
+   A work board that follows a live run on this machine announces each step and each stage the run completes: a chime the board makes itself
+   (Web Audio, no sound file), then the spoken clip for it, read from docs/plans/.live/sounds/ of the checkout the board is opened from (copied
+   there by plan/scripts/sounds.js; git-ignored, never committed; with no clip there, the chime alone). SOUND_SAY holds each clip's words.
+   The sound switch in the topbar, shown only while the board follows a live run, is on until it is turned off; the choice is remembered
+   across boards and reloads (localStorage "dashboards-sound", shared by every dashboard of the same origin). A browser plays nothing before
+   the first click or key press on the page: until then the board stays silent, its switch's knob faded and its title saying so.
+   A completion is announced once across the boards open on this machine: the first board able to play it claims it (localStorage
+   "dashboards-sound-said", by repository, issue, and step or stage, for SOUND_ONCE_MS), and every other board leaves it. A run's step
+   completed outranks its stages completed in the same update, and one update speaks once per run. What a board reads in its first
+   SOUND_SETTLE_MS is the state it opened on, never announced, and a step left for a halt, an escalation or a cancellation completed nothing. */
+const SOUND_ONCE_MS=3*60000, SOUND_SETTLE_MS=12000;
+const SOUND_SAY={"step-sizing":"Sizing complete.","step-interview":"Interview complete.","step-research":"Research complete.","step-architecture":"Architecture complete.",
+  "step-sub-issues":"Sub-issues complete.","step-boards":"Boards complete.","step-plan":"Plan complete.","step-branch":"Branch complete.","step-implementation":"Implementation complete.",
+  "step-qa":"Quality Review complete.","step-remediation":"Correction complete.","route-re-plan-then-remediation":"Resolution complete.","step-document":"Document complete.",
+  "step-landing":"Landing complete.","step-state-boards":"State boards complete.","step-merge":"Merge complete.","stage-re-pass":"Re-pass complete.","stage-write":"Write complete.",
+  "stage-check":"Check and accept complete.","stage-consequences":"Write consequences complete.","stage-report":"Report complete.","stage-generic":"Stage complete."};
+const SOUND=(()=>{ const KEY="dashboards-sound", SAID="dashboards-sound-said", T0=Date.now();
+  const STEPS=["sizing","interview","research","architecture","sub-issues","boards","plan","branch","implementation","qa","remediation","document","landing","state-boards","merge"];
+  const NOT_DONE=["halted","escalated","cancelled"];
+  let ctx=null, sw=null, last="", busy=false; const Q=[];
+  const on=()=>{ try{ return localStorage.getItem(KEY)!=="off"; }catch(e){ return true; } };
+  const allowed=()=>navigator.userActivation&&typeof navigator.userActivation.hasBeenActive==="boolean"?navigator.userActivation.hasBeenActive:!!(ctx&&ctx.state==="running");
+  /* the clips of the checkout this board is opened from: <root>/docs/plans/.live/sounds/ (a view copy under .live/view/ reads the same folder) */
+  const BASE=(()=>{ try{ const m=/^(.*?\/docs\/plans\/)/i.exec(String(location.href).split(/[?#]/)[0]); return m?m[1]+".live/sounds/":null; }catch(e){ return null; } })();
+  function audio(gesture){ if(!ctx&&(gesture||allowed())){ const A=window.AudioContext||window.webkitAudioContext; if(A) try{ ctx=new A(); }catch(e){ ctx=null; } }
+    if(ctx&&ctx.state==="suspended") ctx.resume().catch(()=>{}); return ctx; }
+  function tone(c,f,t,d,g){ const o=c.createOscillator(), v=c.createGain(); o.type="sine"; o.frequency.setValueAtTime(f,t);
+    v.gain.setValueAtTime(0.0001,t); v.gain.exponentialRampToValueAtTime(g,t+0.015); v.gain.exponentialRampToValueAtTime(0.0001,t+d);
+    o.connect(v); v.connect(c.destination); o.start(t); o.stop(t+d+0.05); }
+  /* a step: two rising notes, a fifth apart, with a faint octave above the second; a stage: one short soft note. Returns its length in ms. */
+  function chime(kind){ const c=audio(); if(!c) return 0; const t=c.currentTime+0.03;
+    try{ if(kind==="step"){ tone(c,587.33,t,0.45,0.14); tone(c,880,t+0.13,0.6,0.12); tone(c,1760,t+0.13,0.35,0.025); return 700; }
+      tone(c,1174.66,t,0.22,0.07); return 300; }catch(e){ return 0; } }
+  /* the completion claimed for this board, unless another board on this machine announced it within SOUND_ONCE_MS */
+  function claim(k){ try{ const now=Date.now(), m=JSON.parse(localStorage.getItem(SAID)||"{}")||{}, n={};
+      Object.keys(m).forEach(x=>{ if(now-Number(m[x])<SOUND_ONCE_MS) n[x]=m[x]; }); if(n[k]) return false;
+      n[k]=now; localStorage.setItem(SAID,JSON.stringify(n)); return true; }catch(e){ return true; } }
+  function label(){ if(!sw) return; const o=on(), ok=allowed(); sw.setAttribute("aria-checked",String(o)); sw.classList.toggle("waiting",o&&!ok);
+    sw.title=!o?"Sound off. Click to announce each step and stage the run completes."
+      :ok?`Sound on: each step and stage the run completes is announced${last?` (last: "${last}")`:""}. Click to turn it off.`
+      :"Sound on, silent until your first click or key press on this page, as the browser requires. Click here to turn it off."; }
+  function next(){ if(busy) return; const it=Q.shift(); if(!it) return;
+    if(!on()||!allowed()){ Q.length=0; label(); return; }
+    if(!claim(it.key)){ next(); return; }
+    busy=true; last=SOUND_SAY[it.clip]||""; label();
+    let ended=false; const done=()=>{ if(ended) return; ended=true; busy=false; setTimeout(next,300); };
+    const wait=chime(it.kind);
+    setTimeout(()=>{ if(!BASE||!window.Audio){ done(); return; }
+      try{ const a=new Audio(BASE+it.clip+".mp3"); a.onended=done; a.onerror=done; const p=a.play(); if(p&&p.catch) p.catch(done); }catch(e){ done(); return; }
+      setTimeout(done,6000); },wait); }
+  /* each completion of one update, [{key, kind, clip}], queued once its board has settled and while the sound is on */
+  function announce(list){ if(!Array.isArray(list)||!list.length||Date.now()-T0<SOUND_SETTLE_MS||!on()) return;
+    list.forEach(x=>{ if(x&&x.key&&SOUND_SAY[x.clip]&&!Q.some(y=>y.key===x.key)) Q.push(x); });
+    setTimeout(next,150+Math.floor(Math.random()*700)); }
+  const stepDone=(a,b)=>a&&b&&a!==b&&STEPS.includes(String(a))&&!NOT_DONE.includes(String(b))?String(a):null;
+  const rounds=x=>(x&&x.state==="done"?1:0)+(x&&Array.isArray(x.rounds)?x.rounds.length:0);
+  function stagesDone(A,B){ const was=new Map((Array.isArray(A)?A:[]).filter(x=>x&&x.id!=null).map(x=>[String(x.id),x]));
+    return (Array.isArray(B)?B:[]).filter(x=>x&&x.id!=null&&x.state==="done"&&!x.late&&rounds(x)>rounds(was.get(String(x.id)))); }
+  /* what one run completed between two of its states (wip, or a tracking board's unit.live, or a work board's row): its step, else its last stage */
+  function said(repo,issue,a,b){ a=a&&typeof a==="object"?a:{}; b=b&&typeof b==="object"?b:{}; if(issue==null) return [];
+    const k=`${String(repo||"").toLowerCase()}#${issue}`, s=stepDone(a.step,b.step);
+    if(s){ const rt=String(((a.remediation&&typeof a.remediation==="object"?a.remediation:{}).route)||"");
+      return [{key:`${k}|step|${s}`,kind:"step",clip:s==="remediation"&&/^(re-)?plan/.test(rt)?"route-re-plan-then-remediation":"step-"+s}]; }
+    const of=(w,f)=>w[f]&&typeof w[f]==="object"?w[f].stages:null;
+    const st=[...stagesDone(of(a,"plan"),of(b,"plan")).map(x=>["plan",x]),...stagesDone(of(a,"architecture"),of(b,"architecture")).map(x=>["arch",x]),...stagesDone(a.stages,b.stages).map(x=>["impl",x])];
+    if(!st.length) return [];
+    const [kd,x]=st[st.length-1], clip=kd!=="impl"&&SOUND_SAY["stage-"+x.id]?"stage-"+x.id:"stage-generic";
+    return [{key:`${k}|stage|${kd}:${x.id}:${rounds(x)}`,kind:"stage",clip}]; }
+  /* the switch, put in the topbar left of the inspector switch (or the theme switch) once the board follows a live run */
+  function mount(){ if(sw) return; const th=document.getElementById("inspector-switch")||document.getElementById("theme"), tools=th&&th.parentElement; if(!tools) return;
+    sw=document.getElementById("sound-switch"); if(!sw){ sw=document.createElement("button"); sw.id="sound-switch"; tools.insertBefore(sw,th); }
+    sw.className="switch"; sw.type="button"; sw.setAttribute("role","switch"); sw.setAttribute("aria-label","Sound: announce each step and stage the run completes");
+    if(!sw.querySelector(".switch-track")) sw.innerHTML='<span class="switch-word">sound</span><span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>';
+    sw.addEventListener("click",()=>{ const o=!on(); try{ localStorage.setItem(KEY,o?"on":"off"); }catch(e){} if(o) chime("stage"); else Q.length=0; label(); });
+    label(); }
+  /* the page's first click or key press lets the browser play: the audio is opened inside that gesture */
+  if(document.addEventListener) ["pointerdown","keydown"].forEach(t=>document.addEventListener(t,()=>{ if(on()) audio(true); setTimeout(label,0); },{capture:true,passive:true}));
+  if(window.addEventListener) window.addEventListener("storage",e=>{ if(e.key===KEY) label(); });
+  return {mount,announce,said,on}; })();
 /* ---------- Live updates (plan/RULES.md §1, "plan.js"; §3, "Live updates") ----------
    embed.js writes plan.js beside the board: plan.json as a script that hands the data to dashboardLive(). While the run is live (not
    landed, not cancelled) and the board is a local copy (opened from disk, or served from this machine; a copy published elsewhere is
@@ -5430,15 +5515,22 @@ function dashboardRedraw(data){
   if(!data||typeof data!=="object") return false;
   const j=JSON.stringify(data); if(j===LIVE.json){ liveChip(); return false; }
   const keep={x:window.scrollX,y:window.scrollY,tab:CUR_TAB,insp:INSPECTED,is:($("#inspector")||{}).scrollTop||0,cf:($("#chain-frame")||{}).scrollLeft||0};
+  const heard=soundSaid(PLAN,data);
   LIVE.json=j; PLAN=data; derive(); renderAll();
   show("t-"+(document.getElementById("t-"+keep.tab)?keep.tab:"design"),true); replayInspect(keep.insp);
   const ins=$("#inspector"); if(ins) ins.scrollTop=keep.is; const cf=$("#chain-frame"); if(cf) cf.scrollLeft=keep.cf;
   window.scrollTo(keep.x,keep.y);
-  LIVE.last=Date.now(); liveChip(); if(!runLive()) stopLive();
+  LIVE.last=Date.now(); liveChip(); SOUND.announce(heard); if(!runLive()) stopLive();
   return true; }
 window.dashboardRedraw=dashboardRedraw;
 /* a sidecar older than the data shown never replaces it: a live update moves the board forward only */
 const stampOf=P=>{ const W=(P&&P.wip)||{}, st=[W.updated,W.since,...((P&&P.rows)||[]).map(r=>r&&r.unit&&r.unit.live&&r.unit.live.updated)].map(v=>Date.parse(String(v||""))).filter(n=>!isNaN(n)); return st.length?Math.max(...st):null; };
+/* what the update completed (SOUND, above): the run's own steps and stages, and on a tracking board each unit's run it mirrors (unit.live); an
+   update older than the data shown, such as the tracked file shown again in place of a fresher view copy, completed nothing */
+function soundSaid(A,B){ const a=stampOf(A), b=stampOf(B); if(!A||!B||(a!=null&&b!=null&&b<a)) return [];
+  const repo=B.repo||A.repo, out=SOUND.said(repo,B.issue,A.wip,B.wip), was=new Map((A.rows||[]).filter(r=>r&&r.unit&&r.unit.issue).map(r=>[r.unit.issue,r.unit.live]));
+  (B.rows||[]).forEach(r=>{ const u=r&&r.unit; if(u&&u.issue&&u.live&&was.has(u.issue)) out.push(...SOUND.said(repo,u.issue,was.get(u.issue),u.live)); });
+  return out; }
 window.dashboardLive=(id,data)=>{ if(id!=="plan") return; if(followData(data)) return; LIVE.got=true; const a=stampOf(data), b=dataStamp(); if(a!=null&&b!=null&&a<b){ liveChip(); return; } dashboardRedraw(data); };
 /* The view copy, followed (plan/RULES.md §1, "The tracked board follows its view copy"; §4, "The live view of a landing"). The land's own steps go only
    into the git-ignored view copy (docs/plans/.live/view/<folder>/), so the tracked board, committed at the Document step, would read that step
@@ -5484,6 +5576,7 @@ function stopLive(){ if(LIVE.timer) clearInterval(LIVE.timer); LIVE.timer=null; 
 function startLive(){ LIVE.last=dataStamp()!=null?Math.min(Date.now(),dataStamp()):Date.now(); liveChip();
   if(LIVE.tick==null) LIVE.tick=setInterval(liveChip,1000);
   if(runLive()&&LIVE_LOCAL&&!LIVE.timer) LIVE.timer=setInterval(()=>{ poll(); pollProgress(); },LIVE_POLL_MS);
+  if(runLive()&&LIVE_LOCAL) SOUND.mount();
   pollProgress();
   /* the live views on this machine: the live repository work board, and the rendered Markdown copies */
   liveMark(`${UP}docs/plans/.live/index.js`,"board",b=>{ if(b){ LIVE_WB=relTo(`${UP}docs/plans/.live/index.js`,String(b)); renderHeader(); renderContext(); } });

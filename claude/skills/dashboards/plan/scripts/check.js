@@ -1174,6 +1174,18 @@ function compatCheck(k, x, at) {
   if (IMP_COMPAT.indexOf(x.compat) < IMP_COMPAT.indexOf(f)) fail(`${at}.compat "${x.compat}" lowers an entry that is ${f === "breaking" ? "breaking" : "worth noting"} by its ${k === "downstream" ? "effect" : k === "api" ? "change" : "need"}: compat may raise an entry's colour, never lower it`);
   return IMP_COMPAT.indexOf(x.compat) > IMP_COMPAT.indexOf(f) ? x.compat : f;
 }
+/* release.rides (RULES §2, Consequences): the version a change rides, already set and not yet released on the branch it lands into; a
+   version such as "3.0.0" or "3.0.0-rc.1" */
+const RIDES_FORM = /^\d+(?:\.\d+){1,2}(?:[-+][0-9A-Za-z.-]+)?$/;
+const ridesOf = rel => !!rel && typeof rel === "object" && typeof rel.rides === "string" && RIDES_FORM.test(rel.rides);
+/* the warnings of a release that rides a version (the change's, or a unit entry's): a bump other than none, release.version beside it (the
+   mark stands in its place), and release.unreleased or release.nothingPublished beside it */
+function ridesWarnings(R, at, who, bump) {
+  if (bump && bump !== "none") warn(`${at}.rides says ${who} rides ${R.rides}, already set and not yet released, so no version moves, but its bump is ${bump}: keep bump "none", or drop the mark`);
+  if (R.version != null && R.version !== "") warn(`${at}.rides stands in place of ${at}.version: ${who} rides ${R.rides}; drop ${at}.version (got ${JSON.stringify(R.version)}), or drop the mark`);
+  if (R.unreleased === true) warn(`${at}.rides says ${who} rides ${R.rides}, but release.unreleased marks a new artifact whose first release is its own: keep one of the two`);
+  if (R.nothingPublished === true) warn(`${at}.rides says ${who} rides ${R.rides}, a version to be released, but release.nothingPublished says it touches no published artifact: keep one of the two`);
+}
 function checkImpact(plan, dir, systems, rows, tracking) {
   /* the folder's consequences document (RULES §2, Consequences): consequences.md, or impact.md in a folder older than the rename,
      read the same; consequences.md wins where both are there */
@@ -1252,10 +1264,18 @@ function checkImpact(plan, dir, systems, rows, tracking) {
   if (unpub && bump && bump !== "none") warn(`impact.release.nothingPublished says the change touches no published artifact, so no version moves, but release.bump is ${bump}: keep bump "none", or drop the mark`);
   if (unpub && unrel) warn("impact.release.nothingPublished says the change touches no published artifact, but release.unreleased marks a new artifact to be released: keep one of the two");
   if (unpub) ok("impact: release.nothingPublished — the change touches no published artifact; no version moves (the release warnings are quiet)");
+  /* release.rides (RULES §2, Consequences): the change lands into a version already set and not yet released on the branch it lands
+     into, and is released with it, so no version moves. The mark is that version, standing in place of release.version. It quiets the two
+     release warnings below, and is held to its form: a version, with no bump, not beside release.version, and not beside release.unreleased
+     or release.nothingPublished. */
+  const rides = ridesOf(rel);
+  if (rel && typeof rel === "object" && rel.rides != null && !rides) fail(`impact.release.rides is the version the change rides, a version such as "3.0.0", or left out (got ${JSON.stringify(rel.rides)})`);
+  if (rides) ridesWarnings(rel, "impact.release", "the change", bump);
+  if (rides) ok(`impact: release.rides — the change rides ${rel.rides}, already set and not yet released; no version moves (the release warnings are quiet)`);
   /* the board's kind and steps line tell its run (levels.js featureRun()): a small feature's release rules */
   const feature = featureRun(plan);
-  if (feature && bump === "none" && effect && !unrel && !unpub) warn("a grade-3 change with a downstream effect takes a feat: release; release.bump is none (a new artifact that has never been released: mark it with impact.release.unreleased: true)");
-  if (feature && bump === "none" && !str(I.none) && !unrel && !unpub) warn("a grade-3 change with no version bump says explicitly that it has no downstream effect (impact.none), or marks a new, unreleased artifact (impact.release.unreleased: true)");
+  if (feature && bump === "none" && effect && !unrel && !unpub && !rides) warn("a grade-3 change with a downstream effect takes a feat: release; release.bump is none (a new artifact that has never been released: mark it with impact.release.unreleased: true; a change landing into a version already set and not yet released: impact.release.rides)");
+  if (feature && bump === "none" && !str(I.none) && !unrel && !unpub && !rides) warn("a grade-3 change with no version bump says explicitly that it has no downstream effect (impact.none), or marks a new, unreleased artifact (impact.release.unreleased: true), or the version it rides (impact.release.rides)");
   if (feature && bump === "feat" && !effect && str(I.none)) warn("a grade-3 change bumps only with a downstream effect, but impact.none says it has none");
   if (breaking.length && !tracking && bump && bump !== "major") warn(`a breaking entry (${breaking.slice(0, 3).join(", ")}) rides in a major release; release.bump is ${bump}`);
   if (tracking && bump && bump !== "none") warn("a grade-4 plan moves no version itself (docs only): its units' releases go in impact.units");
@@ -1281,7 +1301,10 @@ function checkImpact(plan, dir, systems, rows, tracking) {
       else if (R.nothingPublished === true) {
         if (R.bump !== "none") warn(`${at}.release.nothingPublished says the unit touches no published artifact, so no version moves, but its bump is ${R.bump}: keep bump "none", or drop the mark`);
         if (R.unreleased === true) warn(`${at}.release.nothingPublished says the unit touches no published artifact, but release.unreleased marks a new artifact to be released: keep one of the two`);
-      } }
+      }
+      /* and release.rides, held to the same form as the change's own */
+      if (R.rides != null && !ridesOf(R)) fail(`${at}.release.rides is the version the unit rides, a version such as "3.0.0", or left out (got ${JSON.stringify(R.rides)})`);
+      else if (ridesOf(R)) ridesWarnings(R, `${at}.release`, "the unit", R.bump); }
     if (e.changes != null) { if (!Array.isArray(e.changes)) fail(`${at}.changes must be an array`);
       else { e.changes.forEach((c, j) => { const cat = `${at}.changes[${j}]`; if (!c || typeof c !== "object") fail(`${cat} must be an object`);
         else { if (!str(c.what) || !str(c.why)) fail(`${cat}: "what" and "why" are required`); if (c.ref && /^[0-9a-f]+$/.test(c.ref) && !SHA.test(c.ref)) fail(`${cat}.ref "${c.ref}" is not a commit sha`);

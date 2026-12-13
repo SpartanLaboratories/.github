@@ -93,7 +93,7 @@ module.exports = function casesNothingPublished(X) {
     const L = PT.split("\n");
     const def = name => { const i = L.findIndex(l => l.startsWith(`const ${name}=`) || l.startsWith(`function ${name}(`)); if (i < 0) throw new Error(`the template defines no ${name}`);
       let j = i + 1; while (j < L.length && /^\s/.test(L[j])) j++; return L.slice(i, j).join("\n"); };
-    const box = {}; vm.createContext(box); vm.runInContext(["UNRELEASED", "NOTHING_PUBLISHED", "IMP_BUMP", "releaseWords"].map(def).join("\n") + "\nthis.api={releaseWords,NOTHING_PUBLISHED,UNRELEASED};", box);
+    const box = {}; vm.createContext(box); vm.runInContext(["UNRELEASED", "NOTHING_PUBLISHED", "ridesOf", "IMP_BUMP", "releaseWords"].map(def).join("\n") + "\nthis.api={releaseWords,NOTHING_PUBLISHED,UNRELEASED};", box);
     const W = box.api.releaseWords;
     c.push(["releaseWords(): the bump, then the mark, then the version", W({ bump: "none", nothingPublished: true, version: null }) === "no version moves · nothing published" && W({ bump: "none", unreleased: true, version: "1.0.0" }) === "no version moves · new, unreleased: its first release is its own · 1.0.0" && W({ bump: "fix", version: "2.0.1" }) === "fix · a bugfix release · 2.0.1",
       js([W({ bump: "none", nothingPublished: true }), W({ bump: "none", unreleased: true, version: "1.0.0" }), W({ bump: "fix", version: "2.0.1" })])]);
@@ -105,7 +105,7 @@ module.exports = function casesNothingPublished(X) {
     const words = [box.api.NOTHING_PUBLISHED, "nothing published: the change touches no published artifact, so no version moves"].join(" ");
     c.push(["no grade in the Badge or the Legend", !LR.levelRefs(words).length, words]);
     const PJ = rd(tp("templates/work/plan.json")), cm = JSON.parse(PJ).impact.$comment;
-    c.push(["plan.json's impact comment names the mark, its source and the unit entries", /release\.nothingPublished: true \(optional\) marks a change that touches no published artifact, as consequences\.md's published-artifacts section records: no version moves \(bump none\), and the release warnings count none of its downstream effects/.test(cm) && cm.includes("A unit entry's release (units[], below) takes either mark") && !LR.levelRefs(cm).length, cm.slice(cm.indexOf("release.bump"), cm.indexOf("release.bump") + 600)]);
+    c.push(["plan.json's impact comment names the mark, its source and the unit entries", /release\.nothingPublished: true \(optional\) marks a change that touches no published artifact, as consequences\.md's published-artifacts section records: no version moves \(bump none\), and the release warnings count none of its downstream effects/.test(cm) && cm.includes("A unit entry's release (units[], below) takes any of the marks") && !LR.levelRefs(cm).length, cm.slice(cm.indexOf("release.bump"), cm.indexOf("release.bump") + 600)]);
   });
 
   /* ---------- 4. the feature probe ---------- */

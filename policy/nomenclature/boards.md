@@ -123,7 +123,7 @@ defines it.
 | **Tab** | each of a board's views: a state board's six core Tabs, its optional ones, its **API & seams** Tab (its public surface and its seams, on a board whose data holds a surface) and a supersystem or repository state board's Systems Tab; a system or a supersystem board's **Reach** Tab (who uses the system, Orbit by Orbit, near to far); a work board's Tabs, among them the repository and the org work board's **Run record** Tab (the landed runs and their lanes; on the org work board, the lanes and the landing calendar) and **Blocking** Tab (the open issues, ranked by what waits on each), and a tracking board's **Run record** Tab (its units' runs); a work board's **Source Tab**, what the board is made from, read-only: its data view, and on an issue board first its plan; a **sub-Tab**, a Tab nested in a Tab, its set a tablist of its own: on an issue or a tracking board, the As built Tab's three sub-Tabs, "Final state", "Who feels it" and "Consequences", in that order, and the Tests Tab's five, "By Row" (the Rows against the test sets) first; on an issue board, a fourth sub-Tab of As built, "How it was built" (the Rows against the implementation stages, and the change's lines by folder), last; on an issue board, the Source Tab's four, "Plan" (the plan as it stands), "Annotated plan", "Redline" and "Data" (its data view), in that order |
 | **Tile** | the KPI Tiles, an issue board's counts, each with the Bar of what it counts; the Timeline Tile, the time the run took, step visit by step visit; the repository work board's Runs Tile, every run by its state, and its Landed Tile, the runs that have landed |
 | **Pill** | a verdict Pill, the verdict on an option weighed or on a quality review; an as-built Pill, a Row's as-built state; the research-state Pill, the state of a Row's research, in the head of its Considered Cell; the blocked Pill, "⊘ blocked by #n" on the unit up next while a blocker has not landed, in the waiting colour (yellow), drawn by the templates from the unit's blockers alone |
-| **Badge** | on a Consequences Card, the effect Badge, how a downstream party is affected; the need Badge, whether a consumer must change to adopt it; the API-change Badge, whether a public surface was added, changed, deprecated or removed |
+| **Badge** | on a Consequences Card, the effect Badge, how a downstream party is affected; the need Badge, whether a consumer must change to adopt it; the API-change Badge, whether a public surface was added, changed, deprecated or removed; the version Badge, the release the change takes, in the Consequences sub-Tab's head and on a tracking board's unit Card: its bump, its release mark (Release marks, below) and its version |
 | **Tag** | a header fact with its label (the branch, the systems, a system board's visibility); "UP NEXT" on the unit up next; "⊟ archived" on a system no longer developed; the kind Tag, an idea's kind (fix, improvement, feature, exploration or future, shown in capitals), on the Ideas Card and on an idea Card |
 | **DualStatePill** | the dependency DualStatePill: the build state on the status scale and the locality on a neutral ramp |
 | **Ring** | the research Ring, the research scale on a Considered Cell; the up-next Ring, a still outer Ring on the unit up next; whatever is being worked on, while its run waits on the user |
@@ -156,6 +156,16 @@ defines it.
 | **Legend** | one per Tab or per Tile, and one per repository Panel and one for the Ideas Panel on the org work board; an issue board's Timeline Tile carries two, its kinds of work (one entry per family, with its steps' shades) and its step visits (one entry per visit, with its times) |
 | **FillPulse** | the live indicator's dot while the view is live and changing |
 | **FullPulse** | whatever is being worked on, but not while its run waits on the user (the Ring row) |
+
+## Release marks
+<!-- {"name":"Release marks","code":"P-N-B-RM","id":1337} -->
+
+A release mark says, on the version Badge, why a change that moves no version moves none. Its
+name in the data is an identifier and keeps its spelling; its words are the Badge's.
+
+| Mark | When it stands | Its words on the version Badge |
+|------|----------------|--------------------------------|
+| **rides** (`release.rides: "<version>"`) | the change lands into a version already set and not yet released on the branch it lands into, and is released with it | "rides <version>, unreleased" (on a unit Card the same) |
 
 ## Plan document views
 <!-- {"name":"Plan document views","code":"P-N-B-PD","id":1138} -->
