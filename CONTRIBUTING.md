@@ -18,7 +18,7 @@ module layout, build and test commands, where its version lives, and how it publ
 - [R-1066 (Pull requests)](#pull-requests "1066-T1")
 - [R-1067 (Merge strategy)](#merge-strategy "1067-T1")
 - [R-1068 (Code, tests, and documentation)](#code-tests-and-documentation "1068-T1")
-- [R-25-P1 (Versioning)](#versioning "25-P1-T1")
+- [R-150-P1 (Versioning)](#versioning "150-P1-T1")
 - [R-1069 (Deployment environments)](#deployment-environments "1069-T1")
 - [R-1070 (Security)](#security "1070-T1")
 
@@ -162,10 +162,10 @@ behavior, API, build, or operational workflow changes. The `README.md` follows
 [R-135 (READMEs and CHANGELOGs)](policy/documentation/readme-changelog.md "135-T2").
 
 ## Versioning
-<!-- {"name":"Versioning","code":"P-H-25-P1","id":"25-P1"} -->
+<!-- {"name":"Versioning","code":"P-H-150-P1","id":"150-P1"} -->
 
 The version scheme, and how a lettered version is pinned in a dependency graph, are
-[R-25 (Versioning)](policy/version/README.md).
+[R-150 (Versioning)](policy/public-surface/versioning.md).
 
 ## Deployment environments
 <!-- {"name":"Deployment environments","code":"P-H-DE","id":1069} -->

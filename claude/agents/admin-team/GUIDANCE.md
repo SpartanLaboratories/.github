@@ -762,7 +762,7 @@ retried without looking (R-1251 (A reply) [1251-T1]).
   issue has a landing of its own (R-1254 (Tracking issues and run modes) [1254-T8], **The tracking
   issue's landing**), its requests served as any run's on that branch: its confirm-only
   `setup-branch` names the branch, its `prepare-landing` syncs it with the default branch, the
-  landing's only check, and commits the one bump the branch's change calls for (R-25 (Versioning) [25-T8]), a
+  landing's only check, and commits the one bump the branch's change calls for (R-150 (Versioning) [150-T9]), a
   major one when it holds a breaking change, its `state-boards` and document-landing `commit` go
   on it, and its `land` is
   an ordinary one into the default branch, its pull request saying `Closes` for the tracking

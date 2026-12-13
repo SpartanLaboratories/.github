@@ -172,7 +172,7 @@ function check(ctx) {
     const p = L.parseId(it.id);
     if (p && p.kind === 'tiered') inUse.push({ id: it.id, where: it.where, list: (it.entry.place || it.listed.place).list });
   }
-  const rec = L.checkRecord(inUse, lists, { reserved: Object.values(L.MAIN_FILES).map(m => m.id) });
+  const rec = L.checkRecord(inUse, lists, { reserved: Object.values(L.MAIN_FILES).map(m => m.id), alsoInUse: sys.lineRecords.map(l => l.id) });
   findings.push(...rec.findings);
   if (rec.stop) return { findings, notes, pending: [], stop: true, sys, counts: {} };
   if (anyUnchecked) for (const g of rec.gaps) notes.push(`not checked: ${g}, which may be in a file whose checkout is missing`);
@@ -184,7 +184,8 @@ function check(ctx) {
 
   // ---- the per-parent marks on the lines: R-1005 (Splinters), R-1006 (Pointer rules)
   const retiredStrings = new Set([...retired.keys()].filter(k => L.parseId(k)?.kind !== 'tiered'));
-  const pm = L.checkPartMarks(sys.lineRecords, retiredStrings, { detail: true });
+  const retiredParents = new Set([...retired.keys()].filter(k => L.parseId(k)?.kind === 'tiered'));
+  const pm = L.checkPartMarks(sys.lineRecords, retiredStrings, { detail: true, retiredParents });
   findings.push(...pm.findings);
   for (const m of pm.missing) {
     if (anyUnchecked) notes.push(`not checked: the parts of ${m}, whose line was not read`);

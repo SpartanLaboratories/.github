@@ -388,9 +388,11 @@ function checkRecord(inUse, lists, opts = {}) {
     retired.set(key, r.by === undefined ? null : r.by);
     if (seen.has(key)) findings.push(`id ${key} is retired and in use at ${seen.get(key)}`);
   }
+  // a replacement may be a splinter or a pointer rule, whose id is in use on its line: R-1006 (Pointer rules)
+  const also = new Set((opts.alsoInUse || []).map(idKey));
   for (const [key, by] of retired) {
     if (by === null) continue;
-    if (!seen.has(idKey(by)) && !retired.has(idKey(by))) findings.push(`retired id ${key} names its replacement ${by}, which is neither in use nor retired`);
+    if (!seen.has(idKey(by)) && !retired.has(idKey(by)) && !also.has(idKey(by))) findings.push(`retired id ${key} names its replacement ${by}, which is neither in use nor retired`);
   }
   const marks = {};
   const listMarks = lists.map(l => ({ ...(l.marks || {}) }));
@@ -449,6 +451,8 @@ function checkPartMarks(lines, retiredIds, opts = {}) {
     const [parent, kind] = key.split('|');
     const owner = byId.get(parent);
     const { field, letter } = KIND[kind];
+    // the parts of a retired parent are retired with it, or moved to its replacement: R-1004 (`id`)
+    if (!owner && opts.retiredParents && opts.retiredParents.has(parent)) continue;
     if (!owner) { missing.push(parent); if (!opts.detail) findings.push(`${kind} parts of ${parent}, whose line does not exist`); continue; }
     const mark = owner[field] || 0;
     const highest = Math.max(...set);

@@ -50,7 +50,7 @@ sub-issues yet is not planned: work it as an ordinary issue, at its grade.
   (**The tracking issue's landing**, below), so the default branch never
   holds a break half made and nothing half made is released. A breaking
   intermediate state is a landed unit's change to a published API that forces
-  a major version (R-25 (Versioning) [25-T9]) while later units are still to land,
+  a major version (R-150 (Versioning) [150-T10]) while later units are still to land,
   even when that break is complete in itself; an internal change, or one to
   an Experimental seam, is none. The architecture states which route its
   units take (step 2, `HALT — architecture`), and on the route line plans the
@@ -91,7 +91,7 @@ sub-issues yet is not planned: work it as an ordinary issue, at its grade.
   - step 6: `prepare-landing`, whose sync of the branch with the default
     branch is the landing's only check (the final review is a unit's, landed
     into the branch before it), and which commits the one bump the branch's
-    change calls for (R-25 (Versioning) [25-T10]), a major one for a breaking change,
+    change calls for (R-150 (Versioning) [150-T11]), a major one for a breaking change,
     the units landed into the branch having bumped nothing; README and
     CHANGELOG for the release, the units' entries under
     `## [Unmerged: #<n>]` renamed to that version's heading,

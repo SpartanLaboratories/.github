@@ -55,4 +55,4 @@ depends on what kind of type it is:
   level-1 KDoc contracts
   ([R-10001 (API contracts and interface boundaries)](../../policy/documentation/README.md#api-contracts-and-interface-boundaries "10001-T1"))
   and is governed by the repo's versioning rules
-  ([R-25 (Versioning)](../../policy/version/README.md "25-T2")).
+  ([R-150 (Versioning)](../../policy/public-surface/versioning.md "150-T3")).

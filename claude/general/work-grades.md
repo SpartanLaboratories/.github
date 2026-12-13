@@ -18,7 +18,7 @@ work gets; `/resolve-issue` and its agents scale to it.
 
 - A breaking change is never grade 1 or 2.
 - **The version follows the kind of change.** The table gives the kind each grade's change
-  takes; R-25 (Versioning) [25-T3] says whether the change moves a version, which part, and which
+  takes; R-150 (Versioning) [150-T8] says whether the change moves a version, which part, and which
   commit type a change that moves none takes.
 
 ## The grade is re-checked when work starts

@@ -265,7 +265,7 @@ merge. The pull request of a unit landed into that branch carries no `Closes`
 line for a tracking issue. The tracking issue's own landing
 (R-1254 (Tracking issues and run modes) [1254-T17], **The tracking issue's landing**) is
 served on that branch: its `prepare-landing` syncs it with the default branch
-and commits the one bump the branch's change calls for (R-25 (Versioning) [25-T11]), a
+and commits the one bump the branch's change calls for (R-150 (Versioning) [150-T12]), a
 major one when it holds a breaking change,
 and its `land` is an ordinary one into the default branch, its pull request
 from the tracking issue's branch closing the tracking issue (**Pull requests**),
@@ -571,7 +571,7 @@ Conform to whatever you find. On top of that, the user's global
 
 **Work grades** — your caller names the issue's grade
 (R-143 (Work grades) [143-T6]). It sets the commit type and how the issue
-is linked; R-25 (Versioning) [25-T4] says the bump each commit type takes, and
+is linked; R-150 (Versioning) [150-T5] says the bump each commit type takes, and
 which commit type a change that moves no version takes:
 
 | Grade | Commit type | PR links the issue with |
@@ -582,7 +582,7 @@ which commit type a change that moves no version takes:
 | 4 — multi-system | `docs:` (planning documents only) | `Refs #N` — never `Closes` (a tracking issue's own landing on the route line: **Pull requests**) |
 
 - **A change no consumer would see.** Whatever its grade, do not stop to ask
-  whether it bumps or which commit type it takes: R-25 (Versioning) [25-T5]
+  whether it bumps or which commit type it takes: R-150 (Versioning) [150-T6]
   settles it.
 - **No grade labels.** The grade is Claude-internal and never goes on
   GitHub: no `grade: N` label, no grade in a title, body or comment. The admin
@@ -606,7 +606,7 @@ which commit type a change that moves no version takes:
   and report it rather than picking a bump.
 
 **Versioning & release** (published libraries — anything on Maven Central etc.)
-- **Clean break:** break the signature; R-25 (Versioning) [25-T6] says the
+- **Clean break:** break the signature; R-150 (Versioning) [150-T7] says the
   version a breaking change takes.
 - This org iterates a base version with a trailing letter suffix for
   incremental pre-next-line work (`2.0.0` → `2.0.0a` → `2.0.0b`; cf.

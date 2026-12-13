@@ -22,7 +22,7 @@ organization aims for, and may depart from with a stated reason, is Design:
 | Error handling | Design: [R-29 (Error handling)](design/error-handling/README.md "29-T1") |
 | Logging | [R-30 (Logging)](policy/logging/README.md "30-T1") |
 | Build | [R-31 (Build)](policy/build/INDEX.md "31-T1") |
-| Versions and stability | [R-25 (Versioning)](policy/version/README.md "25-T1"), [R-131 (Stability tiers)](policy/version/stability-tiers.md "131-T1") |
+| Versions and stability | [R-150 (Versioning)](policy/public-surface/versioning.md "150-T1"), [R-131 (Stability tiers)](policy/public-surface/stability-tiers.md "131-T1") |
 | Names | [R-33 (Nomenclature)](policy/nomenclature/INDEX.md "33-T1") |
 | Sub-organizations | [R-35 (SpartanLabsGaming)](https://github.com/SpartanLabsGaming/.github/blob/main/POLICY.md "35-T1") |
 

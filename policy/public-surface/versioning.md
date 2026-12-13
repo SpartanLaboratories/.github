@@ -1,8 +1,8 @@
 # Versioning
-<!-- {"name":"Versioning","code":"P-V","id":25,"pointerMark":1} -->
+<!-- {"name":"Versioning","code":"P-P-V","id":150,"pointerMark":1} -->
 
 ## The scheme
-<!-- {"name":"The scheme","code":"P-V-SC","id":1071} -->
+<!-- {"name":"The scheme","code":"P-P-V-SC","id":1071} -->
 
 `Major.Feature.MinorChange`, optionally a trailing letter for a bug fix (e.g. `1.5.2a`). A
 repository's version is set in its build files; its own `CONTRIBUTING.md`, when it has one, says
@@ -16,7 +16,7 @@ where it is set and which artifacts share it.
 | `docs` / `chore` / `ci` / `test` / `build` / `refactor` | none — rides the next release | |
 
 ## When a version moves
-<!-- {"name":"When a version moves","code":"P-V-WM","id":1124} -->
+<!-- {"name":"When a version moves","code":"P-P-V-WM","id":1124} -->
 
 A version moves only when a consumer of a published artifact would see a difference: in its API,
 its behaviour, the dependencies it publishes, or the artifact itself. A change no consumer would
@@ -27,7 +27,7 @@ A breaking change is always a major release, save one to an Experimental seam
 ([R-10028 (Experimental)](stability-tiers.md#experimental "10028-T1")).
 
 ## Lettered versions in dependency graphs
-<!-- {"name":"Lettered versions in dependency graphs","code":"P-V-LV","id":1072} -->
+<!-- {"name":"Lettered versions in dependency graphs","code":"P-P-V-LV","id":1072} -->
 
 Gradle orders a version with an extra non-numeric part *below* the same version without it:
 `1.5.2a` < `1.5.2` (Gradle's "Version ordering" rules). So when a dependency graph asks for both,
