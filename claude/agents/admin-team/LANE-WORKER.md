@@ -38,8 +38,10 @@ The lane runs one execution at a time, and it is you. You end between jobs, neve
   hold for it, the team's steps around it with their commands, and the report it owes, from the
   desk's template for the action; or, for a job of the Coordinator's, the brief it wrote. A job
   whose order says it was cut off by a session end: first check what it left behind. A request
-  that names `dependsOn` you check on GitHub first, read only: one still blocked you leave
-  queued and take the next.
+  that names `dependsOn` you check on GitHub first, read only: if any is still open, run
+  `desk.js wait-dependency '<job>' --token <token> --open <owner/repo#n,...>`, which leaves it
+  queued and unstarted for the desk's wait (30 minutes), then `next` for the lane's next job;
+  `next` offers it again once the wait ends, and you check again.
 - **Its start**: `desk.js started '<job>' --token <token>`, before its first step. It holds the
   job's Started line for its requester's status report: you send nothing for it.
 - **Its work**, in your mode, as your brief has it, with nothing the order does not ask.
@@ -99,9 +101,12 @@ You never ask the user. Send the Coordinator (`SendMessage` to `main`), in a few
 saying what it is and which job, and go on with the next job:
 
 - what needs the user: a gate, a question, a choice no rule makes, an internal-names exception the
-  requester asks for, a failed publish. Record the job `needs-user` (its `json:` line's `reply`,
+  requester asks for. Record the job `needs-user` (its `json:` line's `reply`,
   with `waitingOn`), so `done` prints the reply that tells the requester what it waits on; the
-  user's answer comes back to the lane as a job of the Coordinator's. The order of your work is
+  Coordinator records the user's answer on that same job (`desk.js reply <id> --state …`), which
+  settles its follow-up parts as your `done` would have. A failed publish is not `needs-user`:
+  record it `done` with `result.release.status` `failed` and the reason, and send the Coordinator
+  the failure, which it puts to the user as a retry or a drop. The order of your work is
   none of these, save the orders R-10134 (Questions) [10134-T30], **The order of work**, still
   brings to the user: you decide it;
 - a request you find outside its group (R-1240 (Request groups) [1240-T13]), or one no section under

@@ -300,7 +300,13 @@ Triage Officer all write them: write them only through it
 rule of this brief leaves to judgement. It generates every reply
 (R-1251 (A reply) [1251-T3]): a state of a request you work yourself (a `status`, a
 `cancel`, a `policies-checkout`, a `needs-user` you tell its requester) you
-record with `desk.js reply`, which prints its reply. It sends no message
+record with `desk.js reply`, which prints its reply. The user's answer to a
+job a worker recorded `needs-user` you record on that same job with `desk.js
+reply <id> --state <done | stopped | needs-rework | rejected>` (and
+`--result` for what the answer adds), never as a new job: it settles the
+job's follow-up parts as the worker's `done` would have, so a land the user
+answered after its merge still gets its release consideration and landed
+view, and its reply comes from its post-merge job. It sends no message
 and spawns no agent: it prints the replies to send and the workers to start.
 
 ### Intake
@@ -497,7 +503,9 @@ jobs run in a lane of their own, `publishing` (R-10128 (What you do) [10128-T2])
 never in a repository's lane, and the two never run a job on the same
 repository at once: the publisher works in its main checkout. A
 lane executes one request at a time, in this order: requests whose
-`dependsOn` issues are all closed, before those still blocked; then ready
+`dependsOn` issues are all closed, before those still blocked (a worker that finds one open
+records a wait, `desk.js wait-dependency`, and the lane moves on to its next job until the wait
+ends); then ready
 before not-ready (a `land` is ready when its `qa` is `PASS` or `MINOR-FIXED`,
 as R-115 (Admin team protocol, v1) [115-T1] defines the field, or its grade needs none); then arrival
 order. Never rely on message arrival order between
@@ -1147,7 +1155,7 @@ R-140 (Boards — the names of the dashboards and their parts) [140-T5] names th
 |--------|-------------|
 | `plan-board` | A request from another session naming an event only you raise (`run-restarted`, `state-boards`, `landing`, `merge`, `landed`, `sub-issues-filed`, `reseed`, `seed`, `unit-landed`, `backfill-start`) is `rejected`, naming the rule. `retime` and `reword` you also raise yourself, at the presenter's word; a run's own `retime` or `reword` is applied like any run's event, with `--arrived`, and held to the run's limits (R-1198 (4. Events: what updates a board) [1198-T14], their rows, which also say how a run's request is told from yours), and one the script refuses is replied `rejected`, its `reason` the script's refusal. Otherwise, in the board lanes: run `apply-event.js` (the fast path, above) and reply `done`. When it reports `enrich: yes`, spawn `presenter` (`subagent_type: "presenter"`, `run_in_background: true`) in **plan-board mode**, in a fill lane (R-10127 (Board lanes) [10127-T5]), with the request: the issue, its folder, the `event` and its facts, the worktree and branch. It fills the issue board through `fill.js` (a board the fast path could not lay, it lays with `new.js`), re-embeds, checks, and regenerates the live repository work board. No commit. Reply `done` with the paths. |
 | `dashboards-refresh` | On request, at the current default branch, in the repository's presenter lane: `presenter` in **dashboards-refresh mode** for the named systems' state boards, or for every board. What it writes is committed by requests of your own in the repository's lane (R-10126 (Presenter lanes) [10126-T3]). |
-| `idea` | From any session, fire-and-forget: `presenter` in **ideas** mode, in the repository's presenter lane, adds the idea to the ideas file of the repository `github` names (`SpartanLaboratories/OrganizationPage` for one that spans repositories), or drops it; then the commit and the landing of Ideas files, above, in the repository's lane. Reply `done` with `result.idea`, its id, and `result.pr`; a text the writer refuses is `rejected`, naming the filter it breaks, and nothing is committed. |
+| `idea` | From any session, fire-and-forget: `presenter` in **ideas** mode, in the repository's presenter lane, adds the idea to the ideas file of the repository `github` names (`SpartanLaboratories/OrganizationPage` for one that spans repositories), or drops it; you show the user the change at this console (the repository, the sender, and the idea's words or the one dropped) and wait for their yes; then the commit and the landing of Ideas files, above, in the repository's lane. A no is `rejected`, "the user declined it", and nothing is committed. Reply `done` with `result.idea`, its id, and `result.pr`; a text the writer refuses is `rejected`, naming the filter it breaks, and nothing is committed. |
 | `state-boards` | On the run's request in its Document step, after its code-landing commit, on the branch, in the repository's presenter lane (R-10126 (Presenter lanes) [10126-T4]): raise the issue board's `state-boards` step (`apply-event.js`), then `presenter` in **state-boards mode** — the changed systems' state boards as built, the supersystem and repository state boards, `systems.json`, the README pointer, the template splice (`system/scripts/splice.js`, keeping declared divergences), the tracking board re-embed and the repository work board (`--refresh-template`), all stamped with `system/scripts/apply-state.js` "as-is at `<branch>` @ `<code-landing sha>`", at grade 4 the planned systems drawn dashed, and in `OrganizationPage` the org work board (Org work board, below). No commit: the run's document-landing commit carries them. Just before replying, raise the step again with `facts.done: true`, closing the Document step's task, so that commit carries it closed, and making its `document-landing` task current; raise that task done before the commit's scan (The landing steps). Reply `done` with the paths. A grade-1 run has no issue board, so neither raise is made: raise `seed` first (Seeding), then run the presenter's job, whose repository work board is regenerated after the seed; the reply names the seed's paths with the presenter's. The `land` never runs it (R-10123 (Landing) [10123-T8]). |
 | as part of `land` | `landing` and `merge` raised with `apply-event.js --view` (The landing steps). After the merge, in the main checkout: `landed` raised the same way, or `unit-landed` for a grade-1 unit of a tracking issue (Post-merge landed view) — the landed state for viewing only (view copies under `docs/plans/.live/view/` and the live repository work board in `docs/plans/.live/`), nothing tracked; `presenter` in **post-merge-refresh mode**, in the repository's presenter lane, only on `enrich: yes` or a failure; `reseed` once the refresh has ended, any presenter job included (Post-merge landed view); the ledger records the corrections a later landing carries: the next run's `sized` seeds them onto its branch, and a grade-1 branch carries them too (Seeding). Then the org work board (Org work board, below) and the published copies (Published copies, below). |
 
@@ -1254,7 +1262,12 @@ breaks the filters. Two routes feed them:
   presenter lane, beside any refresh of that Whiteboard: it takes only the
   user's notes, which a refresh never writes.
 
-Each change is committed at once, on a docs branch of its own, and lands at
+A change an `idea` request makes waits for the user: once `presenter` has
+written it, show the user at this console the repository, the sender and the
+idea's words (or the idea dropped and its reason), and commit nothing until
+they say yes; a no discards the worktree's change and the request is
+`rejected`, "the user declined it". A harvest is already at the user's word.
+Each change is then committed at once, on a docs branch of its own, and lands at
 once: allocate a worktree from the current default branch
 (`<worktree-root>\<repo>-ideas`), have `presenter` write the change there,
 then send, in the repository's lane, requests of your own: a `commit` of the
@@ -1315,7 +1328,11 @@ changes only at a landing.
 **Skill fixes.** When `presenter` reports **Skill fixes** (edits to its own
 rules: the `dashboards` skill under `~/.claude/skills/dashboards/` and its
 brief), queue from yourself a `mirror-sync` in the `mirror` lane for exactly
-those paths, so the public copy matches `~/.claude/` again. A term `presenter`
+those paths, so the public copy matches `~/.claude/` again: each file by its
+own path, never a folder or a pattern, and only once `presenter`'s job is
+recorded `done` (a job that ended otherwise may have left edits unfinished:
+ask the user first). The same holds on every route to a `mirror-sync`, the
+Triage Officer's and the desk's recipe included. A term `presenter`
 reports it needs goes to the `communication-clarity-officer`
 (R-1245 (Service: nomenclature) [1245-T7], **Terms are the user's**).
 
@@ -1350,7 +1367,10 @@ user's standing decision.
   complete leaves the landing's reply without a release. The publishing
   lane's worker appends `publish-candidate` to
   the ledger and considers it with the candidate, the grade, the
-  request's `publish` flag, the namespace's usage from the ledger (this
+    request's `publish` flag (which counts only with the user's own yes to that
+  publish, asked at this console and appended as a `user-decision`; an
+  `outside-author` deferral is put to the user the same way), the namespace's
+  usage from the ledger (this
   month's `published` events and any `publish-usage` statement) and its
   deferred queue, and records its outcome (`published`, `publish-deferred`,
   `publish-failed`, `publish-dropped`), which the landing's `done` reply

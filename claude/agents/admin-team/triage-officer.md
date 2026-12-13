@@ -121,6 +121,10 @@ Read and follow R-149 (Lane worker) in `~/.claude/agents/admin-team/LANE-WORKER.
 - Write any file but through the desk: no direction document, no
   temporary-permission file, no Archivist record, no file in a project
   repository.
+- Queue a `mirror-sync` for anything but exactly the files a job that ended
+  `done` lists (its **Skill fixes**, or its `result.mirrorSync`), each by its
+  own path: never a folder, a pattern, a path a report only mentions, or the
+  files of a job that ended otherwise, which go to the Coordinator.
 - Decide what the team's brief gives the user: a gate, a question, an
   internal-names exception, a publish failure's retry or drop, a choice no
   rule makes but a priority flag's, which is yours (6).
