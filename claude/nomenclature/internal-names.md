@@ -14,8 +14,8 @@ reports.
 The list is read by the admin team's internal-names scan and by the dashboards skill's
 [`namerefs.js`](../skills/dashboards/system/scripts/namerefs.js) (the names and the approval
 flow) and [`levelrefs.js`](../skills/dashboards/system/scripts/levelrefs.js) (the grades),
-which keep them off the boards. A find of the scan blocks the `commit`, `prepare-landing` or
-`land` that carries it: the admin team commits nothing and names each `file:line` with the list's
+which keep them off the boards. A find of the scan blocks the `commit`, `prepare-landing`,
+`land` or `mirror-sync` that carries it: the admin team commits nothing and names each `file:line` with the list's
 wording to say instead, or that it has none, and the requester rewords the find, by hand where
 there is no wording, and resends, or resends asking for an exception (below); a find in a board
 the admin team generates is the team's to fix. What the commit scan reads, how each scan finds a
