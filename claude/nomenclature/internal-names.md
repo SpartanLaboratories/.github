@@ -75,10 +75,11 @@ player", "the caller").
 
 | Term | What it is | Allowed when |
 |------|------------|--------------|
-| **"the user's call"** | A decision left to the user, or one the user made, named as the user's: "user's" followed by "call", "answer", "answers", "approval", "decision", "choice", "sign-off", "signoff" or "go-ahead", directly or with one word of letters between ("the user's final call", "the user's two answers"). | never |
+| **"the user's call"** | A decision left to the user, or one the user made, named as the user's: "user's" followed by "call", "answer", "answers", "approval", "decision", "decisions", "choice", "sign-off", "signoff" or "go-ahead", directly or with one word of letters between ("the user's final call", "the user's two answers"). | never |
 | **"the user chose"** | A decision the user made or makes: "user" followed directly by "chose", "chooses", "choose", "decided", "decides", "approved", "approves", "confirmed", "confirms", "okayed", "answered", "answers" or "signed off". | never |
 | **"user answers"** | The user's answers to the pipeline's questions. | never |
 | **"signed off by the user"** | A decision stated in the passive: "signed off", "approved", "decided", "chosen" or "answered", followed by "by the user". | never |
+| **"the decision(s) of \<date\>"** | A decision named by the date it was made: "decision" or "decisions" followed by "of" and a date ("the decision of 2026-11-14", "the decisions of 14 November"). | never |
 
 ## 3. Work grades
 {"name":"3. Work grades","code":"G-N-IN-WG","id":1301}

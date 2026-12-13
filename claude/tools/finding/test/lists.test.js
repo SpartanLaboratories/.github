@@ -44,7 +44,8 @@ function list({ s1Header, s1Rows, s2Rows, s2Header, s3Rows, s4 } = {}) {
       "| **\"the user's nod\"** | \"user's\" followed by \"nod\" or \"wink\", directly or with one word of letters between (\"the user's slow nod\"). | never |",
       "| **\"the user nodded\"** | \"user\" followed directly by \"nodded\" or \"winked\". | never |",
       "| **\"user nods\"** | The user's nods. | never |",
-      "| **\"nodded by the user\"** | \"nodded\" or \"winked\" followed by \"by the user\". | never |"]),
+      "| **\"nodded by the user\"** | \"nodded\" or \"winked\" followed by \"by the user\". | never |",
+      "| **\"the nod(s) of \\<date\\>\"** | A nod by its date: \"nod\" or \"nods\" followed by \"of\" and a date (\"the nod of 2026-11-14\"). | never |"]),
     "", "## 3. The third", "",
     "| Term | What it is | Allowed when |", "|---|---|---|",
     ...(s3Rows || ["| **\"size 3\"** | A size by its number ([`X`](x), \"Sizes\"). | never |",
@@ -98,6 +99,10 @@ function list({ s1Header, s1Rows, s2Rows, s2Header, s3Rows, s4 } = {}) {
   ok(f[1] && f[1].anchor === "user" && f[1].between === false && !f[1].after && f[1].words.join() === "nodded,winked", "a form directly after \"user\"", JSON.stringify(f[1]));
   ok(f[2] === null, "a row that names no form has none");
   ok(f[3] && f[3].anchor === "by the user" && f[3].after === true && f[3].words.join() === "nodded,winked", "a form before \"by the user\"", JSON.stringify(f[3]));
+  ok(f.slice(0, 4).every(x => !x || x.date === false), "a form with no date", JSON.stringify(f));
+  ok(f[4] && f[4].anchor === "of" && f[4].after === true && f[4].date === true && f[4].words.join() === "nod,nods", "a form that ends in a date", JSON.stringify(f[4]));
+  ok(X.internalNames.approval[4].phrase === "the nod(s) of <date>", "a bold cell read with its Markdown escapes dropped", X.internalNames.approval[4].phrase);
+  ok(L.formOf('"nod" followed by "of" or "at" and a date.') === null, "a form that ends in a date with two anchors is none");
   ok(X.internalNames.grades[0].words.join("|") === "size 3", "section 3: a quote inside parentheses is no word of the row", JSON.stringify(X.internalNames.grades[0].words));
   ok(X.internalNames.grades[1].words.join("|") === "the size|size|sizes|sized|re-size", "section 3: the term and the quoted words of the row", JSON.stringify(X.internalNames.grades[1].words));
 }

@@ -46,16 +46,19 @@ function behaviour(L, N) {
     probes.forEach(([t, want]) => { if (hit(t) !== want) bad.push(`${row.strength} "${name}": "${t}" ${want ? "not found" : "found"} (${JSON.stringify(N.nameRefs(t))})`); });
     if (row.strength === "never" && !N.nameRefs(`the ${name} confirmed it`).every(h => N.unambiguous(h))) bad.push(`"${name}" found, but not as a name no rewording lets through (unambiguous())`);
   }));
-  L.approval.filter(r => r.strength === "never").forEach(r => { const h = N.nameRefs(r.phrase); if (!h.length || !h.every(x => N.unambiguous(x))) bad.push(`the approval flow's "${r.phrase}" ${h.length ? "not unambiguous()" : "not found"} (${JSON.stringify(h)})`); });
+  /* a phrase as the row names it; a form that ends in a date, as its first word, its anchor and a date (its phrase names the date "<date>") */
+  const DAY = " 2026-11-14", phraseOf = r => r.form && r.form.date ? `the ${r.form.words[0]} ${r.form.anchor}${DAY}` : r.phrase;
+  L.approval.filter(r => r.strength === "never").forEach(r => { const h = N.nameRefs(phraseOf(r)); if (!h.length || !h.every(x => N.unambiguous(x))) bad.push(`the approval flow's "${r.phrase}" ${h.length ? "not unambiguous()" : "not found"} (${JSON.stringify(h)})`); });
   /* every word of every §2 form in its form, found and left out by no rewording; with a hyphen between its words as well as a space; in
      capitals, with a curly apostrophe and, where the words follow "user", after "the end user"; with one word between where the row
-     allows it; not after "superuser", nor past a word between where the row allows none */
-  L.approval.filter(r => r.strength === "never" && r.form).forEach(r => { const f = r.form; f.words.forEach(w => {
-    const core = (anchor, mid) => f.after ? `${w}${mid ? ` ${mid}` : ""} ${anchor}` : `${anchor}${mid ? ` ${mid}` : ""} ${w}`;
+     allows it; not after "superuser", nor past a word between where the row allows none; a form that ends in a date, with a date after
+     its anchor, and no find with none there */
+  L.approval.filter(r => r.strength === "never" && r.form).forEach(r => { const f = r.form, day = f.date ? DAY : ""; f.words.forEach(w => {
+    const core = (anchor, mid) => f.after ? `${w}${mid ? ` ${mid}` : ""} ${anchor}${day}` : `${anchor}${mid ? ` ${mid}` : ""} ${w}`;
     const put = (anchor, mid) => f.after ? `it was ${core(anchor, mid)}` : `the ${core(anchor, mid)} it`;
     const probes = [[put(f.anchor), true], [put(f.anchor).toUpperCase(), true], [put(f.anchor.replace(/'/g, "’")), true],
       [f.after ? `it was ${core(f.anchor).replace(/ /g, "-")}` : `the ${core(f.anchor).replace(/ /g, "-")} it`, true],
-      [put(f.anchor.replace(/\buser\b/i, "superuser")), false], [put(f.anchor, "final"), f.between]];
+      f.date ? [`it was ${w} ${f.anchor} the board`, false] : [put(f.anchor.replace(/\buser\b/i, "superuser")), false], [put(f.anchor, "final"), f.between]];
     if (!f.after) probes.push([put(`end ${f.anchor}`), true]);
     probes.forEach(([t, want]) => { const h = N.nameRefs(t); if ((h.length > 0) !== want) bad.push(`§2's form "${r.phrase}", word "${w}": "${t}" ${want ? "not found" : "found"} (${JSON.stringify(h)})`);
       else if (want && !h.every(x => N.unambiguous(x))) bad.push(`§2's form "${r.phrase}", word "${w}": "${t}" found, not unambiguous() (${JSON.stringify(h)})`); });
@@ -90,8 +93,8 @@ module.exports = function casesInternalNames(X) {
   guard("the internal-names list as the finding tool reads it: §1 to §4, each row at its strength; namerefs.js holds no copy", c => {
     c.push(["the list is read: §1, §2 and §4, every §1 row with its Name and at least one alias", !!L && L.roles.length > 0 && L.roles.every(r => r.name && r.aliases.length) && L.approval.length > 0 && L.allowed.length > 0, L ? js({ file: L.file, roles: L.roles.map(r => [r.name, r.aliases, r.strength]), approval: L.approval.map(r => r.phrase) }) : readError]);
     if (!L) return;
-    const forms = L.approval.filter(r => r.form), badForm = forms.filter(r => !r.form.words.length || !/\buser\b/i.test(r.form.anchor) || r.form.words.some(w => /\buser\b|["“”()]/i.test(w)));
-    c.push(["§2's forms read: each row that names one with its words and its anchor (\"user's\", \"user\", \"by the user\"), the examples in parentheses not read", forms.length > 0 && !badForm.length, js({ forms: forms.map(r => [r.phrase, r.form]), bad: badForm.map(r => r.phrase) })]);
+    const forms = L.approval.filter(r => r.form), badForm = forms.filter(r => !r.form.words.length || !(r.form.date || /\buser\b/i.test(r.form.anchor)) || r.form.words.some(w => /\buser\b|["“”()]/i.test(w)));
+    c.push(["§2's forms read: each row that names one with its words and its anchor (\"user's\", \"user\", \"by the user\", or one a date follows), the examples in parentheses not read", forms.length > 0 && !badForm.length, js({ forms: forms.map(r => [r.phrase, r.form]), bad: badForm.map(r => r.phrase) })]);
     const camel = L.roles.filter(r => !/^[A-Z][A-Za-z]*$/.test(r.name) || r.aliases.some(n => n === r.name && /[A-Z]/.test(n)));
     c.push(["§1's Name is the row's CamelCase heading and never read as a barred name; the aliases are", !camel.length && !L.roles.some(r => /^name$/i.test(r.name)), js(camel.map(r => r.name))]);
     const vcm = L.roles.find(r => r.name === "VersionControlManager");

@@ -101,24 +101,27 @@ function columns(table, file, wanted, optional) {
   for (const [key, name] of Object.entries(optional || {})) { const i = low.indexOf(name.toLowerCase()); at[key] = i < 0 ? null : i; }
   return at;
 }
-const bold = cell => [...String(cell || "").matchAll(/\*\*(.+?)\*\*/g)].map(m => m[1].replace(/^["“]|["”]$/g, "").trim());
+/* a cell's bold text, its quotes and its Markdown escapes ("\<") dropped */
+const bold = cell => [...String(cell || "").matchAll(/\*\*(.+?)\*\*/g)].map(m => m[1].replace(/\\([\\`*_{}[\]()#+.!<>|-])/g, "$1").replace(/^["“]|["”]$/g, "").trim());
 const quoted = s => [...String(s || "").matchAll(/["“]([^"”]+)["”]/g)].map(m => m[1].trim());
 const cellOrNull = (cells, i) => i == null ? null : ((cells[i] || "").trim() || null);
 
 /* ---- the internal names ----------------------------------------------------------------------- */
 
-/* An approval-flow row's form, from its "What it is": { words, anchor, after, between }, or null for a
-   row that names none. The examples in parentheses are dropped first; the quoted words on one side of
-   "followed by" ("followed directly by") are the form's words, the one quote on the other side that holds
-   "user" as a whole word is its anchor, after true where the words come first; between, whether the row
-   allows one word between. */
+/* An approval-flow row's form, from its "What it is": { words, anchor, after, between, date }, or null
+   for a row that names none. The examples in parentheses are dropped first; the quoted words on one side
+   of "followed by" ("followed directly by") are the form's words, the one quote on the other side that
+   holds "user" as a whole word is its anchor, after true where the words come first; between, whether
+   the row allows one word between. A row whose form ends "and a date" has the words before "followed by"
+   and the one quote after it as its anchor, which a date follows (date true). */
 function formOf(what) {
   const t = String(what || "").replace(/\([^()]*\)/g, " ");
   const m = /^([\s\S]*?)\bfollowed\s+(?:directly\s+)?by\b([\s\S]*)$/i.exec(t); if (!m) return null;
   const pre = quoted(m[1]), post = quoted(m[2]), isAnchor = side => side.length === 1 && /\buser\b/i.test(side[0]);
+  if (/\band\s+a\s+date\b/i.test(m[2])) return pre.length && post.length === 1 ? { words: pre, anchor: post[0], after: true, between: false, date: true } : null;
   const after = isAnchor(post) && !isAnchor(pre), words = after ? pre : post, anchor = (after ? post : pre)[0];
   if (!words.length || !anchor || !/\buser\b/i.test(anchor)) return null;
-  return { words, anchor, after, between: !after && /\bone word\b[^.]*\bbetween\b/i.test(t) };
+  return { words, anchor, after, between: !after && /\bone word\b[^.]*\bbetween\b/i.test(t), date: false };
 }
 /* A row's strength, from its "Allowed when" and "What it is": never (barred wherever it stands, save
    where the markers of section 4 clear it), agent (barred as an agent's name only), other (anything

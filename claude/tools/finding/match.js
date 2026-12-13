@@ -48,6 +48,15 @@ function wordSources(allWords) {
   return out;
 }
 
+/* A date (the baseline's rule on a form that ends in one): a day in numbers, its year of four digits
+   first or last, one mark between all three; or a month by its name, in full or shortened, with a day
+   before or after it and a year or none, or with a year alone. A month's name alone, or a year alone, is
+   no date. */
+const MONTH = "(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?:\\.|(?![\\p{L}\\p{N}_]))";
+const DAY = "(?:[12][0-9]|3[01]|0?[1-9])(?:st|nd|rd|th)?", YEAR = "[0-9]{4}", DJOIN = `(?:,?${WS}|-)`;
+const DATE = `(?:[0-9]{4}(?<dateFirst>[-/])[0-9]{1,2}\\k<dateFirst>[0-9]{1,2}|[0-9]{1,2}(?<dateLast>[-/.])[0-9]{1,2}\\k<dateLast>[0-9]{4}`
+  + `|(?:the${WS})?${DAY}${SEP}(?:of${SEP})?${MONTH}(?:${DJOIN}${YEAR})?|${MONTH}${DJOIN}${DAY}(?:${DJOIN}${YEAR})?|${MONTH}${DJOIN}${YEAR})`;
+
 /* What an agent does, after a name barred as an agent's name only; and the verbs of a pipeline step,
    after a shortened role name on a board. */
 const AGENT_WORDS = ["agent", "agents", "found", "finds", "flagged", "flags", "raised", "raises", "reported", "reports", "said", "says", "asked", "asks",
@@ -98,12 +107,13 @@ function internalPatterns(L, board) {
     }
   }));
   /* section 2: the approval flow, in its forms; a row that names no form, by its phrase. Every word of a
-     form joins the next with a space or a hyphen, read alike, as a term's words do */
+     form joins the next with a space or a hyphen, read alike, as a term's words do; a form that ends in a
+     date, its anchor followed by one */
   N.approval.filter(r => r.strength === "never").forEach(r => {
     if (!r.form) { add("internal-names §2", r.phrase, edged(termSource(r.phrase, true)), r.sayInstead, false, r.phrase); return; }
     const f = r.form, words = f.words.map(w => wordsOf(w).map(word).join(SEP)).join("|");
     const anchor = wordsOf(f.anchor).map(word).join(SEP);
-    const src = f.after ? `${EDGE_BEFORE}(?:${words})${SEP}${anchor}${EDGE_AFTER}`
+    const src = f.after ? `${EDGE_BEFORE}(?:${words})${SEP}${anchor}${f.date ? `${SEP}${DATE}` : ""}${EDGE_AFTER}`
       : `${EDGE_BEFORE}${anchor}${SEP}${f.between ? `(?:\\p{L}+${SEP})?` : ""}(?:${words})${EDGE_AFTER}`;
     add("internal-names §2", r.phrase, src, r.sayInstead, false, r.phrase);
   });

@@ -116,9 +116,9 @@ yes(`${single} at the start\nand the end`, "a find at a text's start");
 /* the approval flow: every word of every form, in its form, built from the list */
 N.approval.forEach(r => {
   if (!r.form) { yes(r.phrase, `a phrase with no form (${r.phrase})`); return; }
-  const f = r.form;
+  const f = r.form, day = f.date ? " 2026-11-14" : "";
   f.words.forEach(w => {
-    const t = f.after ? `${w} ${f.anchor}` : `the ${f.anchor} ${w}`;
+    const t = f.after ? `${w} ${f.anchor}${day}` : `the ${f.anchor} ${w}`;
     yes(t, `form "${r.phrase}"`);
     yes(t.toUpperCase(), `form "${r.phrase}", capitals`);
     if (/'/.test(t)) yes(t.replace(/'/g, "’"), `form "${r.phrase}", a curly apostrophe`);
@@ -130,11 +130,21 @@ N.approval.forEach(r => {
     }
     /* a space and a hyphen read alike between a form's words, "user" and the word it takes among them */
     const hy = s => s.replace(/ /g, "-");
-    yes(f.after ? hy(`${w} ${f.anchor}`) : `the ${hy(`${f.anchor} ${w}`)}`, `form "${r.phrase}", a hyphen between its words`);
-    no(f.after ? `${w.replace(/ /g, "_")}_${f.anchor.replace(/ /g, "_")}` : `the ${f.anchor}_${w.replace(/ /g, "_")}`, `form "${r.phrase}", an identifier that joins its words`);
+    yes(f.after ? hy(`${w} ${f.anchor}${day}`) : `the ${hy(`${f.anchor} ${w}`)}`, `form "${r.phrase}", a hyphen between its words`);
+    no(f.after ? `${w.replace(/ /g, "_")}_${f.anchor.replace(/ /g, "_")}${day}` : `the ${f.anchor}_${w.replace(/ /g, "_")}`, `form "${r.phrase}", an identifier that joins its words`);
     if (!f.after && f.between) yes(`the ${f.anchor}-final-${hy(w)}`, `form "${r.phrase}", one word between, hyphens`);
     if (!f.after && !f.between) no(`the ${f.anchor}-really-${hy(w)}`, `form "${r.phrase}", no word between, hyphens`);
   });
+});
+/* a form that ends in a date: each kind of date a find, and none where no date follows */
+N.approval.filter(r => r.form && r.form.date).forEach(r => {
+  const w = r.form.words[0], a = r.form.anchor, at = d => `the ${w} ${a} ${d} stands`;
+  ["2026-11-14", "2026/11/14", "14/11/2026", "14.11.2026", "14 November", "14 Nov 2026", "the 14th of November", "14-Nov-2026",
+    "November 14th, 2026", "Sept. 3", "nov 14", "November 2026"].forEach(d => yes(at(d), `a date ("${r.phrase}")`));
+  yes(`the ${w}\n${a}\n2026-11-14`, `a date, line breaks between ("${r.phrase}")`);
+  ["May", "2026", "the board", "May be", "2026-11", "2026/11-14", "1.2.10", "2024.1.3", "14 Novembers", "2026-11-14x"].forEach(d => no(at(d), `no date ("${r.phrase}")`));
+  no(`the in${w} ${a} 2026-11-14`, `a date, a longer word that holds the form's word ("${r.phrase}")`);
+  no(`the ${w} ${a}\n\n2026-11-14`, `a date, a blank line between ("${r.phrase}")`);
 });
 yes("the guild or user choose units", "a product's own user");
 no("the username field", "a word that only contains user");

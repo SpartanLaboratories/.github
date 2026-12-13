@@ -118,35 +118,46 @@ user", "a user", "the end user"); a word that only contains it, such as "superus
 is not a find. A product's own user is matched as well ("the guild or user choose units"). A word
 of a form is matched as its row lists it, in no other form of its own.
 
+### A form that ends in a date
+{"name":"A form that ends in a date","code":"G-N-FI-M-6","id":10183}
+A form whose row ends it with "and a date" is found where a date follows its last word, with a
+space, a line break or a hyphen between ("decisions of 2026-11-14"); with no date there, it is no
+find ("the decision of the board"). A date is a day in numbers, its year of four digits first
+("2026-11-14", "2026/11/14") or last ("14/11/2026", "14.11.2026"), one mark between all three; or a
+month by its name, in full or shortened ("Nov", "Sept."), with a day before it ("14 November", "the
+14th of November") or after it ("November 14th, 2026"), a year or none, or with a year alone
+("November 2026"). A month's name with neither a day nor a year is no date ("the decision of May"),
+and neither is a year alone ("the decision of 2026").
+
 ### A line break is a space
-{"name":"A line break is a space","code":"G-N-FI-M-6","id":10055}
+{"name":"A line break is a space","code":"G-N-FI-M-7","id":10055}
 A line break inside a paragraph or a comment is read as a space, so a term of more than one word
 that is wrapped across two lines is found. A blank line ends a paragraph, and no term is found
 across one.
 
 ### A space and a hyphen are read alike
-{"name":"A space and a hyphen are read alike","code":"G-N-FI-M-7","id":10056}
+{"name":"A space and a hyphen are read alike","code":"G-N-FI-M-8","id":10056}
 A space and a hyphen between a term's words are read alike: "admin-team" and "direction manager"
 are finds as "admin team" and "direction-manager" are. So are they between the words of an approval
 flow's form, "user" and the word its form takes among them: "user-decided" is a find as "user
 decided" is.
 
 ### A verb's forms
-{"name":"A verb's forms","code":"G-N-FI-M-8","id":10057}
+{"name":"A verb's forms","code":"G-N-FI-M-9","id":10057}
 A word a list gives in its past form ("graded"), when the list gives the word it is formed from
 too ("grade"), is matched in every form of that verb: the word, its -s, -ed and -ing forms
 ("grading"). A word a list gives after "re-" is matched with "re-" or "re" before it ("re-grade",
 "regrade"), in each of those forms.
 
 ### A name barred as an agent's name only
-{"name":"A name barred as an agent's name only","code":"G-N-FI-M-9","id":10058}
+{"name":"A name barred as an agent's name only","code":"G-N-FI-M-10","id":10058}
 A name the list bars as an agent's name only is found where it stands as an agent: followed by a
 word of what an agent does ("found", "flags", "approved", "has found") or by "agent", "agents",
 "reviewer" or "team"; after "by" or "from", except before "pass"; and in the possessive. The step
 of that name and its passes are not finds ("the qa step", "from qa pass 2").
 
 ### A technical sense by its marker
-{"name":"A technical sense by its marker","code":"G-N-FI-M-10","id":10059}
+{"name":"A technical sense by its marker","code":"G-N-FI-M-11","id":10059}
 A word the marker list of R-126 (Internal names — what committed content never names) [126-T3]
 names is no find, in any form it is matched in, where one of its markers stands directly before
 it, with only a space, a line break or a hyphen between, or is joined to it after by a hyphen:
