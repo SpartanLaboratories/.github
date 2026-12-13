@@ -337,6 +337,107 @@ module.exports = function casesArrival(X) {
     c.push(["raised without --arrived (the team's, a repair's replay): applied as sent, as before", team.S.result === "ok" && team.p.wip.event.at === at2, js([team.S.result, team.S.error])]);
   });
 
+  /* a run's report that would take the board back, whatever its time (plan/RULES.md §4, "A stale report"), in its resent
+     form: a stage report sent again with the stage states as they stood, its facts.at fresh, had reopened a later stage and lost its end, its
+     report and its result. `fire` raises any event of the run's on a board, `patch` changes a board as a fill would, `stg` reads a stage */
+  const fire = (B, event, facts, flags) => { const rq = wr(path.join(sc, `req-${++n}.json`), js({ v: 1, action: "plan-board", github: B.plan.repo, issue: B.plan.issue, event, folder: B.plan.folder, facts }));
+    const a = run(APPLY, ["--event", rq, "--worktree", B.root, "--no-gh", "--no-live", "--json", ...(flags || [])]), S = parse(a); let p = null; try { p = JSON.parse(rd(path.join(B.dir, "plan.json"))); } catch (e) { /* none */ } return { a, S, p }; };
+  const patch = (B, f) => { const p0 = JSON.parse(rd(path.join(B.dir, "plan.json"))); f(p0); wr(path.join(B.dir, "plan.json"), JSON.stringify(p0, null, 2) + "\n"); const e = run(EMBED, [B.dir]); if (e.status !== 0) throw new Error("embed: " + (e.stdout + e.stderr).slice(-300)); };
+  const stg = (p, id) => ((p && p.wip && p.wip.stages) || []).find(x => x && x.id === id) || {};
+  const G4 = (s1, s2, s3, s4, x) => [{ id: "S1", name: "Stage one", state: s1 }, { id: "S2", name: "Stage two", state: s2 }, { id: "S3", name: "Stage three", state: s3 }, { id: "S4", name: "Stage four", state: s4 }].map(s => ({ ...s, ...((x || {})[s.id] || {}) }));
+  const arr = t => ["--arrived", t], plan = B => rd(path.join(B.dir, "plan.json")), page = B => rd(path.join(B.dir, "dashboard.html"));
+  const ok = x => x.a.status === 0 && x.S.result === "ok", stale = x => x.a.status === 0 && x.S.result === "stale" && x.S.enrich === "no";
+  /* a board whose run reported S1 to S3 done at t1, t2, t3, each arriving on time: S4 current */
+  const t1 = sec(-3000), t2 = sec(-2400), t3 = sec(-1800);
+  const built = () => { const B = lay(); [["S1", G4("done", "current", "todo", "todo"), t1], ["S2", G4("done", "done", "current", "todo"), t2], ["S3", G4("done", "done", "done", "current"), t3]]
+    .forEach(([s, g, t]) => { const r = fire(B, "implementation-stage", { stage: s, stages: g, at: t, detail: `Stage ${s} built.` }, arr(t)); if (!ok(r)) throw new Error(`the report of ${s}: ` + js([r.S.result, r.S.error, r.S.warnings])); }); return B; };
+  const resend2 = (B, at, more) => fire(B, "implementation-stage", { stage: "S2", stages: G4("done", "done", "current", "todo"), ...(at === undefined ? {} : { at }), detail: "Stage S2 built.", ...(more || {}) }, arr(at || A));
+
+  guard("apply-event.js --arrived: a stage report sent again with the stage states as they stood writes nothing and takes nothing back", c => {
+    const B = built(), pre = plan(B), html = page(B), s3 = stg(JSON.parse(pre), "S3");
+    c.push(["the run's reports applied in order: S3 done at t3 with its report, S4 current", s3.state === "done" && s3.finished === t3 && s3.report === "Stage S3 built." && stg(JSON.parse(pre), "S4").state === "current", js(JSON.parse(pre).wip.stages)]);
+    const re = resend2(B, A);
+    c.push(["S2's report sent again with a fresh facts.at: exit 0, result stale, nothing to fill", stale(re), js([re.a.status, re.S.result, re.S.enrich, re.S.error])]);
+    c.push(["plan.json and the board as they were: S3 keeps its end and its report, S4 stays current, no time, step, detail or trail entry taken back", plan(B) === pre && page(B) === html, js(re.p && re.p.wip.stages.map(x => [x.id, x.state, x.finished || null]))]);
+    c.push(["the summary says what was not applied: the applied line names S3 done → current and S4 current → todo, nothing written", (re.S.applied || []).some(l => l.includes("would take the board back (S3 done → current, S4 current → todo)") && /nothing written$/.test(l)), js(re.S.applied)]);
+    c.push(["…and a STALE REPORT warning names them, with the board's last event", (re.S.warnings || []).some(w => /^STALE REPORT: implementation-stage at /.test(w) && w.includes("S3 done → current") && w.includes(`(implementation-stage, ${t3})`)), js(re.S.warnings)]);
+    c.push(["its facts.at was within the tolerance: no arrival line", re.S.arrival == null, js(re.S.arrival)]);
+    const near = resend2(B, sec(-100));
+    c.push(["sent again 100 s before its arrival (within 2 minutes, after the board's last event): stale too, nothing written", stale(near) && plan(B) === pre, js([near.S.result, near.S.arrival])]);
+    const none = fire(B, "implementation-stage", { stage: "S2", stages: G4("done", "done", "current", "todo") }, arr(sec(20)));
+    c.push(["sent again with no facts.at (stamped at its arrival): stale too, the arrival line still said", stale(none) && plan(B) === pre && /facts\.at missing: stamped at arrival/.test(none.S.arrival || ""), js([none.S.result, none.S.arrival])]);
+    const carry = resend2(B, sec(30), { open: [{ text: "A point the stale report raises." }], stages: G4("done", "done", "current", "todo").concat([{ id: "S5", name: "Stage five", state: "todo" }]) });
+    c.push(["what it carries that the board does not hold is named for the team, never written", stale(carry) && plan(B) === pre && carry.S.warnings.some(w => /S5 \(not on the board\)/.test(w) && /open points the board does not hold: "A point the stale report raises\./.test(w)), js(carry.S.warnings)]);
+    const dup = fire(B, "implementation-stage", { stage: "S3", stages: G4("done", "done", "done", "current"), at: t3, detail: "Stage S3 built." }, arr(sec(-1790)));
+    c.push(["the board's last report sent again: a duplicate, as before", dup.a.status === 0 && dup.S.result === "duplicate" && plan(B) === pre, js([dup.S.result, dup.S.error])]);
+    const r4 = fire(B, "implementation-stage", { stage: "S4", stages: G4("done", "done", "done", "done"), at: sec(60), detail: "Stage S4 built." }, arr(sec(60)));
+    c.push(["the run's next report applies as ever: S4 done, S3's record untouched", ok(r4) && stg(r4.p, "S4").state === "done" && stg(r4.p, "S3").finished === t3 && stg(r4.p, "S3").report === "Stage S3 built.", js([r4.S.result, r4.S.error, r4.p && r4.p.wip.stages])]);
+    const E = built(), team = fire(E, "implementation-stage", { stage: "S2", stages: G4("done", "done", "current", "todo"), at: A }, []);
+    c.push(["raised without --arrived (the team's, a repair's replay): applied as sent, as before", ok(team) && stg(team.p, "S3").state === "current", js([team.S.result, team.S.error])]);
+    const L = lay(); fire(L, "halted", { waitingOn: "the user's build", at: t1 }, arr(t1));
+    const late = (B, s, g) => fire(B, "late-update", { event: "implementation-stage", stage: s, stages: g, detail: `Stage ${s} built by the user.` }, arr(sec(-1000)));
+    const l1 = late(L, "S1", STG("done", "current")), l2 = late(L, "S2", STG("done", "done")), lp = plan(L);
+    c.push(["late updates recorded oldest first, as ever", ok(l1) && ok(l2) && stg(l2.p, "S2").late === true && stg(l2.p, "S1").state === "done", js([l1.S.result, l1.S.error, l2.S.result, l2.S.error])]);
+    const l3 = late(L, "S1", STG("done", "current"));
+    c.push(["S1's late update sent again after S2's: stale, S2 kept done", stale(l3) && plan(L) === lp && l3.S.warnings.some(w => /^STALE REPORT: late-update/.test(w) && w.includes("S2 done → current")), js([l3.S.result, l3.S.error, l3.S.warnings])]);
+  });
+
+  guard("apply-event.js --arrived: a stage or the step moved back by a way the rules give still applies", c => {
+    /* a remediation that runs stages again (KotlinBottools #24: the revised plan's stages run again): S3 and S4, done before Quality Review 1 */
+    const B = built(), q0 = sec(-1200), q1 = sec(-900), m1 = sec(-600), m2 = sec(-300);
+    const done4 = fire(B, "implementation-stage", { stage: "S4", stages: G4("done", "done", "done", "done"), at: sec(-1500), detail: "Stage S4 built." }, arr(sec(-1500)));
+    const run1 = fire(B, "qa-pass", { qa: { pass: 1, verdict: "running" }, at: q0 }, arr(q0));
+    const back1 = fire(B, "qa-pass", { qa: { pass: 1, verdict: "changes-requested", code: 2, route: "re-plan-then-remediation" }, at: q1 }, arr(q1));
+    c.push(["the build and Quality Review 1 applied: the board at remediation", ok(done4) && ok(run1) && ok(back1) && back1.p.wip.step === "remediation", js([done4.S.error, run1.S.error, back1.S.error, back1.p && back1.p.wip.step])]);
+    const REM = (a, b) => ({ pass: 1, route: "re-plan-then-remediation", steps: [{ name: "Revise the plan", state: a }, { name: "Run the revised stages", state: b }] });
+    const reopen = { stage: "S3", stages: G4("done", "done", "current", "todo"), remediation: REM("done", "current"), detail: "The revised plan runs S3 and S4 again." };
+    const r = fire(B, "implementation-stage", { ...reopen, at: m1 }, arr(m1));
+    c.push(["a remediation's report reopening S3 and S4, done before the Quality Review that opened it: applied, S3 current, S4 to do", ok(r) && stg(r.p, "S3").state === "current" && stg(r.p, "S4").state === "todo" && r.p.wip.step === "remediation", js([r.S.result, r.S.error, r.S.warnings, r.p && r.p.wip.stages])]);
+    const r2 = fire(B, "implementation-stage", { stage: "S3", stages: G4("done", "done", "done", "current"), remediation: REM("done", "current"), at: m2, detail: "S3 runs again, and passes." }, arr(m2));
+    c.push(["…its next report applies: S3 done again, S4 current", ok(r2) && stg(r2.p, "S3").state === "done" && stg(r2.p, "S3").finished === m2, js([r2.S.result, r2.S.error])]);
+    const pre = plan(B), r3 = fire(B, "implementation-stage", { ...reopen, at: sec(-30) }, arr(sec(-30)));
+    c.push(["…but the reopening report sent again takes back what this remediation ran: stale, nothing written", stale(r3) && plan(B) === pre && r3.S.warnings.some(w => w.includes("S3 done → current")), js([r3.S.result, r3.S.warnings])]);
+    const qr = fire(B, "qa-pass", { qa: { pass: 1, verdict: "running" }, at: sec(-20) }, arr(sec(-20)));
+    c.push(["Quality Review 1's start sent again while its remediation runs: stale (its verdict is not put back to running)", stale(qr) && plan(B) === pre && qr.S.applied.some(l => l.includes("Quality Review 1 changes-requested → running")), js([qr.S.result, qr.S.applied])]);
+    fire(B, "implementation-stage", { stage: "S4", stages: G4("done", "done", "done", "done"), remediation: REM("done", "done"), at: sec(-10), detail: "S4 runs again." }, arr(sec(-10)));
+    const q2 = fire(B, "qa-pass", { qa: { pass: 2, verdict: "running" }, at: sec(0) }, arr(A));
+    c.push(["a new Quality Review from the remediation: applied, the board at qa", ok(q2) && q2.p.wip.step === "qa", js([q2.S.result, q2.S.error, q2.p && q2.p.wip.step])]);
+    /* the run's own check stage failed: the work before it is reopened */
+    const F = lay(); fire(F, "implementation-stage", { stage: "S1", stages: G4("done", "current", "todo", "todo"), at: t1 }, arr(t1));
+    patch(F, p => { stg(p, "S2").kind = "check"; });
+    const f2 = fire(F, "implementation-stage", { stage: "S2", stages: G4("done", "done", "current", "todo", { S2: { result: "failed" } }), at: t2, detail: "The check fails." }, arr(t2));
+    const f3 = fire(F, "implementation-stage", { stage: "S1", stages: G4("current", "todo", "todo", "todo"), at: t3, detail: "S1 is reworked." }, arr(t3));
+    c.push(["after the check stage S2 failed, a report reopening S1: applied, S1 current, S2 and S3 to do", ok(f2) && stg(f2.p, "S2").result === "failed" && ok(f3) && stg(f3.p, "S1").state === "current" && stg(f3.p, "S3").state === "todo", js([f2.S.error, f3.S.result, f3.S.error, f3.S.warnings])]);
+    const H = lay(); fire(H, "implementation-stage", { stage: "S1", stages: G4("done", "current", "todo", "todo"), at: t1 }, arr(t1)); patch(H, p => { stg(p, "S2").kind = "check"; });
+    const h2 = fire(H, "implementation-stage", { stage: "S2", stages: G4("current", "done", "todo", "todo", { S2: { result: "failed" } }), at: t2, detail: "The check fails; S1 is reworked." }, arr(t2));
+    c.push(["…and the report that closes the check failed while it reopens S1: applied", ok(h2) && stg(h2.p, "S1").state === "current" && stg(h2.p, "S2").result === "failed", js([h2.S.result, h2.S.error, h2.S.warnings])]);
+    const P = lay(); fire(P, "implementation-stage", { stage: "S1", stages: G4("done", "current", "todo", "todo"), at: t1 }, arr(t1)); patch(P, p => { stg(p, "S2").kind = "check"; });
+    fire(P, "implementation-stage", { stage: "S2", stages: G4("done", "done", "current", "todo", { S2: { result: "passed" } }), at: t2 }, arr(t2));
+    const pp = plan(P), p3 = fire(P, "implementation-stage", { stage: "S1", stages: G4("current", "todo", "todo", "todo"), at: t3 }, arr(t3));
+    c.push(["…where the check passed, the same report is stale", stale(p3) && plan(P) === pp, js([p3.S.result, p3.S.error])]);
+    /* the build laid again after an escalation (the re-plan an escalation sends the run back to), and a branch-cut sent again at qa */
+    const X = built(); fire(X, "escalated", { waitingOn: "A re-sizing of the issue.", at: sec(-1500) }, arr(sec(-1500)));
+    const xb = fire(X, "branch-cut", { branch: "fix/re-planned", stages: G4("current", "todo", "todo", "todo"), at: sec(-1400) }, arr(sec(-1400)));
+    c.push(["after an escalation, a branch-cut lays the stages again: applied, S1 current, S3 to do, the board at implementation", ok(xb) && stg(xb.p, "S1").state === "current" && stg(xb.p, "S3").state === "todo" && xb.p.wip.step === "implementation", js([xb.S.result, xb.S.error, xb.S.warnings])]);
+    const Y = built(), yq = fire(Y, "qa-pass", { qa: { pass: 1, verdict: "running" }, at: sec(-1500) }, arr(sec(-1500))), yp = plan(Y);
+    const yb = fire(Y, "branch-cut", { branch: "fix/x", stages: G4("current", "todo", "todo", "todo"), at: sec(-1400) }, arr(sec(-1400)));
+    c.push(["a branch-cut sent again at qa: stale, its stages and the step kept", ok(yq) && stale(yb) && plan(Y) === yp && yb.S.applied.some(l => l.includes("step qa → implementation")), js([yq.S.error, yb.S.result, yb.S.applied])]);
+    /* the step: out of a stop, a resume, a returned verdict naming its step, research between two visits of the plan step */
+    const Z = built(); fire(Z, "qa-pass", { qa: { pass: 1, verdict: "running" }, at: sec(-1500) }, arr(sec(-1500))); fire(Z, "halted", { waitingOn: "an answer", at: sec(-1400) }, arr(sec(-1400)));
+    const zr = fire(Z, "resumed", { step: "implementation", at: sec(-1300) }, arr(sec(-1300)));
+    c.push(["halted at qa, resumed at implementation: applied", ok(zr) && zr.p.wip.step === "implementation", js([zr.S.result, zr.S.error, zr.p && zr.p.wip.step])]);
+    const K = built(); fire(K, "escalated", { at: sec(-1500) }, arr(sec(-1500)));
+    const ks = fire(K, "sized", { step: "research", at: sec(-1400) }, arr(sec(-1400)));
+    c.push(["escalated at implementation, then sized again at research (the re-sizing): applied", ok(ks) && ks.p.wip.step === "research", js([ks.S.result, ks.S.error, ks.p && ks.p.wip.step])]);
+    const Q = built(); fire(Q, "qa-pass", { qa: { pass: 1, verdict: "running" }, at: sec(-1500) }, arr(sec(-1500)));
+    const qp = fire(Q, "qa-pass", { qa: { pass: 1, verdict: "changes-requested", code: 1 }, step: "plan", at: sec(-1400) }, arr(sec(-1400)));
+    c.push(["a returned verdict naming the plan step it sends the run to: applied", ok(qp) && qp.p.wip.step === "plan", js([qp.S.result, qp.S.error, qp.p && qp.p.wip.step])]);
+    const qs = fire(Q, "research-planning", { drafted: 1, at: sec(-1300) }, arr(sec(-1300)));
+    c.push(["research while the board stands at its plan step: applied, the board at research", ok(qs) && qs.p.wip.step === "research", js([qs.S.result, qs.S.error, qs.p && qs.p.wip.step])]);
+    const W = built(), wp = plan(W), wr2 = fire(W, "research-planning", { drafted: 1, at: sec(-100) }, arr(sec(-100))), wa = fire(W, "plan-accepted", { at: sec(-90) }, arr(sec(-90)));
+    c.push(["at implementation, research-planning or plan-accepted sent again: stale, the step kept", stale(wr2) && stale(wa) && plan(W) === wp && wa.S.applied.some(l => l.includes("step implementation → branch")), js([wr2.S.result, wr2.S.applied, wa.S.result, wa.S.applied])]);
+  });
+
   return groups;
 };
 

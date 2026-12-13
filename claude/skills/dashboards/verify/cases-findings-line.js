@@ -106,6 +106,21 @@ module.exports = function casesFindingsLine(X) {
     c.push(["…the re-pass it opened keeps its start, the glow the rows it names", (again.p.wip.plan || {}).since === "2026-10-26T11:00:00Z" && js(again.p.wip.current) === js(["routing.built"]), js([again.p.wip.plan, again.p.wip.current])]);
     const twice = ev5("qa-pass", "2026-10-26T11:50:00Z", resend);
     c.push(["…and sent once more the same, a duplicate", twice.a.status === 0 && twice.S.result === "duplicate" && js(twice.p) === js(again.p), js([twice.S.result, twice.S.applied])]);
+    /* the severities written beside the kinds in facts.qa.findings, with an empty facts.rows, as KotlinBottools #64 sent Quality Review 1:
+       both severities kept; and resent with nothing since, the cells a fill named keep glowing (an empty list names no rows) */
+    const beside = { qa: { pass: 1, verdict: "CHANGES REQUESTED", findings: { test: 7, code: 4, minor: 2, other: 9 }, route: "re-plan-then-remediation" }, rows: [] };
+    const T6 = tree("fast-beside", building()), ev6 = evIn(T6);
+    ev6("implementation-stage", "2026-10-26T09:00:00Z", { stages: [{ id: "S2", state: "done" }] });
+    ev6("qa-pass", "2026-10-26T10:00:00Z", { qa: { pass: 1, verdict: "running" } });
+    const b1 = ev6("qa-pass", "2026-10-26T11:00:00Z", beside), p6 = b1.p.wip.qa[0] || {};
+    c.push(["facts.qa.findings {test, code, minor, other}: the kinds and the severities kept, the findings line written", b1.a.status === 0 && js(p6.findings) === js({ test: 7, code: 4 }) && js(p6.severity) === js({ minor: 2, other: 9 }) && last(b1.p).label === "Quality Review 1: changes requested, 11 findings (2 minor, 9 other; 7 test, 4 code)", js([b1.S.error, p6.findings, p6.severity, last(b1.p).label])]);
+    /* the board as the parser before it left it (the severities dropped, the line with the kinds alone), a fill's cells glowing since */
+    const named = JSON.parse(rd(path.join(T6.dir, "plan.json"))); delete named.wip.qa[0].severity; named.wip.qa[0].note = "The pass's note, a fill's."; named.wip.current = ["routing.built"];
+    named.trail[named.trail.length - 1].label = "Quality Review 1: changes requested, 11 findings (7 test, 4 code)"; fs.writeFileSync(path.join(T6.dir, "plan.json"), JSON.stringify(named, null, 2));
+    const b2 = ev6("qa-pass", "2026-10-26T11:30:00Z", beside), p7 = b2.p.wip.qa[0] || {}, l7 = (b2.p.trail || []).map(x => x.label).filter(l => /^Quality Review 1: changes requested/.test(l));
+    c.push(["…resent with nothing since: the severities restored in place, the line reworded where it stands", b2.a.status === 0 && b2.S.result !== "duplicate" && js(p7.severity) === js({ minor: 2, other: 9 }) && p7.at === "2026-10-26T11:00:00Z" && js(l7) === js(["Quality Review 1: changes requested, 11 findings (2 minor, 9 other; 7 test, 4 code)"]), js([b2.S.result, b2.S.error, p7, l7])]);
+    c.push(["…and with facts.rows empty, the cells already glowing are kept", js(b2.p.wip.current) === js(["routing.built"]), js(b2.p.wip.current)]);
+    c.push(["…the fill's note kept, and no fill asked for the findings: the note and the rows are written already", (b2.p.wip.qa[0] || {}).note === "The pass's note, a fill's." && !js(b2.S.why || []).includes("the findings detail"), js([(b2.p.wip.qa[0] || {}).note, b2.S.why])]);
     const ck = run(CHECK, [T.dir]);
     c.push(["the board holds no older wording, and check.js finds none (no BOARD WORDING)", !old(q.p).length && !/BOARD WORDING/.test(ck.stdout + ck.stderr), js(old(q.p))]);
   });

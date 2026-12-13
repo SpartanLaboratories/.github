@@ -16,7 +16,9 @@
 //              "arrival" line says so, for the team to tell the run; a facts.at within it is kept. A facts.at more than that before the
 //              arrival and before the board's last event, on an event that would take a stage or the step back, is a late delivery: it
 //              writes nothing, result "late", and the arrival line and a
-//              LATE EVENT warning say so (plan/RULES.md §4, "A late delivery"). The raised time of each open point the
+//              LATE EVENT warning say so (plan/RULES.md §4, "A late delivery"). A run's event of any time that would take an
+//              implementation stage, the step or a Quality Review back by no way back the rules give is a stale report: it writes nothing,
+//              result "stale", and the applied line and a STALE REPORT warning say so (plan/RULES.md §4, "A stale report"). The raised time of each open point the
 //              event newly raises and the resolved time of each it newly resolves (facts.open; a point carried forward with what the board
 //              holds is not read) are held to bounds, not to closeness: a missing one is stamped at the arrival time; one is kept when it is
 //              not after the arrival plus the tolerance and, for a resolved time, not before the last event that still showed the point
@@ -250,10 +252,14 @@ const ROUTES = ["on-the-spot", "remediation", "re-plan-then-remediation"], SSTAT
    facts.qa.findings {documentation|doc, test, code}, which a run may send (KotlinBottools #23, Quality Review 1: its nested counts had been
    dropped, the findings line left with no kinds), else a level deeper as facts.qa.findings {byKind, bySeverity} (GeneralTools #25, Quality
    Review 1: both had been dropped, the pass recorded with no counts). The first count of a kind wins, a flat one first, so a facts.qa.doc
-   naming the report leaves a nested documentation count standing; the severities from facts.qa.severity, else bySeverity. */
+   naming the report leaves a nested documentation count standing; the severities from facts.qa.severity, else bySeverity, else the
+   severities written beside the kinds in facts.qa.findings ({test, code, minor, other}: KotlinBottools #64, Quality Review 1, whose two
+   severities had been dropped, the findings line left with the kinds alone). */
 function qaCounts(Q) {
   const obj = x => x && typeof x === "object" && !Array.isArray(x) ? x : null, pick = (...v) => v.find(n => Number.isInteger(n) && n >= 0);
-  const QF = obj(Q && Q.findings) || {}, QK = obj(QF.byKind) || {}, QS = obj(Q && Q.severity) || obj(QF.bySeverity) || obj(QF.severity) || {};
+  const QF = obj(Q && Q.findings) || {}, QK = obj(QF.byKind) || {};
+  const QB = Object.fromEntries(lib.FINDING_SEVERITIES.filter(k => Number.isInteger(QF[k]) && QF[k] >= 0).map(k => [k, QF[k]]));
+  const QS = obj(Q && Q.severity) || obj(QF.bySeverity) || obj(QF.severity) || QB;
   const findings = {}, severity = {};
   [["documentation", pick(Q.documentation, Q.doc, QF.documentation, QF.doc, QK.documentation, QK.doc)], ["test", pick(Q.test, QF.test, QK.test)], ["code", pick(Q.code, QF.code, QK.code)]].forEach(([k, n]) => { if (n != null) findings[k] = n; });
   Object.keys(QS).forEach(k => { if (Number.isInteger(QS[k]) && QS[k] >= 0) severity[k] = QS[k]; });
@@ -393,8 +399,10 @@ function applyEvent(orig, ev, facts, req, now) {
   let reportedStage = null, testStages = null;
   const builtCells = list => [...new Set((list || []).map(String).filter(id => ids.has(id)))].map(id => id + ".built");
   /* the rows the facts name: facts.rows, the protocol's form, else facts.qa.rows, nested with the pass that found them, as a run may send them
-     (GeneralTools #25, Quality Review 1: its rows had been dropped, the whole As built column left glowing) */
-  const factRows = () => { const r = Array.isArray(facts.rows) ? facts.rows : facts.qa && Array.isArray(facts.qa.rows) ? facts.qa.rows : null; return r ? r.filter(x => typeof x === "string") : null; };
+     (GeneralTools #25, Quality Review 1: its rows had been dropped, the whole As built column left glowing). An empty list names no rows:
+     it is read as none given, so the cells already glowing (a fill's) are kept and a resend never puts them out (KotlinBottools #64) */
+  const factRows = () => { const pick = x => Array.isArray(x) && x.some(y => typeof y === "string") ? x : null;
+    const r = pick(facts.rows) || (facts.qa && pick(facts.qa.rows)); return r ? r.filter(x => typeof x === "string") : null; };
   /* wip.current for a step, by the step-to-column map (plan/RULES.md §3; lib.js GLOW_MAP) */
   const glow = step => {
     const m = lib.GLOW_MAP[step]; if (!m) return w.current || [];
@@ -1096,7 +1104,10 @@ function applyEvent(orig, ev, facts, req, now) {
         setRemediation(w, { pass: Q.pass, ...(facts.remediation || {}), route }, applied, enrich, txt, { now });
         if (route === "re-plan-then-remediation" && !(resent && w.plan && w.plan.from === "qa" && w.plan.pass === Q.pass)) { w.plan = { state: "re-pass", from: "qa", pass: Q.pass, since: now }; applied.push(`wip.plan re-pass after qa pass ${Q.pass}`); }
         const step = after0 && STEPS.includes(after0) ? after0 : "remediation"; if (!resent || w.step === step) { setStep(step); setGlow(step); }
-        enrich.push("qa-pass: the findings detail (the rows they touch, the pass's note) comes from the qa report");
+        /* a resend that corrects the record in place (nothing recorded since) asks no fill where one already wrote the pass's note and named
+           the rows the findings touch: the note is kept and the glow with it (factRows()), so nothing is left to the documents (KotlinBottools #64) */
+        const filled = resent && !!(had && had.note) && (w.current || []).some(a => /\.built$/.test(a));
+        if (!filled) enrich.push("qa-pass: the findings detail (the rows they touch, the pass's note) comes from the qa report");
         detail = detail || `${lib.passName(Q.pass)}: changes requested${counts ? ", " + counts : ""}${route ? "; " + ROUTE_WORDS[route] : ""}.`;
       } else { setStep("qa"); setGlow("qa"); detail = detail || `${lib.passName(Q.pass)} running.`; }
       note = note || `${lib.passName(Q.pass)}: ${verdict}`;
@@ -2919,13 +2930,86 @@ function lateDelivery(orig, ev, facts, req) {
   S.result = "late"; S.live = "untouched"; S.check = "nothing to check";
   S.arrival = `delivered late: facts.at ${LATE_SENT} kept as its age, arrived ${arrived}, older than the board's last event (${E0.name}, ${E0.at}): nothing written, the board's newer state kept`;
   S.applied.push(`${ev} at ${LATE_SENT} is older than ${E0.name} at ${E0.at} and would take the board back: nothing written`);
-  /* what it carries that the board does not hold is named, never merged: an older report's fact has no place in a newer state without the later events' say */
-  const have = Array.isArray(W.stages) ? W.stages : [], ahead = [];
+  const parts = [`it would have taken back ${back.join(", ")}`, ...carriedAhead(W, facts)];
+  S.warnings.push(`LATE EVENT: ${ev} sent at ${LATE_SENT} arrived at ${arrived}, after ${E0.name} at ${E0.at}; nothing written; ${parts.join("; ")}`);
+  return true;
+}
+/* What a report the board does not take carries that the board does not hold (lateDelivery(), staleReport()): named, never merged, as an
+   older report's fact has no place in a newer state without the later events' say. */
+function carriedAhead(W, facts) {
+  const rank = s => SSTATES.length - 1 - SSTATES.indexOf(s), have = Array.isArray(W.stages) ? W.stages : [], ahead = [];
   (Array.isArray(facts.stages) ? facts.stages : []).forEach(s => { if (!s || typeof s.id !== "string") return; const h = have.find(x => x && x.id === s.id);
     if (!h) ahead.push(`${s.id} (not on the board)`); else if (SSTATES.includes(s.state) && SSTATES.includes(h.state) && rank(s.state) > rank(h.state)) ahead.push(`${s.id} ${h.state} → ${s.state}`); });
   const known = new Set((Array.isArray(W.open) ? W.open : []).map(x => x && x.text)), newOpen = (Array.isArray(facts.open) ? facts.open : []).filter(x => x && typeof x.text === "string" && !known.has(x.text)).map(x => JSON.stringify(x.text.slice(0, 40)));
-  const parts = [`it would have taken back ${back.join(", ")}`, ...(ahead.length ? [`it carries stage states the board does not hold: ${ahead.join(", ")}`] : []), ...(newOpen.length ? [`open points the board does not hold: ${newOpen.join(", ")}`] : [])];
-  S.warnings.push(`LATE EVENT: ${ev} sent at ${LATE_SENT} arrived at ${arrived}, after ${E0.name} at ${E0.at}; nothing written; ${parts.join("; ")}`);
+  return [...(ahead.length ? [`it carries stage states the board does not hold: ${ahead.join(", ")}`] : []), ...(newOpen.length ? [`open points the board does not hold: ${newOpen.join(", ")}`] : [])];
+}
+/* A run's report that would take the board back, whatever its time (plan/RULES.md §4, "A stale report"; the resent form of a
+   stale stage report: a stage report sent again with the stage states as they stood, its facts.at fresh, reopened a later stage and lost its end, its report
+   and its result). Applied in memory at the time it would be applied, it takes the board back where it moves an implementation stage to an
+   earlier state, the step to an earlier one on the board's steps line (qa and remediation, the review loop, one place on it), or a Quality
+   Review with its verdict back to running. Each such move needs a way back the rules give, one the event itself says:
+   - a stage: branch-cut laying the build's stages on a board not yet at its implementation step, or out of a stop (a re-plan after an
+     escalation); a remediation's report, while the board holds that remediation, reopening a stage whose record lies before the remediation
+     began (the Quality Review's verdict that opened it: KotlinBottools #24, the revised plan's stages run again), never one it moved since; a
+     report after the run's own check stage failed, the last stage the board records done, or with the report that closes it failed;
+   - the step: an event that takes the board out of a stop (halted or escalated: the escalation's re-sizing, a resume), a resumed, a
+     Quality Review's returned verdict naming the step it sends the run to, a research event while the board stands at its plan or
+     architecture step (the research between two of its visits), and a sized while the board records no event but a sized (a corrected
+     sizing);
+   - a Quality Review: none, a new review being a new pass.
+   One with a move no way back gives is stale: it writes nothing, result "stale", enrich no; the summary's applied line and a STALE REPORT
+   warning name what it would have taken back and what it carries that the board does not hold, for the team to judge. Not read here: a
+   team-raised event (no --arrived: a repair's replay is applied as sent), a correction, a plan-stage and a plan or architecture stage's
+   late-update (their ways back are their own, plan/RULES.md §3, "Going back": a move back by none of them is recorded and warned on,
+   PLAN STAGE ORDER), and a step-complete, which moves nothing back. Returns whether it is one. */
+const RESEARCH_EVENTS = ["research-planning", "research-started", "research-returned", "verification-started"];
+function staleReport(orig, ev, facts, req, at) {
+  if (!RUN_SENT || CORRECTION || ["plan-stage", "step-complete"].includes(ev)) return false;
+  if (ev === "late-update" && !(typeof facts.event === "string" && facts.event.trim() === "implementation-stage")) return false;
+  const w0 = WARNINGS.length, o0 = new Set(OPEN_HELD), j0 = OPEN_JOBS.length, u0 = S.unfinished;
+  const restore = () => { WARNINGS.splice(w0); OPEN_HELD.clear(); o0.forEach(x => OPEN_HELD.add(x)); OPEN_JOBS.splice(j0); S.unfinished = u0; };
+  /* one the rules refuse is refused by its own application, below, as ever */
+  let T; try { T = applyEvent(orig, ev, facts, req, at); } catch (e) { restore(); if (e instanceof Refusal) return false; throw e; }
+  restore();
+  if (T.nothing || T.unchanged) return false;
+  const W = orig.wip || {}, W1 = (T.plan || {}).wip || {}, rank = s => SSTATES.length - 1 - SSTATES.indexOf(s), stop = s => s === "halted" || s === "escalated";
+  const stages0 = Array.isArray(W.stages) ? W.stages.filter(x => x && typeof x === "object") : [], stages1 = Array.isArray(W1.stages) ? W1.stages.filter(x => x && typeof x === "object") : [];
+  const from = stop(W.step) ? W.resume : W.step, to = stop(W1.step) ? W1.resume : W1.step;
+  const line = Array.isArray(W.steps) && W.steps.length ? W.steps : STEPS, place = s => line.indexOf(s === "remediation" && line.includes("qa") ? "qa" : s);
+  const back = [];
+  /* the implementation stages */
+  const moved = stages0.map(h => { const x = stages1.find(y => y.id === h.id); return SSTATES.includes(h.state) && x && SSTATES.includes(x.state) && rank(x.state) < rank(h.state) ? { h, x } : null; }).filter(Boolean);
+  if (moved.length) {
+    let way = null;
+    if (ev === "branch-cut" && (place(from) < place("implementation") || !from || stop(W.step))) way = "branch-cut";
+    if (!way && ev === "implementation-stage" && to === "remediation" && (facts.remediation || from === "remediation")) {
+      const pass = facts.remediation && Number.isInteger(facts.remediation.pass) ? facts.remediation.pass : (W.remediation || {}).pass;
+      const qp = (Array.isArray(W.qa) ? W.qa : []).find(p => p && p.pass === pass && p.verdict === "changes-requested"), began = qp && lib.isTime(qp.at) ? Date.parse(qp.at) : null;
+      const since = m => [m.h.finished, m.h.started].filter(t => lib.isTime(t)).map(Date.parse);
+      if (began == null || moved.every(m => since(m).every(t => t < began))) way = "remediation";
+    }
+    if (!way && ["implementation-stage", "late-update"].includes(ev)) {
+      const failed = x => x && x.kind === "check" && x.state === "done" && x.result === "failed";
+      const lastDone = stages0.map(x => x.state).lastIndexOf("done");
+      if ((lastDone >= 0 && failed(stages0[lastDone])) || stages1.some(x => failed(x) && !failed(stages0.find(y => y.id === x.id)))) way = "failed check";
+    }
+    if (!way) back.push(...moved.map(m => `${m.h.id} ${m.h.state} → ${m.x.state}`));
+  }
+  /* the step */
+  if (place(from) >= 0 && place(to) >= 0 && place(to) < place(from)) {
+    const verdict = ev === "qa-pass" && facts.qa ? qaVerdict(facts.qa.verdict) : null;
+    const way = stop(W.step) || ev === "resumed" || (verdict && verdict !== "running") || (RESEARCH_EVENTS.includes(ev) && ["plan", "architecture"].includes(from))
+      || (ev === "sized" && (!W.event || W.event.name === "sized"));
+    if (!way) back.push(`step ${from} → ${to}`);
+  }
+  /* a Quality Review back to running */
+  (Array.isArray(W.qa) ? W.qa : []).forEach(p => { if (!p || !["approved", "changes-requested"].includes(p.verdict)) return;
+    const q = (Array.isArray(W1.qa) ? W1.qa : []).find(y => y && y.pass === p.pass); if (q && q.verdict === "running") back.push(`${lib.passName(p.pass)} ${p.verdict} → running`); });
+  if (!back.length) return false;
+  const E0 = W.event || {}, last = E0.name && lib.isTime(E0.at) ? `, after the board's last event (${E0.name}, ${E0.at})` : "";
+  S.result = "stale"; S.live = "untouched"; S.check = "nothing to check";
+  S.applied.push(`${ev} would take the board back (${back.join(", ")}) by no way back the rules give: nothing written`);
+  S.warnings.push(`STALE REPORT: ${ev} at ${at}${last} would take back ${back.join(", ")}; nothing written; ${["the board's newer state kept", ...carriedAhead(W, facts)].join("; ")}`);
   return true;
 }
 function holdToArrival(facts) {
@@ -3103,6 +3187,8 @@ async function main() {
     /* a step-complete that writes nothing (a stage or step the board does not hold) is said as such below, never as a duplicate */
     if (!again.nothing && JSON.stringify(a) === JSON.stringify(b)) { S.result = "duplicate"; S.applied.push(`already applied at ${last.at}: nothing written`); return; }
   }
+  /* a run's report that would take the board back by no way back the rules give (staleReport()): before the seeding, so it writes nothing at all */
+  if (!laid && staleReport(orig, ev, facts, req, resentAt || now)) return;
   /* seeding at sized (plan/RULES.md §4, "Seeding at sized"): a run sized in a worktree branched after a
      landing starts from the landed state the main checkout's live view shows, so the branch carries it from its first commit */
   const seeded = laid ? seededFirst : ev === "sized" && !VIEWING ? seedFromView(now) : [];
