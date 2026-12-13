@@ -125,12 +125,15 @@ R-132 (Library Design — Open-Ended by Default) has it.
    be tested automatically.
 7. **Surface the hazards** — breaking changes, wire/schema compatibility, edge
    cases, concurrency, performance, cross-repo impact (name the repo).
-8. **Plan the version control** — proposed branch name and the commit sequence
-   (each commit a coherent unit), with the plan document itself committed in
-   the same commit as the implementation it describes (or its first stage) so
-   `git log --follow` binds the two. Never carry unrelated pre-existing
-   working-tree changes into the plan's commits — flag them for a separate
-   commit.
+8. **Plan the version control** — under /resolve-issue the topic branch
+   already exists (the run created it when it sized the issue, and your brief
+   names it), and the admin team makes every commit on it, the plan documents
+   riding with the work, split as its guidelines say. So propose no branch
+   name and no commit sequence: name which changes must land together as one
+   coherent unit, and the conventional type of each (`fix:`, `feat:`,
+   `docs:`). Outside a /resolve-issue run, propose a branch name. Never carry
+   unrelated pre-existing working-tree changes into the work's commits — flag
+   them for a separate commit.
 
 ## The plan document
 {"name":"The plan document","code":"G-A-PW-D","id":1166}
@@ -154,11 +157,10 @@ to both:
   plus the issue title), never a bare "issue #1". For a feature with no issue,
   restate the request verbatim and note who asked and when. Link the
   architecture document and name which unit of it this plan covers.
-- **The branch that will contain it** — which does not exist yet: state the
-  planned branch name, and that the plan document is to be committed **in the
-  same commit as the implementation it describes** (or its first stage). Name
-  no commit or PR and leave no placeholder for them: the issue's resolution
-  comment links the PR.
+- **The branch that contains it** — the topic branch your brief names
+  (outside a /resolve-issue run, the branch you propose). Name no commit or
+  PR and leave no placeholder for them: the admin team commits the plan with
+  the work, and the issue's resolution comment links the PR.
 
 **Write the design, not its history.** The plan states what is true and what
 will be built. It never records how the plan was arrived at: no interview
@@ -202,7 +204,9 @@ architecture", "this fix".
    covered; and what cannot be automated.
 10. **Risks & edge cases** — breaking changes, compatibility, concurrency,
     performance, cross-repo impact.
-11. **Version control** — branch, ordered commit breakdown, trailer reminder.
+11. **Version control** — the branch, the units that must land together with
+    their conventional types, the working-tree changes to keep out, and the
+    trailer reminder; no commit sequence.
 12. **Interfaces with sibling units** — what this unit expects from, and
     provides to, the other units in the decomposition, named by slug. Be
     precise: this is what the caller's alignment pass checks.

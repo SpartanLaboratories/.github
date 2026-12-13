@@ -32,3 +32,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   another target, on its target's list (`{ "by": <its new id> }`, or `{ "by": null }`), where
   it took the id off the list; a retired id is never given again, and `--pointers-at` lists the
   ids retired on a list with what replaced them.
+
+### Fixed
+
+- The resolve-issue pipeline routes a failed publish as the `done` reply it is
+  (`result.release.status` `failed`), files an upstream defect with its own `file-issue`
+  request, tells the admin team whether the user approved a sub-issue list at the sign-off or
+  in advance with `--no-signoff`, and keeps Dokka configuration changes out of grade 1.
+- The planner and plan-writer plan for the branch the run already created and leave commits to
+  the admin team; the planner names its verification report `VERIFIED`, and the run routes it
+  and `RECONCILED`.
+- The test-inspector's Test run block lists each class it ran and counts the untouched
+  modules' classes, which the run's `qa-pass` event needs.
+- `concurrent` chains run each sub-issue in a member session of its own, as `consecutive` does;
+  the question about archiving a finished member no longer holds the chain up; a grade-1 run
+  that escalates gets its board; a mid-run escalation into grade 4 under
+  `--accept-escalation` is no longer listed as a stop; and a clean overlap on a `done` reply is
+  read as information.
+- The resolve-issue Dokka check no longer lists which repositories use Dokka; whether the
+  repository applies the Dokka plugin decides it.
+- The planner and rookie-dev credit the admin team, not the old `version-control-manager`
+  agent, with research commits, plan placeholders and branching.
+- The resolve-issue chain wait no longer calls its 30-minute deadline the most `Monitor`
+  allows, a limit nothing in the configuration states.
+- The resolve-issue Branch step confirms the branch step 1 created without restating step 1's
+  instructions, and says once that it never creates the branch.
