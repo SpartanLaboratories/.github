@@ -1,0 +1,17 @@
+# The dashboards skill's local cache of old template versions, rebuilt on demand from git history
+claude/skills/dashboards/verify/history/
+
+# IDE files and editor swap files
+.idea/
+.vscode/
+*.iml
+*.iws
+*.ipr
+.nbproject/
+.settings/
+.project
+.classpath
+.fleet/
+*.swp
+*.swo
+*~
