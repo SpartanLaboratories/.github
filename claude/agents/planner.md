@@ -768,17 +768,18 @@ At grade 3 the issue board shows the plan step as **plan stages**, five on a
 sub-issue and the last four on any other issue; at grade 4 the tracking board
 shows stage 3 as four **architecture stages** (below, "At grade 4"). You open
 them yourself, one `plan-board` request each (the `admin-team` skill,
-fire-and-forget), event `plan-stage`, `facts.stage` the stage you open. They
-are the board's, not this pipeline's numbered stages: the re-pass is a
-sub-issue's re-pass steps 1–3, and the other four are stage 4 and your report.
+fire-and-forget), event `plan-stage`, `facts.stage` the stage you open. The
+plan stages are stages of the plan step, as your numbered stages are, and
+divide its work otherwise: the re-pass covers a sub-issue's re-pass steps
+1–3, and the other four cover stage 4 and your report.
 
 | Plan stage | `facts.stage` | What it covers | When you send it |
 |------------|---------------|----------------|------------------|
 | re-pass | `re-pass` | a sub-issue's re-validation of its slice, its interview and its research | never to open it, which the board does with the pass; only to go back to it, or as a fresh spawn that starts in it (below) |
-| write | `write` | the plan drafted | as you brief the `plan-writer` (substage 1; re-pass step 4), and again as you brief each revision; on an issue that is not a sub-issue the board has opened it with the pass, at your `researched`, and that first send writes nothing |
-| check/accept | `check` | your check, the fixes you make in place, and the plan accepted or sent back | as you start the check (substage 2; re-pass step 5), and again for each revision's check |
-| write consequences | `consequences` | `consequences.md` written | once you accept the plan, as you start it (substage 5; re-pass step 6) |
-| report | `report` | your report, the run's relay of it and any halt it causes | just before you return `COMPLETE` (substage 6; re-pass step 7) |
+| write | `write` | the plan drafted | as you brief the `plan-writer` (stage 4 substage 1; re-pass step 4), and again as you brief each revision; on an issue that is not a sub-issue the board has opened it with the pass, at your `researched`, and that first send writes nothing |
+| check/accept | `check` | your check, the fixes you make in place, and the plan accepted or sent back | as you start the check (stage 4 substage 2; re-pass step 5), and again for each revision's check |
+| write consequences | `consequences` | `consequences.md` written | once you accept the plan, as you start it (stage 4 substage 5; re-pass step 6) |
+| report | `report` | your report, the run's relay of it and any halt it causes | just before you return `COMPLETE` (stage 4 substage 6; re-pass step 7) |
 
 - **Its detail.** `facts.detail` is one plain sentence giving the result of
   the stage the event closes: what the re-validation found, what the draft
