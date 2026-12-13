@@ -147,7 +147,12 @@ module.exports = function casesPrpA5Calendar(X) {
     c.push(["drawn anyway (another display's Tab), it says so in one line", /<p class="lede">No run has landed in any repository on this board yet\.<\/p>/.test(e2.innerHTML) && !/<table/.test(e2.innerHTML)]);
     const U = clone(FIX); U.repositories.concat(U.organizations[0].repositories).forEach(r => { if (r.board) r.board.rows.forEach(x => { if (x.landed) delete x.landed.date; }); });
     const B3 = board(U); B3.run(`show("t-t3")`); const h3 = B3.host().innerHTML;
-    c.push(["runs landed, none with a date: no table, the landings counted and said", !/<table/.test(h3) && /6 landings with no recorded date/.test(h3) && !/class="legend"/.test(h3)]);
+    c.push(["runs landed, none with a date: the table with no week, each total saying its landings with no date, the landings said under it", /<table class="weeks-by-repo"/.test(h3) && !/<th scope="col" title=/.test(h3) && /<td class="week-total">0<small>\+\d+ no date<\/small><\/td>/.test(h3) && /6 landings with no recorded date/.test(h3) && !/class="week-cell/.test(h3), h3.slice(0, 300)]);
+    c.push(["…and its Legend names what is drawn, the week and the total column with \u201c+n no date\u201d, and nothing that is not (the ramp, the empty week, the Cell)", /<div class="legend">/.test(h3) && /ISO week, Monday to Sunday/.test(h3) && /\+n no date/.test(h3) && !/week-ramp/.test(h3) && !/no run landed that week/.test(h3) && !/a Cell is a Button/.test(h3)]);
+    /* the browser pass counts a Tab's drawn nodes (a table among them) and needs its visible Legend (check-board.js): every state in which this
+       display brings the Tab of its own draws both (the defect: runs landed with none dated brought a Tab with neither) */
+    const own = [["the worked fixture", clone(FIX)], ["the standard fixture", clone(STD)], ["runs landed with none dated", clone(U)]].map(([n, data]) => { const Bx = board(data); if (!Bx.D.document.getElementById("t-t3")) return [n, "no Tab"]; Bx.run(`show("t-t3")`); const hx = Bx.host().innerHTML; return [n, /<table/.test(hx) && /<div class="legend"><span>/.test(hx) ? "ok" : "a Tab with no table or no Legend"]; });
+    c.push(["every state in which the display brings its own Tab draws a table and a Legend there, as the browser pass needs", own.every(([, r]) => r === "ok"), js(own)]);
     const E = clone(STD); E.repositories.concat(E.organizations[0].repositories).forEach(r => { r.board = null; r.source = null; });
     const B4 = board(E), d4 = B4.run(`DISPLAYS.find(x=>x.id==="landings-week")`), e4 = B4.D.el("div", {}, B4.D.body); d4.draw(e4);
     c.push(["no repository with work-board data: one line, and no Tab", /No repository on this board has work-board data/.test(e4.innerHTML) && d4.has() === false]);
