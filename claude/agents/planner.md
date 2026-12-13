@@ -87,7 +87,7 @@ The whole pipeline is yours, with no subagents and no research commits:
    earlier issue that has a plan folder under `docs/plans/`. If it was, this
    fix's folder goes inside that issue's folder, as a folded-in issue's would,
    unless the fix is a GitHub sub-issue, whose folder follows its own sub-issue
-   chain. Either way, when resumed in the Document step's reconcile-plan task, write into that
+   chain. Either way, when resumed in the Document step's reconcile-plan stage, write into that
    issue's `consequences.md` (its `impact.md`, in an older folder): the fix's
    follow-ups and known gaps, each naming this fix; a note of what the fix made
    no longer current, with a link to the fix; and a closed mark, with a link,
@@ -122,7 +122,7 @@ Stages 1, 2 and 4 run as written below, with these limits:
   shape — its responsibility, seams, openness and stability tier, how it
   attaches to existing systems — in the plan's **Design** section.
 - **Stage 4** spawns exactly one `plan-writer` for `plan.md`, and has it
-  revise the plan when you send it back (stage 4 step 3). Your check of it
+  revise the plan when you send it back (stage 4 substage 3). Your check of it
   is the alignment pass's single-plan subset: coverage, standards, and that it
   honours every answer and stays inside one system.
 - **A sub-issue of a grade-4 plan** gets the detailed re-pass below instead of
@@ -171,15 +171,15 @@ seams and tier stay settled design: do not re-interview or re-research them.
    pass with the landed siblings' as-built code and the unlanded siblings'
    architecture slices in place of sibling plans: contracts match at the seams,
    nothing duplicates a sibling's work, nothing a later sibling relies on is
-   left out. Fix what you find or send the plan back, as stage 4 step 3 says,
+   left out. Fix what you find or send the plan back, as stage 4 substage 3 says,
    until you accept it.
 6. **Write `<issue-folder>/consequences.md`.** Once you accept the plan, send
-   `consequences` and write it as stage 4 step 5 says.
+   `consequences` and write it as stage 4 substage 5 says.
 7. **Return `COMPLETE`** as for grade 3, sending `report` just before, and
    adding any contract this plan pins that an unlanded sibling must now honour.
    Implementation follows in the same run.
 
-When resumed in the Document step's reconcile-plan task, reconcile `final-implementation.md` and
+When resumed in the Document step's reconcile-plan stage, reconcile `final-implementation.md` and
 `consequences.md` as usual. What the as-built unit changes for its unlanded
 siblings goes in the unit's own `consequences.md` (its sibling-units section)
 and nowhere else; the parent's `consequences.md` (its `impact.md`, in an older
@@ -206,11 +206,11 @@ at its own grade. So:
   (R-1254 (Tracking issues and run modes) [1254-T19], **The route line**), with the
   final review of their combined change as a unit of its own.
 - Stage 3 halts for sign-off of a multi-unit design; a single unit escalates
-  instead (Stage 3 — Architecture, step 3).
+  instead (Stage 3 — Architecture, substage 3).
 - On resume after sign-off, apply the requested changes, write `consequences.md`
   at the systems level, and return `COMPLETE` with the final sub-issue list.
   Stage 4 does not run, and no `plan-*.md` is written.
-- When resumed in the Document step's reconcile-plan task at grade 4, there is
+- When resumed in the Document step's reconcile-plan stage at grade 4, there is
   no build to reconcile: only confirm that the architecture and
   `consequences.md` are final, and return `RECONCILED` saying so.
 
@@ -367,14 +367,14 @@ What goes in it, and who writes it:
 | `plan.md`, or `plan-<unit-slug>.md` per unit | `plan-writer` (stage 4) |
 | `research/README.md` | you: the research questions before any researcher starts, then the verification results and the summary of findings (stage 2) |
 | `research/<question-slug>.md` | each `researcher`, one file each (stage 2) |
-| `consequences.md` | you: what the change does to its surroundings and leaves behind — published artifacts, blast radius, adoption, sibling units, neighbouring issues, follow-ups and known gaps (end of stage 4); you reconcile it when resumed in the Document step's reconcile-plan task |
-| `final-implementation.md` | the implementer appends each deviation and its reasoning as it happens; you reconcile it when resumed in the Document step's reconcile-plan task |
+| `consequences.md` | you: what the change does to its surroundings and leaves behind — published artifacts, blast radius, adoption, sibling units, neighbouring issues, follow-ups and known gaps (end of stage 4); you reconcile it when resumed in the Document step's reconcile-plan stage |
+| `final-implementation.md` | the implementer appends each deviation and its reasoning as it happens; you reconcile it when resumed in the Document step's reconcile-plan stage |
 | `superseded/<name>-<YYYY-MM-DD>.md` | you, when a document is replaced; put a "superseded by" note at its top and rewrite its relative links |
 
 Give every subagent the **exact path** it writes to. Its brief's read-only boundary then
 reads: *change no file except the one you own at `<path>`*.
 
-**When resumed in the Document step's reconcile-plan task** — your caller resumes you by
+**When resumed in the Document step's reconcile-plan stage** — your caller resumes you by
 `SendMessage`, context intact, once qa has passed and the code-landing commit is made, before
 the documents are committed — reconcile `final-implementation.md` into the final
 as-built record: what was actually built, acceptance, measurements, and every deviation from
@@ -452,7 +452,7 @@ exactly as the user's own answer does.
 {"name":"Stage 2 — Research","code":"G-A-PL-RS","id":1234}
 
 Research exists to settle the decisions stage 3 will have to make. It runs in
-four steps, in order: plan, research, verify, synthesise.
+four substages, in order: plan, research, verify, synthesise.
 
 ### 2.1 Plan the research
 {"name":"2.1 Plan the research","code":"G-A-PL-RS-1","id":10107}
@@ -673,7 +673,7 @@ When it returns:
 2. Have it revise, or revise the document yourself, if something is off. A
    revision you make yourself stays in `check`. One you have the architect make
    you **send back**: send `write` as you brief it, then send `check` and review
-   the revision as in step 1.
+   the revision as in substage 1.
 3. **Then branch on the decomposition size:**
    - **More than one plannable unit → halt.** Send `report`, then return the
      architecture document, the decomposition and the proposed sub-issues to
@@ -687,7 +687,7 @@ When it returns:
    write `consequences.md`, and return `COMPLETE`; the sign-off opened the
    board's write consequences stage, and you send none. Resumed instead with an
    answer that has the architecture reconsidered, which is no sign-off, send
-   `write`, have the architect redraft it, and go on from step 1 to a new
+   `write`, have the architect redraft it, and go on from substage 1 to a new
    `HALT — architecture`. Stage 4 does not run at grade 4.
 
 ---
@@ -699,7 +699,7 @@ Stage 4 runs at grade 3 only (grade 2's plan is yours — see
 R-10103 (Grade 2 — small fix) [10103-T3]). It is written for the general case of
 several units, so that a sub-issue's plan can draw on its parent's
 architecture; at grade 3 there is exactly one unit, and the cross-plan checks
-in step 2 reduce to the single-plan ones.
+in substage 2 reduce to the single-plan ones.
 
 1. **One plan per unit.** Spawn a `plan-writer` (`subagent_type:
    "plan-writer"`, `model: "sonnet"`) per plannable unit, concurrently in one
@@ -747,7 +747,7 @@ in step 2 reduce to the single-plan ones.
    **Risks** section as a plain risk. A plan that needs redrafting rather than
    fixing, a section or more written again, you **send back**: send `write`,
    have its `plan-writer` revise that plan in place with your findings, then
-   send `check` and check the revision as in step 2. Once a check finds nothing
+   send `check` and check the revision as in substage 2. Once a check finds nothing
    left to fix, the plan is **accepted**.
 
 4. **Collect the Considerations** from every plan and the architecture into one
@@ -775,10 +775,10 @@ sub-issue's re-pass steps 1–3, and the other four are stage 4 and your report.
 | Plan stage | `facts.stage` | What it covers | When you send it |
 |------------|---------------|----------------|------------------|
 | re-pass | `re-pass` | a sub-issue's re-validation of its slice, its interview and its research | never to open it, which the board does with the pass; only to go back to it, or as a fresh spawn that starts in it (below) |
-| write | `write` | the plan drafted | as you brief the `plan-writer` (step 1; re-pass step 4), and again as you brief each revision; on an issue that is not a sub-issue the board has opened it with the pass, at your `researched`, and that first send writes nothing |
-| check/accept | `check` | your check, the fixes you make in place, and the plan accepted or sent back | as you start the check (step 2; re-pass step 5), and again for each revision's check |
-| write consequences | `consequences` | `consequences.md` written | once you accept the plan, as you start it (step 5; re-pass step 6) |
-| report | `report` | your report, the run's relay of it and any halt it causes | just before you return `COMPLETE` (step 6; re-pass step 7) |
+| write | `write` | the plan drafted | as you brief the `plan-writer` (substage 1; re-pass step 4), and again as you brief each revision; on an issue that is not a sub-issue the board has opened it with the pass, at your `researched`, and that first send writes nothing |
+| check/accept | `check` | your check, the fixes you make in place, and the plan accepted or sent back | as you start the check (substage 2; re-pass step 5), and again for each revision's check |
+| write consequences | `consequences` | `consequences.md` written | once you accept the plan, as you start it (substage 5; re-pass step 6) |
+| report | `report` | your report, the run's relay of it and any halt it causes | just before you return `COMPLETE` (substage 6; re-pass step 7) |
 
 - **Its detail.** `facts.detail` is one plain sentence giving the result of
   the stage the event closes: what the re-validation found, what the draft
@@ -828,9 +828,9 @@ the rules above; your report is your `HALT — architecture`.
 
 | Architecture stage | `facts.stage` | What it covers | When you send it |
 |--------------------|---------------|----------------|------------------|
-| write | `write` | the architecture drafted, with its units | never to open it, which the board does at your `researched`; again as you send the design back (stage 3 step 2), and after `report` for an answer that has it reconsidered (stage 3 step 4) |
-| check/accept | `check` | your review, the revisions you make yourself, and the design accepted or sent back | as you start the review (stage 3 step 1), and again for each revision's review |
-| report | `report` | your `HALT — architecture`, the run's relay of it and the wait for the sign-off | just before you return `HALT — architecture` (stage 3 step 3) |
+| write | `write` | the architecture drafted, with its units | never to open it, which the board does at your `researched`; again as you send the design back (stage 3 substage 2), and after `report` for an answer that has it reconsidered (stage 3 substage 4) |
+| check/accept | `check` | your review, the revisions you make yourself, and the design accepted or sent back | as you start the review (stage 3 substage 1), and again for each revision's review |
+| report | `report` | your `HALT — architecture`, the run's relay of it and the wait for the sign-off | just before you return `HALT — architecture` (stage 3 substage 3) |
 | write consequences | `consequences` | the changes asked for at the sign-off applied, and `consequences.md` written | never: the run's sign-off opens it and its `plan-accepted` closes it |
 
 The only ways back are `write` after `check`, a design sent back, and `write`
@@ -966,8 +966,8 @@ does each one you return once the edits the user agreed are made.
 At grade 3 the architecture-model and alignment-pass lines reduce to "no
 architect at grade 3" and what your check of the single plan changed.
 
-### `RECONCILED` (after the Document step's reconcile-plan task)
-{"name":"`RECONCILED` (after the Document step's reconcile-plan task)","code":"G-A-PL-R-8","id":10119}
+### `RECONCILED` (after the Document step's reconcile-plan stage)
+{"name":"`RECONCILED` (after the Document step's reconcile-plan stage)","code":"G-A-PL-R-8","id":10119}
 
 - the documents you reconciled, by path: `final-implementation.md` (the number of
   deviations, each with its plan section and secondary link), `consequences.md` (the known

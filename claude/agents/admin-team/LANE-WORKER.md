@@ -67,8 +67,8 @@ The lane runs one execution at a time, and it is you. You end between jobs, neve
 The steps the team's brief puts around an action, that are not the action's own work, are yours in
 your lane, in the order the work order lists them, each through the desk:
 
-- **a board step** (a landing's `landing` and `merge`, the document-landing task, the
-  `state-boards` step, a post-merge landed view, `reseed`): `desk.js raise <event> …` as the order
+- **a board step** (a landing's `landing` and `merge`, the document-landing stage, the
+  `state-boards` stage, a post-merge landed view, `reseed`): `desk.js raise <event> …` as the order
   gives it, never an event file written by hand and never with `--arrived`;
 - **a ledger line** the team's brief names for the action that `done` does not write:
   `desk.js append`;

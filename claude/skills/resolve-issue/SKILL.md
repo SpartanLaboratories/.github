@@ -82,7 +82,7 @@ what is fine. That
 covers the text you send in `plan-board` facts (`detail`, `open`, `questions`, `reason`), which
 lands on the committed issue board. In
 every text a `plan-board` fact carries (detail, notes, `waitingOn`, questions and options, open
-points, a qa pass's note, remediation step names, tests), name a test by its set ("the
+points, a qa pass's note, remediation stage names, tests), name a test by its set ("the
 integration tests", "component tests"), never by a number.
 Carry the rule in every brief to an agent that writes a document. Before it sends a `commit`,
 `prepare-landing` or `land`, a run may run the finding tool's command over the files it carries
@@ -290,7 +290,7 @@ these shapes; route on it:
   signed off and the sub-issue list is final (grade 4). Continue to step 3.
 - **`VERIFIED`** — the report on verifying an existing plan (below): route
   on its verdict as that paragraph says.
-- **`RECONCILED`** — the reconcile-plan task is done (step 6, task 4).
+- **`RECONCILED`** — the reconcile-plan stage is done (step 6, stage 4).
 
 A halt is not a failure and not a reason to fill in the gap yourself.
 
@@ -350,7 +350,7 @@ Under `--no-implement`, step 4 opens with the pause (**Built by the user**).
 
 **Grade 4:** go straight to step 6 (Document): its `prepare-landing` sync (no
 bump), the confirmation that the architecture and `consequences.md` are final,
-and its `state-boards` task, which draws the planned systems dashed.
+and its `state-boards` stage, which draws the planned systems dashed.
 
 ## 4. Implement — `implementer` (grades 1–3)
 {"name":"4. Implement — `implementer` (grades 1–3)","code":"G-S-RI-I","id":1261}
@@ -445,12 +445,12 @@ implementation pass before the user has built: it pauses first, and spawns
   documents), and wait for its `done`. The team scans it as any commit; a
   find is reworded and the request resent. With nothing built after the
   check, nothing is committed here: what is uncommitted rides the next such
-  commit, or the code-landing commit (step 6, task 0).
+  commit, or the code-landing commit (step 6, stage 0).
 
-**Steps laid out during a stage.** The run may add steps to a stage in the
-plan's stage table, or nest steps under one of its steps, when they only lay
-out work the plan already holds; anything else goes back to `planner` for a
-re-pass. Either way it then sends `implementation-stage`
+**Substages laid out during a stage.** The run may add substages to a stage
+in the plan's stage table, or nest substages under one of its substages, when
+they only lay out work the plan already holds; anything else goes back to
+`planner` for a re-pass. Either way it then sends `implementation-stage`
 (R-1264 (Plan-board events (grades 2–4, every run)) [1264-T6] in `board-events/RULES.md`).
 
 Then:
@@ -498,7 +498,7 @@ this one and every re-run, send the `qa-pass` event with `verdict: "running"`
   code or test gap; `planner` then `implementer` if the plan itself is wrong.
   When the plan re-pass gates only part of the fixes, split them: the fixes
   the re-pass could change wait for it, and the rest go to `implementer` at
-  once, beside the re-pass (the board shows both sub-steps current). Judge
+  once, beside the re-pass (the board shows both stages current). Judge
   the split each time; when in doubt, a fix waits.
   Then re-run `qa`, without asking the user. **At most three `qa` passes** in
   all, so at most two remediation loops; a pass whose fixes are all minor ends
@@ -513,17 +513,17 @@ with the pause and ends with the commit of step 4, **Built by the user**.
 
 Runs after the last `qa` verdict — `PASS`, or `CHANGES REQUESTED` with every
 fix minor and fixed on the spot — and at grade 4 straight after step 3. From
-its first task on, only documents change on the branch, and the Dokka
-configuration a level-2 documentation finding needs at grades 2–3 (task 2). Report it on the issue
+its first stage on, only documents change on the branch, and the Dokka
+configuration a level-2 documentation finding needs at grades 2–3 (stage 2). Report it on the issue
 board with the `document` event (see R-1264 (Plan-board events (grades 2–4, every run)) [1264-T8] in `board-events/RULES.md`): send it when
-the step starts and at every task change, so each task's state stays current,
-with `tasks` giving the id, name and state of every task the grade and the
-repository apply to; a task they do not, such as the Dokka check where Dokka
-is not used, stays out of the list and does not count. The tasks, in this
+the step starts and at every stage change, so each stage's state stays current,
+with `tasks` giving the id, name and state of every stage the grade and the
+repository apply to; a stage they do not, such as the Dokka check where Dokka
+is not used, stays out of the list and does not count. The stages, in this
 order (the grades that skip one are named on it), which follows the
-documentation levels: the inline documentation and the API reference (tasks 1
-to 3), then the plan documents, README and CHANGELOG (tasks 4 and 5), then the
-boards (task 6):
+documentation levels: the inline documentation and the API reference (stages 1
+to 3), then the plan documents, README and CHANGELOG (stages 4 and 5), then the
+boards (stage 6):
 
 0. **Open — `admin team`: `prepare-landing`.** Send a `prepare-landing` request
    (the `admin-team` skill) with the fields a `land` carries: the issue, the
@@ -539,13 +539,13 @@ boards (task 6):
    and replies `done` with the head sha, `result.head` — the **code-landing
    commit** — and `result.versions`, one `<module>:<version>` entry per module
    the bump moved, empty when no version moved. Carry both forward: every
-   state board is stamped at the sha, and task 5 files the CHANGELOG entry
+   state board is stamped at the sha, and stage 5 files the CHANGELOG entry
    under the versions.
    **A sync that merged base commits is re-tested.** Note the branch's head
    before you send the request. When the sync merged the base into the branch
    (`git log --merges --format=%H <noted head>..<result.head>` lists a merge),
    re-run the change's own tests on the merged head (the test-inspector's run,
-   as for a conflict below) before task 1, even though the merge had no
+   as for a conflict below) before stage 1, even though the merge had no
    conflict: the `qa` verdict was given before the base's commits were in. A
    failure stops the run: relay the failing tests, the merge and the branch to
    the user, since from here on only documents change on the branch.
@@ -582,7 +582,7 @@ boards (task 6):
    `implementer` pass, or wording directly) with no further review.
    **The effort delta — `admin team`: `log-hook`.** Once the second review's
    report is in, send the admin team one `log-hook` (fire-and-forget), at
-   every grade that runs this task: `area` `documentation-review`; `text`
+   every grade that runs this stage: `area` `documentation-review`; `text`
    the issue, then each review's **Effort delta** lines as its report gives
    them, the first review's labelled `first review` and the second's `second
    review`; `links` the issue as `owner/repo#n`. Nothing in the run waits on
@@ -593,10 +593,10 @@ boards (task 6):
    Dokka 2, `dokkaHtml` under Dokka 1. It must complete cleanly: no warnings,
    none about undocumented public API or unresolved KDoc links among them.
    Nothing from it is committed; its output is build output. A failure goes
-   back to task 2, then the check runs again.
+   back to stage 2, then the check runs again.
 4. **Reconcile plan** (grades 2–4). Resume the **same `planner`** with
    `SendMessage` (its context is intact) to reconcile the plan with the build,
-   per its "When resumed in the Document step's reconcile-plan task"
+   per its "When resumed in the Document step's reconcile-plan stage"
    paragraph: `final-implementation.md` (the state of the build, not the run's
    steps: no qa pass or remediation named in it; every deviation from the plan,
    with its secondary links), `consequences.md` (the known gaps the build leaves open,
@@ -608,8 +608,8 @@ boards (task 6):
    `consequences.md`. **No open point is committed open**, whatever raised it.
    The planner returns `RECONCILED`, listing the documents it reconciled
    and where each open point was settled; one it lists as unsettled goes
-   back to it before task 5.
-   At **grade 4** the planner wrote `consequences.md` at sign-off; the task only
+   back to it before stage 5.
+   At **grade 4** the planner wrote `consequences.md` at sign-off; the stage only
    confirms the architecture and `consequences.md` are final.
 5. **README and CHANGELOG** (grades 1–3). Spawn `implementer` for a short pass
    from the plan's **Documentation impact** section and the as-built record
@@ -635,32 +635,32 @@ boards (task 6):
    dashboard pointer, the template splice, the tracking board re-embed and the
    repository work board, all stamped "as-is at `<branch>` @ `<code-landing
    sha>`"; at grade 4 the planned systems drawn dashed. The team raises the
-   issue board's `state-boards` step itself, also making the commit task
+   issue board's `state-boards` stage itself, also making the commit stage
    (`document-landing`) current, and replies `done` with the paths. At
-   **grade 1**, which has no issue board, the team raises no step: it first
+   **grade 1**, which has no issue board, the team raises no stage: it first
    seeds the repository's pending corrections onto the branch, and the reply's
    paths include them.
    A reply reporting `BLOCKED — system unresolved`: **stop** and ask the user
    which system the work belongs to; resend the same `id` with `attempt + 1`
    and the answer.
 
-Then the **document-landing commit**. First finish any task that is truly
+Then the **document-landing commit**. First finish any stage that is truly
 unfinished (and, under `--confirm-before-land`, halt: R-1256 (Prompt flags) [1256-T17]), then
-send the final `document` event, with each task in its true
+send the final `document` event, with each stage in its true
 state, and wait for its `done` before sending the `commit`: the team commits
-nothing while another task on the issue board is not done (a grade-1 run has
+nothing while another stage on the issue board is not done (a grade-1 run has
 no issue board, so it sends no such event and the check does not apply). Then
 send a `commit` request carrying every document the step wrote or changed (the
 reconciled plan documents, the README and CHANGELOG), any Dokka configuration
-task 2 changed, the issue's board files,
+stage 2 changed, the issue's board files,
 its tracking board's, the repository work board, the state-board files and
 every other path the `state-boards` reply names (at grade 1, the boards seeded
 onto the branch); the executor splits them per its guidelines, `docs:` type, and the Dokka
 configuration as its own `build:` commit. Its `done` reply's
-sha is the **document-landing commit**. The team closes the board's commit task
+sha is the **document-landing commit**. The team closes the board's commit stage
 before it commits; send no `document` event after the `commit` request, because
 it would dirty the worktree, save the one the reply below calls for. A
-`needs-rework` with `result.unfinished` means another task on the board is not
+`needs-rework` with `result.unfinished` means another stage on the board is not
 done, naming each, and nothing was committed: finish any that is truly
 unfinished, send a `document` event with their true states, wait for its
 `done`, then resend the same `id` with `attempt + 1`. A
@@ -670,7 +670,7 @@ where it is `null` (or have the agent that wrote it reword it), and resend the
 same `id` with `attempt + 1`. Then step 7.
 
 The presenter is not a pipeline step: it runs as a service of the `admin team`
-session, building the state boards on the run's `state-boards` request (task 6)
+session, building the state boards on the run's `state-boards` request (stage 6)
 and keeping the **issue board** true from the `plan-board` events you send at
 each step transition (see R-1264 (Plan-board events (grades 2–4, every run)) [1264-T9] in `board-events/RULES.md`).
 
@@ -678,11 +678,11 @@ each step transition (see R-1264 (Plan-board events (grades 2–4, every run)) [
 {"name":"7. Land it — `admin team`: `land`","code":"G-S-RI-L","id":1265}
 
 Under `--confirm-before-land`, the run has already halted once before the
-document-landing commit (R-1256 (Prompt flags) [1256-T18]). The change set is already committed: the code-landing commit (step 6, task 0)
+document-landing commit (R-1256 (Prompt flags) [1256-T18]). The change set is already committed: the code-landing commit (step 6, stage 0)
 and the document-landing commit (end of step 6). Send the admin team a `land`
 request with the issue, the **grade**, the branch and worktree, the change set
 (`paths`, as for `prepare-landing`), the code-landing sha (`head`), the `qa` verdict as for `prepare-landing` (step 6,
-task 0), the plan or architecture document, every `.md` file created or
+stage 0), the plan or architecture document, every `.md` file created or
 updated this run (for the resolution comment's links), and `publish: true`
 only if **the user asked for a
 publish this run** (it lets the release use the budget's reserve; every
@@ -701,7 +701,7 @@ and shows the landed state in the live view. No board commit and no version
 bump happen in the land. Wait for the reply: a `needs-rework` means
 a conflict the team cannot resolve itself — re-verify and resend the same
 `id` with
-`attempt + 1` (with `result.conflicts`, fix the markers as in step 6, task 0).
+`attempt + 1` (with `result.conflicts`, fix the markers as in step 6, stage 0).
 A `needs-rework` with `result.checks` means a check on the pull request
 failed and nothing was merged: treat each failed check as a qa finding, fix it
 with a `implementer` pass, have the team commit the fix (a `commit` request),

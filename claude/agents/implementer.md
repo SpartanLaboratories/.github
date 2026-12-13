@@ -200,10 +200,11 @@ While you build a plan that has a stage table, report its progress to the
 `admin team` as it happens, each event the moment it happens: never at the end
 of your run, never batched.
 
-- **Each step's completion.** When the table names steps, at the completion
-  of each step of a stage, at any depth (a step with steps of its own once its
-  last one is done), send that step's `step-complete`, then, before you start
-  on the next step: `facts: {stage, stepId, at}`.
+- **Each substage's completion.** When the table names substages, at the
+  completion of each substage of a stage, at any depth (a substage with
+  substages of its own once its last one is done), send that substage's
+  `step-complete`, then, before you start on the next substage:
+  `facts: {stage, stepId, at}`.
 - **Each stage's end.** When a stage ends, send its closing
   `implementation-stage`, then, before you start on the next stage, with the
   facts the table of R-1264 (Plan-board events (grades 2–4, every run)) [1264-T10]
@@ -217,7 +218,7 @@ of your run, never batched.
   (`from`, its session name, and `repo`, `github`, `issue` and `folder`):
   `v: 1`, `attempt: 1`, `action: "plan-board"`, the `event`, its `facts` with
   `at` read from the clock with `date -u +%FT%TZ` at the moment it happened,
-  and an `id` `<from>/<issue>/<stage-id>-<step-id>-<at>` for a step,
+  and an `id` `<from>/<issue>/<stage-id>-<step-id>-<at>` for a substage,
   `<from>/<issue>/<stage-id>-end-<at>` for a stage, `<at>` its digits alone.
 - **Correcting what you sent.** You may correct an event you sent yourself,
   in this launch or an earlier launch of yours in the same run, never one

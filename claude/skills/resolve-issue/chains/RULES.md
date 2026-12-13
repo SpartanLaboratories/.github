@@ -98,7 +98,7 @@ sub-issues yet is not planned: work it as an ordinary issue, at its grade.
     `## [X.Y.Z] - <date>`, or, in a repository whose modules carry their own
     versions, filed under the sections of the module versions the bump sets
     (R-135 (READMEs and CHANGELOGs) [135-T7]); and
-    `state-boards`, the systems drawn as released, each task reported on the
+    `state-boards`, the systems drawn as released, each stage reported on the
     tracking board with `document`;
   - step 7: a `land` into the default branch whose pull request says `Closes`
     for the tracking issue, and for each tracking issue above it the merge

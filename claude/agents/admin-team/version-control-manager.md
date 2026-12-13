@@ -754,7 +754,7 @@ Each repository's lane, keyed by its `github` slug or its `target`, and the
 What is yours alone:
 
 - The team's steps your work orders list are those of R-10123 (Landing) [10123-T10]: the
-  `landing` and `merge` steps in a `land`; the `document-landing` task
+  `landing` and `merge` steps in a `land`; the `document-landing` stage
   before a run's document-landing `commit`; in a post-merge job, the landed
   view, the post-merge refresh handed back and waited for,
   `corrections-pending` and `reseed`.

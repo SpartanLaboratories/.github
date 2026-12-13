@@ -106,20 +106,20 @@ R-132 (Library Design — Open-Ended by Default) has it.
    handling (`Result<T>` versus thrown, and which failures are which), its
    mutability (`val`/`var`, immutable versus mutable collections), and its
    concurrency assumptions.
-5. **Stage it** if the unit is large: ordered, independently landable steps.
+5. **Stage it** if the unit is large: ordered, independently landable stages.
    Every plan with stages carries one Markdown table with the columns `id`,
    `name`, `brief`, `kind`, `steps`. `id` is the stage's id, as in its heading
    and the events. `brief` is one line saying what the stage establishes; it
    goes on the board verbatim, so it names no grade and no internal name.
    `kind` is `work` (it builds) or `check` (its outcome is a pass or fail:
-   tests, a build, tooling, an action). `steps` is the stage's steps separated
-   by `;`, each `<step-id>` or `<step-id>: <its name>`; empty when it has none.
-   A stage with a step made of steps of its own writes `below` in its `steps`
-   cell instead, and its steps follow the table, in stage order, as a
-   Markdown list under the line `**Steps of <stage-id>**`: one item per step,
-   its id in backticks, then `: ` and its name, each step's own steps indented
-   two spaces under it, to any depth, in the order they run. A step's id is
-   unique within its stage.
+   tests, a build, tooling, an action). `steps` is the stage's substages
+   separated by `;`, each `<step-id>` or `<step-id>: <its name>`; empty when it
+   has none. A stage with a substage made of substages of its own writes
+   `below` in its `steps` cell instead, and its substages follow the table, in
+   stage order, as a Markdown list under the line `**Steps of <stage-id>**`:
+   one item per substage, its id in backticks, then `: ` and its name, each
+   substage's own substages indented two spaces under it, to any depth, in the
+   order they run. A substage's id is unique within its stage.
 6. **Plan the tests** against the named test sets — set, package, path, and
    the specific behaviours each test locks down. Call out what genuinely cannot
    be tested automatically.

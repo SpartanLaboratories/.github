@@ -91,7 +91,7 @@ every prompt waits on the user as the steps say.
 - **Stops no flag removes.** Under any flags, the run still stops at:
   - a prompt with no recommendation: `implementer`'s **Not done / blocked**
     list (step 4), a third failed `qa` pass (step 5), `BLOCKED — system
-    unresolved` (step 6, task 6);
+    unresolved` (step 6, stage 6);
   - a prompt marked **Must ask**;
   - a move into or out of grade 4 at the step-1 check against the recorded
     grade, and an `ESCALATE — grade` that proposes grade 3 for a one-unit
@@ -120,7 +120,7 @@ every prompt waits on the user as the steps say.
   unfinished names them, and a run that takes it up keeps them; flags named in
   the invocation that takes it up replace them. In a chain they apply to every
   sub-issue run (R-1254 (Tracking issues and run modes) [1254-T4], **Flags**).
-- **`--confirm-before-land`.** Once step 6's tasks are done, before its final
+- **`--confirm-before-land`.** Once step 6's stages are done, before its final
   `document` event and the document-landing commit, the run halts and puts the
   decisions taken by default to the user (or says none was taken), as for any
   halt; its `halted` event names the landing as what waits, never a default.
