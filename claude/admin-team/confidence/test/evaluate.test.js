@@ -213,6 +213,34 @@ test('the line said: all readings, letters at their edges, cut not rounded', asy
   assert.strictEqual(s.line.split('\n')[0], 'Confidence (jev-1.14.0): Choice B 0.80 (0.80 and 0.80 reversed), Noul B 0.80, Score C 0.70; any option fits: F 0.59.');
 });
 
+test('the line: Jev\'s pick beside the recommendation when it differs; Triple A on it; Gold Star when it is the recommended option; neither below A', async () => {
+  const ledger = path.join(DIR, 'aaa-ledger.jsonl');
+  const favour = name => e => {
+    const ok = server.ok(e);
+    for (const id of ['right_option', 'right_option_reversed']) ok.body.answers[id].probabilities = { in_the_tools_folder: name === 'in_the_tools_folder' ? 0.95 : 0.05, in_a_new_folder: name === 'in_a_new_folder' ? 0.95 : 0.05 };
+    return ok;
+  };
+  server.reset();
+  server.cfg = { noul: { right_in_a_new_folder: 0.93, right_in_the_tools_folder: 0.7 }, score: 3.64 };
+  server.reply = favour('in_a_new_folder');
+  const other = await E.evaluateQuestions(q({ id: 'q-aaa1' }), opts({ ledger }));
+  assert.strictEqual(other.record.jevChoice, 'b');
+  assert.deepStrictEqual(other.line.split('\n').slice(1, 3), ['Jev\'s pick, b: Choice A 0.95, Noul A 0.93, Score A 0.91.', 'Triple A: Choice, Noul and Score all A on Jev\'s pick, b.']);
+  const shown = E.showQuestions(q({ id: 'q-aaa1' }), opts({ ledger }));
+  assert.deepStrictEqual([shown.line, shown.record], [other.line, other.record]);
+  server.reset();
+  server.cfg = { noul: { right_in_the_tools_folder: 0.93 }, score: 3.64 };
+  server.reply = favour('in_the_tools_folder');
+  const gold = await E.evaluateQuestions(q({ id: 'q-aaa2' }), opts({ ledger }));
+  assert.strictEqual(gold.line.split('\n')[1], 'Gold Star: Triple A (Choice, Noul and Score all A) on the recommended option.');
+  server.reset();
+  server.cfg = { noul: { right_in_the_tools_folder: 0.89 }, score: 3.64 };
+  server.reply = favour('in_the_tools_folder');
+  const plain = await E.evaluateQuestions(q({ id: 'q-aaa3' }), opts({ ledger }));
+  assert.strictEqual(plain.line.split('\n').length, 2, 'no mark and no pick line');
+  server.reset();
+});
+
 test('every option\'s readings by key in the question\'s order, and jevChoice, a tie included', async () => {
   server.cfg = { pick: { right_option: 'in_a_new_folder', right_option_reversed: 'in_a_new_folder' }, noul: { right_in_a_new_folder: 0.81 } };
   const r = await E.evaluateQuestions(q(), opts({ ledger: path.join(DIR, 'opt-ledger.jsonl') }));

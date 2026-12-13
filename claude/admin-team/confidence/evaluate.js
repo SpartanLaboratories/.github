@@ -59,7 +59,10 @@
 // reasons; adds the general tool's deciding-fact question (`extra.deciding_fact`) when there are two
 // facts or more; calls the general tool as caller `admin-team`; reads every option's readings by key,
 // jevChoice and the fact Jev picked (with one fact, that fact; with none, no Jev line); and prints the
-// line said at the console and the record the Archivist writes (`recommendation.confidence`: by,
+// line said at the console (the recommended option's readings; when Jev's Choice picks another option,
+// that option's Choice, Noul and Score as Jev's pick; Triple A when Jev's pick has all three A, Gold
+// Star when it is also the recommended option; the lines that would change it; --show says the same)
+// and the record the Archivist writes (`recommendation.confidence`: by,
 // evaluation, choice, noul, score, anyFits, jevChoice, options, changes, `options` and `jevChoice` null
 // for a proposal of its own; or `noConfidence` with the reason; for a question of several parts,
 // { parts: [{ part, option, ...that part's record }] }), appending its `confidence-evaluated` line to the
@@ -357,7 +360,20 @@ function changesOf(u, recommender, picked) {
   return [mine, { text: u.facts.find(f => f.name === picked).fact, by: ['Jev'] }];
 }
 
-function shownLine(model, readings, changes) {
+// What the line says beside the recommendation's readings, all read from the one call's readings of every option:
+// Jev's pick, the readings of the option Jev's Choice picks when it is not the recommended one (null when it is,
+// or with no Choice); and the marks, Triple A when Jev's pick has its Choice, its Noul and its Score all A, Gold
+// Star when that option is also the recommended one. `options` holds a value or a reading for each, by name.
+const valueOf = r => (r && typeof r === 'object' ? r.value : r);
+function pickOf(options, jevChoice, recommended, keyOf) {
+  const v = jevChoice ? options[jevChoice] : null;
+  const tripleA = !!v && ['choice', 'noul', 'score'].every(k => given(valueOf(v[k])) && valueOf(v[k]) >= 0.9);
+  const same = jevChoice === recommended;
+  const jevPick = v && !same ? { option: keyOf(jevChoice), choice: reading(valueOf(v.choice)), noul: reading(valueOf(v.noul)), score: reading(valueOf(v.score)) } : null;
+  return { jevPick, tripleA, goldStar: tripleA && same };
+}
+
+function shownLine(model, readings, changes, pick = {}) {
   const parts = [];
   const c = readings.choice;
   if (c) parts.push(`Choice ${c.letter} ${two(c.value)} (${two(c.forward)} and ${two(c.reversed)} reversed)`);
@@ -365,7 +381,12 @@ function shownLine(model, readings, changes) {
   if (readings.score) parts.push(`Score ${readings.score.letter} ${two(readings.score.value)}`);
   let first = `Confidence (${model}): ${parts.join(', ')}`;
   if (readings.anyFits) first += `; any option fits: ${readings.anyFits.letter} ${two(readings.anyFits.value)}`;
-  return [`${first}.`, ...changes.map(l => `Would change it (${l.by.join(', ')}): ${l.text}`)].join('\n');
+  const said = [`${first}.`];
+  const j = pick.jevPick;
+  if (j) said.push(`Jev's pick, ${j.option}: ${[['Choice', j.choice], ['Noul', j.noul], ['Score', j.score]].filter(([, r]) => r).map(([n, r]) => `${n} ${r.letter} ${two(r.value)}`).join(', ')}.`);
+  if (pick.goldStar) said.push('Gold Star: Triple A (Choice, Noul and Score all A) on the recommended option.');
+  else if (pick.tripleA) said.push(`Triple A: Choice, Noul and Score all A on Jev's pick${j ? `, ${j.option}` : ''}.`);
+  return [...said, ...changes.map(l => `Would change it (${l.by.join(', ')}): ${l.text}`)].join('\n');
 }
 
 // The next free ledger id on `base`: base itself, then base/2, base/3.
@@ -405,6 +426,7 @@ async function evaluateUnit(u, q, o, ledgerBase) {
   };
   fs.appendFileSync(o.ledger, `${JSON.stringify(line)}\n`);
   const keyOf = name => (opts.keys[name] !== undefined ? opts.keys[name] : null);
+  const pick = opts.proposal ? {} : pickOf(out.options, out.jevChoice, opts.recommended, keyOf);
   const record = {
     by: out.model, evaluation: ledgerId, ...readings,
     jevChoice: out.jevChoice ? keyOf(out.jevChoice) : null,
@@ -414,7 +436,7 @@ async function evaluateUnit(u, q, o, ledgerBase) {
     }),
     changes,
   };
-  return { status: 'evaluated', ledgerId, line: shownLine(out.model, readings, changes), record };
+  return { status: 'evaluated', ledgerId, line: shownLine(out.model, readings, changes, pick), record };
 }
 
 async function evaluateOne(q, o) {
@@ -504,7 +526,8 @@ function showUnit(u, q, o, base, rows) {
     }),
     changes,
   };
-  return { status: 'evaluated', ledgerId: line.id, line: shownLine(line.model, readings, changes), record };
+  const pick = opts.proposal ? {} : pickOf(line.options || {}, line.jevChoice || null, opts.recommended, keyOf);
+  return { status: 'evaluated', ledgerId: line.id, line: shownLine(line.model, readings, changes, pick), record };
 }
 
 function showOne(q, o, rows) {
