@@ -650,7 +650,8 @@ checks the base has not moved since the `prepare-landing` sync (if it has, it
 re-syncs; `needs-rework` on a conflict it cannot resolve itself); opens the PR, whose closing
 keywords also close the issue's tracking issue when this landing closes the last of its
 open sub-issues, and each tracking issue above it that closes in turn
-(R-1254 (Tracking issues and run modes) [1254-T5], **The end of a chain**; `result.tracking`); merges; posts the
+(R-1254 (Tracking issues and run modes) [1254-T5], **The end of a chain**; `result.tracking`); waits for the PR's
+checks to pass; merges; posts the
 **issue-resolution comment** (steps taken + links to any plan/design docs); deletes the branch and any worktree
 it allocated; considers the release — its publisher releases a moved
 published-module version to Maven Central when the monthly budget allows
@@ -659,12 +660,17 @@ and shows the landed state in the live view. No board commit and no version
 bump happen in the land. Wait for the reply: a `needs-rework` means
 a conflict the team cannot resolve itself — re-verify and resend the same
 `id` with
-`attempt + 1` (with `result.conflicts`, fix the markers as in step 6, task 0);
+`attempt + 1` (with `result.conflicts`, fix the markers as in step 6, task 0).
+A `needs-rework` with `result.checks` means a check on the pull request
+failed and nothing was merged: treat each failed check as a qa finding, fix it
+with a `rookie-dev` pass, have the team commit the fix (a `commit` request),
+run `qa` again, then resend the `land` with the same `id` and `attempt + 1`;
 a `needs-user` means a gate is waiting on the user at the team's console.
 A clean re-sync inside the `land` merges new base commits with no re-test (the
-team never runs a change's tests); the repository's required CI checks on the
-pull request are the only guard there, so say so in step 8 when the reply
-reports a re-sync.
+team never runs a change's tests). The `land` waits for the pull request's
+checks before it merges, and they are then the only test of the merged
+result, so say so in step 8 when the reply reports a re-sync, and say when
+the reply reports that no check ran.
 
 **Grade 4** lands the planning documents only: a `docs:` PR that says
 `Refs #<n>` — never `Closes` — and no version bump. After the `done` reply,

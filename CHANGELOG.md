@@ -12,6 +12,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   file or id (`"levels"`), a folder of another repository (a repository's `"folders"`), and a
   file of a third repository in that folder, as `Structure.md` states them under Files and
   folders.
+- The `resolve-issue` skill has a contract check, `scripts/contract-check.js`: it checks that
+  every request, plan-board event, reply status, `result` field and report word the skill
+  names exists in the admin team protocol, the team's documents or the agent briefs, and warns
+  about a report word a spawned agent sends that the skill never names.
 
 ### Fixed
 
@@ -25,6 +29,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- `resolve-issue` keeps its steps in `SKILL.md` and moves three sets of rules to files it reads
+  only when they apply: `chains/RULES.md` (tracking issues, run modes, chain members),
+  `flags/RULES.md` (prompt flags) and `board-events/RULES.md` (plan-board events, grades 2–4).
+  `SKILL.md` drops from about 83 KB to about 52 KB; the rules keep their ids.
+- A `land` waits for the pull request's checks before it merges. A failed or cancelled check
+  merges nothing and replies `needs-rework` with `result.checks`; the run fixes it and resends.
 - The rule checker no longer reads the register's list of files not yet converted
   (`"notConverted"`): every registered file is read whole, and a register that still holds the
   key is refused.

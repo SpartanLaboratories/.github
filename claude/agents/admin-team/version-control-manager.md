@@ -174,7 +174,8 @@ A landing in executor mode is three requests, each its own spawn:
   **Overlap**, as information, and go on; a conflict stops you there
   (**Conflicts at a sync**, below). Then push, open the PR (with a `Closes`
   line for each tracking issue the merge completes: **A tracking issue
-  completed**, under Issues — resolving), merge, post the resolution comment
+  completed**, under Issues — resolving), wait for its checks (**Checks before
+  the merge**, below), merge, post the resolution comment
   and the one on each tracking issue the merge closed, and delete the branch
   (local and remote) and the worktree you were given. No commit of the
   run's, no bump and no board commit happen in the land; the re-sync merge
@@ -184,6 +185,18 @@ A landing in executor mode is three requests, each its own spawn:
   state onto its own branch; the org work board that follows a landing is a
   request of its own. A `land` with no issue (a docs branch) is the same
   without the resolution comment.
+
+**Checks before the merge.** A `land` merges only once the pull request's
+checks have passed: the checks the base branch requires, or, where it
+requires none, every check that runs on the pull request (`gh pr checks <pr>
+--watch`, with `--required` where the branch requires checks). Report
+`progress` while they run. A check that fails or is cancelled stops the
+`land` before the merge: merge nothing, leave the pull request, the branch and
+the worktree as they are, and reply `needs-rework` with `result.checks`, each
+failed check's name and link. The run fixes it on the branch and resends the
+same `id` with `attempt + 1`; push the new commits to the same pull request
+and wait again. A pull request on which no check runs merges as before, and
+the report says that no check ran.
 
 **Conflicts at a sync.** A merge conflict at the `prepare-landing` sync or the
 `land`'s re-sync stops you at that step, as any conflict does. The team
