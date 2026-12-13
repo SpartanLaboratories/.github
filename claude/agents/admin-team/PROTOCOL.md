@@ -10,7 +10,10 @@ answers. Both sides read this file. The `admin-team` skill wraps the sending sid
 
 - The team is the session whose live record in `~/.claude/sessions/` (`<pid>.json`) has
   `agent` `admin-team` or `name` `admin team` (a session reopened in the desktop app has the
-  name alone). Send to that session's own address, read from its record, never to its
+  name alone) and whose process is alive. A record can outlive its process, so check its `pid`
+  before sending: `node -e "process.kill(<pid>, 0)"` fails with `ESRCH` when no process has that
+  id. A record whose process is gone is stale, and no record of the team.
+  Send to that session's own address, read from its record, never to its
   name: `SendMessage(to: "uds:<messagingSocketPath>")`, with the record's
   `messagingSocketPath`. A subagent, which has no `ListAgents`, finds the team the same way.
 - A sender that has `ListAgents` and no readable record of the team sends to its name
