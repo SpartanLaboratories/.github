@@ -77,8 +77,8 @@ module.exports = function casesNestedSteps(X) {
     const has = re => W.problems.some(p => re.test(p));
     c.push(["S1 read as far as it holds: a, its jumped step one level under it, bare", js(W.stages[0].steps) === js([{ id: "a", name: "A", steps: [{ id: "deep", name: "jumped" }] }, { id: "bare", name: "no ticks" }]), js(W.stages[0].steps)]);
     c.push(["warned: a jump of depth", has(/^S1: line [0-9]+: an item indented 3 levels/), js(W.problems)]);
-    c.push(["warned: an id twice in a stage", has(/^S1: line [0-9]+: the step a twice in the stage/), ""]);
-    c.push(["warned: an item out of form (no backticks, read; not an id, left out)", has(/the step id bare is not in backticks/) && has(/the step id "bad id" is not an id/), ""]);
+    c.push(["warned: an id twice in a stage", has(/^S1: line [0-9]+: the substage a twice in the stage/), ""]);
+    c.push(["warned: an item out of form (no backticks, read; not an id, left out)", has(/the substage id bare is not in backticks/) && has(/the substage id "bad id" is not an id/), ""]);
     c.push(["a line that is no item ends the list", !js(W.stages[0].steps).includes("not an item"), ""]);
     c.push(["warned: a list for a stage whose cell is not \"below\", left unread", has(/S2: a list under "\*\*Steps of S2\*\*".*left unread/) && W.stages[1].steps.length === 1 && W.stages[1].steps[0].id === "x", js(W.stages[1])]);
     c.push(["warned: a list naming no stage of the table", has(/Steps of S9.*names no stage/), ""]);
@@ -114,7 +114,7 @@ module.exports = function casesNestedSteps(X) {
     const u1 = apply(B, P, "step-complete", { stage: "S7", stepId: "r1" }, "2026-11-12T15:00:00Z");
     c.push(["an unknown stage: a warning naming the ids, nothing written, no refusal", u1.a.status === 0 && u1.S.result === "nothing" && (u1.S.warnings || []).some(w => /^STEP COMPLETE: the board holds no stage "S7" \(its stages: S1, S2, S3\)/.test(w)) && rd(path.join(B.dir, "plan.json")) === pre, js([u1.S.result, u1.S.warnings])]);
     const u2 = apply(B, P, "step-complete", { stage: "S1", stepId: "nope" }, "2026-11-12T15:00:00Z");
-    c.push(["an unknown step: a warning, nothing written", u2.a.status === 0 && u2.S.result === "nothing" && (u2.S.warnings || []).some(w => /^STEP COMPLETE: stage S1 holds no step "nope"/.test(w)) && rd(path.join(B.dir, "plan.json")) === pre, js(u2.S.warnings)]);
+    c.push(["an unknown step: a warning, nothing written", u2.a.status === 0 && u2.S.result === "nothing" && (u2.S.warnings || []).some(w => /^STEP COMPLETE: stage S1 holds no substage "nope"/.test(w)) && rd(path.join(B.dir, "plan.json")) === pre, js(u2.S.warnings)]);
     const u3 = apply(B, P, "step-complete", { stage: "S1" }, "2026-11-12T15:00:00Z");
     c.push(["no facts.stepId: refused", u3.a.status !== 0 && /facts\.stepId/.test(u3.S.error || ""), js(u3.S.error)]);
     const u4 = apply(B, P, "step-complete", { stage: "S1", stepId: "r2", step: "qa" }, "2026-11-12T15:00:00Z");
@@ -216,9 +216,9 @@ module.exports = function casesNestedSteps(X) {
     const nof = ckWith("nofin", s => { s[0].steps[0].state = "done"; });
     c.push(["done with no finished time fails", !nof.ok && /is done and records no finished time/.test(nof.fails), nof.fails]);
     const fin = ckWith("fin", s => { s[0].finished = T0; });
-    c.push(["a finished time on a step not done fails", !fin.ok && /finished is recorded on a step that is not done/.test(fin.fails), fin.fails]);
+    c.push(["a finished time on a step not done fails", !fin.ok && /finished is recorded on a substage that is not done/.test(fin.fails), fin.fails]);
     const bad = ckWith("bad", s => { s[0].steps[0] = { id: "b" }; });
-    c.push(["a nested step out of its form fails", !bad.ok && /\.steps must be the stage table's steps, each \{ id, name \}.*steps\[0\]\.steps\[0\] is not/.test(bad.fails), bad.fails]);
+    c.push(["a nested step out of its form fails", !bad.ok && /\.steps must be the stage table's substages, each \{ id, name \}.*steps\[0\]\.steps\[0\] is not/.test(bad.fails), bad.fails]);
     /* a fill naming the stage's rows keeps its steps' records */
     const x = base(); x.wip.stages[0].steps[0].steps[0].state = "done"; x.wip.stages[0].steps[0].steps[0].finished = T0; x.wip.stages[0].steps[0].state = "done"; x.wip.stages[0].steps[0].finished = T0;
     const Bf = lay("fill", x, false), F = wr(path.join(sc, "fill-fields.json"), js({ wip: { stages: [{ id: "S1", rows: [x.rows[0].id] }] } })), fr = run(FILL, [Bf.dir, "--fields", F, "--root", Bf.root, "--json"]), fp = JSON.parse(rd(path.join(Bf.dir, "plan.json")));
@@ -266,7 +266,7 @@ module.exports = function casesNestedSteps(X) {
 
   /* ---------- 6. the template's steps block, in a vm ---------- */
   guard("the template's steps block (no browser): the numbers, the marks, the count Labels, the Disclosures, the finished view, the Legend", c => {
-    const m = /\/\* -{10} A stage's steps, nested[\s\S]*?\/\* \[\/steps-block\] \*\//.exec(PB);
+    const m = /\/\* -{10} A stage's substages, nested[\s\S]*?\/\* \[\/steps-block\] \*\//.exec(PB);
     c.push(["the template holds the steps block", !!m, ""]); if (!m) return;
     const ctx = { DISC_OPEN: new Map(), PROG: {}, KEY_DISC: "KEY_DISC" }; vm.createContext(ctx);
     [/^const esc=.*$/m, /^const codeOnly=.*$/m, /^const discKey=.*$/m, /^const KEY_STEP=.*$/m].forEach(re => { const x = re.exec(PB); if (!x) throw new Error("template: " + re); vm.runInContext(x[0].replace(/^const /, "var "), ctx); });
@@ -290,7 +290,7 @@ module.exports = function casesNestedSteps(X) {
     ctx.PROG = { 38: { "rookie-dev-1": { step: "E15" } } };
     const d3 = draw(rec, "cur", {}, 2), L3 = lis(d3.h); ctx.PROG = {};
     c.push(["from a note: the step it names (its id's case aside) and its parent at work, the steps not done before it behind it, never to come, the rest to come", L3[2] === "cur" && L3.slice(14, 17).every(x => x === "behind") && L3[17] === "cur" && L3.slice(18).every(x => x === "todo") && /at 2-3-15/.test(d3.h), js(L3)]);
-    c.push(["… the steps behind it said to a screen reader and named in the Legend, a hollow ring", /class="stp-st">, before the step at work, not recorded done yet</.test(d3.h) && d3.keys.some(k => /class="sdot behind"/.test(k) && /a step before the one at work, not recorded done yet/.test(k)) && /\.stg-steps li\.behind>\.stp \.sdot[^{]*\{background:none;border:2px solid var\(--ink-2\)\}/.test(PB) && /\.legend i\.sdot\.behind\{/.test(PB), js(d3.keys)]);
+    c.push(["… the steps behind it said to a screen reader and named in the Legend, a hollow ring", /class="stp-st">, before the substage at work, not recorded done yet</.test(d3.h) && d3.keys.some(k => /class="sdot behind"/.test(k) && /a substage before the one at work, not recorded done yet/.test(k)) && /\.stg-steps li\.behind>\.stp \.sdot[^{]*\{background:none;border:2px solid var\(--ink-2\)\}/.test(PB) && /\.legend i\.sdot\.behind\{/.test(PB), js(d3.keys)]);
     /* a note names 9-6 before the step-complete of 9-5 is applied; 9-5 is behind it, never to come */
     const nine = { id: "S9", name: "Corrections", state: "current", steps: ["log", "fix", "wording", "prose", "contributing", "record", "close"].map(id => ({ id, name: id })) };
     nine.steps.slice(0, 4).forEach(s => { s.state = "done"; s.finished = T0; });
@@ -307,7 +307,7 @@ module.exports = function casesNestedSteps(X) {
     /* "19 steps" while none is done or at work, and closed */
     const fresh = copy(S2); fresh.steps[0].state = "done"; fresh.steps[0].finished = T0;
     const d4 = draw(fresh, "cur", {}, 2);
-    c.push(["a parent with none of its steps done or at work: \"19 steps\", closed; the step at work is 2-2", /<b>19<\/b> steps<\/span>/.test(d4.h) && /data-key="live:38:stage:S2:step:S2\/edits">/.test(d4.h) && lis(d4.h)[1] === "cur", js(lis(d4.h).slice(0, 3))]);
+    c.push(["a parent with none of its steps done or at work: \"19 steps\", closed; the step at work is 2-2", /<b>19<\/b> substages<\/span>/.test(d4.h) && /data-key="live:38:stage:S2:step:S2\/edits">/.test(d4.h) && lis(d4.h)[1] === "cur", js(lis(d4.h).slice(0, 3))]);
     /* a step at work under it and none done: "0 of 19 done", the figure muted */
     const zero = copy(S2); ["texts", "gate"].forEach((id, i) => { zero.steps[i].state = "done"; zero.steps[i].finished = T0; });
     const dz = draw(zero, "cur", {}, 2);
@@ -317,10 +317,10 @@ module.exports = function casesNestedSteps(X) {
     c.push(["the reader's choice survives the redraw", /data-key="live:38:stage:S2:step:S2\/edits" open/.test(d5.h), ""]);
     /* a done stage */
     const d6 = draw({ ...copy(S2), state: "done" }, "done", {}, 2);
-    c.push(["a done stage: \"Its steps\", every one done, \"19 of 19 done\", closed", /<div class="stg-h">Its steps<\/div>/.test(d6.h) && lis(d6.h).every(x => x === "done") && /<b>19<\/b> of 19 done<\/span>/.test(d6.h) && !/ open>/.test(d6.h), js(lis(d6.h).slice(0, 4))]);
+    c.push(["a done stage: \"Its steps\", every one done, \"19 of 19 done\", closed", /<div class="stg-h">Its substages<\/div>/.test(d6.h) && lis(d6.h).every(x => x === "done") && /<b>19<\/b> of 19 done<\/span>/.test(d6.h) && !/ open>/.test(d6.h), js(lis(d6.h).slice(0, 4))]);
     /* a stage to come */
     const d7 = draw({ ...copy(S2), state: "todo" }, "todo", {}, 3);
-    c.push(["a stage to come: its steps listed, unmarked, numbered by its own place, closed", lis(d7.h).every(x => x === "unk") && ids(d7.h)[0] === "3-1" && !/ open>/.test(d7.h) && /<b>19<\/b> steps/.test(d7.h), js(lis(d7.h).slice(0, 4))]);
+    c.push(["a stage to come: its steps listed, unmarked, numbered by its own place, closed", lis(d7.h).every(x => x === "unk") && ids(d7.h)[0] === "3-1" && !/ open>/.test(d7.h) && /<b>19<\/b> substages/.test(d7.h), js(lis(d7.h).slice(0, 4))]);
     /* the implementer ahead of the run: the current stage's steps all done, the next stage's first steps recorded */
     const ahead = { id: "S1", name: "One", state: "current", steps: [{ id: "a", name: "A", state: "done", finished: T0 }, { id: "b", name: "B", state: "done", finished: T1 }] };
     const next = { ...copy(S2), state: "todo" }; next.steps[0].state = "done"; next.steps[0].finished = T2;

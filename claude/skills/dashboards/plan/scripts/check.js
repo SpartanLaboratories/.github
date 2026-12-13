@@ -890,7 +890,7 @@ function checkBuiltStatements(r, at, v, b, stored, staged) {
 }
 
 /* The step panel's facts (RULES §3, "The step panel"; §4): the last event (wip.event), the interview's questions, the research phase,
-   the plan's pass, the implementation stages and the remediation's sub-steps. Each is optional; a value written is held to its form. */
+   the plan's pass, the implementation stages and the remediation's stages. Each is optional; a value written is held to its form. */
 const STAGE_STATES = ["done", "current", "todo"], PLAN_PASSES = ["writing", "re-pass"], REPASS_FROM = ["parent", "qa", "existing"];
 /* the route /resolve-issue step 5 takes from a qa pass's findings (wip.qa[].route, wip.remediation.route): minor fixes on the spot with
    no new qa pass, a remediation pass, or a plan re-pass then a remediation pass. The ids name no role; a board
@@ -1010,15 +1010,15 @@ function checkPanel(plan, w, ids, tracking, dir) {
       w.stages.forEach((x, j) => { if (!x || typeof x !== "object") return; const at = `wip.stages[${j}]`;
         if (x.brief != null && !str(x.brief)) fail(`${at}.brief is the plan's stage table's text`);
         if (x.kind != null && !["work", "check"].includes(x.kind)) fail(`${at}.kind must be work or check`);
-        /* the stage table's steps, nested to any depth, each with its record once it completed (plan/RULES.md §3, "The record of a step") */
-        if (x.steps != null) { if (!Array.isArray(x.steps)) fail(`${at}.steps must be the stage table's steps, each { id, name }`); else { const seen = new Set();
-          const one = (s, p) => { if (!s || typeof s !== "object" || Array.isArray(s) || !str(s.id) || !str(s.name)) { fail(`${at}.steps must be the stage table's steps, each { id, name } (with steps of its own in the same form where it has any): ${p} is not`); return; }
-            const k = s.id.replace(/`/g, "").trim().toLowerCase(); if (seen.has(k)) warn(`${p}: the step ${s.id} twice in the stage: a step-complete records the first`); seen.add(k);
-            if (s.state != null && s.state !== "done") fail(`${p}.state is only "done", once a step-complete recorded it (got ${JSON.stringify(s.state)}): a step at work or to come is derived, never stored`);
+        /* the stage table's substages, nested to any depth, each with its record once it completed (plan/RULES.md §3, "The record of a substage") */
+        if (x.steps != null) { if (!Array.isArray(x.steps)) fail(`${at}.steps must be the stage table's substages, each { id, name }`); else { const seen = new Set();
+          const one = (s, p) => { if (!s || typeof s !== "object" || Array.isArray(s) || !str(s.id) || !str(s.name)) { fail(`${at}.steps must be the stage table's substages, each { id, name } (with substages of its own in the same form where it has any): ${p} is not`); return; }
+            const k = s.id.replace(/`/g, "").trim().toLowerCase(); if (seen.has(k)) warn(`${p}: the substage ${s.id} twice in the stage: a step-complete records the first`); seen.add(k);
+            if (s.state != null && s.state !== "done") fail(`${p}.state is only "done", once a step-complete recorded it (got ${JSON.stringify(s.state)}): a substage at work or to come is derived, never stored`);
             if (s.state === "done" && !isTime(s.finished)) fail(`${p} is done and records no finished time (a UTC ISO time, the step-complete's)`);
-            if (s.finished != null && s.state !== "done") fail(`${p}.finished is recorded on a step that is not done`);
+            if (s.finished != null && s.state !== "done") fail(`${p}.finished is recorded on a substage that is not done`);
             if (s.finished != null && s.state === "done" && !isTime(s.finished)) fail(`${p}.finished must be a UTC ISO time`);
-            if (s.steps != null) { if (!Array.isArray(s.steps)) fail(`${p}.steps must be its steps, each { id, name }`); else s.steps.forEach((y, i) => one(y, `${p}.steps[${i}]`)); } };
+            if (s.steps != null) { if (!Array.isArray(s.steps)) fail(`${p}.steps must be its substages, each { id, name }`); else s.steps.forEach((y, i) => one(y, `${p}.steps[${i}]`)); } };
           x.steps.forEach((s, i) => one(s, `${at}.steps[${i}]`)); } }
         if (x.result != null && !["passed", "failed"].includes(x.result)) fail(`${at}.result must be passed or failed`);
         if (x.result != null && x.kind !== "check") fail(`${at}.result is recorded on a stage that is not a check`);
@@ -1058,18 +1058,18 @@ function checkPanel(plan, w, ids, tracking, dir) {
     else { if (M.pass != null && !posInt(M.pass)) fail("wip.remediation.pass is the qa pass whose findings it answers");
       if (M.route != null && !ROUTES.includes(M.route)) fail(`wip.remediation.route must be one of ${ROUTES.join(", ")} (got ${JSON.stringify(M.route)})`);
       const v = M.steps == null ? [] : Array.isArray(M.steps) ? M.steps : (fail("wip.remediation.steps must be an array"), []);
-      /* each sub-step has one state (a step done or to do is never current); several may be current at once, a remediation's legs
+      /* each remediation stage has one state (a stage done or to do is never current); several may be current at once, a remediation's legs
          running in parallel (WebTools #63 qa pass 1), unlike the implementation stages, which keep at most one */
       v.forEach((x, j) => { const at = `wip.remediation.steps[${j}]`; if (!x || typeof x !== "object" || !(str(x.what) || str(x.name))) fail(`${at} needs "name" (or "what")`); else if (!STAGE_STATES.includes(x.state)) fail(`${at}.state must be one of ${STAGE_STATES.join(", ")}`); }); }
   }
-  /* wip.document (RULES §3): the Document step's tasks, { tasks: [{ id, name, state }] }, each state done,
-     current or todo; several may be current (the tasks may run in parallel) */
+  /* wip.document (RULES §3): the Document step's stages, { tasks: [{ id, name, state }] }, each state done,
+     current or todo; several may be current (the stages may run in parallel) */
   if (w.document != null) {
     const D = w.document;
     if (typeof D !== "object" || Array.isArray(D) || !Array.isArray(D.tasks)) fail('wip.document must be { "tasks": [{ "id", "name", "state" }] }');
     else { const seen = new Set(); D.tasks.forEach((x, j) => { const at = `wip.document.tasks[${j}]`;
-      if (!x || typeof x !== "object" || !str(x.id) || !ID.test(x.id)) { fail(`${at} needs its id (a kebab-case task id, such as documentation-review)`); return; }
-      if (seen.has(x.id)) fail(`${at}: a second entry for task "${x.id}"`); seen.add(x.id);
+      if (!x || typeof x !== "object" || !str(x.id) || !ID.test(x.id)) { fail(`${at} needs its id (a kebab-case stage id, such as documentation-review)`); return; }
+      if (seen.has(x.id)) fail(`${at}: a second entry for stage "${x.id}"`); seen.add(x.id);
       if (!str(x.name)) fail(`${at} (${x.id}) needs its name`);
       if (!STAGE_STATES.includes(x.state)) fail(`${at}.state must be one of ${STAGE_STATES.join(", ")}`); }); }
   }

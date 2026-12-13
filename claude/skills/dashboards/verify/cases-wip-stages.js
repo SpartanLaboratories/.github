@@ -131,7 +131,7 @@ module.exports = function casesWipStages(X) {
   /* ---------- 3. check.js ---------- */
   guard("check.js holds the stage fields to their form", c => {
     const bad = patch => { const plan = flight({ step: "implementation", since: T0, updated: T0, current: ["built"], event: { name: "implementation-stage", at: T0 }, stages: [{ id: "S1", name: "One", state: "current", rows: [], ...patch }], history: { sizing: [{ since: null, ended: "2026-11-08T08:00:00Z", endedBy: "sized", to: "implementation" }] } }), B = lay("chk-" + (nreq++), plan, false); const k = run(CHECK, [B.dir, "--auto"]); return (k.stdout + k.stderr); };
-    [[{ kind: "maybe" }, /\.kind must be work or check/], [{ steps: [{ id: "a" }] }, /\.steps must be the stage table's steps/], [{ result: "green" }, /\.result must be passed or failed/], [{ result: "passed" }, /on a stage that is not a check/], [{ started: "yesterday" }, /\.started must be a UTC ISO time/]].forEach(([p, re]) => { const o = bad(p); c.push([`refused: ${js(p)}`, re.test(o), o.split(/\r?\n/).filter(l => /FAIL/.test(l)).slice(0, 2).join(" | ")]); });
+    [[{ kind: "maybe" }, /\.kind must be work or check/], [{ steps: [{ id: "a" }] }, /\.steps must be the stage table's substages/], [{ result: "green" }, /\.result must be passed or failed/], [{ result: "passed" }, /on a stage that is not a check/], [{ started: "yesterday" }, /\.started must be a UTC ISO time/]].forEach(([p, re]) => { const o = bad(p); c.push([`refused: ${js(p)}`, re.test(o), o.split(/\r?\n/).filter(l => /FAIL/.test(l)).slice(0, 2).join(" | ")]); });
   });
 
   /* ---------- 4. the template in a browser ---------- */

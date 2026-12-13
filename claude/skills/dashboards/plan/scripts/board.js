@@ -37,7 +37,7 @@
 // each issue on this machine as seen from that checkout, which every board opened from disk links through (plan/RULES.md §1, "The newest
 // board on this machine").
 // A row's qa lists every pass its board records and the pass running (lib.js qaShown(): at qa, or the remediation's current "Quality Review n"
-// sub-step); its waitsOn ("Depends on") each dependency with its build state (blocking while its code is not merged, clear once it is, pre-built,
+// stage); its waitsOn ("Depends on") each dependency with its build state (blocking while its code is not merged, clear once it is, pre-built,
 // dropped when it was closed as not planned; a duplicate takes its canonical issue's) and its locality, and its blocks
 // ("Blocks · enables") each issue it holds up with "hold" (blocks while this issue is open, enables once it is done), from the tracker's
 // blocked-by links and the tracking boards' unit.blockedBy (plan/RULES.md §5, "Its columns").

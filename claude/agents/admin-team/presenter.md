@@ -390,7 +390,7 @@ catch up at their own events.
   leaving the trace they require: an event's recorded time through `retime`,
   which the team raises at your word (give it the event, the time the record
   holds, the time it should hold and the reason, and, where two research
-  questions hold that time, the id of the one it corrects), a Document task's time
+  questions hold that time, the id of the one it corrects), a Document stage's time
   through a fill's `wip.document`, an open point's resolved time through the
   fill's `wip.open`. A run may also send `retime` itself for its own events,
   until its `land` is sent. Where the rules give no route for a correction of a
@@ -530,7 +530,7 @@ board-fill lanes (`board-fill:<board>`), as their lane worker (R-10126 (Presente
 R-10127 (Board lanes) [10127-T12]). What is yours alone:
 
 - In a `state-boards` job the team's steps are the issue board's
-  `state-boards` step before you start and again with `facts.done: true`
+  `state-boards` stage before you start and again with `facts.done: true`
   before you record the outcome, or `seed` first for a grade-1 run.
 - A fill answers every event folded into it: `done` prints a reply for
   each. An event held for the fill is raised again by the Coordinator, not

@@ -54,7 +54,7 @@
 // plan/RULES.md §4, "A refused correction is no failure").
 // The route line (plan/RULES.md §3, "The units' own runs"; §4, the steps-line row): the team-raised steps-line (facts { line: "one-branch", into? })
 // puts a tracking board on sizing · interview · research · architecture · sub-issues · implementation · document · landing · merge · landed and
-// records wip.line; on it the plan's Document tasks are the sub-issues step's, every unit, the last included, lands into the line's branch (asBuilt.into,
+// records wip.line; on it the plan's Document stages are the sub-issues step's, every unit, the last included, lands into the line's branch (asBuilt.into,
 // on its board and its Row) and no unit's landing moves or lands the tracking board: the tracking issue's own landing, a run of its own, moves it
 // through its own document, landing and merge, and its landed, the branch's merge into the default branch, lands it.
 // A sized on a folder with no board lays the foundation itself and then applies the event to it (plan/RULES.md §4, "The foundation"; layFoundation(),
@@ -67,7 +67,7 @@
 // step stays at implementation until the run's qa-pass with verdict "running", which opens the qa visit at the event's time; a returned verdict
 // with no running before it for that pass still applies, and says so (summary: warnings; wip.qa[].startUnrecorded, which check.js warns on).
 // The Document step's event (plan/RULES.md §4, the document row: document, facts.tasks, applied whole; a team-raised state-boards on a
-// board in that flow is its state-boards task), the land in two steps (landing, merge), an approving qa pass leading to the Document step;
+// board in that flow is its state-boards stage), the land in two steps (landing, merge), an approving qa pass leading to the Document step;
 // seeding at sized (a run's tree, a worktree or the main checkout, branched after a landing starts the boards the main checkout's live view
 // shows landed, seedFromView());
 // the team-raised seed (plan/RULES.md §4, its row), the seeding alone, board-less as reseed is: a docs-only branch, which sends no sized and has no
@@ -176,7 +176,7 @@ const say = () => {
   /* the facts the event carried and did not read (unreadFacts()): only once it applied, when every path it takes has read what it reads */
   S.unread = S.result === "ok" ? unreadFacts() : [];
   if (S.warnings.length && S.check && !/fast-path warning/.test(S.check)) S.check += ` · ${S.warnings.length} fast-path warning${S.warnings.length === 1 ? "" : "s"} (below)`;
-  const enrich = S.enrich.length ? "yes" : "no", noWork = S.unfinished ? "no enrichment: the run reports those tasks' true states and the event is raised again" : S.result === "refused" ? (LINE_REFUSED && !CORRECTION ? LINE_REFUSED_WHY : CORRECTION_REFUSED) : S.result === "failed" && NO_FILL ? NO_FILL : "the event's facts decide everything it writes";
+  const enrich = S.enrich.length ? "yes" : "no", noWork = S.unfinished ? "no enrichment: the run reports those stages' true states and the event is raised again" : S.result === "refused" ? (LINE_REFUSED && !CORRECTION ? LINE_REFUSED_WHY : CORRECTION_REFUSED) : S.result === "failed" && NO_FILL ? NO_FILL : "the event's facts decide everything it writes";
   if (flag("json")) { console.log(JSON.stringify({ ...S, enrich, why: S.enrich.length ? S.enrich : [noWork] })); return; }
   const L = [["apply-event", S.result], ["refused", S.refused], ["event", S.event], ["arrival", S.arrival], ["issue", S.issue != null ? "#" + S.issue : null], ["board", S.board], ["laid", S.laid],
     ["applied", S.applied.join("; ") || "nothing"], ["verdicts", S.verdicts ? verdictsLine(S.verdicts) : null], ["unread", S.unread.length ? `${S.unread.map(k => "facts." + k).join(", ")} (carried by the event and not read by it: nothing on the board came from ${S.unread.length === 1 ? "it" : "them"})` : null], ["enrich", enrich], ["why", S.enrich.length ? S.enrich.join("; ") : noWork],
@@ -437,7 +437,7 @@ function applyEvent(orig, ev, facts, req, now) {
       else if (full) enrich.push("the rows the qa findings touch are not known from the facts: the whole As built column glows until the presenter names them"); }
   };
   let detail = txt(facts.detail, "detail"), note = txt(facts.note, "note"), trail = null, parentOp = null;
-  /* the Document step's tasks a halt in it applied (the halted case below), so the visit the halt ended holds them as reported */
+  /* the Document step's stages a halt in it applied (the halted case below), so the visit the halt ended holds them as reported */
   let haltTasks = false;
   /* a late report keeps the WIP line the step wrote (keepLine, the implementation-stage case below) */
   let keepLine = false;
@@ -508,13 +508,13 @@ function applyEvent(orig, ev, facts, req, now) {
     return V;
   };
   /* the note, detail and trail entry of a remediation report: facts.stage (what the report says it reached) first, else the
-     sub-steps done and the current ones (several may run in parallel); from the facts alone, so the same event twice writes the same board */
+     stages done and the current ones (several may run in parallel); from the facts alone, so the same event twice writes the same board */
   const remediationWording = () => {
     const R = w.remediation || {}, ss = R.steps || [], curs = ss.filter(x => x.state === "current"), dn = ss.filter(x => x.state === "done");
     const said = txt(facts.stage, "stage"), name = lib.remediationName(R.route, R.pass);
     const names = curs.map(x => x.name).join(curs.length > 1 ? " | " : "");
-    const what = said || [dn.length ? `${plural(dn.length, "sub-step")} done` : null, curs.length === 1 ? `${names} current` : curs.length ? `${curs.length} sub-steps current in parallel: ${names}` : ss.length ? "every sub-step done" : null].filter(Boolean).join("; ") || null;
-    note = note || (said || [dn.length ? `${dn.length} of ${plural(ss.length, "sub-step")} done` : null, curs.length === 1 ? "the next current" : curs.length ? `${curs.length} current in parallel` : null].filter(Boolean).join("; ") || name);
+    const what = said || [dn.length ? `${plural(dn.length, "stage")} done` : null, curs.length === 1 ? `${names} current` : curs.length ? `${curs.length} stages current in parallel: ${names}` : ss.length ? "every stage done" : null].filter(Boolean).join("; ") || null;
+    note = note || (said || [dn.length ? `${dn.length} of ${plural(ss.length, "stage")} done` : null, curs.length === 1 ? "the next current" : curs.length ? `${curs.length} current in parallel` : null].filter(Boolean).join("; ") || name);
     detail = detail || `${name}${curs.length === 1 ? ": " + names : what ? ": " + what : ""}.`;
     /* the step by its route's name (passnames.js remediationName(): "Correction", a later one "Correction of Quality Review 2"), then what it reached */
     trail = { column: "built", label: `${name}${what ? ": " + what : ""}` };
@@ -587,24 +587,24 @@ function applyEvent(orig, ev, facts, req, now) {
           list.push({ ...(iv ? {} : { step: resume }), text, ...(options.length ? { options } : {}), answer: null, asked: now }); applied.push(`wip.${key} + "${text.slice(0, 40)}"`);
         });
       }
-      /* the Document step's tasks a halt in it carries (plan/RULES.md §4, the halted row): the protocol gives facts.tasks at document, and
+      /* the Document step's stages a halt in it carries (plan/RULES.md §4, the halted row): the protocol gives facts.tasks at document, and
          a run that halts in the Document step may send them with the halt, as it reports where it stopped. They are applied as a document event
-         applies them (mergeTasks(), forward: the team's tasks never moved back), each task that changes state stamped at the halt's time and a
-         task done taking the halt's own detail as its report, so the panel the wait shows says what the run reported. The halt stays a halt:
-         its step, wait, questions and trail entry are as without them, and no task entry of its own is added to the trail. A list the Document
-         step would refuse (a task with no id or state, the commit named done before the rest) is not applied, the halt still is, and the
+         applies them (mergeTasks(), forward: the team's stages never moved back), each stage that changes state stamped at the halt's time and a
+         stage done taking the halt's own detail as its report, so the panel the wait shows says what the run reported. The halt stays a halt:
+         its step, wait, questions and trail entry are as without them, and no stage entry of its own is added to the trail. A list the Document
+         step would refuse (a stage with no id or state, the commit named done before the rest) is not applied, the halt still is, and the
          summary warns. A halt in any other step does not read them: the summary's unread line names them. */
-      /* on the route line the plan's own Document tasks are the sub-issues step's before the units' runs (plan/RULES.md §3, "The units' own runs") */
+      /* on the route line the plan's own Document stages are the sub-issues step's before the units' runs (plan/RULES.md §3, "The units' own runs") */
       if ((resume === "document" || (lib.oneBranch(plan) && lib.lineBeforeUnits(plan, resume))) && Array.isArray(facts.tasks) && facts.tasks.length) {
         const before = JSON.stringify(w.document || null), keep = S.unfinished;
         try {
           mergeTasks(w, facts.tasks, applied, enrich, txt, { forward: true, now, report: detail });
           haltTasks = true;
-          if (JSON.stringify(w.document || null) !== before) applied.push("wip.document: the tasks taken from a halted event in the Document step (the protocol gives them at document)");
+          if (JSON.stringify(w.document || null) !== before) applied.push("wip.document: the stages taken from a halted event in the Document step (the protocol gives them at document)");
         } catch (e) {
           if (!(e instanceof Refusal)) throw e;
           S.unfinished = keep;
-          WARNINGS.push(`HALT TASKS NOT APPLIED: the halt's facts.tasks were not applied (${e.message}); the halt was; the run reports the tasks' true states at its next document event`);
+          WARNINGS.push(`HALT TASKS NOT APPLIED: the halt's facts.tasks were not applied (${e.message}); the halt was; the run reports the stages' true states at its next document event`);
         }
       }
       detail = detail || `Waiting on you: ${waiting}`;
@@ -962,16 +962,16 @@ function applyEvent(orig, ev, facts, req, now) {
       reportedStage = stageIdOf(facts.stage) || (curStage() || {}).id || null;
       if (Array.isArray(facts.open)) mergeOpen(w, facts, applied, txt, `implementation-stage ${reportedStage || ""}`.trim(), resolved, plan.folder, DIR, enrich, now, ev);
       /* During remediation (facts.remediation, or a report while the board stands at remediation) the report answers a qa pass: its
-         sub-steps are written whether or not the facts also carry the stages (which are then merged too, every one done), and the wording
+         stages are written whether or not the facts also carry the stages (which are then merged too, every one done), and the wording
          follows the remediation, facts.stage first, never "Quality Review next". */
       const fixedBefore = new Set(((w.remediation || {}).steps || []).filter(x => x && x.state === "done").map(x => x.name));
       /* a late report on a board already at qa or past it moves nothing back (plan/RULES.md §4, the implementation-stage row), a remediation's
          included (KotlinBottools #24: a Correction's report sent while Quality Review 2 ran had moved the board back to the Correction): its
-         sub-steps are still recorded on the remediation they belong to, while the board holds it, and nothing else of the remediation is opened again */
+         stages are still recorded on the remediation they belong to, while the board holds it, and nothing else of the remediation is opened again */
       const stood = stopped(w.step) ? w.resume : w.step, past = ["qa", "document", "landing", "state-boards", "merge", "landed", "cancelled"].includes(stood);
       const remNow = remed && !past;
       /* the WIP line is the step's, and a late report moves nothing back, that line included (KotlinBottools #24, event 24/18: the stage results'
-         sentence had replaced "Quality Review 2 running"): its detail goes where it belongs, into the record of each stage or sub-step it closes
+         sentence had replaced "Quality Review 2 running"): its detail goes where it belongs, into the record of each stage or stage it closes
          (their report, mergeStages() and setRemediation()), never onto the line */
       if (past) keepLine = true;
       if (facts.remediation) {
@@ -979,21 +979,21 @@ function applyEvent(orig, ev, facts, req, now) {
         else applied.push(`facts.remediation (Quality Review ${facts.remediation.pass}'s fixes) not written: the board stands at ${stood}, past that remediation, and holds no record of it to add to`);
         if (past) applied.push(`a late remediation report: the board stays at ${stood}`);
       }
-      /* A report can change what the rows say while it finishes no stage (WebTools #67, the report of qa pass 1's fixes: every stage already done, a sub-step done,
-         a new deviation D7, and it said enrich: no): a remediation sub-step it finishes, or a deviation it names, needs the documents too (plan/RULES.md §4,
-         "The fast path"). From the board and the facts alone, so the same report twice asks nothing new of the sub-steps. */
+      /* A report can change what the rows say while it finishes no stage (WebTools #67, the report of qa pass 1's fixes: every stage already done, a stage done,
+         a new deviation D7, and it said enrich: no): a remediation stage it finishes, or a deviation it names, needs the documents too (plan/RULES.md §4,
+         "The fast path"). From the board and the facts alone, so the same report twice asks nothing new of the stages. */
       const reportWithoutStage = () => {
         const fixed = facts.remediation ? ((w.remediation || {}).steps || []).filter(x => x && x.state === "done" && !fixedBefore.has(x.name)) : [];
         const devs = (Array.isArray(facts.deviations) ? facts.deviations : []).filter(d => typeof d === "string" && d.trim());
         if (!fixed.length && !devs.length) return;
         const rws = (Array.isArray(facts.rows) ? facts.rows : []).filter(id => ids.has(id));
-        enrich.push(`${[fixed.length ? `${plural(fixed.length, "remediation sub-step")} done` : null, devs.length ? `${plural(devs.length, "deviation")} named` : null].filter(Boolean).join(", ")}: the summaries and outcomes of ${rws.length ? rws.join(", ") : "the rows they touch"}, and any deviation from final-implementation.md, come from the documents`);
+        enrich.push(`${[fixed.length ? `${plural(fixed.length, "remediation stage")} done` : null, devs.length ? `${plural(devs.length, "deviation")} named` : null].filter(Boolean).join(", ")}: the summaries and outcomes of ${rws.length ? rws.join(", ") : "the rows they touch"}, and any deviation from final-implementation.md, come from the documents`);
         if (fixed.length) testsDue = true;
       };
       if (remed && !Array.isArray(facts.stages)) {
         /* the stages, which it does not report, still follow the plan as it stands (refreshStageTable()) */
         if (Array.isArray(w.stages) && w.stages.length) { const PT = lib.planStageTable(DIR); refreshStageTable(w.stages, PT ? PT.stages : [], facts, enrich, applied); }
-        /* a late one (above) keeps the step, its glow and the WIP line, and records its sub-steps and its trail entry */
+        /* a late one (above) keeps the step, its glow and the WIP line, and records its stages and its trail entry */
         if (!remNow) { reportWithoutStage(); detail = detail || w.detail || null; remediationWording(); break; }
         setStep("remediation"); setGlow("remediation");
         reportWithoutStage();
@@ -1152,16 +1152,16 @@ function applyEvent(orig, ev, facts, req, now) {
        step's since, and the step before frozen with its end (wip.history). */
     /* The Document step (plan/RULES.md §4, the document row), between qa (or remediation) and the land: facts.tasks [{id, name, state}], ids
        documentation-review, reconcile-documentation, dokka-check, reconcile-plan, readme-changelog, state-boards and document-landing, states
-       done | current | todo, merged by id into wip.document.tasks (a task the event leaves out keeps its state; several may be current: the
-       tasks may run in parallel). The team raises the state-boards task itself when it accepts the run's state-boards request: a
-       "state-boards" event on a board in this flow is that task, current (below). The document-landing task is the team's too: state-boards
+       done | current | todo, merged by id into wip.document.tasks (a stage the event leaves out keeps its state; several may be current: the
+       stages may run in parallel). The team raises the state-boards stage itself when it accepts the run's state-boards request: a
+       "state-boards" event on a board in this flow is that stage, current (below). The document-landing stage is the team's too: state-boards
        with facts.done moves it to current, and the team raises this event naming it done, just before the commit is made, so the committed
-       board carries it closed; naming it done is refused while another task on the list is not done (mergeTasks()). This event never moves either of the two back (mergeTasks()), so a run's list, which may lack them or carry
-       an older state, cannot undo them. Applied whole on the fast path: the step, the tasks, the glow, the detail and the trail entry; nothing
+       board carries it closed; naming it done is refused while another stage on the list is not done (mergeTasks()). This event never moves either of the two back (mergeTasks()), so a run's list, which may lack them or carry
+       an older state, cannot undo them. Applied whole on the fast path: the step, the stages, the glow, the detail and the trail entry; nothing
        needs the documents. */
     case "document": {
       if (["built", "abandoned"].includes(plan.status) || ["landed", "cancelled"].includes(w.step)) refuse(`document: the board has ${plan.status === "abandoned" || w.step === "cancelled" ? "been cancelled" : "landed"} already`);
-      /* on the route line, before its units' runs, the plan's own documents are committed on the branch and no land follows: their tasks are
+      /* on the route line, before its units' runs, the plan's own documents are committed on the branch and no land follows: their stages are
          recorded inside the sub-issues step, which the board keeps, and frozen with its visit at the first unit's start (plan/RULES.md §3, "The
          units' own runs"; §4, the document row). From the units' runs on, the Document step is the branch's own, before its merge */
       if (lib.oneBranch(plan) && lib.lineBeforeUnits(plan)) {
@@ -1181,7 +1181,7 @@ function applyEvent(orig, ev, facts, req, now) {
     case "landing": case "state-boards": case "merge": {
       if (["built", "abandoned"].includes(plan.status) || ["landed", "cancelled"].includes(w.step)) refuse(`${ev}: the board has ${plan.status === "abandoned" || w.step === "cancelled" ? "been cancelled" : "landed"} already`);
       /* the state boards in the Document step (plan/RULES.md §4, the state-boards row): on a board whose steps line has the Document step (or that is at it), the
-         team-raised state-boards is the Document step's state-boards task, current; on a board that reached its landing in the older line it
+         team-raised state-boards is the Document step's state-boards stage, current; on a board that reached its landing in the older line it
          is the step between landing and merge, and so it is on a board already at its landing (or past it), whose line then takes state-boards
          after its landing: the state boards are never put back before a land that has begun */
       const shown = lib.shownStep(w), ln = Array.isArray(w.steps) ? w.steps : [], beforeLand = !shown || shown === "document" || (ln.includes(shown) && ln.includes("landing") && ln.indexOf(shown) < ln.indexOf("landing"));
@@ -1192,7 +1192,7 @@ function applyEvent(orig, ev, facts, req, now) {
         const left = lib.countedUnits(plan).filter(r => !lib.UNIT_LANDED.includes(((r.asBuilt || {}).state) || "pending"));
         if (left.length) lineRefuse(`${ev}: on the route line the branch lands once, after its last unit, and ${left.map(r => Number.isInteger(r.unit.issue) ? `#${r.unit.issue}` : r.id).join(", ")} ${left.length === 1 ? "has" : "have"} not landed into it: the tracking issue's own landing, once every unit has landed into the branch, is the merge into the default branch`);
       }
-      /* on the route line, before its units' runs, the state boards are a task of the plan's own documents, recorded inside the sub-issues step */
+      /* on the route line, before its units' runs, the state boards are a stage of the plan's own documents, recorded inside the sub-issues step */
       if (ev === "state-boards" && lib.oneBranch(plan) && lib.lineBeforeUnits(plan)) {
         const at = stopped(w.step) ? w.resume : w.step;
         if (stopped(w.step)) { w.resume = null; w.waitingOn = null; applied.push("wip.resume and wip.waitingOn cleared"); setStep(at); setGlow(at); }
@@ -1417,21 +1417,21 @@ function applyEvent(orig, ev, facts, req, now) {
       note = null; /* no event note and no wip.event (below): the correction is said once, in its notes.corrections entry */
       break;
     }
-    /* A step of a stage completes (plan/RULES.md §3, "The record of a step"; the run's, one event per step): on the fast path alone, enrich: no. The step
+    /* A substage of a stage completes (plan/RULES.md §3, "The record of a substage"; the run's, one event per substage): on the fast path alone, enrich: no. The substage
        facts.stepId names, at any depth of the stage facts.stage names (each matched as a stage's id is, case and backticks aside), done at the event's
-       time, every step under it with it, and each step it lies under whose steps are now all done (lib.js completeStep()). Nothing else moves: no
-       trail entry, no detail, no step, stage or row state, no glow; wip.event and wip.updated as every event. A stage or step the board does not hold
-       writes nothing and is warned on (STEP COMPLETE), as does a board that has landed or was cancelled; a step already done keeps its first time
+       time, every substage under it with it, and each substage it lies under whose substages are now all done (lib.js completeStep()). Nothing else moves: no
+       trail entry, no detail, no step, stage or row state, no glow; wip.event and wip.updated as every event. A stage or substage the board does not hold
+       writes nothing and is warned on (STEP COMPLETE), as does a board that has landed or was cancelled; a substage already done keeps its first time
        (a duplicate). */
     case "step-complete": {
       const sid = typeof facts.stage === "string" ? facts.stage.replace(/`/g, "").trim() : "", pid = typeof facts.stepId === "string" ? facts.stepId.replace(/`/g, "").trim() : "";
-      if (!sid || !pid) refuse(`step-complete carries no ${!sid ? "facts.stage (the stage's id)" : "facts.stepId (the id of the step that completed)"}`);
+      if (!sid || !pid) refuse(`step-complete carries no ${!sid ? "facts.stage (the stage's id)" : "facts.stepId (the id of the substage that completed)"}`);
       detail = w.detail; note = null;
       if (["built", "abandoned"].includes(plan.status) || ["landed", "cancelled"].includes(w.step)) { WARNINGS.push(`STEP COMPLETE: ${sid} ${pid}: the board has ${plan.status === "abandoned" || w.step === "cancelled" ? "been cancelled" : "landed"}, kept as it closed: nothing written`); return { plan: orig, applied, enrich, parentOp: null, nothing: true }; }
       const st = (Array.isArray(w.stages) ? w.stages : []).find(x => x && typeof x === "object" && lib.stageKey(x.id) === lib.stageKey(sid));
       if (!st) { WARNINGS.push(`STEP COMPLETE: the board holds no stage ${JSON.stringify(sid)}${(w.stages || []).length ? ` (its stages: ${w.stages.map(x => x && x.id).filter(Boolean).join(", ")})` : " (it records no stages)"}: nothing written`); return { plan: orig, applied, enrich, parentOp: null, nothing: true }; }
       const r = lib.completeStep(st, pid, now);
-      if (!r.found) { WARNINGS.push(`STEP COMPLETE: stage ${st.id} holds no step ${JSON.stringify(pid)}${(st.steps || []).length ? "" : " (it records no steps)"}: nothing written`); return { plan: orig, applied, enrich, parentOp: null, nothing: true }; }
+      if (!r.found) { WARNINGS.push(`STEP COMPLETE: stage ${st.id} holds no substage ${JSON.stringify(pid)}${(st.steps || []).length ? "" : " (it records no substages)"}: nothing written`); return { plan: orig, applied, enrich, parentOp: null, nothing: true }; }
       if (!r.marked.length) return { plan: orig, applied, enrich, parentOp: null, unchanged: true };
       applied.push(`wip.stages ${st.id}: ${r.marked.join(", ")} done at ${now}${st.state === "todo" ? " (a stage still to come: kept for it)" : ""}`);
       break;
@@ -1554,10 +1554,10 @@ function applyEvent(orig, ev, facts, req, now) {
   /* the architecture visit plan-accepted ended holds its stages as plan-accepted closed them (archClosed), the same way */
   if (archClosed) { const HA = w.history && typeof w.history === "object" && Array.isArray(w.history.architecture) ? w.history.architecture : [], V = HA.find(v => v && v.ended === now && v.endedBy === "plan-accepted");
     if (V && JSON.stringify(V.architecture || null) !== JSON.stringify(archClosed)) { V.architecture = archClosed; applied.push("wip.history.architecture: the visit holds the architecture stages as plan-accepted closed them"); } }
-  /* a halt's Document tasks on the visit that halt ended (haltTasks): the freeze takes them where it freezes the visit now; a halt raised
+  /* a halt's Document stages on the visit that halt ended (haltTasks): the freeze takes them where it freezes the visit now; a halt raised
      again, its visit frozen before it carried them, brings that visit's snapshot to them */
   if (haltTasks && w.document) { const HD = w.history && typeof w.history === "object" && Array.isArray(w.history.document) ? w.history.document : [], V = HD.find(v => v && v.held && v.ended === now && v.endedBy === "halted");
-    if (V && JSON.stringify(V.document || null) !== JSON.stringify(w.document)) { V.document = JSON.parse(JSON.stringify(w.document)); applied.push("wip.history.document: the visit the halt ended holds the tasks the halt reported"); } }
+    if (V && JSON.stringify(V.document || null) !== JSON.stringify(w.document)) { V.document = JSON.parse(JSON.stringify(w.document)); applied.push("wip.history.document: the visit the halt ended holds the stages the halt reported"); } }
   /* what a stop waited on and the step it was to resume at end with the stop, whichever event takes the board out of it (lib.js waitSteps()'s
      "resumed or any other"): an architecture-signed-off after a halt had left both standing */
   if (stopped((orig.wip || {}).step) && !stopped(w.step) && (w.resume != null || w.waitingOn != null)) { w.resume = null; w.waitingOn = null; applied.push("wip.resume and wip.waitingOn cleared"); }
@@ -1596,9 +1596,9 @@ const lineNext = plan => { const b = lib.lineInto(plan); return `its units are f
    runs"): documentWording()'s, said of the plan's documents on the branch, in the sub-issues step's column */
 function lineDocWording(w, note, detail, said, into) {
   const D = documentWording(w, note, null, said), ts = ((w.document || {}).tasks || []), cur = ts.filter(x => x.state === "current"), dn = ts.filter(x => x.state === "done");
-  const count = ts.length ? `${dn.length} of ${plural(ts.length, "task")} done` : null, curWords = cur.length ? `${cur.map(x => x.name).join(", ")} ${cur.length > 1 ? "in parallel" : "current"}` : ts.length && dn.length === ts.length ? "every task done" : null;
-  return { note: D.note, detail: detail || `The plan's documents on ${into ? code(into) : "the branch"}: ${[count, curWords].filter(Boolean).join("; ") || "the tasks begin"}.`,
-    trail: { column: "considered", label: `The plan's documents: ${curWords || count || "the tasks begin"}` } };
+  const count = ts.length ? `${dn.length} of ${plural(ts.length, "stage")} done` : null, curWords = cur.length ? `${cur.map(x => x.name).join(", ")} ${cur.length > 1 ? "in parallel" : "current"}` : ts.length && dn.length === ts.length ? "every stage done" : null;
+  return { note: D.note, detail: detail || `The plan's documents on ${into ? code(into) : "the branch"}: ${[count, curWords].filter(Boolean).join("; ") || "the stages begin"}.`,
+    trail: { column: "considered", label: `The plan's documents: ${curWords || count || "the stages begin"}` } };
 }
 /* The branch a sub-issue's merge went into (plan/RULES.md §3, "The units' landings"; §4, the landed row): facts.into, else the branch its board
    records, else, under a tracking board on the route line, that line's branch (ROUTE), which every unit lands into, the last included: the
@@ -1665,7 +1665,7 @@ function refreshStageTable(list, table, facts, enrich, applied) {
     const was = sig(x), T = lib.stageRow(table, x.id), said = [];
     if (T) {
       const f = tableFields(T, said);
-      /* the steps by the table, each keeping its record by its id at any depth (lib.js carrySteps(); plan/RULES.md §3, "The record of a step") */
+      /* the substages by the table, each keeping its record by its id at any depth (lib.js carrySteps(); plan/RULES.md §3, "The record of a substage") */
       if (f.steps != null) f.steps = lib.carrySteps(f.steps, x.steps);
       ["steps", "ref"].forEach(k => { if (f[k] != null) x[k] = f[k]; });
       /* the kind stays (above), but a revised table that gives another is never dropped silently: a fill reads it */
@@ -1738,17 +1738,17 @@ function mergeStages(w, facts, applied, enrich, first, ids, remed = !!facts.reme
     : `the rows stage${norows.length > 1 ? "s" : ""} ${norows.join(", ")} touch come from plan.md`);
   if (JSON.stringify(out) !== JSON.stringify(have)) { w.stages = out; applied.push(`wip.stages ${out.map(x => x.id + " " + x.state).join(", ")}`); }
 }
-/* wip.document from the facts (plan/RULES.md §4, the document row): {tasks: [{id, name, state}]}, merged by id: a task the event names takes
-   its state (and its name, when given; else the name it has, else lib.js DOC_TASK_NAMES), a task it leaves out keeps its own, a new one is
-   added in the order lib.js DOC_TASKS gives (another id after them, as given, the document-landing task last of all). Several may be current:
-   the tasks may run in parallel. A task with no id, or whose state is not done, current or todo, is refused, as a stage's is.
-   The team's own tasks (lib.js TEAM_TASKS): a list that has tasks takes the document-landing task where it has none, to come, or current once
-   the state boards are done, so the list never reads "every task done" before that commit; a board with no such task and no new event keeps
+/* wip.document from the facts (plan/RULES.md §4, the document row): {tasks: [{id, name, state}]}, merged by id: a stage the event names takes
+   its state (and its name, when given; else the name it has, else lib.js DOC_TASK_NAMES), a stage it leaves out keeps its own, a new one is
+   added in the order lib.js DOC_TASKS gives (another id after them, as given, the document-landing stage last of all). Several may be current:
+   the stages may run in parallel. A stage with no id, or whose state is not done, current or todo, is refused, as an implementation stage's is.
+   The team's own stages (lib.js TEAM_TASKS): a list that has stages takes the document-landing stage where it has none, to come, or current once
+   the state boards are done, so the list never reads "every stage done" before that commit; a board with no such stage and no new event keeps
    its list. how.forward (the document event): the event moves neither back, so a run's list, written from what it knows, undoes neither.
    how.boards (the team's state-boards event): the state boards done move the commit from to come to current; the state boards raised again
    (a land that asks for them anew, the base having moved) put it back to come, since another commit follows them.
-   The document event naming the document-landing task done is refused while another task on the list, as this event leaves it, is not done (plan/RULES.md §4,
-   "document"): nothing is written, and the summary's unfinished line names those ids. A task absent from the list does not count. closeLandingCommit() is outside this
+   The document event naming the document-landing stage done is refused while another stage on the list, as this event leaves it, is not done (plan/RULES.md §4,
+   "document"): nothing is written, and the summary's unfinished line names those ids. A stage absent from the list does not count. closeLandingCommit() is outside this
    check: by the land the commit is made. */
 const TASK_ORDER = ["todo", "current", "done"];
 function mergeTasks(w, list, applied, enrich, txt, how = {}) {
@@ -1756,11 +1756,11 @@ function mergeTasks(w, list, applied, enrich, txt, how = {}) {
   const out = have.map(x => ({ ...x }));
   (Array.isArray(list) ? list : []).forEach((t, i) => {
     const id = t && typeof t.id === "string" ? t.id.trim() : "";
-    if (!ID.test(id)) refuse(`facts.tasks[${i}] has no id (a kebab-case task id, such as documentation-review)`);
+    if (!ID.test(id)) refuse(`facts.tasks[${i}] has no id (a kebab-case stage id, such as documentation-review)`);
     if (!SSTATES.includes(t.state)) refuse(`facts.tasks[${i}].state ${JSON.stringify(t.state)} is not done, current or todo`);
     const name = txt(t.name, `tasks[${i}].name`), x = out.find(y => y.id === id);
     if (x) { if (!(how.forward && lib.TEAM_TASKS.includes(id) && TASK_ORDER.indexOf(t.state) < TASK_ORDER.indexOf(x.state))) x.state = t.state; if (name) x.name = name; }
-    else { const nm = name || lib.DOC_TASK_NAMES[id]; if (!nm) { enrich.push(`facts.tasks[${i}] (${id}) is no task of the Document step the board knows and carries no name: written with its id as its name`); }
+    else { const nm = name || lib.DOC_TASK_NAMES[id]; if (!nm) { enrich.push(`facts.tasks[${i}] (${id}) is no stage of the Document step the board knows and carries no name: written with its id as its name`); }
       out.push({ id, name: nm || id, state: t.state }); }
   });
   if (out.length) {
@@ -1774,13 +1774,13 @@ function mergeTasks(w, list, applied, enrich, txt, how = {}) {
   out.sort((a, b) => (rank(a.id) === rank(b.id) ? 0 : rank(a.id) - rank(b.id)));
   if (how.forward && (Array.isArray(list) ? list : []).some(t => t && t.id === lib.DOC_LANDING_TASK && t.state === "done")) {
     const open = out.filter(x => x.id !== lib.DOC_LANDING_TASK && x.state !== "done").map(x => x.id);
-    if (open.length) { S.unfinished = open; refuse(`document: ${lib.DOC_LANDING_TASK} cannot be named done while another task on the board's list is not done`); }
+    if (open.length) { S.unfinished = open; refuse(`document: ${lib.DOC_LANDING_TASK} cannot be named done while another stage on the board's list is not done`); }
   }
-  if (!out.length) enrich.push("document carries no facts.tasks: the step panel lists none until the tasks are reported");
-  /* the record per task, from the events (lib.js stampItem()) */
+  if (!out.length) enrich.push("document carries no facts.tasks: the step panel lists none until the stages are reported");
+  /* the record per stage, from the events (lib.js stampItem()) */
   out.forEach(x => lib.stampItem(x, have.find(y => y.id === x.id), how.now, how.report));
   const next = { tasks: out };
-  if (JSON.stringify(next) !== JSON.stringify(w.document || null)) { w.document = next; applied.push(`wip.document ${out.map(x => x.id + " " + x.state).join(", ") || "(no tasks)"}`); }
+  if (JSON.stringify(next) !== JSON.stringify(w.document || null)) { w.document = next; applied.push(`wip.document ${out.map(x => x.id + " " + x.state).join(", ") || "(no stages)"}`); }
 }
 /* The built milestone (plan/RULES.md §4, the landed row): the merge, from the landing's record
    alone, on the fast path: "Merged", its pull request as the ref and "merged as <sha>" as the note, dated by the merge's time (UTC) where it is
@@ -1800,17 +1800,17 @@ function builtMilestone(plan, A, merge, push) {
   plan.milestones = [...ms, { column: "built", label: "Merged", date, ...(pr ? { ref: `PR #${pr}` } : {}), note: `merged${into} as ${m.slice(0, 7)}` }];
   push(`the built milestone: merged as ${m.slice(0, 7)}`);
 }
-/* The land has begun, so the document-landing commit is made: a task still open (its raise missed) closes with the land's event, in the
-   view copies and the frozen Document step alike. A board with no such task keeps its list. */
+/* The land has begun, so the document-landing commit is made: a stage still open (its raise missed) closes with the land's event, in the
+   view copies and the frozen Document step alike. A board with no such stage keeps its list. */
 function closeLandingCommit(w, applied, now) {
   const t = ((w.document && Array.isArray(w.document.tasks)) ? w.document.tasks : []).find(x => x && x.id === lib.DOC_LANDING_TASK);
   if (t && t.state !== "done") { lib.stampItem(Object.assign(t, { state: "done" }), { ...t, state: "current" }, now, null); applied.push(`wip.document ${lib.DOC_LANDING_TASK} done (the land has begun)`); }
 }
-/* the note, the detail and the trail entry of a Document step event, from its tasks alone (the same event twice writes the same board) */
+/* the note, the detail and the trail entry of a Document step event, from its stages alone (the same event twice writes the same board) */
 function documentWording(w, note, detail, said) {
   const ts = ((w.document || {}).tasks || []), cur = ts.filter(x => x.state === "current"), dn = ts.filter(x => x.state === "done");
-  const curWords = cur.length ? `${cur.map(x => x.name).join(", ")} ${cur.length > 1 ? "in parallel" : "current"}` : ts.length && dn.length === ts.length ? "every task done" : null;
-  const count = ts.length ? `${dn.length} of ${ts.length} task${ts.length === 1 ? "" : "s"} done` : null;
+  const curWords = cur.length ? `${cur.map(x => x.name).join(", ")} ${cur.length > 1 ? "in parallel" : "current"}` : ts.length && dn.length === ts.length ? "every stage done" : null;
+  const count = ts.length ? `${dn.length} of ${ts.length} stage${ts.length === 1 ? "" : "s"} done` : null;
   return { note: note || [said, count].filter(Boolean).join("; ") || "the Document step",
     detail: detail || `Document: ${[count, curWords].filter(Boolean).join("; ") || "the documents and the state boards on the branch"}.`,
     trail: { column: "built", label: `Document: ${curWords || count || "the step begins"}` } };
@@ -1822,15 +1822,15 @@ function setRemediation(w, R, applied, enrich, txt, how = {}) {
   R = { ...R, ...(R.route != null ? { route: routeId(R.route) } : {}) };
   if (R.route != null && !ROUTES.includes(R.route)) refuse(`facts.remediation.route ${JSON.stringify(R.route)} is not one of ${ROUTES.join(", ")}`);
   const old0 = w.remediation && w.remediation.pass === R.pass ? w.remediation : {}, old = old0.route ? { ...old0, route: routeId(old0.route) } : old0;
-  /* a sub-step's name: a sizing in it (GUIDANCE.md §4) is elided ("…") rather than the step dropped, and a fill is asked for */
+  /* a stage's name: a sizing in it (GUIDANCE.md §4) is elided ("…") rather than the stage dropped, and a fill is asked for */
   const stepName = (raw, i) => { const t = txt(raw, `remediation.steps[${i}].name`); if (t || typeof raw !== "string" || !raw.trim()) return t;
     let s = lib.renamePassText(raw.replace(/\s+/g, " ").trim()); s = elideSpans(s, levelSpans(s)); s = scrubNames(s).text; return elideSpans(s, nameSpans(s)); };
   const steps = Array.isArray(R.steps) ? R.steps.map((s, i) => { const raw = s && (s.name || s.what), name = stepName(raw, i);
     if (!name) refuse(`facts.remediation.steps[${i}] has no name (got ${JSON.stringify(raw === undefined ? null : raw)})`);
     if (!SSTATES.includes(s.state)) refuse(`facts.remediation.steps[${i}].state ${JSON.stringify(s.state)} is not done, current or todo`);
     return lib.stampItem({ name, state: s.state }, (Array.isArray(old.steps) ? old.steps : []).find(y => y && (y.name || y.what) === name), how.now, how.report); }) : old.steps;
-  /* several sub-steps may be current at once: a remediation's legs can run in parallel (the minor fixes beside the plan's
-     ruling, WebTools #63 qa pass 1); each glows in the step panel. A sub-step has one state, so one done or to do is never current.
+  /* several stages may be current at once: a remediation's legs can run in parallel (the minor fixes beside the plan's
+     ruling, WebTools #63 qa pass 1); each glows in the step panel. A stage has one state, so one done or to do is never current.
      The implementation stages keep at most one current (mergeStages). */
   const next = { pass: R.pass, ...(R.route || old.route ? { route: R.route || old.route } : {}), ...(steps ? { steps } : {}) };
   if (JSON.stringify(next) !== JSON.stringify(w.remediation || null)) { w.remediation = next; applied.push(`wip.remediation pass ${R.pass}${next.route ? " " + next.route : ""}`); }
@@ -2025,9 +2025,9 @@ function applyParent(orig, sub, op, now) {
     if (["pending", "in-progress"].includes(state) && lib.FILING_TIME.test(s0)) {
       row.asBuilt = { ...(row.asBuilt || {}), summary: lib.startedSummary(sub.issue) }; applied.push(`#${plan.issue}: ${row.id}'s summary "${lib.startedSummary(sub.issue)}"`); }
     if (!["halted", "escalated"].includes(w.step) && w.step !== "implementation") {
-      /* on the route line the first unit's start ends the sub-issues step, whose visit takes the plan's own Document tasks (lib.js freezeVisit()); the
+      /* on the route line the first unit's start ends the sub-issues step, whose visit takes the plan's own Document stages (lib.js freezeVisit()); the
          list is cleared, so the branch's Document step after the units starts a list of its own (plan/RULES.md §3, "The units' own runs") */
-      if (lib.oneBranch(plan) && lib.lineBeforeUnits(plan) && w.document != null) { w.document = null; applied.push(`#${plan.issue}: wip.document cleared (the plan's tasks kept on the sub-issues visit)`); }
+      if (lib.oneBranch(plan) && lib.lineBeforeUnits(plan) && w.document != null) { w.document = null; applied.push(`#${plan.issue}: wip.document cleared (the plan's stages kept on the sub-issues visit)`); }
       w.step = "implementation"; w.since = now; applied.push(`#${plan.issue}: wip.step implementation`);
     }
     if (["planned"].includes(plan.status)) { plan.status = "building"; applied.push(`#${plan.issue}: status building`); }

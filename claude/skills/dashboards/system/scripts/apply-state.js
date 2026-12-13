@@ -2,7 +2,7 @@
 // The data-only path for state boards (system/RULES.md §10): restamps the system, supersystem and repository state boards a branch touches,
 // marks system parts built or planned, updates docs/dashboards/systems.json, re-embeds and checks without a browser pass —
 // deterministically and with no reasoning, so the team runs it itself inside a landing, at the
-// Document step's state-boards task (facts.document: on the issue's branch, at the code-landing sha the request gives; facts.premerge, the older pre-merge refresh, read alike). What needs the code read and the prose written is left to the enrichment: the summary's "enrich" line says
+// Document step's state-boards stage (facts.document: on the issue's branch, at the code-landing sha the request gives; facts.premerge, the older pre-merge refresh, read alike). What needs the code read and the prose written is left to the enrichment: the summary's "enrich" line says
 // whether, and why.
 //   node apply-state.js --event <request.json> --worktree <path> [--repo <owner/repo>] [--at <ISO time>] [--json]
 // --event      the request: a state-boards request, or the protocol's plan-board request of a landed event (the older flow)
@@ -23,7 +23,7 @@
 //                          takes the folder's name less its number, noted as not the issue's own; one
 //                          that names a sizing is a defect in the issue, written as it stands and flagged by the issue-title flag
 //                          (levelrefs.js titleDefect()) in the notes
-//                document  true for the Document step's state-boards task (system/RULES.md §10): every board the branch stamped,
+//                document  true for the Document step's state-boards stage (system/RULES.md §10): every board the branch stamped,
 //                          and every board in scope, stamped "<ref> @ <sha>": ref the branch (facts.ref, else the
 //                          request's branch), sha the code-landing sha the request gives (facts.sha, required: the branch's last code
 //                          commit, after the sync and the bump); only documents change after it, so the boards land with the merge as stamped
@@ -138,7 +138,7 @@ async function main() {
 
   /* the stamp: the branch and its commit; at the Document step's state boards the branch and the head the team names; at a
      restamp after the merge the default branch and the merge commit */
-  /* the Document step's state-boards task (facts.document; facts.premerge, its older name, read alike; system/RULES.md §10): the
+  /* the Document step's state-boards stage (facts.document; facts.premerge, its older name, read alike; system/RULES.md §10): the
      boards stamped "<branch> @ <sha>", at the code-landing sha the request gives (the branch's last code commit,
      after the sync and the bump); only documents change after it, so nothing is restamped at the land */
   const document = facts.document === true, premerge = facts.premerge === true || document, landed = ev === "landed" || facts.landed === true || premerge;

@@ -81,11 +81,11 @@ module.exports = function casesRemediationRow(X) {
     const held = { pass: 1, route: "remediation", steps: [{ name: "The fixes", state: "current" }, { name: "qa pass 2", state: "todo" }] };
     const P1 = atRem(), st1 = allDone(P1), B1 = lay(P1);
     const e1 = ev(B1, P1, { stage: "R2", stages: st1, rows: [R0, R1], remediation: fixed, deviations: ["D7: the plan's listing corrected"], tests }, "2026-11-02T01:00:00Z");
-    c.push(["every stage already done, a sub-step done, a deviation: enrich yes, naming what it found and the rows", e1.a.status === 0 && e1.S.enrich === "yes" && /1 remediation sub-step done, 1 deviation named/.test(why(e1.S)) && why(e1.S).includes(R0 + ", " + R1) && /final-implementation.md/.test(why(e1.S)), js([e1.a.status, e1.S.enrich, e1.S.error, why(e1.S)])]);
+    c.push(["every stage already done, a sub-step done, a deviation: enrich yes, naming what it found and the rows", e1.a.status === 0 && e1.S.enrich === "yes" && /1 remediation stage done, 1 deviation named/.test(why(e1.S)) && why(e1.S).includes(R0 + ", " + R1) && /final-implementation.md/.test(why(e1.S)), js([e1.a.status, e1.S.enrich, e1.S.error, why(e1.S)])]);
     c.push(["…and the event itself applies as before: the step stays remediation, the sub-steps written", e1.p.wip.step === "remediation" && js((e1.p.wip.remediation.steps || []).map(s => s.state)) === js(["done", "current"]), js([e1.p.wip.step, e1.p.wip.remediation])]);
     const P2 = atRem(), B2 = lay(P2);
     const e2 = ev(B2, P2, { rows: [R0], remediation: fixed, tests }, "2026-11-02T01:00:00Z");
-    c.push(["a remediation report with no stages at all, a sub-step done: enrich yes", e2.a.status === 0 && e2.S.enrich === "yes" && /1 remediation sub-step done/.test(why(e2.S)) && !/deviation named/.test(why(e2.S)), js([e2.a.status, e2.S.enrich, why(e2.S)])]);
+    c.push(["a remediation report with no stages at all, a sub-step done: enrich yes", e2.a.status === 0 && e2.S.enrich === "yes" && /1 remediation stage done/.test(why(e2.S)) && !/deviation named/.test(why(e2.S)), js([e2.a.status, e2.S.enrich, why(e2.S)])]);
     const e2b = ev(B2, P2, { rows: [R0], remediation: fixed, tests, detail: "The same sub-step, a later word." }, "2026-11-02T01:10:00Z");
     c.push(["…a later report of the same sub-step asks nothing new", e2b.a.status === 0 && e2b.S.enrich === "no", js([e2b.a.status, e2b.S.enrich, why(e2b.S)])]);
     const P3 = atRem(), B3 = lay(P3);

@@ -111,7 +111,7 @@ function stageTable(md) {
       const raw = get("steps");
       /* a step made of steps: "below" in the cell, the steps in the list under "**Steps of <id>**" after the table (stepsBelow()) */
       if (raw.replace(/`/g, "").trim().toLowerCase() === "below") { stages.push({ id, name, ...(brief ? { brief } : {}), ...(STAGE_KINDS.includes(kind) ? { kind } : {}), steps: [], below: true }); continue; }
-      const steps = /^[—–-]*$/.test(raw) ? [] : raw.split(raw.includes(";") ? /\s*(?:;|<br\s*\/?>)\s*/i : /\s*(?:,|<br\s*\/?>)\s*/i).map(x => x.replace(/`/g, "").trim()).filter(Boolean).flatMap(x => { const m = /^([^:\s]+)(?:\s*:\s*(.+))?$/.exec(x); if (!m || !STAGE_STEP_ID.test(m[1])) { problems.push(`${id}: the step ${JSON.stringify(x)} is not "<step-id>" or "<step-id>: <its name>"`); return []; } return [{ id: m[1], name: (m[2] || m[1]).trim() }]; });
+      const steps = /^[—–-]*$/.test(raw) ? [] : raw.split(raw.includes(";") ? /\s*(?:;|<br\s*\/?>)\s*/i : /\s*(?:,|<br\s*\/?>)\s*/i).map(x => x.replace(/`/g, "").trim()).filter(Boolean).flatMap(x => { const m = /^([^:\s]+)(?:\s*:\s*(.+))?$/.exec(x); if (!m || !STAGE_STEP_ID.test(m[1])) { problems.push(`${id}: the substage ${JSON.stringify(x)} is not "<step-id>" or "<step-id>: <its name>"`); return []; } return [{ id: m[1], name: (m[2] || m[1]).trim() }]; });
       stages.push({ id, name, ...(brief ? { brief } : {}), ...(STAGE_KINDS.includes(kind) ? { kind } : {}), steps });
     }
     let end = i + 2; while (end < lines.length && /^\s*\|/.test(lines[end])) end++;
@@ -156,14 +156,14 @@ function stepsBelow(lines, from, problems) {
       const text = it[2].trim(), q = /^`([^`]+)`(?:\s*:\s*(.*))?$/.exec(text), b = q ? null : /^([^:\s`]+)(?:\s*:\s*(.+))?$/.exec(text);
       let node = null;
       const parent = d > 0 ? stack[d - 1] : undefined;
-      if (d > 0 && !parent) problems.push(`${said}: line ${k + 1}: a step under an item that was not read: left out`);
-      else if (!q && !b) problems.push(`${said}: line ${k + 1}: the item ${JSON.stringify(text)} is not "\`<step-id>\`" or "\`<step-id>\`: <its name>": left out with its steps`);
+      if (d > 0 && !parent) problems.push(`${said}: line ${k + 1}: a substage under an item that was not read: left out`);
+      else if (!q && !b) problems.push(`${said}: line ${k + 1}: the item ${JSON.stringify(text)} is not "\`<step-id>\`" or "\`<step-id>\`: <its name>": left out with its substages`);
       else {
         const id = (q ? q[1] : b[1]).trim(), name = ((q ? q[2] : b[2]) || "").trim() || id;
-        if (!STAGE_STEP_ID.test(id)) problems.push(`${said}: line ${k + 1}: the step id ${JSON.stringify(id)} is not an id: left out with its steps`);
-        else if (seen.has(stageKey(id))) problems.push(`${said}: line ${k + 1}: the step ${id} twice in the stage: the second left out with its steps`);
+        if (!STAGE_STEP_ID.test(id)) problems.push(`${said}: line ${k + 1}: the substage id ${JSON.stringify(id)} is not an id: left out with its substages`);
+        else if (seen.has(stageKey(id))) problems.push(`${said}: line ${k + 1}: the substage ${id} twice in the stage: the second left out with its substages`);
         else {
-          if (!q) problems.push(`${said}: line ${k + 1}: the step id ${id} is not in backticks ("\`<step-id>\`: <its name>"): read as it stands`);
+          if (!q) problems.push(`${said}: line ${k + 1}: the substage id ${id} is not in backticks ("\`<step-id>\`: <its name>"): read as it stands`);
           seen.add(stageKey(id)); node = { id, name };
           if (parent) (parent.steps = parent.steps || []).push(node); else L.steps.push(node);
         }
@@ -175,8 +175,8 @@ function stepsBelow(lines, from, problems) {
   }
   return out;
 }
-/* ---------- The record of a step (plan/RULES.md §3, "The record of a step"): from the run's step-complete events, a step done with its time,
-   { id, name, steps?, state: "done", finished }, at any depth of its stage's steps. ---------- */
+/* ---------- The record of a substage (plan/RULES.md §3, "The record of a substage"): from the run's step-complete events, a substage done with its time,
+   { id, name, steps?, state: "done", finished }, at any depth of its stage's substages. ---------- */
 const stepKids = s => s && Array.isArray(s.steps) ? s.steps.filter(x => x != null && typeof x === "object" && !Array.isArray(x)) : [];
 function walkSteps(list, fn, up = []) { (Array.isArray(list) ? list : []).forEach(s => { if (s == null || typeof s !== "object" || Array.isArray(s)) return; fn(s, up); walkSteps(s.steps, fn, [...up, s]); }); }
 const stepDone = s => !!s && s.state === "done";
@@ -253,7 +253,7 @@ function catchUpStageTable(w, dir, nope, enrich) {
   let n = 0; sg.forEach(x => { const r = stageRow(T.stages, x.id); if (r) { Object.assign(x, stageTableFields(r, nope, enrich)); n++; } });
   return n;
 }
-/* The record of one stage, remediation sub-step or Document task, from the events (plan/RULES.md §3, "The record of a stage"): started when it first goes current, finished and
+/* The record of one stage, remediation stage or Document stage, from the events (plan/RULES.md §3, "The record of a stage"): started when it first goes current, finished and
    its report when it goes done, a reopened one losing what its end recorded. x is the entry as this event leaves it, old as the board held it (or undefined), now the event's time, report the
    event's own detail (wip.detail, or nothing when it says none). The same event twice writes the same record: only a change of state stamps. */
 function stampItem(x, old, now, report) {
@@ -618,7 +618,7 @@ function oneBranch(plan) {
 /* the branch a route-line board's units land into, or null */
 const lineInto = plan => oneBranch(plan) && isBranchName(plan.wip.line.into) ? plan.wip.line.into : null;
 /* on the route line, whether the board stands before its units' runs (the step shown, or `step`, before implementation): the plan's own Document
-   tasks are recorded there, inside the sub-issues step */
+   stages are recorded there, inside the sub-issues step */
 const lineBeforeUnits = (plan, step) => { const L = plan.wip.steps, s = step || shownStep(plan.wip); return !s || (L.includes(s) && L.indexOf(s) < L.indexOf("implementation")); };
 /* the units a tracking board counts (dropped, deferred and left-for-later ones aside) */
 const countedUnits = plan => ((plan && plan.rows) || []).filter(r => r && r.unit && !["dropped", "deferred"].includes(((r.asBuilt || {}).state) || "pending") && !leftForLater(r));
@@ -905,13 +905,13 @@ const HISTORY_FIELDS = { sizing: [], interview: ["interview"], research: ["resea
   implementation: ["stages"], qa: ["qa"], remediation: ["remediation", "qa"], "sub-issues": ["units"], boards: ["units"], document: ["document"], landing: [], "state-boards": [], merge: [] };
 const HISTORY_STEPS = Object.keys(HISTORY_FIELDS);
 /* The run's steps (plan/RULES.md §3): the Document step between qa (or remediation) and the land, then the land in two steps,
-   landing and merge, then landed. "state-boards" is no step of a new run: the state boards are the Document step's state-boards task; a
+   landing and merge, then landed. "state-boards" is no step of a new run: the state boards are the Document step's state-boards stage; a
    board that met the older three landing steps (landing, state-boards, merge) keeps them where its run reached its
    landing before the change (documentSteps()). */
 const STEP_ORDER = ["sizing", "interview", "research", "architecture", "plan", "branch", "implementation", "qa", "remediation", "document", "landing", "merge", "landed"];
-/* The Document step's tasks (plan/RULES.md §3, §4, "document"): the ids the pipeline sends in facts.tasks,
-   each with the name a board shows when the event gives none, in the order a board lists them. The team raises the state-boards task
-   itself when it accepts the run's state-boards request, inside the Document step, and the document-landing task, the step's last, itself
+/* The Document step's stages (plan/RULES.md §3, §4, "document"): the ids the pipeline sends in facts.tasks,
+   each with the name a board shows when the event gives none, in the order a board lists them. The team raises the state-boards stage
+   itself when it accepts the run's state-boards request, inside the Document step, and the document-landing stage, the step's last, itself
    (TEAM_TASKS): current once the state boards finish, done just before the commit, so the committed board does not read that commit as in
    progress. A run's list need not name it (apply-event.js mergeTasks()). Another id is kept with the name the event gives. */
 const DOC_TASKS = [["documentation-review", "Documentation review"], ["reconcile-documentation", "Reconcile the documentation"], ["dokka-check", "Dokka check"],
@@ -1159,8 +1159,8 @@ function retimePlan(plan, o) {
 const RETIME_WORDS = { sized: "The sizing", halted: "The halt", resumed: "The return from the halt", escalated: "The escalation", "research-planning": "The start of the research questions",
   "research-started": "The research's start", "research-returned": "A research question's return", "verification-started": "The verification's start", researched: "The research's verification",
   "architecture-signed-off": "The architecture's sign-off", "plan-stage": "A plan stage's opening", "sub-issues-filed": "The filing of the units as sub-issues", "boards-created": "The creation of the units' boards", "plan-accepted": "The plan's acceptance",
-  "branch-cut": "The branch cut", "implementation-stage": "An implementation stage's report", "step-complete": "A step's completion", "qa-pass": `A ${PN.PASS_NAME}`, document: "A Document step report", landing: "The land's acceptance",
-  "state-boards": "The state boards' task", merge: "The merge", landed: "The landing", cancelled: "The cancellation" };
+  "branch-cut": "The branch cut", "implementation-stage": "An implementation stage's report", "step-complete": "A substage's completion", "qa-pass": `A ${PN.PASS_NAME}`, document: "A Document step report", landing: "The land's acceptance",
+  "state-boards": "The state boards' stage", merge: "The merge", landed: "The landing", cancelled: "The cancellation" };
 const retimeWords = (ev, tracking) => tracking && ev === "plan-accepted" ? "The architecture's final" : RETIME_WORDS[ev] || `The ${ev} event`;
 /* the correction's entry: what was recorded and why, what it is now, and what moved with it */
 const retimeWhat = (head, words) => { const w = (words || []).filter(Boolean), list = w.length < 3 ? w.join(" and ") : `${w.slice(0, -1).join(", ")} and ${w[w.length - 1]}`;
@@ -1168,7 +1168,7 @@ const retimeWhat = (head, words) => { const w = (words || []).filter(Boolean), l
   return `${head}${list ? `; ${list} move${many ? "" : "s"} with it` : ""}.`; };
 /* ---------- The events whose record is the team's (plan/RULES.md §4, the retime and reword rows) ----------
    A run's own events are every event but these: the team raises them itself (a stretch when the run was not running, the corrections, the Document
-   step's two team tasks, the land's steps, the filing of a tracking plan's units, the seedings, a unit's start backfilled). A run never retimes or rewords one of them; the
+   step's two team stages, the land's steps, the filing of a tracking plan's units, the seedings, a unit's start backfilled). A run never retimes or rewords one of them; the
    team, when a board correction asks for it, may retime one (not run-restarted, reseed, seed, unit-landed, backfill-start, steps-line: RETIME_NOT), and rewords none (their text is
    composed by the scripts from the team's facts, never a run's report). The
    event's name marks it the team's, as this list does, since the board stores no sender per event. */
@@ -1178,7 +1178,7 @@ const TEAM_RECORDS = ["run-restarted", "retime", "reword", "state-boards", "land
    stages is each of those stages' report, the remediation's steps repeat the report that closed them, the step's detail is the report, and each
    finished visit's snapshot keeps its own copy. rewordPlan() finds the event's own places by the stamps the event wrote (o.event its name, o.at
    the time the record holds for it):
-     - a report: any record in wip (a stage, a step, a remediation step, a Document task, in wip or a snapshot) whose `finished` is that time;
+     - a report: any record in wip (a stage, a substage, a remediation stage, a Document stage, in wip or a snapshot) whose `finished` is that time;
      - the detail (and what it waits on, wip.waitingOn) of wip, or of a visit's snapshot, whose `event` is { name, at } that event;
      - a question's text and options: any record in wip (wip.asked, wip.interview, a snapshot's asked) whose `asked` is that time;
      - a Quality Review's note, for qa-pass: wip.qa (or a snapshot's) whose `at` is that time;
@@ -1259,7 +1259,7 @@ const rewordDigest = s => "sha256:" + require("crypto").createHash("sha256").upd
 const rewordWhat = (ev, tracking, at, places, reason, to) => {
   const clock = `${at.slice(0, 10)} ${at.slice(11, 19)} UTC`;
   return `${retimeWords(ev, tracking)} of ${clock} is reworded${places.length ? ` in ${listWords(places)}` : ""}${reason ? `: ${reason.replace(/[\s.;:,]+$/, "")}` : ""}. ${to ? `The passage now reads "${to.trim()}"${/[.!?]$/.test(to.trim()) ? "" : "."}` : "The passage is taken out."}`; };
-/* a board's Document commit recorded: its document-landing task done (a reword comes before it) */
+/* a board's Document commit recorded: its document-landing stage done (a reword comes before it) */
 const docCommitDone = w => !!(isObj(w) && isObj(w.document) && Array.isArray(w.document.tasks) && w.document.tasks.some(t => isObj(t) && t.id === DOC_LANDING_TASK && t.state === "done"));
 /* a board's land sent: the land's first step recorded, or the board closed (a run's retime comes before it) */
 const landSent = (plan, w) => ["built", "abandoned"].includes(plan && plan.status) || ["landing", "merge", "landed", "cancelled"].includes(w && w.step) || (isObj(w) && ["landing", "merge"].includes(w.resume))
@@ -1322,7 +1322,7 @@ function freezeVisit(pre, post, step, ev, now) {
   if (typeof a.detail === "string" && a.detail.trim()) V.detail = a.detail;
   const open = openOf(a); if (open.length) V.open = clone(open);
   const pick = k => nonEmpty(b[k]) ? b[k] : nonEmpty(a[k]) ? a[k] : null;
-  /* on the route line the sub-issues visit also holds the plan's own Document tasks, recorded inside that step (plan/RULES.md §3, "The units'
+  /* on the route line the sub-issues visit also holds the plan's own Document stages, recorded inside that step (plan/RULES.md §3, "The units'
      own runs"); HISTORY_FIELDS itself stays as every other board reads it */
   const fields = (HISTORY_FIELDS[step] || []).concat(step === "sub-issues" && oneBranch(post || pre) ? ["document"] : []);
   fields.forEach(k => {
@@ -1489,7 +1489,7 @@ function reconstructSteps(plan) {
 /* The step panel's facts of a board's run (plan/RULES.md §3, "The step panel"), as a unit's mirror carries them so the tracking
    board can draw that unit's step panel: only the fields the board records (none is written empty, so a mirror stays as small as
    the run): the last event, the interview's questions, a halt's questions (asked), the research phase and questions, the plan's pass, the implementation
-   stages, the remediation's sub-steps; at the plan step the verdicts written of the rows, in implementation and remediation the
+   stages, the remediation's stages; at the plan step the verdicts written of the rows, in implementation and remediation the
    deviations recorded (the rows' as-built changes); and rowNames, the names of the rows the questions and stages name. */
 /* wip.history, the finished steps' snapshots (plan/RULES.md §3, "Finished steps"), rides along so the tracking board shows the unit's
    finished steps as its own board does; an empty history is left out. */
@@ -2114,12 +2114,12 @@ function boardlessState(n, issueState, closing, linked, prs, branches, stateReas
    qaShown(w): the qa passes a run shows (plan/RULES.md §2, "The KPI tiles"; §5): every pass wip.qa records, oldest first, and the pass
    that is running. wip.qa records a running pass from its qa-pass with verdict "running" until its verdict replaces it (apply-event.js);
    with none recorded, one is derived here and added: { pass, verdict: "running" }. A pass is running while the run
-   is at qa (wip.step "qa"): the one the remediation loop's current sub-step names ("Quality Review 2"), else the pass after the last recorded
-   one; or while the run is at remediation and that loop's current sub-step is a qa pass. None runs after an approving pass, past qaMax,
+   is at qa (wip.step "qa"): the one the remediation loop's current stage names ("Quality Review 2"), else the pass after the last recorded
+   one; or while the run is at remediation and that loop's current stage is a qa pass. None runs after an approving pass, past qaMax,
    or once the run has moved on (landing, landed, halted). w is a board's wip or a unit's run mirror (unit.live: step, qa, qaMax,
    remediation, history). The plan-board and work-board templates' qaShown() are the same rule, in the board's own runtime. The last pass
    shown carries inPlace when the run decided to fix its findings in place with no further pass (qaInPlace(), below). */
-/* the pass a remediation sub-step names, in either wording: "Quality Review 2", or "qa pass 2" as a board written before says it */
+/* the pass a remediation stage names, in either wording: "Quality Review 2", or "qa pass 2" as a board written before says it */
 const QA_PASS_RE = PN.PASS_RE;
 function qaShown(w) {
   w = w || {}; const qa = (Array.isArray(w.qa) ? w.qa : []).filter(p => p && typeof p === "object").slice().sort((a, b) => (a.pass || 0) - (b.pass || 0));
@@ -2241,7 +2241,7 @@ const GLOW_MAP = {
   sizing: { kind: "none" }, interview: { kind: "cells" }, research: { kind: "research" },
   architecture: { kind: "columns", cols: ["considered"] }, plan: { kind: "columns", cols: ["considered", "verdict"] }, branch: { kind: "none" },
   implementation: { kind: "built" }, qa: { kind: "columns", cols: ["built"] }, remediation: { kind: "built" },
-  /* the Document step (plan/RULES.md §3): its tasks reconcile the as-built record and the consequences that column 4 reads,
+  /* the Document step (plan/RULES.md §3): its stages reconcile the as-built record and the consequences that column 4 reads,
      so the whole As built column glows, as at qa */
   document: { kind: "columns", cols: ["built"] },
   landing: { kind: "none" }, "state-boards": { kind: "none" }, merge: { kind: "none" }, landed: { kind: "none" }, cancelled: { kind: "none" },

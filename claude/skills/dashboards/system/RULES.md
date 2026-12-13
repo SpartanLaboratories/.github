@@ -45,7 +45,7 @@ This set ships, under `skills/dashboards/system/`:
 | `scripts/check-board.js` | The browser checker for **every** board, state and work boards alike (§9); it warns on an internal name a board carries (R-1185 (4. Facts) [1185-T23], `namerefs.js`); `--auto` checks only what a board adds to its template; `--auto --no-browser` runs every check that needs no browser and names the pass it defers. |
 | `scripts/deviation.js` | How far a board deviates from its template (used by `--auto`; not a command). |
 | `scripts/features.js` | The per-board feature probes: one detector per template feature, its skill step and the board types it fits (R-1189 (8. Checks) [1189-T5], "Features"; not a command). |
-| `scripts/splice.js` | Brings a state board onto its current template: the template's CSS, script before MODEL and renderer carried onto the board, three ways for a declared divergence, the board-filled lines and the board's own content kept, old Chips relabelled, a missing state block added, the names of dashboards-skill/33 migrated (§8). The Document step's state-boards task runs it; `--verified` splices onto the template's recorded verified version instead of the file on disk, for a template being edited. Its merge bases come through `scripts/history.js`, which rebuilds a recorded version missing from the local `verify/history/` cache from the `.github` mirror's git history (`--history-repo <clone>`, else `gh api`) and warns on one it cannot find (§8). |
+| `scripts/splice.js` | Brings a state board onto its current template: the template's CSS, script before MODEL and renderer carried onto the board, three ways for a declared divergence, the board-filled lines and the board's own content kept, old Chips relabelled, a missing state block added, the names of dashboards-skill/33 migrated (§8). The Document step's state-boards stage runs it; `--verified` splices onto the template's recorded verified version instead of the file on disk, for a template being edited. Its merge bases come through `scripts/history.js`, which rebuilds a recorded version missing from the local `verify/history/` cache from the `.github` mirror's git history (`--history-repo <clone>`, else `gh api`) and warns on one it cannot find (§8). |
 | `scripts/termrefs.js` | The element names checked (R-1193 (12. Elements — one name per function) [1193-T5], "The names, checked"): it holds none of them. `docs/nomenclature/ui.md` in SpartanUI and `policy/nomenclature/boards.md` in `.github`, the only home of the names, are found and read by the finding tool, `../../../tools/finding/`, each in its repository's checkout (the organization repository's, which `SPARTAN_ORG_POLICIES` names; SpartanUI's beside it, or where `SPARTAN_CHECKOUT_SPARTANUI` names) before its old home `~/.claude/nomenclature/`, where a pointer is not taken, and the tool finds a ruled-out word over those two files alone as the baseline says (R-1121 (On a board) [1121-T1]). This file keeps the board's part: the terms of their table rows and the JSON-lines blocks after the tables merged by term, the type words, the compound names and the class list. `check.js` and `check-board.js` print its three warnings. `verify/cases-termrefs.js` holds it. |
 | `scripts/namerefs.js` | The internal names a board never carries (R-1185 (4. Facts) [1185-T24]), the board's part only: the finding tool, `../../../tools/finding/`, reads the list's one home, R-126 (Internal names — what committed content never names) [126-T16] §1 and §2, and finds its words as the baseline says (R-1120 (Matching a term) [1120-T2]; a shortened role name, R-1121 (On a board) [1121-T2]), and this file holds no copy of the list (`verify/cases-internal-names.js`). It walks a board's data, reads a board's comments as the commit scan reads an HTML file's, and keeps `scrubNames()`, which `apply-event.js` runs on every fact text, the writers' one rule and the warnings `check.js` and `check-board.js` give (not a command). `scripts/levelrefs.js` does the same for the grade's forms (§3 of the list). |
 | `scripts/palette.js` | The shared system palette (twelve slots, light and dark), `colourSlots()` (the slot each system holds), and the status-hue rule that `check.js` and `check-board.js` apply (R-1182 (1. Colour coding) [1182-T23]; not a command). |
@@ -532,7 +532,7 @@ from what they draw (the system Badges, the issue's state, the bug Badge, a plan
 the tree, admin-team/dashboards-skill/35), `visibility` (on every system and supersystem: `public`, consumed by another organization;
 `internal-org`, consumed only by other repositories of the same GitHub organization; `internal-repo`, consumed only inside the repository;
 a part, a subsystem among them, takes its parent system's where it records none; the user's decision, recorded by the presenter at the
-repository's next `state-boards` task; a system with none yet stands in an "unset" group on the Systems Tab and `check-board.js` warns,
+repository's next `state-boards` stage; a system with none yet stands in an "unset" group on the Systems Tab and `check-board.js` warns,
 `VISIBILITY UNSET`, an archived one excepted; admin-team/dashboards-skill/35), `function`, `paths`,
 `version`, `core` (on a subsystem of a supersystem: `true` where the greater system cannot exist without it, `false` where it is
 optional or additive; from the parent's architecture, its decomposition, recorded by the presenter at `architecture-signed-off` or the
@@ -594,7 +594,7 @@ append rather than reorder.
    candidates.
 2. Copy `../templates/state/system.html` to `docs/dashboards/<slug>/index.html` (or start from the
    repository's `_template/`, or the existing board on an update) and write `workspace.dsl`. An existing board is first brought onto the
-   current template with `node scripts/splice.js <board>` (the Document step's state-boards task does it for every state board it touches, and the
+   current template with `node scripts/splice.js <board>` (the Document step's state-boards stage does it for every state board it touches, and the
    repository state board and the supersystem boards): read its report, settle any conflict it names, fill any new board-filled line it names.
    The splice merges from the template versions `verify/verified.json` records; their text is cached in `verify/history/`, which
    is local and kept out of the `.github` mirror. A version missing from the cache is rebuilt on demand (`scripts/history.js`)
@@ -760,7 +760,7 @@ rules instead of the Guarantees rule (R-19 (Issue boards — the ruleset) [19-T4
 {"name":"10. State boards on a branch: the data-only path","code":"G-S-DB-S-B","id":1214}
 
 A state board — a system, supersystem or repository state board — shows a branch's work once, in the **Document step**: its
-**state-boards task** (admin-team/dashboards-skill/35; the presenter's `state-boards` mode) builds on the branch the boards of the systems
+**state-boards stage** (admin-team/dashboards-skill/35; the presenter's `state-boards` mode) builds on the branch the boards of the systems
 the branch touches, and the shared boards (the supersystems above them, the repository state board, `systems.json`) as far as those
 systems appear on them, each stamped "as-is at `<branch>` @ `<sha>`" at the **code-landing sha** the request gives — the branch's last
 code commit, after the sync and the version bump. Only documents change after it, so nothing is restamped at the land, save a rebuild a re-sync needs (below), and they land with
@@ -770,9 +770,9 @@ planned dashed.
 **A rebuild at a sync.** When a sync rebuilds state boards from the merged code and documents (the admin team's brief, Board-file conflicts), each system
 keeps its own side's commit: a system the base changed, the code-landing commit of the landing that changed it; one this run changed, this run's. The
 repository and supersystem boards take this run's code-landing commit, for now (at a `prepare-landing` sync, before that commit exists, the state-boards
-task that follows stamps them). The merge commit is never the stamp.
+stage that follows stamps them). The merge commit is never the stamp.
 
-The presenter writes their data alone. At the Document step's state-boards task (`facts.document`; `premerge`, the older pre-merge
+The presenter writes their data alone. At the Document step's state-boards stage (`facts.document`; `premerge`, the older pre-merge
 refresh, read alike; a `state-boards` request, `state-pages`, its older name, read alike), it runs:
 
     node ~/.claude/skills/dashboards/system/scripts/apply-state.js --event <request.json> --worktree <path> [--repo <owner/repo>]
@@ -788,7 +788,7 @@ in. It reads `issue`, `branch` and `folder` from the request and these facts, ev
 | `built`, `planned` | only for what has no code paths recorded (the code decides the rest, below): what the stage built (or, rarely, set back to planned): a registry slug; `"#<issue>"`, every system that issue alone plans (`plannedBy.issue`, or every unit's `subIssue`); `"<dsl path>:<element id>"` (paths under `docs/dashboards/`), or `{dsl, id, tag}` to give a component its built tag. A system marked takes its `c4` elements with it (§7) |
 | `version` | `{"<slug>": "<version>"}`, a version a system's build moved to |
 | `title` | the issue's title for the "last amended by" note (in the Context Panel), quoted verbatim (without it, the verbatim title already on record for the same issue, the board's `state.json` first, else another board's in scope, else the issue board's own `issueTitle` (the request's folder's `plan.json`, for the same issue); only with none of these the folder's name less its number, which the summary notes as not the issue's own); a title that names a grade is a defect in the issue (R-1185 (4. Facts) [1185-T29]): written as it stands, never reworded or elided, and flagged `ISSUE TITLE NAMES A GRADE: #n` in the summary's `issue defects` and notes, for the admin team to retitle on GitHub, removing the grade |
-| `document` | `true` at the Document step's state-boards task (admin-team/dashboards-skill/35): every board in scope stamped "`<branch>` @ `<sha>`" at the code-landing sha `facts.sha` (refused without it), since they land with the merge as stamped |
+| `document` | `true` at the Document step's state-boards stage (admin-team/dashboards-skill/35): every board in scope stamped "`<branch>` @ `<sha>`" at the code-landing sha `facts.sha` (refused without it), since they land with the merge as stamped |
 | `premerge` | the older name (dashboards-skill/33's pre-merge refresh), read as `document`; its `sha` defaults to the worktree's HEAD |
 | `landed` | `true` on a `state-boards` request that restamps after the merge, as the `landed` event does: the older flow, for a landing that refreshed no state board before its merge |
 | `enrich` | reasons the team already knows need the presenter, passed through |

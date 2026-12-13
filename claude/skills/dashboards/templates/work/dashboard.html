@@ -317,7 +317,7 @@ summary.stg-s:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
 .stg-rl>li{min-width:0}
 .stg-rl .rn{color:var(--ink);overflow-wrap:anywhere}
 .sp .stg-rl small{display:block;font:11.5px/1.35 var(--sans);color:var(--ink-2);margin-top:1px;overflow-wrap:anywhere}
-/* a stage's steps, nested to any depth (plan/RULES.md §3, "The stage list", "Disclosures"): each its number, its name and its mark; a step with steps of its own a Disclosure */
+/* a stage's substages, nested to any depth (plan/RULES.md §3, "The stage list", "Disclosures"): each its number, its name and its mark; a substage with substages of its own a Disclosure */
 .stg-steps{list-style:none;margin:2px 0 6px;padding:0;display:grid;gap:3px}
 .stg-steps .stg-steps{margin:1px 0 4px 4px;padding-left:13px;border-left:1px solid var(--hair)}
 .stg-steps li{display:block;min-width:0;font-size:13.5px;color:var(--ink-2)}
@@ -1968,7 +1968,7 @@ const remediationName=(r,p)=>{ const n=parseInt(p,10); return Number.isInteger(n
 const stepLabel=(s,c)=>!s?"":s==="remediation"?(c&&c.pass!=null?remediationName(c.route,c.pass):routeName(c&&c.route)):STEP_NAME[s]||String(s);
 /* the step a halt names (GUIDANCE.md §11, "A halt during a fix step names it by its route alone"):a fix step by its route alone, "Correction" or "Resolution", never its pass; every other step by its name (passnames.js haltName()) */
 const haltLabel=(s,c)=>s==="remediation"?routeName(c&&c.route):stepLabel(s,c);
-const REMEDIATION_NOTE="Correction or Resolution after a Quality Review; each step is recorded as it runs";
+const REMEDIATION_NOTE="Correction or Resolution after a Quality Review; each stage is recorded as it runs";
 const PROGRESS_NOTE="a progress note: a report of the work as it happens";
 /* a progress note by the work it reports, [the stem its file name begins with, the label]: stems, so the board carries no file's name (noteLabel()). A Quality Review's checks by the check, "documentation check", "code check", "test check" (GUIDANCE.md §11, "A Quality Review's checks by the check"; passnames.js NOTE_WORK, verify/cases-check-labels.js holds noteLabel() to it) */
 const NOTE_WORK=[["plann","planning"],["interview","interview"],["research","research"],["verif","verification"],["archit","architecture"],["plan-wr","plan writing"],["implementer","implementation"],["rookie-d","implementation"],["test-insp","test check"],["qa",PASS_NAME],["code-rev","code check"],["documentation-rev","documentation check"]];
@@ -2009,9 +2009,9 @@ function routesOf(R){ R=R||{}; const by={}, M=R.remediation&&typeof R.remediatio
   H.forEach(v=>{ const X=v&&v.remediation; if(X&&X.route&&Number.isInteger(X.pass)&&!by[X.pass]) by[X.pass]=X.route; }); if(M&&M.route&&Number.isInteger(M.pass)) by[M.pass]=M.route;
   const last=Object.keys(by).map(Number).sort((a,b)=>b-a)[0]; return {routeOf:n=>by[n]||null,route:(M&&M.route)||(last!=null?by[last]:null)}; }
 /* The qa passes a run shows (GUIDANCE.md §11, "Every qa pass is shown, the pass running included"; plan/scripts/lib.js qaShown(), the same rule): every pass wip.qa records and the one
-   running, which wip.qa records only once its verdict arrives: at qa, the pass the remediation's current sub-step names ("Quality Review 2",
+   running, which wip.qa records only once its verdict arrives: at qa, the pass the remediation's current stage names ("Quality Review 2",
    or "qa pass 2" on a board written before), else
-   the one after the last recorded; at remediation, the pass its current sub-step names. None after an approving pass or past qaMax. W is
+   the one after the last recorded; at remediation, the pass its current stage names. None after an approving pass or past qaMax. W is
    the board's wip or a unit's run mirror (unit.live). A pass reads by its name and number: "Quality Review 2". */
 function qaShown(W){ W=W||{}; const qa=(Array.isArray(W.qa)?W.qa:[]).filter(p=>p&&typeof p==="object").slice().sort((a,b)=>(a.pass||0)-(b.pass||0));
   if(qa.some(p=>p.verdict==="running")) return qa; const last=qa[qa.length-1]; if(last&&last.verdict==="approved") return qa;
@@ -2194,10 +2194,10 @@ const oneBranchOf=R=>!!R&&!!R.line&&typeof R.line==="object"&&R.line.name==="one
 const lineIntoOf=R=>{ if(!oneBranchOf(R)) return ""; const v=typeof R.line.into==="string"&&R.line.into.trim()?R.line.into:PLAN.branch; return typeof v==="string"?v.trim():""; };
 /* the branch a landed issue board merged into when it is not the default branch (asBuilt.into): "Landed into <name>" in its strip's head */
 const asBuiltInto=P=>{ const v=P&&P.asBuilt&&P.asBuilt.into; return typeof v==="string"&&v.trim()?v.trim():""; };
-/* the Document step of a board on the route line that records no task yet: the tracking issue's own landing, a run of its own after its last
-   unit, does that step's work and reports its tasks on this board */
+/* the Document step of a board on the route line that records no stage yet: the tracking issue's own landing, a run of its own after its last
+   unit, does that step's work and reports its stages on this board */
 const lineDocNote=R=>{ const b=lineIntoOf(R), at=b?`the branch <code>${esc(b)}</code>`:"its branch";
-  return `<p>No task recorded yet: the tracking issue's own landing, after its last unit, brings the documents up to the build on ${at}, and then merges the branch into the default branch.</p>`; };
+  return `<p>No stage recorded yet: the tracking issue's own landing, after its last unit, brings the documents up to the build on ${at}, and then merges the branch into the default branch.</p>`; };
 /* [/route-line] */
 const TAG_NEXT=`<span class="tag-next">UP NEXT</span>`;
 /* The blocked-by mark is a Pill (policy/nomenclature/boards.md in .github, Pill: the blocked Pill), as docs/nomenclature/ui.md in
@@ -2272,7 +2272,7 @@ function researchFact(w){ const qs=questionsOf(w), R=w&&w.research;
    Beside the WIP strip, the current step broken down from the facts the board records (the events, the documents, the trail): the
    interview's questions, answered or waiting; the research StepBar (planning, research, verification) with each question's state and
    the count returned; the plan's writing or re-pass and its verdicts written; the implementation stages, done, current and to come;
-   each Quality Review apart, with its verdict and its findings; the Correction's or Resolution's sub-steps; and while the run waits on you, what
+   each Quality Review apart, with its verdict and its findings; the Correction's or Resolution's stages; and while the run waits on you, what
    it waits on, the panel held still. R is a run: an issue board's own wip (with its verdicts and deviations counted from its rows), or
    a tracking board's unit mirror (unit.live), which carries the same facts (plan/scripts/lib.js panelFacts()). keys collects the legend
    entries the panel drew. */
@@ -2384,7 +2384,7 @@ const PANEL={
     if(!running){ h+=qaBlock({pass:qa.length+1,verdict:"running"},keys); }
     return h; },
   remediation:(R,o,keys)=>{ const qa=Array.isArray(R.qa)?R.qa:[], M=R.remediation||{}, last=qa.length?qa[qa.length-1]:null, n=M.pass||(last&&last.pass)||null, route=routeKey(M.route||(last&&last.route)||null), nx=`${passName(n?n+1:"n+1")}${R.qaMax?`, of at most ${R.qaMax}`:""}`;
-    /* while no sub-step is recorded, the steps the route takes (the default, when no route is recorded either) */
+    /* while no stage is recorded, the stages the route takes (the default, when no route is recorded either) */
     const dflt=route==="on-the-spot"?[{what:`Minor fixes for ${passName(n||"n")}, made on the spot`,state:"current"},{what:`The Document step, with no additional ${REVIEW}`,state:"todo"}]
       :route==="re-plan-then-remediation"?[{what:`Plan re-pass for ${passName(n||"n")}'s findings`,state:"current"},{what:"Fixes",state:"todo"},{what:nx,state:"todo"}]
       :route==="remediation"?[{what:`Fixes for ${passName(n||"n")}'s findings`,state:"current"},{what:nx,state:"todo"}]
@@ -2393,7 +2393,7 @@ const PANEL={
     let h=`<p class="sp-sum">Answering ${esc(passName(n||"?"))}${last?` · ${(QA[last.verdict]||QA.running).label}`:""}</p>`;
     if(ROUTE[route]) h+=`<p>Route: ${esc(ROUTE[route].label)}.</p>`;
     if(last) h+=qaBlock(last,keys);
-    h+=subItems(steps,o,keys,"remediation","sub-step");
+    h+=subItems(steps,o,keys,"remediation","stage");
     if(!(Array.isArray(M.steps)&&M.steps.length)) h+=`<p>${esc(REMEDIATION_NOTE)}.</p>`;
     /* the Corrections and Resolutions before this one, each frozen when it ended (wip.history.remediation, plan/RULES.md §3, "Finished steps") */
     const prev=visitsOf(R,"remediation").filter(V=>V.remediation&&V.remediation.pass!==n);
@@ -2403,35 +2403,35 @@ const PANEL={
      bump and the reconciled documents committed on the branch; "state-boards", the pre-merge refresh of the state boards on the branch and
      its board commit; "merge", the pull request merged; "landed" follows the merge. A board whose steps line has "landing" alone (written
      before them) reads its landing as all three. */
-  /* the Document step (plan/RULES.md §3, §4), between qa and the land: its tasks (wip.document.tasks), done, current
+  /* the Document step (plan/RULES.md §3, §4), between qa and the land: its stages (wip.document.tasks), done, current
      (several may run in parallel) and to come, the state boards among them */
   document:(R,o,keys)=>{ const ts=R.document&&Array.isArray(R.document.tasks)?R.document.tasks.filter(x=>x&&typeof x==="object"):[];
     let h=`<p>The documents are brought up to the build on the branch: the documentation reviewed and reconciled, the Dokka check, the plan and its consequences reconciled, the README and the CHANGELOG, and the state boards as built, then the Document commit that carries them.</p>`;
     /* the last qa pass's test report, a build output: plain text, its copy linked on this machine (GUIDANCE.md §11, "The test report's neutral path") */
     const lq=(Array.isArray(R.qa)?R.qa:[]).filter(p=>p&&p.report).slice(-1)[0];
     if(lq) h+=`<p class="sp-when">The test report of ${esc(passName(lq.pass))}: <code>${esc(lq.report)}</code> (a build output, not committed)${liveCopyLink(lq.reportCopy,"its copy")}</p>`;
-    if(!ts.length) return h+(oneBranchOf(R)?lineDocNote(R):`<p>No task recorded yet.</p>`);
+    if(!ts.length) return h+(oneBranchOf(R)?lineDocNote(R):`<p>No stage recorded yet.</p>`);
     const done=ts.filter(x=>x.state==="done").length, cur=ts.filter(x=>x.state==="current").length;
-    h+=`<p class="sp-sum">${done} of ${ts.length} task${ts.length===1?"":"s"} done${cur>1?` · ${cur} in parallel`:""}</p>`;
-    return h+subItems(ts,o,keys,"document","task"); },
+    h+=`<p class="sp-sum">${done} of ${ts.length} stage${ts.length===1?"":"s"} done${cur>1?` · ${cur} in parallel`:""}</p>`;
+    return h+subItems(ts,o,keys,"document","stage"); },
   landing:R=>{ const qa=Array.isArray(R.qa)?R.qa:[], last=qa.length?qa[qa.length-1]:null, acc=!!(R.event&&R.event.name==="landing"), pr=acc&&/PR #(\d+)/.exec(String(R.event.note||"")), split=(R.steps||[]).includes("merge"), doc=(R.steps||[]).includes("document");
     if(doc) return `<p>The documents and the state boards are on the branch; ${acc?`the land is accepted${pr?` (${prlink(pr[1])})`:""}: the branch carries the code, the version bump, the reconciled documents and the state boards`:"the land follows"}; the merge is next.</p>`;
     return `<p>${last?`${esc(passName(last.pass))} approved`:`The ${REVIEW} approved`}; ${split?(acc?`the land is accepted${pr?` (${prlink(pr[1])})`:""}: the branch brought up to date, the code, the version bump and the reconciled documents committed on it`:"the land follows: the branch brought up to date, the code, the version bump and the reconciled documents committed on it"):(acc?`the land is accepted and being merged${pr?` in ${prlink(pr[1])}`:""}, its state boards refreshed on the branch before the merge`:"the land follows: its state boards refreshed on the branch, then the merge")}.</p>`; },
   "state-boards":R=>`<p>The pre-merge refresh: the state boards brought up on the branch as built, stamped at its head, and committed there in one board commit; the merge follows.</p>`,
   merge:R=>{ const pr=R.event&&R.event.name==="merge"&&/PR #(\d+)/.exec(String(R.event.note||"")); return `<p>The pull request${pr?` ${prlink(pr[1])}`:""} is being merged; landed follows the merge.</p>`; },
   /* on the route line (oneBranchOf(); plan/RULES.md §3, "The units' own runs"): no plan lands first; the plan's documents are on the branch,
-     each unit lands into it, and the tracking issue's own landing, after the last of them, merges it into the default branch. The plan's Document tasks, recorded
+     each unit lands into it, and the tracking issue's own landing, after the last of them, merges it into the default branch. The plan's Document stages, recorded
      at this step on that line (wip.document), are listed, their Legend entries in the Panel's set (o.keys) */
   "sub-issues":(R,o)=>{ if(!oneBranchOf(R)) return `<p>The plan has landed: each unit of its architecture is filed as a sub-issue of this one. A unit's board appears when its run starts.</p>`+unitProgress(R,o,"filed");
     const b=lineIntoOf(R), at=b?`the branch <code>${esc(b)}</code>`:"its branch", ts=R.document&&Array.isArray(R.document.tasks)?R.document.tasks.filter(x=>x&&typeof x==="object"):[];
     return `<p>The plan's documents are on ${at}: each unit of its architecture is filed as a sub-issue of this one; each unit lands into that branch, and the tracking issue's own landing, after the last of them, merges the branch into the default branch. A unit's board appears when its run starts.</p>`
-      +(ts.length?`<p class="sp-sum">The plan's Document tasks: ${ts.filter(x=>x.state==="done").length} of ${ts.length} done</p>`+subItems(ts,o,o.keys||new Set(),"document","task"):"")+unitProgress(R,o,"filed"); },
+      +(ts.length?`<p class="sp-sum">The plan's Document stages: ${ts.filter(x=>x.state==="done").length} of ${ts.length} done</p>`+subItems(ts,o,o.keys||new Set(),"document","stage"):"")+unitProgress(R,o,"filed"); },
   boards:(R,o)=>`<p>Each unit's board was created ahead of its run, from this issue's documents: its Gap and Considered columns, not started.</p>`+unitProgress(R,o,"boards"),
   _:R=>R.detail?"":`<p>Nothing recorded for this step.</p>`};
 /* ---------- The stage list and the Disclosures (plan/RULES.md §3, "The stage list", "Disclosures") ----------
    The WIP Panel lists each stage of the run at the implementation step: its number, name and status, and its brief, the plan's stage table's
    wording copied verbatim at branch-cut (a plan with no table gives no brief); a tracking board's unit Card lists the number, the name and the
-   status alone. A click on a stage opens it in the step Panel. The step Panel's stages, a remediation's sub-steps, the Document step's tasks and
+   status alone. A click on a stage opens it in the step Panel. The step Panel's stages, a remediation's stages, the Document step's stages and
    a finished Implementation view are Disclosures: number, name, status; the active ones open, the others closed, a reader's choice kept
    across the live redraw (DISC_OPEN, by key). A finished stage's status Pill: kind "work" neutral, "done"; kind "check" the result its closing
    event reported, green or red; no result recorded reads as a work stage does. */
@@ -2449,7 +2449,7 @@ const KEY_DISC=`<span><span class="mono" aria-hidden="true">▸</span> click a r
 const KEY_STG_OPEN=`<span><span class="mono" aria-hidden="true">▸</span> click a stage to open it in the step Panel</span>`;
 const KEY_STG_RUN=`<span><i class="gl"></i>a stage in a FullPulse: at work now</span>`;
 const KEY_STG_HELD=`<span><i class="hold"></i>a stage, the Ring alone: paused while the run waits on you</span>`;
-const KEY_STEP={done:`<span><i class="sdot"></i>a step done</span>`,cur:`<span><i class="sdot cur"></i>a step at work now: the one a progress note names, else the first not done, and every step it lies under</span>`,held:`<span><i class="sdot held"></i>a step at work, the Ring alone: paused while the run waits on you</span>`,behind:`<span><i class="sdot behind"></i>a step before the one at work, not recorded done yet</span>`,todo:`<span><i class="sdot todo"></i>dashed: a step to come</span>`,unk:`<span><i class="sdot unk"></i>a step of a stage not started, unmarked</span>`};
+const KEY_STEP={done:`<span><i class="sdot"></i>a substage done</span>`,cur:`<span><i class="sdot cur"></i>a substage at work now: the one a progress note names, else the first not done, and every substage it lies under</span>`,held:`<span><i class="sdot held"></i>a substage at work, the Ring alone: paused while the run waits on you</span>`,behind:`<span><i class="sdot behind"></i>a substage before the one at work, not recorded done yet</span>`,todo:`<span><i class="sdot todo"></i>dashed: a substage to come</span>`,unk:`<span><i class="sdot unk"></i>a substage of a stage not started, unmarked</span>`};
 /* the stages at a glance, in the WIP Panel. o: run, the key of the run ("own" or a unit's issue); compact, on a tracking board's unit Card */
 function stageStrip(R,step,keys,held,o){ const sg=stgList(R); if(step!=="implementation"||!sg.length) return "";
   const cur=sg.find(x=>x.state==="current"), done=sg.filter(x=>x.state==="done").length;
@@ -2465,20 +2465,20 @@ const discList=items=>items.length?`<ol class="sp-list stg-list">${items.join(""
 const stgChip=(l,v)=>`<span><span class="l">${l}</span>${v}</span>`;
 const stampChips=x=>[okStamp(x.started)?stgChip("started",`<span class="nw">${when(x.started)}</span>`):"",x.state==="done"&&x.late===true?stgChip("finished",`<span class="nw">not recorded</span>`):okStamp(x.finished)&&x.state==="done"?stgChip("finished",`<span class="nw">${when(x.finished)}</span>`):""].filter(Boolean);
 const reportHtml=x=>x.state==="done"&&typeof x.report==="string"&&x.report.trim()?`<div class="stg-h">At its end</div><p>${rich(x.report)}</p>`:"";
-/* ---------- A stage's steps, nested (plan/RULES.md §3, "The record of a step", "The stage list", "Disclosures") [steps-block] ----------
-   Each step by its number (the stage's place in wip.stages, then the step's place among the steps beside it at each depth, joined by "-": 2-3-19) and its
-   name, never its id. Done: a stored record (a step-complete), or any step of a done stage. In the current stage the steps the live progress notes name
-   ("step") and every step they lie under are at work; with no note naming one, the first step not done, at its innermost depth, and every step it lies
-   under; the rest to come. A stage still to come lists its steps unmarked (plan/RULES.md §3, dated 61), but for a step already recorded done (a step-complete may come before
-   the run reports the stage before it closed), drawn done. A step with steps of its own is a
-   Disclosure: its number, name, mark and a count Label of the steps directly under it ("19 steps"; "11 of 19 done" once one is done or at work; "· at
-   2-3-12", the innermost step at work, while the step at work is under it), open only while the step at work is under it, the reader's choice kept
+/* ---------- A stage's substages, nested (plan/RULES.md §3, "The record of a substage", "The stage list", "Disclosures") [steps-block] ----------
+   Each substage by its number (the stage's place in wip.stages, then the substage's place among the substages beside it at each depth, joined by "-": 2-3-19) and its
+   name, never its id. Done: a stored record (a step-complete), or any substage of a done stage. In the current stage the substages the live progress notes name
+   ("step") and every substage they lie under are at work; with no note naming one, the first substage not done, at its innermost depth, and every substage it lies
+   under; the rest to come. A stage still to come lists its substages unmarked (plan/RULES.md §3, dated 61), but for a substage already recorded done (a step-complete may come before
+   the run reports the stage before it closed), drawn done. A substage with substages of its own is a
+   Disclosure: its number, name, mark and a count Label of the substages directly under it ("19 substages"; "11 of 19 done" once one is done or at work; "· at
+   2-3-12", the innermost substage at work, while the substage at work is under it), open only while the substage at work is under it, the reader's choice kept
    (DISC_OPEN, by its key); a leaf a plain row. */
 const stepKids=s=>Array.isArray(s&&s.steps)?s.steps.filter(y=>y&&typeof y==="object"&&!Array.isArray(y)&&typeof y.id==="string"):[];
 const stepKey=id=>String(id==null?"":id).replace(/`/g,"").trim().toLowerCase();
-const STEP_SR={done:"done",cur:"at work",behind:"before the step at work, not recorded done yet",todo:"to come",unk:"not started"};
-/* the marks of a stage's steps, a Map of each step to done, cur, behind, todo or unk: mode "cur" (the current stage, said the ids the live notes name), "done", "todo" (not started: unmarked, a recorded step done).
-   In the current stage a step not done that lies before a step at work, in the stage's order, is behind it, never to come: a note may name a later step before the step-complete of an earlier one is applied */
+const STEP_SR={done:"done",cur:"at work",behind:"before the substage at work, not recorded done yet",todo:"to come",unk:"not started"};
+/* the marks of a stage's substages, a Map of each substage to done, cur, behind, todo or unk: mode "cur" (the current stage, said the ids the live notes name), "done", "todo" (not started: unmarked, a recorded substage done).
+   In the current stage a substage not done that lies before a substage at work, in the stage's order, is behind it, never to come: a note may name a later substage before the step-complete of an earlier one is applied */
 function stepMarks(x,said,mode){ const M=new Map(), walk=(L,f,up)=>L.forEach(s=>{ f(s,up); walk(stepKids(s),f,[...up,s]); }), top=stepKids(x), dn=s=>s.state==="done";
   if(mode!=="cur"){ walk(top,s=>M.set(s,mode==="done"||dn(s)?"done":"unk"),[]); return M; }
   walk(top,s=>M.set(s,dn(s)?"done":"todo"),[]);
@@ -2488,27 +2488,27 @@ function stepMarks(x,said,mode){ const M=new Map(), walk=(L,f,up)=>L.forEach(s=>
   const order=[]; walk(top,s=>order.push(s),[]); const last=Math.max(-1,...hits.map(p=>order.indexOf(p[p.length-1])));
   order.forEach((s,i)=>{ if(i<last&&M.get(s)==="todo") M.set(s,"behind"); });
   return M; }
-/* the number of the innermost step at work under s, or null */
+/* the number of the innermost substage at work under s, or null */
 function stepInner(s,M,num){ let c=s,n=num; for(;;){ const K=stepKids(c), i=K.findIndex(k=>M.get(k)==="cur"); if(i<0) return c===s?null:n; c=K[i]; n=`${n}-${i+1}`; } }
 function stepsList(L,ctx,pre){ return `<ol class="stg-steps">${L.map((s,i)=>stepLi(s,ctx,`${pre}-${i+1}`)).join("")}</ol>`; }
 function stepLi(s,ctx,num){ const m=ctx.M.get(s)||"unk", K=stepKids(s), aria=m==="cur"?' aria-current="step"':"", sr=`<span class="stp-st">, ${STEP_SR[m]}</span>`;
   ctx.used.add(m); const head=`<i class="sdot" aria-hidden="true"></i><b class="id">${esc(num)}</b><span class="q">${codeOnly(s.name||s.id)}</span>`;
   if(!K.length) return `<li class="${m}"${aria}><div class="stp">${head}${sr}</div></li>`;
   ctx.disc=true; const d=K.filter(k=>ctx.M.get(k)==="done").length, wk=K.some(k=>ctx.M.get(k)==="cur"), at=m==="cur"?stepInner(s,ctx.M,num):null;
-  const ct=`<span class="count-label${!d&&wk?" zero":""}">${!d&&!wk?`<b>${K.length}</b> step${K.length===1?"":"s"}`:`<b>${d}</b> of ${K.length} done`}${at?` · at ${esc(at)}`:""}</span>`;
+  const ct=`<span class="count-label${!d&&wk?" zero":""}">${!d&&!wk?`<b>${K.length}</b> substage${K.length===1?"":"s"}`:`<b>${d}</b> of ${K.length} done`}${at?` · at ${esc(at)}`:""}</span>`;
   const key=`${ctx.key}:step:${ctx.stage}/${s.id}`, open=DISC_OPEN.has(key)?DISC_OPEN.get(key):m==="cur";
   return `<li class="${m}"${aria}><details class="stg-d stp-d" data-key="${esc(key)}"${open?" open":""}><summary class="stg-s stp">${head}${ct}${sr}<span class="chev" aria-hidden="true">▸</span></summary>${stepsList(K,ctx,num)}</details></li>`; }
-/* a stage's steps in the step Panel: the current stage's under "Inside the stage", a done one's and one not started under "Its steps"; no, the stage's number */
+/* a stage's substages in the step Panel: the current stage's under "Inside the stage", a done one's and one not started under "Its substages"; no, the stage's number */
 function stageStepsHtml(x,o,keys,no,mode){ const st=stepKids(x); if(!st.length) return "";
   const said=mode==="cur"?Object.values(PROG[o.issue]||{}).map(p=>p&&p.step).filter(v=>typeof v==="string"):[], M=stepMarks(x,said,mode), ctx={M,key:discKey(o,"stage",x.id||x.name),stage:x.id||x.name,used:new Set(),disc:false};
-  const h=`<div class="stg-h">${mode==="cur"?"Inside the stage":"Its steps"}</div>${stepsList(st,ctx,String(no))}`;
+  const h=`<div class="stg-h">${mode==="cur"?"Inside the stage":"Its substages"}</div>${stepsList(st,ctx,String(no))}`;
   ["done","cur","behind","todo","unk"].forEach(m=>{ if(ctx.used.has(m)) keys.add(m==="cur"&&o.held?KEY_STEP.held:KEY_STEP[m]); });
   if(ctx.disc) keys.add(KEY_DISC);
   return h; }
 /* [/steps-block] */
 /* a stage's detail, opened in the step Panel: at its end its report; while it runs where it stands; the Rows it touches, as they stand on this board; when it started and finished; its section of the plan */
 function stageBody(R,x,o,keys){ const local=o.own||o.issue===PLAN.issue, rows=Array.isArray(x.rows)?x.rows:[]; let h=reportHtml(x);
-  /* its steps: the current stage's at work, a done one's all done, one still to come unmarked; a finished view lists only a done stage's */
+  /* its substages: the current stage's at work, a done one's all done, one still to come unmarked; a finished view lists only a done stage's */
   { const mode=x.state==="done"?"done":o.past?null:x.state==="current"?"cur":"todo"; if(mode) h+=stageStepsHtml(x,o,keys,o.no||1,mode); }
   if(rows.length){ const rs=rows.map(id=>{ const r=local?ROWS.find(y=>y.id===id):null; return {id,r,s:r?stateOf(r):null,sum:r&&r.asBuilt&&r.asBuilt.summary}; }), states=[...new Set(rs.map(y=>y.s).filter(Boolean))], one=states.length===1?states[0]:null;
     states.forEach(s=>keys.add(`<span>${badge(s)} ${esc(STATES[s].desc)}</span>`));
@@ -2516,14 +2516,14 @@ function stageBody(R,x,o,keys){ const local=o.own||o.issue===PLAN.issue, rows=Ar
   const fx=stampChips(x); if(typeof x.ref==="string"&&x.ref.trim()) fx.push(stgChip("in the plan",refAt(x.ref,"plan.md · "+x.id,o.base)));
   if(fx.length) h+=`<div class="wip-facts">${fx.join("")}</div>`;
   return h; }
-/* a sub-step's or a task's detail: its report and its times, where they were recorded */
+/* a remediation's or a Document step's stage's detail: its report and its times, where they were recorded */
 function itemBody(x){ const fx=stampChips(x); return reportHtml(x)+(fx.length?`<div class="wip-facts">${fx.join("")}</div>`:""); }
 const discKey=(o,what,id)=>`${o.past?`past:${o.key||"own"}:${o.visit==null?"r":o.visit}`:`live:${o.issue}`}:${what}:${id}`;
 /* the stages of a run, as Disclosures: the live step Panel (o.past unset: the current stage open) and a finished Implementation view (o.past: every one closed) */
 function stageItems(R,sg,o,keys){ if(sg.length) keys.add(KEY_DISC);
   return discList(sg.map((x,i)=>{ const n=Array.isArray(x.rows)?x.rows.length:0, kx=o.past&&x.state!=="done"; if(kx) keys.add(KEY_PAST_TODO);
     return discItem({key:discKey(o,"stage",x.id||x.name),cls:o.past?(x.state==="done"?"done":"todo"):stgCls(x),id:x.id,stage:x.id,name:rich(x.name||""),meta:n?`${n} Row${n===1?"":"s"}`:"",pill:kx?pill(STG_PILL.todo,"",pastPill(x.state)):stgPill(x,keys,"stage"),cur:!o.past&&x.state==="current",body:stageBody(R,x,{...o,no:i+1},keys)}); })); }
-/* a remediation's sub-steps or the Document step's tasks, as Disclosures */
+/* a remediation's stages or the Document step's stages, as Disclosures */
 function subItems(list,o,keys,what,noun){ if(list.length) keys.add(KEY_DISC);
   return discList(list.map((x,i)=>{ const kx=o.past&&x.state!=="done"; if(kx) keys.add(KEY_PAST_TODO);
     return discItem({key:discKey(o,what,x.id||stepName(x)||i),cls:o.past?(x.state==="done"?"done":"todo"):stgCls(x),name:rich(stepName(x)||x.id||""),pill:kx?pill(STG_PILL.todo,"",pastPill(x.state)):stgPill(x,keys,noun),cur:!o.past&&x.state==="current",body:itemBody(x)}); })); }
@@ -2746,17 +2746,17 @@ const PAST={
   qa:(V,o,keys)=>{ const qa=Array.isArray(V.qa)?V.qa.filter(p=>p&&typeof p==="object"):[]; return qa.length?qa.map(p=>qaBlock(p,keys)).join(""):`<p>No ${REVIEW} verdict was recorded in this visit.</p>`; },
   remediation:(V,o,keys)=>{ const M=V.remediation||{}, p=(Array.isArray(V.qa)?V.qa:[])[0], steps=Array.isArray(M.steps)?M.steps.filter(x=>x&&typeof x==="object"):[];
     let h=`<p class="sp-sum">Answering ${esc(passName(M.pass||"?"))}</p>`; if(ROUTE[M.route]) h+=`<p>Route: ${esc(ROUTE[M.route].label)}.</p>`; if(p) h+=qaBlock(p,keys);
-    return h+(steps.length?subItems(steps,{...o,past:true},keys,"remediation","sub-step"):`<p>No sub-step was recorded.</p>`); },
-  document:(V,o,keys)=>{ const ts=V.document&&Array.isArray(V.document.tasks)?V.document.tasks.filter(x=>x&&typeof x==="object"):[]; if(!ts.length) return `<p>No task was recorded.</p>`;
-    return `<p class="sp-sum">${ts.filter(x=>x.state==="done").length} of ${ts.length} task${ts.length===1?"":"s"} done</p>`+subItems(ts,{...o,past:true},keys,"document","task"); },
+    return h+(steps.length?subItems(steps,{...o,past:true},keys,"remediation","stage"):`<p>No stage was recorded.</p>`); },
+  document:(V,o,keys)=>{ const ts=V.document&&Array.isArray(V.document.tasks)?V.document.tasks.filter(x=>x&&typeof x==="object"):[]; if(!ts.length) return `<p>No stage was recorded.</p>`;
+    return `<p class="sp-sum">${ts.filter(x=>x.state==="done").length} of ${ts.length} stage${ts.length===1?"":"s"} done</p>`+subItems(ts,{...o,past:true},keys,"document","stage"); },
   landing:V=>{ const pr=V.event&&V.event.name==="landing"&&/PR #(\d+)/.exec(String(V.event.note||"")), steps=PLAN.wip&&Array.isArray(PLAN.wip.steps)?PLAN.wip.steps:[], split=steps.includes("merge");
     if(steps.includes("document")) return `<p>The land was accepted${pr?` (${prlink(pr[1])})`:""}: the branch carried the code, the version bump, the reconciled documents and the state boards.</p>`;
     return split?`<p>The ${REVIEW} had approved; the land was accepted${pr?` (${prlink(pr[1])})`:""}: the branch brought up to date, the code, the version bump and the reconciled documents committed on it.</p>`:`<p>The ${REVIEW} had approved; ${V.event&&V.event.name==="landing"?`the land was accepted${pr?` and merged in ${prlink(pr[1])}`:" and merged"}`:"the merge followed"}.</p>`; },
   "state-boards":V=>`<p>The state boards were brought up on the branch as built, stamped at its head, and committed there before the merge.</p>`,
   merge:V=>{ const pr=V.event&&V.event.name==="merge"&&/PR #(\d+)/.exec(String(V.event.note||"")); return `<p>The pull request${pr?` ${prlink(pr[1])}`:""} was merged.</p>`; },
-  /* on the route line the visit also froze the plan's Document tasks (V.document; plan/RULES.md §3, "Finished steps"), listed as they stood */
+  /* on the route line the visit also froze the plan's Document stages (V.document; plan/RULES.md §3, "Finished steps"), listed as they stood */
   "sub-issues":(V,o,keys)=>(V.units?`<p class="sp-sum">${V.units.done} of ${V.units.total} unit${V.units.total===1?"":"s"} filed as sub-issues</p>`:"")
-    +(V.document&&Array.isArray(V.document.tasks)&&V.document.tasks.some(x=>x&&typeof x==="object")?(ts=>`<p class="sp-sum">The plan's Document tasks: ${ts.filter(x=>x.state==="done").length} of ${ts.length} done</p>`+subItems(ts,{...(o||{}),past:true},keys||new Set(),"document","task"))(V.document.tasks.filter(x=>x&&typeof x==="object")):""),
+    +(V.document&&Array.isArray(V.document.tasks)&&V.document.tasks.some(x=>x&&typeof x==="object")?(ts=>`<p class="sp-sum">The plan's Document stages: ${ts.filter(x=>x.state==="done").length} of ${ts.length} done</p>`+subItems(ts,{...(o||{}),past:true},keys||new Set(),"document","stage"))(V.document.tasks.filter(x=>x&&typeof x==="object")):""),
   boards:V=>V.units?`<p class="sp-sum">${V.units.done} of ${V.units.total} unit${V.units.total===1?"":"s"} with a board</p>`:"",
   _:V=>V.detail?`<p>${rich(V.detail)}</p>`:""};
 const VISIT_WORD={qa:`${REVIEW}s`,remediation:"visits"};
@@ -2789,8 +2789,8 @@ const visitName=(S,V,i,n,vs)=>{ const name=S==="remediation"&&V.remediation?reme
   const k=visitPassKey(S,V), same=k&&Array.isArray(vs)?vs.filter(x=>visitPassKey(S,x)===k):[]; return same.length>1?`${name} · visit ${same.indexOf(V)+1}`:name; };
 function visitGist(S,V){ const of=a=>Array.isArray(a)?a.filter(x=>x&&typeof x==="object"):[], done=x=>x.state==="done", cnt=(a,word,verb,f)=>a.length?`${a.filter(f||done).length} of ${plural(a.length,word)} ${verb}`:"";
   if(S==="implementation") return cnt(of(V.stages),"stage","done");
-  if(S==="remediation") return cnt(of((V.remediation||{}).steps),"sub-step","done");
-  if(S==="document") return cnt(of((V.document||{}).tasks),"task","done");
+  if(S==="remediation") return cnt(of((V.remediation||{}).steps),"stage","done");
+  if(S==="document") return cnt(of((V.document||{}).tasks),"stage","done");
   if(S==="research") return V.research&&V.research.nothing===true&&!questionsOf(V).length?"nothing to research":cnt(questionsOf(V),"question","returned",q=>q.findings!=null);
   if(S==="interview") return cnt(of(V.interview),"question","answered",qAnsweredOf);
   if(S==="qa"){ const p=of(V.qa)[0]; return p?findingsWords(p.findings,p.severity,true)||"":""; }

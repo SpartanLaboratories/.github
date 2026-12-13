@@ -150,10 +150,10 @@ module.exports = function casesPrpWrTemplate(X) {
     c.push(["the plan's documents are on the branch, named", p.includes(`The plan's documents are on the branch <code>${esc(BR)}</code>`), p.slice(0, 220)]);
     c.push(["each unit is filed as a sub-issue; each lands into that branch; the tracking issue's own landing, after the last of them, merges it into the default branch", p.includes("each unit of its architecture is filed as a sub-issue of this one; each unit lands into that branch, and the tracking issue's own landing, after the last of them, merges the branch into the default branch."), p.slice(0, 400)]);
     c.push(["no word that the plan has landed", !/The plan has landed/.test(p), /The plan has landed/.test(p) ? p.slice(0, 120) : "absent"]);
-    c.push(["the plan's Document tasks counted and listed, as the Document step lists its tasks", p.includes(`<p class="sp-sum">The plan's Document tasks: 1 of 3 done</p><SUB document task: The plan's documents reconciled=done | State boards=current | The Document commit=todo>`), p]);
+    c.push(["the plan's Document tasks counted and listed, as the Document step lists its tasks", p.includes(`<p class="sp-sum">The plan's Document stages: 1 of 3 done</p><SUB document stage: The plan's documents reconciled=done | State boards=current | The Document commit=todo>`), p]);
     c.push(["the units' filing still counted", /<UNITS filed>$/.test(p), p.slice(-40)]);
-    c.push(["with no task recorded: no task list", !/Document tasks/.test(o[1].panel) && /The plan's documents are on the branch/.test(o[1].panel), o[1].panel.slice(0, 120)]);
-    c.push(["the finished Sub-issues visit lists the plan's tasks as they stood, as a finished step lists them", (o[2].past[0] || "").includes(`<p class="sp-sum">The plan's Document tasks: 3 of 3 done</p><SUB document task past: `) && /4 of 4 units filed as sub-issues/.test(o[2].past[0] || ""), js(o[2].past)]);
+    c.push(["with no task recorded: no task list", !/Document stages/.test(o[1].panel) && /The plan's documents are on the branch/.test(o[1].panel), o[1].panel.slice(0, 120)]);
+    c.push(["the finished Sub-issues visit lists the plan's tasks as they stood, as a finished step lists them", (o[2].past[0] || "").includes(`<p class="sp-sum">The plan's Document stages: 3 of 3 done</p><SUB document stage past: `) && /4 of 4 units filed as sub-issues/.test(o[2].past[0] || ""), js(o[2].past)]);
   });
 
   guard("on the route line: the step after Document is the tracking issue's own land, and the Document step with no task yet says that landing reports them", c => {
@@ -169,10 +169,10 @@ module.exports = function casesPrpWrTemplate(X) {
       { name: "landed: the final Document visit with no task, and the plan's own Document visit with none", doc: true, plan: tracking("landed", { status: "built", rows: units(4, 4),
         wip: { history: { "sub-issues": [SUBV], document: [{ since: "2026-11-22T00:00:00Z", ended: "2026-11-22T12:00:00Z", endedBy: "steps-line" }, { since: "2026-11-30T00:00:00Z", ended: "2026-12-01T00:00:00Z", endedBy: "landing" }] } } }) },
       { name: "standard line, document, no task", doc: true, plan: tracking("document", { std: true, steps: STD_LINE }) }]);
-    c.push(["Document, no task yet: the tracking issue's own landing brings the documents up on the branch and then merges it", d[0].doc.endsWith(`<p>No task recorded yet: the tracking issue's own landing, after its last unit, brings the documents up to the build on the branch <code>${esc(BR)}</code>, and then merges the branch into the default branch.</p>`) && !/last unit's board/.test(d[0].doc), d[0].doc.slice(-260)]);
-    c.push(["Document with tasks of its own: counted and listed as on every line", /<p class="sp-sum">1 of 3 tasks done<\/p><SUB document task: /.test(d[1].doc) && !/last unit's board/.test(d[1].doc), d[1].doc.slice(-200)]);
-    c.push(["a finished Document visit with no task, after the units' runs began or before them (ended by steps-line): \"No task was recorded.\"", d[2].docPast[1] === "<p>No task was recorded.</p>" && d[2].docPast[0] === "<p>No task was recorded.</p>", js(d[2].docPast)]);
-    c.push(["the standard line's Document step with no task: \"No task recorded yet.\", as before", d[3].doc.endsWith("<p>No task recorded yet.</p>"), d[3].doc.slice(-60)]);
+    c.push(["Document, no task yet: the tracking issue's own landing brings the documents up on the branch and then merges it", d[0].doc.endsWith(`<p>No stage recorded yet: the tracking issue's own landing, after its last unit, brings the documents up to the build on the branch <code>${esc(BR)}</code>, and then merges the branch into the default branch.</p>`) && !/last unit's board/.test(d[0].doc), d[0].doc.slice(-260)]);
+    c.push(["Document with tasks of its own: counted and listed as on every line", /<p class="sp-sum">1 of 3 stages done<\/p><SUB document stage: /.test(d[1].doc) && !/last unit's board/.test(d[1].doc), d[1].doc.slice(-200)]);
+    c.push(["a finished Document visit with no task, after the units' runs began or before them (ended by steps-line): \"No stage was recorded.\"", d[2].docPast[1] === "<p>No stage was recorded.</p>" && d[2].docPast[0] === "<p>No stage was recorded.</p>", js(d[2].docPast)]);
+    c.push(["the standard line's Document step with no task: \"No stage recorded yet.\", as before", d[3].doc.endsWith("<p>No stage recorded yet.</p>"), d[3].doc.slice(-60)]);
   });
 
   guard("the landed state's Legend words: the branch a unit merged into", c => {

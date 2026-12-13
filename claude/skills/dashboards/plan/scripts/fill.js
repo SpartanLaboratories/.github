@@ -55,13 +55,13 @@
 //   other wip key is refused. wip.open corrects the time an open point already resolved was recorded at (a factual correction, plan/RULES.md §2: the fill also
 //   writes its notes.corrections entry), on every snapshot that holds the point with the same time; an open point not resolved yet is refused (resolving is the events'),
 //   and so is a time that is no UTC ISO time or is after wip.updated.
-//   wip.document corrects the recorded start and/or finish of a task of the Document step, by its id, on an issue board and a tracking board alike (a factual
-//   correction, plan/RULES.md §2; correctTaskTimes()): the task on wip.document, and each saved visit copy in wip.history that holds it, shown as the corrected
-//   times put it at that visit's end (a copy's task done once its finish is at or before the visit's end, current once its start is, else to come); the fill writes
+//   wip.document corrects the recorded start and/or finish of a stage of the Document step, by its id, on an issue board and a tracking board alike (a factual
+//   correction, plan/RULES.md §2; correctTaskTimes()): the stage on wip.document, and each saved visit copy in wip.history that holds it, shown as the corrected
+//   times put it at that visit's end (a copy's stage done once its finish is at or before the visit's end, current once its start is, else to come); the fill writes
 //   one notes.corrections entry itself, from the entries' reasons, { what, when, taskTimes: [{ id, field, from, to }] }. It corrects times only: refused, nothing
-//   written, a key other than id, started, finished and reason, an entry naming no time or no reason, a task id the board does not hold or named twice, a time
-//   that is no UTC ISO time or is after wip.updated, a start on a task still to come or a finish on a task not done (that would change its state), a finish
-//   before the task's start, and a time outside the Document step's own bounds (its first visit's start; while the step runs wip.updated, else its last
+//   written, a key other than id, started, finished and reason, an entry naming no time or no reason, a stage id the board does not hold or named twice, a time
+//   that is no UTC ISO time or is after wip.updated, a start on a stage still to come or a finish on a stage not done (that would change its state), a finish
+//   before the stage's start, and a time outside the Document step's own bounds (its first visit's start; while the step runs wip.updated, else its last
 //   visit's end). The same correction again writes nothing. An answer's gist (the interview's, a halt's) is written on the snapshots that hold its question too (lib.js syncAsked()),
 //   and a Quality Review's note (wip.qa) on the snapshots that hold the same pass, its pass, time and verdict, so a finished Quality Review's or Correction's step Panel shows it;
 //   and a stage's rows (wip.stages) on the snapshots that hold the same stage, its id and its start, so a finished Implementation's view links its stages to their Rows.
@@ -200,15 +200,15 @@ function mergeRow(cur, next, notes, plan) {
   if (isObj(cur.unit) && isObj(next.unit)) UNIT_KEPT.forEach(k => { if (cur.unit[k] != null && next.unit[k] !== cur.unit[k]) { out.unit[k] = cur.unit[k]; if (next.unit[k] !== undefined) notes.push(`${id}: unit.${k} stays ${JSON.stringify(cur.unit[k])}, the filing's or embed.js's`); } });
   return out;
 }
-/* A Document task's recorded start or finish corrected (a factual error, plan/RULES.md §2; KotlinBottools #24, a halt whose tasks the board did not
+/* A Document stage's recorded start or finish corrected (a factual error, plan/RULES.md §2; KotlinBottools #24, a halt whose stages the board did not
    yet read, so the next event stamped them 11 minutes late): fields.wip.document, [{ id, started?, finished?, reason }]. Every entry is checked before
-   anything changes, so a refusal writes nothing. The task on wip.document takes the times; each saved visit copy in wip.history holding the task takes a
-   time it held the old value of, and shows the task as the corrected times put it at the visit's end (done once its finish is at or before that end,
+   anything changes, so a refusal writes nothing. The stage on wip.document takes the times; each saved visit copy in wip.history holding the stage takes a
+   time it held the old value of, and shows the stage as the corrected times put it at the visit's end (done once its finish is at or before that end,
    current once its start is, else to come), so the step panel and the finished step's view agree. One notes.corrections entry says what moved, from
-   what to what, and why. It never changes the live task's state, name or order, and never adds or removes a task. */
+   what to what, and why. It never changes the live stage's state, name or order, and never adds or removes a stage. */
 const STAMP = s => new Date(s).toISOString().replace(/\.\d+Z$/, "Z");
 function correctTaskTimes(plan, w, list, merged) {
-  if (!Array.isArray(list) || !list.length) throw new Refused("wip.document: a list of the tasks whose times are corrected ([{ id, started?, finished?, reason }])");
+  if (!Array.isArray(list) || !list.length) throw new Refused("wip.document: a list of the stages whose times are corrected ([{ id, started?, finished?, reason }])");
   const live = isObj(w.document) && Array.isArray(w.document.tasks) ? w.document.tasks.filter(isObj) : [];
   const H = isObj(w.history) ? w.history : {}, DV = (Array.isArray(H.document) ? H.document : []).filter(isObj), T = Date.parse;
   /* the Document step's own bounds: its first visit's start; while it runs (or a stop holds it), the board's last event, else its last visit's end */
@@ -219,24 +219,24 @@ function correctTaskTimes(plan, w, list, merged) {
   const seen = new Set(), todo = [];
   list.forEach((x, i) => {
     const at = `wip.document[${i}]`;
-    if (!isObj(x)) throw new Refused(`${at}: each entry names a task by its id and the times corrected ({ id, started?, finished?, reason })`);
+    if (!isObj(x)) throw new Refused(`${at}: each entry names a stage by its id and the times corrected ({ id, started?, finished?, reason })`);
     const off = Object.keys(x).filter(k => !TASK_KEYS.includes(k));
-    if (off.length) throw new Refused(`${at}: ${off.join(", ")}: a fill corrects a task's times only (id, started, finished, reason); its state, name and order are the events'`);
-    if (typeof x.id !== "string" || !x.id.trim()) throw new Refused(`${at} names no task id`);
+    if (off.length) throw new Refused(`${at}: ${off.join(", ")}: a fill corrects a stage's times only (id, started, finished, reason); its state, name and order are the events'`);
+    if (typeof x.id !== "string" || !x.id.trim()) throw new Refused(`${at} names no stage id`);
     const t = live.find(y => y.id === x.id);
-    if (!t) throw new Refused(`${at}: the board's Document step holds no task ${JSON.stringify(x.id)}${live.length ? ` (it holds ${live.map(y => y.id).join(", ")})` : ""}: a fill never adds a task`);
-    if (seen.has(x.id)) throw new Refused(`${at}: task ${x.id} is named twice`); seen.add(x.id);
+    if (!t) throw new Refused(`${at}: the board's Document step holds no stage ${JSON.stringify(x.id)}${live.length ? ` (it holds ${live.map(y => y.id).join(", ")})` : ""}: a fill never adds a stage`);
+    if (seen.has(x.id)) throw new Refused(`${at}: stage ${x.id} is named twice`); seen.add(x.id);
     if (x.started === undefined && x.finished === undefined) throw new Refused(`${at} (${x.id}) names no time: started, finished or both`);
     ["started", "finished"].forEach(k => { if (x[k] !== undefined && !lib.isTime(x[k])) throw new Refused(`${at}.${k} ${JSON.stringify(x[k])} is no UTC ISO time`); });
     if (typeof x.reason !== "string" || !x.reason.trim()) throw new Refused(`${at} (${x.id}) gives no reason: the correction's entry says why the time was wrong`);
     const s = x.started !== undefined ? STAMP(x.started) : t.started, f = x.finished !== undefined ? STAMP(x.finished) : t.finished;
-    if (x.started !== undefined && t.state === "todo") throw new Refused(`${at}: task ${x.id} is to come, with no start to correct: a start would change its state, which the events own`);
-    if (x.finished !== undefined && t.state !== "done") throw new Refused(`${at}: task ${x.id} is ${t.state}, with no finish to correct: a finish would change its state, which the events own`);
+    if (x.started !== undefined && t.state === "todo") throw new Refused(`${at}: stage ${x.id} is to come, with no start to correct: a start would change its state, which the events own`);
+    if (x.finished !== undefined && t.state !== "done") throw new Refused(`${at}: stage ${x.id} is ${t.state}, with no finish to correct: a finish would change its state, which the events own`);
     [["started", s], ["finished", f]].forEach(([k, v]) => { if (x[k] === undefined) return;
       if (lib.isTime(w.updated) && T(v) > T(w.updated)) throw new Refused(`${at}.${k} ${v} is after the board's last event (${w.updated})`);
       if (lo && T(v) < T(lo)) throw new Refused(`${at}.${k} ${v} is before the Document step began (${lo})`);
       if (hi && T(v) > T(hi)) throw new Refused(`${at}.${k} ${v} is after the Document step ended (${hi})`); });
-    if (lib.isTime(s) && lib.isTime(f) && T(f) < T(s)) throw new Refused(`${at}: task ${x.id} would finish (${f}) before it started (${s})`);
+    if (lib.isTime(s) && lib.isTime(f) && T(f) < T(s)) throw new Refused(`${at}: stage ${x.id} would finish (${f}) before it started (${s})`);
     todo.push({ t, x, s, f });
   });
   const moved = [], visits = new Set(), clock = v => `${v.slice(0, 10)} ${v.slice(11, 19)} UTC`;
@@ -246,7 +246,7 @@ function correctTaskTimes(plan, w, list, merged) {
     if (x.finished !== undefined && t.finished !== f) ch.push({ field: "finished", from: t.finished || null, to: f });
     if (!ch.length) return;
     ch.forEach(c => { t[c.field] = c.to; });
-    /* the saved copies: a time held at its old value moves; the task's state at the visit's end follows from the corrected times */
+    /* the saved copies: a time held at its old value moves; the stage's state at the visit's end follows from the corrected times */
     Object.keys(H).forEach(st => (Array.isArray(H[st]) ? H[st] : []).forEach((v, i) => {
       const c = isObj(v) && isObj(v.document) && Array.isArray(v.document.tasks) ? v.document.tasks.find(y => isObj(y) && y.id === t.id) : null; if (!c) return;
       const was = JSON.stringify(c);

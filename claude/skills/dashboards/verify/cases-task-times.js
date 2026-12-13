@@ -83,9 +83,9 @@ module.exports = function casesTaskTimes(X) {
     refused("a time after the board's last event", [ok, { id: "reconcile-documentation", started: "2026-11-12T02:30:00Z", reason: REASON }], /after the board's last event/);
     refused("a finish before the task's start", [{ id: "documentation-review", started: TH, finished: "2026-11-12T01:55:00Z", reason: REASON }], /would finish .* before it started/);
     refused("a time before the Document step began", [{ id: "documentation-review", started: "2026-11-12T00:30:00Z", reason: REASON }], /before the Document step began/);
-    refused("an unknown task id", [ok, { id: "dokka-check", finished: TH, reason: REASON }], /holds no task "dokka-check"/);
-    refused("a task's state (another key)", [ok, { id: "reconcile-plan", state: "done", reason: REASON }], /state: a fill corrects a task's times only/);
-    refused("a task's name (another key)", [{ id: "documentation-review", finished: TH, name: "Review", reason: REASON }], /name: a fill corrects a task's times only/);
+    refused("an unknown task id", [ok, { id: "dokka-check", finished: TH, reason: REASON }], /holds no stage "dokka-check"/);
+    refused("a task's state (another key)", [ok, { id: "reconcile-plan", state: "done", reason: REASON }], /state: a fill corrects a stage's times only/);
+    refused("a task's name (another key)", [{ id: "documentation-review", finished: TH, name: "Review", reason: REASON }], /name: a fill corrects a stage's times only/);
     refused("a start on a task to come", [{ id: "readme-changelog", started: TH, reason: REASON }], /is to come, with no start to correct/);
     refused("a finish on a task not done", [{ id: "reconcile-plan", finished: TR, reason: REASON }], /is current, with no finish to correct/);
     refused("an entry with no reason", [{ id: "documentation-review", finished: TH }], /gives no reason/);

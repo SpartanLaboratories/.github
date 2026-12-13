@@ -74,7 +74,7 @@ its ruleset; the shared scale is:
 | **red** (`--critical`) | declined, dropped, failing | a `declined` option; a `dropped` part; a failing gate; a `check` stage that failed |
 | **orange** (`--serious`) | changed course | a `deviated` part (the decision itself changed) |
 | **accent** (`--accent`) | being worked on: the in-progress mark | an `in-progress` part (a current stage builds it; a unit whose run is under way), solid, beside the FullPulse |
-| **strong neutral** (`--ink-2`, solid) | partly done, no outcome yet | a `partially-built` part: a finished stage built part of it, a later stage builds the rest; a finished `work` stage, a sub-step or a task, "✓ done", which is no outcome (R-1197 (3. Work in progress) [1197-T2], "The stage list") |
+| **strong neutral** (`--ink-2`, solid) | partly done, no outcome yet | a `partially-built` part: a finished stage built part of it, a later stage builds the rest; a finished `work` stage, a remediation's stage or a Document stage, "✓ done", which is no outcome (R-1197 (3. Work in progress) [1197-T2], "The stage list") |
 | **neutral** (ink/grey) | no outcome yet, or not applicable | a `pending` part; a `deferred` part (with its issue); an impact still planned (dashed); an issue closed as not planned or as a duplicate ("closed · not planned", "closed · duplicate": never landed; issue boards and the repository work board only, §7); a `bug` label ("▲ bug": a Label, not an outcome); counts and facts |
 
 **The exception: compatibility on the Consequences Tab** (named the Impact Tab before admin-team/dashboards-skill/35; its ids, its
@@ -392,14 +392,14 @@ templates' copy of it; the order before it ("18 findings (3 documentation, 15 co
 by every rewrite as below. **Its checks** go by the check (dashboards-skill/52): "documentation check", "code check", "test check" — the
 labels of the progress notes that report them and the words `scrubNames()` writes for the agents that run them; the documentation check's
 label before it, "documentation review" as the scripts wrote it (lowercase: "the documentation review pass"), is an older wording,
-reworded by every rewrite as below, and the Document step's task "Documentation review" is a task's name, not it. The step that acts on the findings is
+reworded by every rewrite as below, and the Document step's stage "Documentation review" is a stage's name, not it. The step that acts on the findings is
 named by its route: a "Correction" for the `on-the-spot` and `remediation` routes, a "Resolution" for `re-plan-then-remediation` (a route
 not recorded yet reads "Correction"); the one answering Quality Review 1 stands bare, a later one names the pass it answers ("Correction of
 Quality Review 2"), and none is called a "loop". A halt during it names it by its route alone, with no pass: "Halted at Correction",
 "Halted at Resolution", "Held still at Correction", never "Halted at the Resolution of Quality Review 2" (admin-team/dashboards/call-3);
 every other halt names its step as before ("Halted at Quality Review", "Halted at the plan"), and a resume, an escalation and the step
 Panel's heading keep the visit's name ("Resumed at the Correction of Quality Review 2"). Every other step goes by its name ("Implementation", "Document", "State boards"), the
-Document step's commit task by "Document commit", and an open point's "raised" by the step that raised it ("raised during Implementation,
+Document step's commit stage by "Document commit", and an open point's "raised" by the step that raised it ("raised during Implementation,
 stage 3", "raised at Document"). The ids stay as they are: `qa`, `remediation`, `state-boards` and `document-landing` in the data and the
 events. The names are the scripts' and the templates', never free text's (`plan/scripts/passnames.js`, the templates' names block):
 `apply-event.js` composes every name it writes and rewords an older wording ("qa pass N", "no new qa pass", "qa next", "Halted at qa",
@@ -717,7 +717,7 @@ other:
 
 | Board | Brought onto the current template |
 |---|---|
-| system, supersystem and repository state boards; the committed repository work board | at the **Document step's state-boards task**, on the issue's branch before its land, where each landing does it (`system/scripts/splice.js` for a state board: the template's CSS, script before MODEL and renderer carried onto the board, three ways for a declared divergence; `board.js --refresh-template` for the repository work board); before admin-team/dashboards-skill/35, at the pre-merge refresh inside the land. The committed repository work board also at a run's **`sized`** (or a grade-1 run's `seed`) that seeds the previous landing's state, in that run's tree (`board.js --refresh-template`; R-10101 (Seeding at sized) [10101-T1]). A run's branch may also take the committed repository work board's re-render mid-run, ahead of the Document step; its state boards wait for the state-boards task (`~/.claude/agents/admin-team/GUIDANCE.md`, Service: dashboards, "New dashboard rules reach old dashboards") |
+| system, supersystem and repository state boards; the committed repository work board | at the **Document step's state-boards stage**, on the issue's branch before its land, where each landing does it (`system/scripts/splice.js` for a state board: the template's CSS, script before MODEL and renderer carried onto the board, three ways for a declared divergence; `board.js --refresh-template` for the repository work board); before admin-team/dashboards-skill/35, at the pre-merge refresh inside the land. The committed repository work board also at a run's **`sized`** (or a grade-1 run's `seed`) that seeds the previous landing's state, in that run's tree (`board.js --refresh-template`; R-10101 (Seeding at sized) [10101-T1]). A run's branch may also take the committed repository work board's re-render mid-run, ahead of the Document step; its state boards wait for the state-boards task (`~/.claude/agents/admin-team/GUIDANCE.md`, Service: dashboards, "New dashboard rules reach old dashboards") |
 | the live repository work board | at **every event** (`board.js --live --refresh-template`: it is the template plus its data, never committed) |
 | the org work board | at **every landing in a repository on the board**, when it is regenerated and committed (R-1204 (10. The org work board) [1204-T5]) |
 | an issue's board that is in flight, and its tracking board | at **its own events** (`apply-event.js` re-renders a board that is not the verified template plus its data) |
@@ -816,7 +816,7 @@ never the accent (§1).
   the WIP Panel's Quality Review Pills) and to tracking boards (each unit's run mirror). Not to the state boards, which show no run.
 - **Each Quality Review by its number** ("Quality Review 1 · approved"): applied to the repository work board's Quality Reviews Cell and to issue
   and tracking boards' Quality Review Pills and Quality Reviews Tile, as the step Panel's prose names each ("Answering Quality Review 1", a remediation
-  sub-step "Quality Review 2"; §4, "A qa pass is named "Quality Review N""). Not to the state boards: no Quality Reviews.
+  stage "Quality Review 2"; §4, "A qa pass is named "Quality Review N""). Not to the state boards: no Quality Reviews.
 - **Depends on, with a build state and a locality; Blocks · enables** (§1, "Dependencies"): applied to the repository work board (two columns), to
   issue boards (the WIP Panel's `wip.blockers`) and to tracking boards (each unit's dependencies and the units it holds up, in its
   inspector). Not to system, supersystem and repository state boards: a state board is as-is and names no issue above its Context, and its Context
@@ -882,10 +882,10 @@ never the accent (§1).
 two steps, `landing` and `merge`, then `landed` (dashboards-skill/34's three landing steps, `landing`, `state-boards`, `merge`, stay on a board that
 reached its landing before the change):
 
-1. **The Document step**, on the issue's branch, between qa (or remediation) and the land: its tasks — `documentation-review`,
+1. **The Document step**, on the issue's branch, between qa (or remediation) and the land: its stages — `documentation-review`,
    `reconcile-documentation`, `dokka-check`, `reconcile-plan` (the reconciled `final-implementation.md` and `consequences.md`),
    `readme-changelog`, `state-boards` and `document-landing` — each done, current or to do, several at once where they run in parallel (the `document` event,
-   R-1198 (4. Events: what updates a board) [1198-T3]). The **state boards are built in it**: when the team accepts the run's `state-boards` request it raises that task
+   R-1198 (4. Events: what updates a board) [1198-T3]). The **state boards are built in it**: when the team accepts the run's `state-boards` request it raises that stage
    itself, and the presenter's `state-boards` mode writes the changed systems' state boards as built, the supersystem and repository state
    boards, `systems.json`, the README's pointer, the splice onto the current template, the tracking board's re-embed, the committed
    repository work board (`board.js --refresh-template`) and, for a tracking issue, its planned systems drawn dashed — every state board
@@ -922,7 +922,7 @@ refresh on its branch: the committed repository work board, and the repository s
   taking its canonical issue's state. Applied to the repository work board (`board.js`, `lib.js` `depBuild()`, the tracker's merged pull
   requests and duplicates), to issue boards (the WIP Panel's `wip.blockers`, as recorded) and to tracking boards (a unit's dependency on a
   unit: blocking, clear once it lands, dropped where the board dropped it). Not to the state boards: they name no issue's dependencies.
-- **Remediation sub-steps in parallel** (R-1197 (3. Work in progress) [1197-T15]): issue and tracking boards (a unit's run mirror); the implementation stages keep
+- **Remediation stages in parallel** (R-1197 (3. Work in progress) [1197-T15]): issue and tracking boards (a unit's run mirror); the implementation stages keep
   at most one current. Not to the repository work board or the state boards: no step Panel.
 - **Open points: a build output linked live, none committed open** (R-1197 (3. Work in progress) [1197-T16], `wip.open`): issue and tracking boards (a unit's
   mirror carries its points). The repository work board shows no open point; the state boards no run.
@@ -986,7 +986,7 @@ refresh on its branch: the committed repository work board, and the repository s
 **The decision of admin-team/dashboards-skill/quality-review-label**, weighed for every type:
 
 - **A qa pass is named "Quality Review N"** (§4; R-10099 (The fast path) [10099-T3]): applied to issue boards (the step Panel, the
-  remediation's sub-steps, the Tests Tab's results, the trail and every fact text), to tracking boards (their own text and each unit's run
+  remediation's stages, the Tests Tab's results, the trail and every fact text), to tracking boards (their own text and each unit's run
   mirror) and to the repository work board's data (`board.js` rewords `board.json`, which `check.js` fails while it holds an older wording,
   `BOARD WORDING`: "qa pass N", an unnumbered "qa pass", "qa" for the step, "Remediation for …" or a "remediation loop", "Document-landing
   commit"). A landed board keeps the wording it landed with, and `check.js` only warns on it. Not to the state boards: no qa
@@ -1082,7 +1082,7 @@ refresh on its branch: the committed repository work board, and the repository s
   to the state boards: no run.
 
   A landed board keeps its rendering and its wording (§11, "Re-rendering"; `check.js` warns); a board in flight takes both at its next
-  event, the committed repository work board at the Document step's state-boards task.
+  event, the committed repository work board at the Document step's state-boards stage.
 
 **The decision of dashboards-skill/52** (the user's decision of 2026-11-06), weighed for every type:
 
@@ -1093,7 +1093,7 @@ refresh on its branch: the committed repository work board, and the repository s
   (the names block's `NOTE_WORK`, which is `passnames.js` `NOTE_WORK`; a tracking board labels each unit's notes the same), and the
   trail and the details `apply-event.js` writes (`namerefs.js` `scrubNames()`: "documentation-reviewer" → "documentation check"). The
   label before it in a board's text ("the documentation review pass", lowercase as the scripts wrote it) is reworded by every rewrite and
-  failed in flight (`BOARD WORDING`); the Document step's task "Documentation review" (`lib.js` `DOC_TASKS`) is a task's name and keeps
+  failed in flight (`BOARD WORDING`); the Document step's stage "Documentation review" (`lib.js` `DOC_TASKS`) is a stage's name and keeps
   it. Held by the `check-labels` probe and `verify/cases-check-labels.js`. To the repository work board as text only: it shows no
   progress notes, and the text a Row carries comes from `board.json`, which `board.js` rewords as it generates it. Not to the state
   boards: as-is, no run and no Quality Review. A landed board keeps its rendering and its wording (§11, "Re-rendering"; `check.js`
@@ -1108,7 +1108,7 @@ refresh on its branch: the committed repository work board, and the repository s
   issue boards and tracking boards (on a tracking board's Landing Order Tab too, where the inspector stands under the graph). Held by the
   `inspector-hide` probe. The repository and org work boards carry it with their inspector since the display build's wave A, as they
   carry the inspector Switch (R-1199 (5. The repository work board) [1199-T7], "The inspector"). A landed board keeps its rendering (§11, "Re-rendering"); a board in flight takes it at its next event, a state
-  board at the Document step's state-boards task.
+  board at the Document step's state-boards stage.
 
 **The user's nomenclature decisions of 2026-11-07** (dated dashboards-skill/48), weighed for every type:
 
@@ -1119,7 +1119,7 @@ refresh on its branch: the committed repository work board, and the repository s
   live, and held by the `mark-classes` probe. Not to the state boards: they draw no work in progress, no unit up next and no live
   indicator. A board drawn before keeps the older classes in its own CSS and draws the same; a landed board keeps its rendering (§11,
   "Re-rendering"), a board in flight takes them at its next event, the committed repository work board at the Document step's
-  state-boards task.
+  state-boards stage.
 - **The marks' visible wording** (the user's decision of 2026-11-07, admin-team/dashboards/visible-glow-wording): no "glow" a reader
   sees on any board. The Legend entries name the FullPulse ("FullPulse, breathing", "FullPulse around a whole column"), the Ring alone
   and the still outer Ring; a landed board's Legend says "nothing in a FullPulse"; the repository work board's Active now Tile says "in a
@@ -1182,7 +1182,7 @@ for every type:
   a state board draws no work in progress; the names written into the chain's markup, R-1210 (6. Context on a system board) [1210-T2]). Held by the `stepbar`
   probe and `verify/cases-stepbar.js`, with the StepBar's marks in the `verify/fixtures/mark-classes/` fixture. Since the user's decisions of 2026-11-08 (R-1197 (3. Work in progress) [1197-T21], "The chain is a StepBar") the step Panel's research indicator and a tracking board's own chain are StepBars too: on the phase's Card (the unit's name inside, its system swatch and its marks) and in the header's chain Chip under its sentence, in place of the thin Bar (unmarked, each chevron the unit's issue number). The phase Card keeps its thin Bar and count line. Held by the `stepbar-chains` probe. Only issue and tracking boards hold a step Panel or a tracking board's chain: not to the repository work board, the org work board or the state boards, whose chains were StepBars already.
   A landed board keeps its rendering (§11, "Re-rendering"); a board in flight takes it at its next event, the live repository work board
-  at its next regeneration, the committed one and the state boards at the Document step's state-boards task (the splice; a state board's
+  at its next regeneration, the committed one and the state boards at the Document step's state-boards stage (the splice; a state board's
   chain markup gains its units' names when the state-boards job next writes its roadmap, its units numbered until then).
 
 - **The element names, checked** (the user's decision of 2026-11-09; §12, "The names, checked"): applied to the issue boards, the tracking boards, the repository work board and the org work board through `check.js`, and to the system, supersystem and repository state boards through `check-board.js`. Every type shares the one scan.
@@ -1282,7 +1282,7 @@ board.
 
 **The display build's wave S** (the user's direction console/prp-apply-to-templates, with the presenter's recommendations: PRP3 Q1, Q3
 to Q8, PRP1 C6, PRP2 F (a); dated by the skill step its join sets, `PRP_SINCE.S`), each weighed for every type. A state board takes each at
-its next Document step's state-boards task, when the splice brings it onto the template, and draws it once `apply-state.js` has written
+its next Document step's state-boards stage, when the splice brings it onto the template, and draws it once `apply-state.js` has written
 its block at a stamp; a board stamped before keeps what it draws until then (§11, "Re-rendering").
 
 - **The public surface and the public-surface Tab** (R-1206 (2. The sources of a system board) [1206-T3], "The public surface"; R-1207 (3. Tabs) [1207-T4],

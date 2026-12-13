@@ -10,7 +10,7 @@
 //   - the remediation step is named by its route: "Correction" (on-the-spot, remediation), "Resolution" (re-plan-then-remediation); the
 //     first bare, a later one "Correction of Quality Review N" (the pass it answers, from 2 on); no "loop"; a halt during it names it by
 //     its route alone, "Halted at Correction", "Halted at Resolution", never the pass (haltWords(), haltName());
-//   - every other step by its reader name (STEP_NAME: "Implementation", "Document", "State boards"); the Document step's commit task,
+//   - every other step by its reader name (STEP_NAME: "Implementation", "Document", "State boards"); the Document step's commit stage,
 //     "Document commit"; an open point's "raised" by the step that raised it ("raised during Implementation, stage 3", "raised at Document");
 //   - a Quality Review's checks by the check, "documentation check", "code check", "test check" (plan/RULES.md §3, "Progress notes"): the progress notes'
 //     labels (NOTE_WORK) and the words namerefs.js scrubNames() writes for the agents that run them.
@@ -24,7 +24,7 @@
 // a findings line with its kinds before its severities, "18 findings (3 documentation, 15 code; 2 minor, 16 other)" (→ "18 findings (2 minor,
 // 16 other; 3 documentation, 15 code)"); the documentation check's older label as the scripts wrote it,
 // lowercase, "the documentation review pass" (→ "the documentation check pass"); plan/RULES.md §8, GUIDANCE.md §4. What is not: an issue's title (quoted
-// verbatim, levelrefs.js titleSkip()), the Document step's task "Documentation review" (its name, capitalised; lib.js DOC_TASKS), code in backticks, the data keys and identifiers (qa, pass, facts.qa, the qa-pass event, the remediation route's id).
+// verbatim, levelrefs.js titleSkip()), the Document step's stage "Documentation review" (its name, capitalised; lib.js DOC_TASKS), code in backticks, the data keys and identifiers (qa, pass, facts.qa, the qa-pass event, the remediation route's id).
 "use strict";
 const path = require("path");
 const { titleSkip } = require(path.resolve(__dirname, "..", "..", "system", "scripts", "levelrefs.js"));
@@ -57,13 +57,13 @@ const stepWords = (step, ctx) => step === "remediation" ? `the ${stepName(step, 
    Review 2". The templates' haltLabel() is haltName() (verify/cases-halt-fix-step.js holds them equal). */
 const haltWords = (step, ctx) => step === "remediation" ? routeName(ctx && ctx.route) : stepWords(step, ctx);
 const haltName = (step, ctx) => step === "remediation" ? routeName(ctx && ctx.route) : stepName(step, ctx);
-/* the Document step's own tasks a board names (lib.js DOC_TASKS holds the rest) */
+/* the Document step's own stages a board names (lib.js DOC_TASKS holds the rest) */
 const TASK_NAME = { "state-boards": "State boards", "document-landing": "Document commit" };
 /* the routes, said in a sentence (a qa pass's detail) and as a label (the step panel) */
 const ROUTE_WORDS = { "on-the-spot": "minor fixes on the spot, then the Document step with no additional review", remediation: "a Correction, then the next review",
   "re-plan-then-remediation": "a Resolution: a plan re-pass, then the fixes, then the next review" };
-/* the line the remediation panel shows while no sub-step is recorded */
-const REMEDIATION_NOTE = "Correction or Resolution after a Quality Review; each step is recorded as it runs";
+/* the line the remediation panel shows while no stage is recorded */
+const REMEDIATION_NOTE = "Correction or Resolution after a Quality Review; each stage is recorded as it runs";
 /* the mark of a pass whose findings were fixed in place, with no pass after it */
 const inPlaceWords = p => p && p.inPlace ? `${p.inPlace === "fixing" ? "fixing" : "fixed"} in place · no additional ${REVIEW}` : "";
 /* a pass's findings line (GUIDANCE.md §4, "A qa pass is named "Quality Review N""): the count, then the severities, then the kinds,
@@ -90,7 +90,7 @@ const findingsReordered = (n, noun, kinds, sevs) => { const sv = findingParts(co
 const NOTE_WORK = { planner: "planning", interviewer: "interview", researcher: "research", verifier: "verification", architect: "architecture", "plan-writer": "plan writing",
   implementer: "implementation", "rookie-dev": "implementation", "test-inspector": "test check", qa: PASS_NAME, "code-reviewer": "code check", "documentation-reviewer": "documentation check" };
 /* the documentation check's older label, as the scripts wrote it (NOTE_WORK, scrubNames(); plan/RULES.md §8): lowercase, so the
-   Document step's task "Documentation review" (lib.js DOC_TASKS) is not one; "reviewed" and "reviewer" are other words */
+   Document step's stage "Documentation review" (lib.js DOC_TASKS) is not one; "reviewed" and "reviewer" are other words */
 const CHECK_LABEL_OLD = /\bdocumentation\s+review(s?)(?![-\w])/g;
 const PROGRESS_NOTE = "a progress note: a report of the work as it happens";
 /* an open point's "raised": the step that raised it by its reader name. A board records the event's id ("document", "qa-pass"), an
@@ -113,7 +113,7 @@ const NUMS = String.raw`\d+(?:(?:\s*,\s*|\s*,?\s+(?:and|or)\s+|\s*[-–]\s*)\d+)
 /* a list of numbers only after the plural ("qa passes 1 and 2"): "qa pass 1, 3 findings" names one pass */
 const CARDINAL = new RegExp(String.raw`\bqa\s+pass(?:es\s+#?(${NUMS})|\s+#?(\d+))\b`, "gi");
 const ORDINAL = /\b(?:the\s+)?(\d+)(?:st|nd|rd|th)\s+qa\s+pass\b(?!es)/gi;
-/* a pass number a text names in either wording, old or new (the remediation sub-step that is the next pass, "Quality Review 2" or
+/* a pass number a text names in either wording, old or new (the remediation stage that is the next pass, "Quality Review 2" or
    "qa pass 2": lib.js qaShown() and the templates' copy of it) */
 const PASS_RE = /\b(?:qa\s+pass|quality\s+review)\s+#?(\d+)\b/i;
 /* the unnumbered and step wordings, in the order they are reworded (each after the numbered passes are named); r(ctx) gives the

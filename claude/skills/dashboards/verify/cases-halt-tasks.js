@@ -77,7 +77,7 @@ module.exports = function casesHaltTasks(X) {
     c.push(["halted with facts.tasks: applied", h.a.status === 0 && h.S.result === "ok", js([h.a.status, h.S.result, h.S.error])]);
     tasksAtHalt(c, h.p, "the halt");
     haltShape(c, h.p, "the halt");
-    c.push(["the summary says the tasks were taken from a halted event", (h.S.applied || []).some(x => /the tasks taken from a halted event in the Document step \(the protocol gives them at document\)/.test(x)), js(h.S.applied)]);
+    c.push(["the summary says the tasks were taken from a halted event", (h.S.applied || []).some(x => /the stages taken from a halted event in the Document step \(the protocol gives them at document\)/.test(x)), js(h.S.applied)]);
     c.push(["…and names facts.tasks nowhere as unread (it was read), only facts.head", js(unread(h.S)) === js(["head"]), js(h.S.unread)]);
     const again = ev("halted", { ...HALT, at: TH });
     c.push(["the same halt again: a duplicate, nothing written", again.a.status === 0 && again.S.result === "duplicate" && js(again.p) === js(h.p), js([again.S.result, again.S.applied])]);
@@ -93,7 +93,7 @@ module.exports = function casesHaltTasks(X) {
     c.push(["raised again with its tasks and its arrival time: applied, not a duplicate, its time kept", h.a.status === 0 && h.S.result === "ok" && !h.S.arrival, js([h.a.status, h.S.result, h.S.arrival, h.S.error])]);
     tasksAtHalt(c, h.p, "raised again");
     haltShape(c, h.p, "raised again");
-    c.push(["the summary says the visit's snapshot was brought to the tasks", (h.S.applied || []).some(x => /wip\.history\.document: the visit the halt ended holds the tasks the halt reported/.test(x)), js(h.S.applied)]);
+    c.push(["the summary says the visit's snapshot was brought to the tasks", (h.S.applied || []).some(x => /wip\.history\.document: the visit the halt ended holds the stages the halt reported/.test(x)), js(h.S.applied)]);
     c.push(["the wait, the questions, the trail and the step's time as the first halt left them", js(h.p.wip.waits) === js(h0.p.wip.waits) && js(h.p.wip.asked) === js(h0.p.wip.asked) && js(h.p.trail) === js(h0.p.trail) && h.p.wip.since === h0.p.wip.since && h.p.wip.updated === h0.p.wip.updated, js([h.p.wip.since, h0.p.wip.since, h.p.wip.updated, h0.p.wip.updated])]);
     const once = ev("halted", { ...HALT, at: TH }, ["--arrived", "2026-11-12T01:59:58Z"]);
     c.push(["raised once more: a duplicate, nothing written", once.a.status === 0 && once.S.result === "duplicate" && js(once.p) === js(h.p), js([once.S.result, once.S.applied])]);
