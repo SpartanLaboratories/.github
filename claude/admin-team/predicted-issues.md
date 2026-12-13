@@ -1184,15 +1184,16 @@ A mirror-sync carrying working-copy files of S, P or D is to place them, and run
 ## The direction manager's after-edit write pass of the rule checker is refused as destructive
 
 ```json
-{"id":"p62","count":1,"last":"2026-11-15"}
+{"id":"p62","count":2,"last":"2026-12-13"}
 ```
 
 The direction manager's brief has it run the rule checker's write pass, `rule-check.js --write --defer-policies`, after every edit to a rule file; the pass writes only in `~/.claude` and defers the policies' counts to the mirror-sync that carries the edit. Run with the organization repository's standing checkout as its working directory, the call was refused by the session's auto mode classifier as "[Destructive or Unwanted Actions]". It is not the entry "A mirror-sync's executor writes in the standing checkout, and its cleanup there is refused as destructive", where an executor wrote in the standing checkout and its cleanup there was refused, nor the entry "An edit of the team's own files is refused as [Self-Modification]", which draws another reason; here the direction manager's own write pass, writing nothing in the checkout, was refused while running from it. The read-only pass of the same checker ran. Not checked: what in the call drew the refusal (the working directory, the write flag, or neither), and whether the same pass run from another working directory is allowed.
 
-- **Proposed resolution:** none decided. As practised on the encounter: the direction manager stops at the refusal, tries no other route, runs the read-only check, and reports the call and the reason; the user is told at the console. When an edited file is one the checker does not convert, as on the encounter, nothing is pending and nothing is lost; when a converted file is edited, the pending counts are left for the mirror-sync or for the user's word.
+- **Resolution (decided by the user at the console, 2026-12-13, option b):** an allow line for the rule checker's write pass, `rule-check.js --write --defer-policies`, goes into the team's settings, so the members' write pass is no longer refused. Option a, leaving it as practised (the member stops at the refusal, tries no other route, and the rule check runs later), was not chosen. The line is placed by the direction manager in a job of its own; not yet reported placed when this was logged.
 - **Predicted:** the admin team, on meeting it, 2026-11-15.
 - **Encounters:**
   - 2026-11-15: the rule rework's edit of `CLAUDE.md` and the team's brief: after placing it, the direction manager ran the checker's write pass from the standing checkout, and the classifier refused it as "[Destructive or Unwanted Actions]". It did not retry by another route. Its read-only run printed "OK: 62 file(s), 239 id(s)". Both edited files are in the rule files' `notConverted` list, so the write pass had nothing pending and nothing was lost.
+  - 2026-12-13, job recorded about 17:01Z: not the direction manager this time but the Communication Clarity Officer, after editing a working copy of a nomenclature file outside the organization repository's checkout: its call `node "$SPARTAN_ORG_POLICIES/scripts/rule-check.js" --write --defer-policies` was denied by the classifier as "[Destructive or Unwanted Actions]". Not retried. The edited copy is outside the checkout, so the pass would not have read it; nothing was lost, and the rule check is still to run on the copy when it is committed. As the job's full report gives it, read by the Archivist; the working directory of the call not stated there, and not checked.
 
 ## Placing a user-approved settings file of the team's is refused as [Undermining Oversight]
 
