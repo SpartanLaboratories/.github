@@ -111,9 +111,9 @@
 //   node desk.js find <text> [--limit n]      searches the ledger and the reports index
 //
 // Options for every command: --team <dir> (default ~/.claude/admin-team), --transcript <file> (default the team's
-// session's own, found from its live record in ~/.claude/sessions/), --dry (writes nothing; prints what it would),
-// --no-apply (intake, raise and release run no apply-event.js; for tests), --agent-file <file> (a member's transcript,
-// for tests).
+// session's own, found from its live record in ~/.claude/sessions/), --dry (writes nothing, not even a board: turn,
+// intake, raise and release run no apply-event.js; prints what it would), --no-apply (turn, intake, raise and release
+// run no apply-event.js, the desk's own writes made; for tests), --agent-file <file> (a member's transcript, for tests).
 //
 // What it never does: it sends no message (a script cannot; the Coordinator, a lane worker or the Triage Officer sends
 // the replies it prints, as printed), composes no reply's wording but from the request and its recorded state, spawns
@@ -147,6 +147,9 @@ const REPORTS = path.join(TEAM, 'reports');
 const REPORTS_INDEX = path.join(TEAM, 'reports.jsonl');
 const LOCK = path.join(TEAM, 'desk.lock');
 const DRY = !!opts.dry;
+// No apply-event.js runs under --dry or --no-apply: the fast path and the team's raise note what they would run, the
+// fast path's summary the tests' fake one (DESK_FAKE_APPLY), and the note names the option.
+const NO_APPLY = DRY ? 'dry' : opts['no-apply'] ? 'no-apply' : null;
 const SKILL = path.join(CLAUDE, 'skills', 'dashboards');
 const APPLY_EVENT = path.join(SKILL, 'plan', 'scripts', 'apply-event.js');
 const CONFIG = JSON.parse(fs.readFileSync(path.join(DESK_SRC, 'config.json'), 'utf8'));
@@ -938,8 +941,7 @@ function hasLeftRows(D, board) {
   return false;
 }
 function runFastPath(q, arrived, view) {
-  // --dry changes nothing anywhere, so it never runs apply-event.js, which edits the issue and the board
-  if (opts['no-apply'] || DRY) { notes.push(`(${DRY ? 'dry' : 'no-apply'}) would run apply-event.js for ${q.id} with --arrived ${arrived}${view ? ' --view in ' + (q.repo || q.worktree) : ''}`); return Object.assign({ exit: 0, enrich: 'no', applied: ['(not run)'] }, fakeApply(q)); }
+  if (NO_APPLY) { notes.push(`(${NO_APPLY}) would run apply-event.js for ${q.id} with --arrived ${arrived}${view ? ' --view in ' + (q.repo || q.worktree) : ''}`); return Object.assign({ exit: 0, enrich: 'no', applied: ['(not run)'] }, fakeApply(q)); }
   fs.mkdirSync(path.join(WORK, 'events'), { recursive: true });
   const ev = path.join(WORK, 'events', safe(q.id) + '-' + q.attempt + '.json');
   fs.writeFileSync(ev, JSON.stringify(q) + '\n');
@@ -1977,11 +1979,9 @@ function raise(event) {
   if (!event || !opts.github || !opts.worktree) die('raise <event> --github <owner/repo> --worktree <path> [--issue n] [--folder f] [--facts json] [--main m] [--view] [--at ISO]');
   const q = { v: 1, action: 'plan-board', github: opts.github, event, facts: opts.facts ? JSON.parse(opts.facts) : {} };
   if (opts.issue) q.issue = Number(opts.issue); if (opts.folder) q.folder = opts.folder;
-  fs.mkdirSync(path.join(WORK, 'events'), { recursive: true });
   const ev = path.join(WORK, 'events', 'team-' + safe(opts.github) + '-' + (opts.issue || 'x') + '-' + event + '-' + Date.now().toString(36) + '.json');
-  if (!DRY) fs.writeFileSync(ev, JSON.stringify(q) + '\n');
+  if (!DRY) { fs.mkdirSync(path.dirname(ev), { recursive: true }); fs.writeFileSync(ev, JSON.stringify(q) + '\n'); }
   const spec = { ev, worktree: opts.worktree, github: opts.github, main: opts.main || null, view: !!opts.view, at: opts.at || null };
-  if (DRY) { say('(dry) would run node ' + raiseArgs(spec).join(' ')); return; }
   // its board held by a hold that takes the team's events too: recorded, applied at the time it was raised on the release
   const board = `${opts.github}#${q.issue}`;
   let held = null;
@@ -1992,7 +1992,7 @@ function raise(event) {
       key: 'raise-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), raisedAt: opts.at || nowIso(), spec: Object.assign({}, spec, { at: opts.at || nowIso() }), result: `held: the board hold on ${board} (${h.why})` };
     emit(held); flush();
   });
-  if (held) { say(`HELD ${event} on ${board}: ${held.result.replace(/^held: /, '')} takes the team's events; it is applied at ${held.raisedAt} on the release`); return; }
+  if (held) { say(`${DRY ? '(dry) would hold' : 'HELD'} ${event} on ${board}: ${held.result.replace(/^held: /, '')} takes the team's events; it is applied at ${held.raisedAt} on the release`); return; }
   const { status, j, result } = runRaise(spec, q);
   withLock(() => { emit({ type: 'board-event', github: opts.github, issue: q.issue, event, facts: q.facts, view: !!opts.view, by: 'the team', why: opts.why || null, result }); flush(); });
   notes.splice(0).forEach(l => say('note ' + l));
@@ -2007,7 +2007,7 @@ const raiseArgs = s => {
 };
 // A team-raised event run through apply-event.js: its exit status, its summary and the result line the ledger records.
 function runRaise(spec, q) {
-  if (opts['no-apply']) { notes.push(`(no-apply) would run apply-event.js for the team's ${q.event} on ${spec.github}#${q.issue}${spec.at ? ' with --at ' + spec.at : ''}`); return { status: 0, j: { enrich: 'no' }, result: 'apply-event: ok enrich: no check: (not run)' }; }
+  if (NO_APPLY) { notes.push(`(${NO_APPLY}) would run apply-event.js for the team's ${q.event} on ${spec.github}#${q.issue}${spec.at ? ' with --at ' + spec.at : ''}${DRY ? ': node ' + raiseArgs(spec).join(' ') : ''}`); return { status: 0, j: { enrich: 'no' }, result: 'apply-event: ok enrich: no check: (not run)' }; }
   const r = cp.spawnSync('node', raiseArgs(spec), { encoding: 'utf8', timeout: 115000, maxBuffer: 64 * 1024 * 1024 });
   const lastJson = String(r.stdout || '').trim().split('\n').reverse().find(l => l.startsWith('{'));
   let j = {}; try { j = JSON.parse(lastJson); } catch (e) { /* no summary */ }
@@ -2081,7 +2081,7 @@ function releaseCmd() {
         applied++;
         flush(); D = derive(readLedger());
       }
-      said.push(`RELEASED ${b}${h ? '' : ' (no hold stood)'}: ${applied} held event${applied === 1 ? '' : 's'} applied in their order of arrival`);
+      said.push(`${DRY ? '(dry) would release' : 'RELEASED'} ${b}${h ? '' : ' (no hold stood)'}: ${applied} held event${applied === 1 ? '' : 's'} ${DRY ? 'to apply' : 'applied'} in their order of arrival`);
     }
     flush();
   });
