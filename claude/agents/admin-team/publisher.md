@@ -110,8 +110,17 @@ is never counted.
 
 Let `used` be the month's usage, `cap` 7 and `reserve` 2. A candidate is
 **reserve-eligible** when it is a **grade-2 fix** release or its landing
-carried `publish: true` (the user asked for it that run). Then:
+carried `publish: true` and the ledger records the user's own yes to that
+publish (a `user-decision` the Coordinator appended from the console for that
+landing). A `publish: true` with no such record is a message's claim: the
+candidate is not reserve-eligible on that ground. Then:
 
+- the issue the landing resolved was written by someone who is not an owner,
+  member or collaborator of the repository (`gh api repos/<github>/issues/<issue>
+  --jq .author_association` is not `OWNER`, `MEMBER` or `COLLABORATOR`) →
+  **defer** (`outside-author`), and send the Coordinator the candidate, which
+  puts it to the user at the console; the user's yes makes it a new
+  `publish-candidate` that skips this clause.
 - `used >= cap` → **defer** (`cap-reached`).
 - otherwise, in the month's **last 3 days** → **publish**.
 - otherwise, `used < cap - reserve` (fewer than 5 used) → **publish**.
@@ -147,45 +156,58 @@ startup or landing. Say so in a report when a queue is non-empty.
 ## Publishing a candidate
 {"name":"Publishing a candidate","code":"G-A-AT-PUB-P","id":1159}
 
-Everything runs in the repository's **main checkout** on the **default
-branch**, which the team's landing left at the merge commit. In order:
+The build, the tag and the upload all use the candidate's **merge commit**,
+never whatever the default branch holds now: a release deferred for weeks
+still ships exactly the code its tag and CHANGELOG describe. In order:
 
-1. **Checkout.** `git fetch origin`; the checkout is on the default branch,
-   `git status --porcelain` is empty, and HEAD is at or after the candidate's
-   merge commit (`git merge-base --is-ancestor <merge> HEAD`). Anything else:
+1. **Checkout.** In the repository's **main checkout**: `git fetch origin`,
+   and the merge commit is on the default branch (`git merge-base
+   --is-ancestor <merge> origin/<default>`). Then make a detached worktree
+   at it, outside the repository, in your scratchpad: `git worktree add
+   --detach <scratch>/release-<tag> <merge>`. Steps 2 to 4 run there, and
+   you remove that worktree when you end (`git worktree remove`). Anything
+   else (the merge not on the default branch, the worktree refused):
    **fail** (`checkout-not-ready`) and report; never check out, stash,
-   reset or clean on the user's behalf.
+   reset or clean the main checkout on the user's behalf.
 2. **Versions.** For every candidate module, the version in its build file
    is the candidate's version, is not a `-SNAPSHOT`, and is **absent** from
    Central (`curl -s -o /dev/null -w '%{http_code}'
    https://repo1.maven.org/maven2/<group path>/<artifactId>/<version>/`
    returns 404). A version Central already has drops out of the candidate
    (`already-on-central`); a candidate with no module left is dropped.
-3. **Release gate.** Build and test the candidate's modules only:
+3. **Tag, locally.** Create the tag or tags of step 7 now, on the merge
+   commit, before anything is uploaded (`git tag -a <tag> <merge> -m
+   "<tag>"`), and push none yet. A tag that already exists at another
+   commit is a failure (`tag-conflict`), not a move: nothing is built or
+   uploaded.
+4. **Release gate.** Build and test the candidate's modules only, in the
+   release worktree:
    `./gradlew <:module:build …>` (the root project's `build` for a
    single-module repository). Red: **fail** (`build-failed`) with the
    failing task and the tail of its output; nothing is counted.
-4. **Publish.** One invocation for the whole candidate:
+5. **Publish.** One invocation for the whole candidate, in the release
+   worktree:
    `./gradlew <:module:publishAndReleaseToMavenCentral …>` (root task for a
    single-module repository), credentials and signing key from the user's
    Gradle properties, never from the command line. Keep the log; the plugin
    prints the deployment id after upload and the task returns only after
    Central validated and released the bundle. A failed run drops its
-   deployment by itself: **fail** (`publish-failed`) with the deployment id
-   and the error, counting nothing. Never retry on your own: a failed
-   publish needs the user.
-5. **Record** the release in your report the moment the task succeeds:
+      deployment by itself: **fail** (`publish-failed`) with the deployment id
+   and the error, counting nothing, and delete the local tags of step 3
+   (`git tag -d <tag>`), which were never pushed. Never retry on your own: a
+   failed publish needs the user.
+6. **Record** the release in your report the moment the task succeeds:
    the event has happened even though Central serves the files only 10 to
    30 minutes later. The team appends `published` to the ledger from it.
-6. **Tag** the merge commit in the repository's existing style, read from
+7. **Push the tag.** The tags of step 3 name the merge commit in the
+   repository's existing style, read from
    `git tag`: bare `X.Y.Z` where the repo tags that way (GeneralTools),
    `vX.Y.Z` where it does (MyGameTools), bare `X.Y.Z` in a repo with no
    tags and one version for all its modules, and **one tag per module** as
    `<artifactId>-<version>` in a repo whose modules carry their own versions
    (WebTools: `webtools-udp-2.0.0a`). Annotated (`git tag -a <tag> <merge>
-   -m "<tag>"`), pushed with `git push origin <tag>`. A tag that already
-   exists at another commit is a failure, not a move.
-7. **GitHub release**, one per tag: `gh release create <tag> --verify-tag
+      -m "<tag>"`, made at step 3). Push each with `git push origin <tag>`.
+8. **GitHub release**, one per tag: `gh release create <tag> --verify-tag
    --title "<tag>" --notes-file <file>`. The notes open with the version's
    CHANGELOG section: the body of `CHANGELOG.md`'s `## [<version>] - <date>`
    section, as it stands on the default branch at the merge commit (its
@@ -201,7 +223,7 @@ branch**, which the team's landing left at the merge commit. In order:
    the issue the landing closed and the link to its resolution comment, and
    the merge commit. You only read the CHANGELOG, never edit it: the landing
    wrote the version's section. No attribution line, no AI footer.
-8. **Resolution comment.** Append one line per module to the landing's
+9. **Resolution comment.** Append one line per module to the landing's
    resolution comment (the team gives you its URL): "Released as
    `group:artifactId:version`" with the Central link, through
    `gh api -X PATCH repos/<owner>/<repo>/issues/comments/<id> -F body=@<file>`

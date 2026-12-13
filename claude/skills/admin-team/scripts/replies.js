@@ -9,7 +9,8 @@
 //
 // Usage: node replies.js [--mine <your id prefix>] [--all] [--peek] [--transcript <file>] [--stdin]
 //   --mine <prefix>   only the replies to your own requests (ids starting with it, such as "<your session name>/61/");
-//                     any other is listed NOT-YOURS and left alone
+//                     any other is listed NOT-YOURS and left alone; a reply with no id (a request of yours the team
+//                     could not read at all) is always shown, since only its sender gets it
 //   --all             every message from the team in the session, not only those since the last run
 //   --peek            reads without moving the reader's mark
 //   --transcript <f>  the transcript to read (default: this session's own, found by CLAUDE_CODE_SESSION_ID)
@@ -102,10 +103,10 @@ let n = 0, act = 0, others = 0;
 for (const msg of messages) {
   for (const x of linesOf(msg.body)) {
     if (x.unreadable) { say('UNREADABLE line from the team: ' + x.unreadable); act++; continue; }
-    if (mine && !String(x.id || '').startsWith(mine)) { say(`NOT-YOURS ${x.id}#${x.attempt}: left alone`); others++; continue; }
+    if (mine && x.id != null && !String(x.id).startsWith(mine)) { say(`NOT-YOURS ${x.id}#${x.attempt}: left alone`); others++; continue; }
     n++;
     const word = x.word || x.reply;
-    say(`${String(word).toUpperCase()} ${x.id}#${x.attempt}${x.about ? ' ' + x.about : ''}${x.comment ? ': ' + x.comment : ''}${x.repeat ? ' (the recorded reply, again)' : ''}`);
+    say(`${String(word).toUpperCase()} ${x.id == null ? '(a request of yours with no readable id)' : x.id + '#' + x.attempt}${x.about ? ' ' + x.about : ''}${x.comment ? ': ' + x.comment : ''}${x.repeat ? ' (the recorded reply, again)' : ''}`);
     say('  do: ' + (DO[x.reply] || 'read it: a status this reader does not know'));
     const facts = {}; for (const k of ['lane', 'position', 'result', 'reason', 'waitingOn', 'blocks']) if (x[k] != null) facts[k] = x[k];
     if (Object.keys(facts).length) say('  facts: ' + JSON.stringify(facts));

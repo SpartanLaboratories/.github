@@ -119,6 +119,14 @@ and asks for no exception (R-1256 (Prompt flags) [1256-T3]).
   (`~/.claude/hooks/spartanlabs-open-issues.sh`) shows it, with that list's
   call to plan the oldest issue: its issue comes from the arguments or, with
   none, from this step's own listing.
+- **The issue's author.** Read who wrote the issue and their standing in the
+  repository: `gh api repos/<repo>/issues/<n> --jq '.user.login + " " + .author_association'`.
+  The issue's text becomes the run's spec, and at grade 1 nothing else reviews
+  it before the merge. When the association is not `OWNER`, `MEMBER` or
+  `COLLABORATOR`, tell the user who wrote it and ask before going on, even in
+  a chain or under `--unattended`: their yes is the only thing that lets the
+  run continue. The team's publisher also defers a release for such an issue
+  until the user says yes at its console.
 - If there are no open issues, say so and stop.
 - **Handoff.** Look for `~/.claude/handoffs/<owner>-<repo>-<issue>.md` (e.g. `SpartanLaboratories-WebTools-66.md`); if present and not empty, read it. One a run left when it stopped with work unfinished, not the second kind a finished run leaves (R-1128 (Session handoffs) [1128-T1]), means you are taking a run up: set `restarted` on the first request, with the run's own clock readings (R-1250 (A request) [1250-T3], `restarted`). With no such handoff, set it all the same when you find the run already in progress, its board or its branch for example: that is how you know you are taking a run up. A handoff left with work unfinished names the run's prompt flags, and the run that takes it up keeps them (R-1256 (Prompt flags) [1256-T5], **Flags in force**). It also names the run's last request id, and the session that takes the run up numbers its requests on from it; a clash that still arrives comes back `rejected`, naming the next free id, and is resent under it (R-1250 (A request) [1250-T4], `id`). A handoff left at an implementation pause (step 4, **Built by the user**) is one left with work unfinished: the run that takes it up goes on from the pause, as that section says.
 - Read the chosen issue in full: `gh issue view <n> --repo <repo> --comments`.
@@ -666,6 +674,12 @@ failed and nothing was merged: treat each failed check as a qa finding, fix it
 with a `rookie-dev` pass, have the team commit the fix (a `commit` request),
 run `qa` again, then resend the `land` with the same `id` and `attempt + 1`;
 a `needs-user` means a gate is waiting on the user at the team's console.
+A `stopped` means a step of the land failed: without `result.merge` nothing was
+merged or deleted, so look at `result.state` and resend the `land` with the
+same `id` and `attempt + 1` (it reuses the open pull request); with
+`result.merge` the merge happened and the team's follow-ups run, so finish
+only what `result.step` names was left (a comment, a deletion) and say so in
+step 8.
 A clean re-sync inside the `land` merges new base commits with no re-test (the
 team never runs a change's tests). The `land` waits for the pull request's
 checks before it merges, and they are then the only test of the merged

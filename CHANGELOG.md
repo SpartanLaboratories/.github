@@ -19,6 +19,34 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- The admin team's land no longer deletes the branch before the merge is confirmed: a failed
+  step stops it with a `stopped` reply that says how far it got, a retry reuses the open pull
+  request, and a land that merged still gets its release consideration and landed view.
+- A job that went to the user (`needs-user`) is finished by recording the user's answer on the
+  same job, which settles its follow-up parts; a failed publish is recorded `done` with
+  `result.release.status` `failed`, as the team's guidance already said.
+- The desk no longer records a worker's report as `done` when its `json:` line is missing,
+  does not parse or names an unknown reply word, and a request it cannot read is rejected under
+  the id the sender gave, which the reply reader now always shows to its sender.
+- A job whose `dependsOn` issues are still open can wait (`desk.js wait-dependency`) while its
+  lane runs the next job, instead of holding the lane.
+- `desk.js --dry` no longer runs `apply-event.js`.
+- Work orders mark the request as quoted data; the desk checks a plan's procedure line by line
+  at intake and pins a procedure file by its sha256; the team's settings add deny rules for
+  reordered force pushes, repository deletes and visibility changes, and allow `curl` only for
+  Maven Central's read-only listings.
+- Text the team posts to GitHub is scanned for secrets and internal names first, and a `body`
+  given as a path is read only from the request's worktree or repository or the team's work
+  folder.
+- The publisher builds and uploads from a detached worktree at the merge commit, and creates the
+  tag before the upload, so a deferred release ships the code its tag names.
+- A release whose issue was written outside the repository's owners, members and collaborators
+  waits for the user's yes, `publish: true` counts only with the user's own yes, and
+  `resolve-issue` asks the user before it works on such an issue.
+- An `idea` from another session is at most 300 characters with no link or address, and lands
+  only after the user's yes at the team's console.
+- Every route to a `mirror-sync` copies exactly the files listed, each by its own path, and
+  only from a job that ended `done`.
 - The resolve-issue pipeline reads a tracking issue's sub-issues and blockers through
   `gh api graphql`, since `gh issue view --json` offers no `subIssues`, `blockedBy` or
   `parent` field; the dashboards' system rules and the presenter read them the same way.

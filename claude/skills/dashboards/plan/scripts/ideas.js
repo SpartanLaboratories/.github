@@ -6,7 +6,8 @@
 //   node ideas.js harvest --file <ideas.json> --scope <system:<slug> | supersystem:<slug> | repository | org> --board <dir> [--parts <generated.json>] [--at <iso>] [--org]
 //   node ideas.js check   --file <ideas.json> [--org]
 // add, drop and harvest write the file whole (written beside it, then renamed) and print a summary (JSON); check prints its findings.
-// A text that breaks the rules of what leaves a repository is refused, naming the field and the rule, and never reworded: exit 3, nothing
+// An added idea's text is at most 300 characters and carries no link or address (a harvested note is the user's own and is not held
+// to that). A text that breaks the rules of what leaves a repository is refused, naming the field and the rule, and never reworded: exit 3, nothing
 // written. A harvest reads the Whiteboard as read into <dir> (ArtifactData board/meta and elements, each read with out_dir), takes every
 // element that is not generated and carries text (the user's notes), and writes each with its element id as its source, the kind its
 // words say and, as its concerns, the generated parts its arrows point at; a note that breaks the rules, carries an owner or a due date,
@@ -121,8 +122,17 @@ class Refused extends Error {}
 const nowIso = () => new Date().toISOString().replace(/\.\d{3}Z$/, "Z");
 function opt(args, n) { const i = args.indexOf("--" + n); return i >= 0 ? args[i + 1] : undefined; }
 
+/* an idea a session sends (the protocol's idea request, not the user's own Whiteboard note) is short and carries no link or address */
+const IDEA_MAX = 300;
+function sentTextProblems(t) {
+  const P = [];
+  if (String(t || "").length > IDEA_MAX) P.push(`is ${String(t).length} characters, past the ${IDEA_MAX} an idea may have`);
+  if (/(https?:\/\/|www\.|\]\(|<a\s|\b[\w.-]+@[\w-]+\.[\w.]+\b|\b[\w-]+\.(com|net|org|io|dev|app|ai|co)\b)/i.test(String(t || ""))) P.push("carries a link or an address");
+  return P;
+}
 function add(file, o, ctx) {
   const d = read(file), P = problems(d, ctx); if (P.length) throw new Refused(`${file} does not pass its check, so nothing is added: ${P.slice(0, 3).join("; ")}`);
+  const S = sentTextProblems(o.text); if (S.length) throw new Refused(`text ${S.join(" and ")}: an idea's text is never reworded; send it again in other words`);
   return addTo(d, o, ctx);
 }
 /* an idea added to the file's data (the file itself untouched): { data, idea }, or Refused */

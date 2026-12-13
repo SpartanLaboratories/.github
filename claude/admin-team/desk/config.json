@@ -110,6 +110,18 @@
   "unroutedTo": "unique",
   "publishingLane": "publishing",
   "rotateAfter": 8,
+  "dependencyWaitMinutes": 30,
+  "procedureNever": [
+    { "re": "git\\s+push\\b.*(\\s--force|\\s-f\\b|\\s\\+\\S|\\s--delete\\b|\\s:\\S)", "why": "a force push or a remote deletion" },
+    { "re": "git\\s+push\\b.*\\s--mirror\\b", "why": "a mirror push", "unless": ["push-mirror"] },
+    { "re": "git\\s+reset\\s+--hard", "why": "a hard reset" },
+    { "re": "--no-verify|--no-gpg-sign", "why": "a skipped hook or signature" },
+    { "re": "gh\\s+repo\\s+delete", "why": "a repository delete" },
+    { "re": "(-X|--method)\\s*DELETE\\s+/?repos/[^/\\s]+/[^/\\s]+/?(\\s|$)", "why": "a repository delete" },
+    { "re": "visibility", "why": "a visibility change", "unless": ["repo-visibility"] },
+    { "re": "(^|[\\s/\"'])(\\.ssh|\\.aws|\\.gnupg|\\.netrc|\\.npmrc|\\.git-credentials)(/|\\s|$|[\"'])|credentials\\.json|TOKEN=|GH_TOKEN|GITHUB_TOKEN", "why": "a credential or token" },
+    { "re": "(curl|wget)\\b.*(\\s-T\\s|--upload-file|--data-binary\\s+@|-d\\s+@|-F\\s+\\S+=@)", "why": "an upload of a local file" }
+  ],
   "watchBatches": 5,
   "handoff": {
     "direction": {
