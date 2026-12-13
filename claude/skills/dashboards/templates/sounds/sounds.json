@@ -1,0 +1,144 @@
+{
+ "$comment": "The spoken clips of the work boards (GUIDANCE.md §6, \"Sound\"; plan/RULES.md §3, \"Sound\"): each clip, the board key it is played for and its transcript, the words it speaks. Spoken speech only, no generated chime or effect: the boards synthesize their chimes. plan/scripts/sounds.js copies the clips into each checkout's git-ignored docs/plans/.live/sounds/; they are never committed to a repository. Each MP3 keeps the content credentials it was generated with. The transcripts are checked against the boards' names (verify/cases-sound.js).",
+ "voice": "Benjamin (calm professional male narrator)",
+ "kind": {
+  "step": "a step completed, by its step key (wip.step)",
+  "route": "the remediation step completed on the route that re-plans first, which the board names Resolution",
+  "stage": "a plan or architecture stage completed, by its id",
+  "stage-generic": "any other stage completed: an implementation stage, whose name is free text"
+ },
+ "files": [
+  {
+   "file": "step-sizing.mp3",
+   "kind": "step",
+   "key": "sizing",
+   "text": "Sizing complete."
+  },
+  {
+   "file": "step-interview.mp3",
+   "kind": "step",
+   "key": "interview",
+   "text": "Interview complete."
+  },
+  {
+   "file": "step-research.mp3",
+   "kind": "step",
+   "key": "research",
+   "text": "Research complete."
+  },
+  {
+   "file": "step-architecture.mp3",
+   "kind": "step",
+   "key": "architecture",
+   "text": "Architecture complete."
+  },
+  {
+   "file": "step-sub-issues.mp3",
+   "kind": "step",
+   "key": "sub-issues",
+   "text": "Sub-issues complete."
+  },
+  {
+   "file": "step-boards.mp3",
+   "kind": "step",
+   "key": "boards",
+   "text": "Boards complete."
+  },
+  {
+   "file": "step-plan.mp3",
+   "kind": "step",
+   "key": "plan",
+   "text": "Plan complete."
+  },
+  {
+   "file": "step-branch.mp3",
+   "kind": "step",
+   "key": "branch",
+   "text": "Branch complete."
+  },
+  {
+   "file": "step-implementation.mp3",
+   "kind": "step",
+   "key": "implementation",
+   "text": "Implementation complete."
+  },
+  {
+   "file": "step-qa.mp3",
+   "kind": "step",
+   "key": "qa",
+   "text": "Quality Review complete."
+  },
+  {
+   "file": "step-remediation.mp3",
+   "kind": "step",
+   "key": "remediation",
+   "text": "Correction complete."
+  },
+  {
+   "file": "route-re-plan-then-remediation.mp3",
+   "kind": "route",
+   "key": "re-plan-then-remediation",
+   "text": "Resolution complete."
+  },
+  {
+   "file": "step-document.mp3",
+   "kind": "step",
+   "key": "document",
+   "text": "Document complete."
+  },
+  {
+   "file": "step-landing.mp3",
+   "kind": "step",
+   "key": "landing",
+   "text": "Landing complete."
+  },
+  {
+   "file": "step-state-boards.mp3",
+   "kind": "step",
+   "key": "state-boards",
+   "text": "State boards complete."
+  },
+  {
+   "file": "step-merge.mp3",
+   "kind": "step",
+   "key": "merge",
+   "text": "Merge complete."
+  },
+  {
+   "file": "stage-re-pass.mp3",
+   "kind": "stage",
+   "key": "re-pass",
+   "text": "Re-pass complete."
+  },
+  {
+   "file": "stage-write.mp3",
+   "kind": "stage",
+   "key": "write",
+   "text": "Write complete."
+  },
+  {
+   "file": "stage-check.mp3",
+   "kind": "stage",
+   "key": "check",
+   "text": "Check and accept complete."
+  },
+  {
+   "file": "stage-consequences.mp3",
+   "kind": "stage",
+   "key": "consequences",
+   "text": "Write consequences complete."
+  },
+  {
+   "file": "stage-report.mp3",
+   "kind": "stage",
+   "key": "report",
+   "text": "Report complete."
+  },
+  {
+   "file": "stage-generic.mp3",
+   "kind": "stage-generic",
+   "key": "*",
+   "text": "Stage complete."
+  }
+ ]
+}

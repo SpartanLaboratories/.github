@@ -208,6 +208,8 @@ const unreadFacts = () => (FACTS_KEYS || []).filter(k => k !== "at" && !FACTS_RE
 /* Files: every write is staged (its old bytes kept) and atomic (a temporary file, then a rename); rollback() puts every staged file
    back. A rename can meet a file a browser holds open for a moment (Windows): it is retried briefly. */
 const staged = new Map(), madeDirs = [];
+/* a tree's docs/plans/.live/sounds/, which board.js --live makes with the spoken clips (sounds.js), counted as made by this event while it is absent */
+const soundsMade = t => { const d = path.join(t, "docs", "plans", ".live", "sounds"); if (!fs.existsSync(d)) madeDirs.push(d); };
 const atomicWrite = lib.atomicWrite;
 const stage = file => { if (!staged.has(file)) staged.set(file, fs.existsSync(file) ? fs.readFileSync(file) : null); };
 function put(file, text) {
@@ -225,6 +227,8 @@ function rollback() {
     /* a file whose folder went with it (a view copy board.js --live removed) is put back into the folder made again */
     else if (cur === null || Buffer.compare(cur, old) !== 0) { fs.mkdirSync(path.dirname(file), { recursive: true }); atomicWrite(file, old); n++; }
   }
+  /* a clips folder this event's board.js --live made (soundsMade()) holds only the clips it copied there: it goes whole */
+  madeDirs.forEach(d => { if (path.basename(d) === "sounds") fs.rmSync(d, { recursive: true, force: true }); });
   madeDirs.reverse().forEach(d => { try { fs.rmdirSync(d); } catch (e) { /* not empty */ } });
   return n;
 }
@@ -2547,6 +2551,7 @@ async function seed(now, req, facts) {
     const liveDir = path.join(MAIN, "docs", "plans", ".live");
     ["board.json", "index.html", "board.js"].forEach(f => stage(path.join(liveDir, f)));
     [...new Set([MAIN, ROOT])].forEach(t => ["index.js", "boards.js"].forEach(f => stage(path.join(t, "docs", "plans", ".live", f))));
+    [...new Set([MAIN, ROOT])].forEach(soundsMade);
     const lv = await run(path.join(__dirname, "board.js"), ["--live", "--refresh-template", "--root", MAIN, ...(flag("no-gh") ? ["--no-gh"] : [])], MAIN);
     if (lv.status !== 0) throw new Error(`board.js --live failed: ${(lv.stderr || lv.stdout).trim().split(/\r?\n/).slice(-1)[0]}`);
     S.live = "regenerated docs/plans/.live/";
@@ -2615,6 +2620,7 @@ async function unitLanded(now, req, facts) {
     const liveDir = path.join(MAIN, "docs", "plans", ".live");
     ["board.json", "index.html", "board.js"].forEach(f => stage(path.join(liveDir, f)));
     [...new Set([MAIN, ROOT])].forEach(t => ["index.js", "boards.js"].forEach(f => stage(path.join(t, "docs", "plans", ".live", f))));
+    [...new Set([MAIN, ROOT])].forEach(soundsMade);
     const lv = await run(path.join(__dirname, "board.js"), ["--live", "--refresh-template", "--root", MAIN, ...(flag("no-gh") ? ["--no-gh"] : [])], MAIN);
     if (lv.status !== 0) throw new Error(`board.js --live failed: ${(lv.stderr || lv.stdout).trim().split(/\r?\n/).slice(-1)[0]}`);
     S.live = "regenerated docs/plans/.live/";
@@ -3287,6 +3293,7 @@ async function main() {
       ["board.json", "index.html", "board.js"].forEach(f => stage(path.join(liveDir, f)));
       /* the markers board.js writes in every tree it reads: put back too, or a failed event's marker names a board that is gone */
       [...new Set([main, ROOT])].forEach(t => ["index.js", "boards.js"].forEach(f => stage(path.join(t, "docs", "plans", ".live", f))));
+      [...new Set([main, ROOT])].forEach(soundsMade);
       /* the view copies board.js --live removes once a seeded board ties them: put back too, or a failed event loses the pending landing it was to
          seed (GeneralTools #26's sized, 2026-12-04: #7's copy removed while the board it seeded failed its check and was put back) */
       viewCopyFiles(main).forEach(stage);

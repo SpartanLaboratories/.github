@@ -32,6 +32,8 @@ section of `CLAUDE.md`).
   local tooling.
 - Projects' auto-memory (`projects/*/memory/`) is not mirrored.
 - The confidence tool's local spend data (`tools/jev/confidence/spend.jsonl` and `spend.lock`).
+- The work boards' voice clips (`skills/dashboards/templates/sounds/*.mp3`), kept on this
+  machine.
 - Session handoffs (`handoffs/`), which are local to the machine.
 - The admin team's request files (`admin-team/req/`) and its session handoffs
   (`admin-team/handoff-*.md`), which are local working files.

@@ -151,8 +151,9 @@ const [owner, name] = repo.split("/");
    fast path): round 1 the issue list, the pull requests, the remote and local branches and the graph of every issue with a board;
    round 2 the graph of the open issues round 1 did not cover. What is read, and what a failed read does, is as before: the issue
    list and the graph are required, the pull requests and the branches are logged and left out. */
-const PAR = 'const cp=require("child_process");const [cwd,jobs]=JSON.parse(process.argv[1]);Promise.all(jobs.map(([c,a])=>new Promise(r=>cp.execFile(c,a,{cwd,encoding:"utf8",maxBuffer:268435456,windowsHide:true},(e,o,er)=>r(e?{error:String(e.message||e).split("\\n")[0]+(er?" "+String(er).split("\\n")[0]:"")}:{out:o}))))).then(x=>process.stdout.write(JSON.stringify(x)));';
-const shAll = jobs => jobs.length ? JSON.parse(cp.execFileSync(process.execPath, ["-e", PAR, JSON.stringify([root, jobs])], { encoding: "utf8", maxBuffer: 1024 * 1024 * 1024 })) : [];
+/* the jobs reach the child on its standard input, never its command line, which Windows holds to 32 K characters (many open issues' graph queries pass it) */
+const PAR = 'const cp=require("child_process");const [cwd,jobs]=JSON.parse(require("fs").readFileSync(0,"utf8"));Promise.all(jobs.map(([c,a])=>new Promise(r=>cp.execFile(c,a,{cwd,encoding:"utf8",maxBuffer:268435456,windowsHide:true},(e,o,er)=>r(e?{error:String(e.message||e).split("\\n")[0]+(er?" "+String(er).split("\\n")[0]:"")}:{out:o}))))).then(x=>process.stdout.write(JSON.stringify(x)));';
+const shAll = jobs => jobs.length ? JSON.parse(cp.execFileSync(process.execPath, ["-e", PAR], { input: JSON.stringify([root, jobs]), encoding: "utf8", maxBuffer: 1024 * 1024 * 1024 })) : [];
 const must = (r, what) => { if (r.error) throw new Error(`${what} failed: ${r.error}`); return r.out; };
 const graphJobs = nums => { const jobs = [];
   for (let i = 0; i < nums.length; i += 25) {
@@ -474,6 +475,8 @@ if (live) {
     const btext = `/* docs/plans/.live/boards.js: the newest board of each issue on this machine, seen from this checkout (plan/scripts/board.js --live). Never committed. */\n(window.DASHBOARDS_LIVE=window.DASHBOARDS_LIVE||{}).boards=${JSON.stringify(newest)};\n`, bf = path.join(dir, "boards.js");
     if (!fs.existsSync(bf) || fs.readFileSync(bf, "utf8") !== btext) fs.writeFileSync(bf, btext);
     try { if (fs.existsSync(path.join(t, "docs", "plans", "README.md"))) md.copyDocs(t, ["docs/plans/README.md"], { repo }); } catch (e) { notes.add("the README's copy failed: " + e.message); }
+    /* the spoken clips a live board reads from this tree (sounds.js; plan/RULES.md §3, "Sound") */
+    try { require("./sounds.js").ensure(t); } catch (e) { notes.add("the sound clips were not copied: " + e.message); }
   });
   boards.forEach(b => { try { const r = md.copyBoardDocs(b.plan, b.dir); if (r.skipped && !/not git-ignored/.test(r.skipped)) notes.add(r.skipped); } catch (e) { notes.add(`#${b.plan.issue}'s copies failed: ${e.message}`); } });
   viewNotes.forEach(n => notes.add(n));
