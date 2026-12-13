@@ -2246,7 +2246,7 @@
    "kind": "code",
    "owner": "s4-unit-dump",
    "wave": "A",
-   "region": "embedOne(): the units' dump figure, mirrored from each unit's board (t, src, data, linked, dir, opts in scope; a change pushes its line to linked, which rewrites plan.json)",
+   "region": "displayMirrors() (embedOne() and apply-event.js writeBoard()): the units' dump figure, mirrored from each unit's board (t, src, data, linked, dir, opts in scope; a change pushes its line to linked, which rewrites plan.json)",
    "cases": [
     "cases-unit-landed.js",
     "cases-tracking-plan-events.js",
@@ -2262,7 +2262,7 @@
    "kind": "code",
    "owner": "a2-flow",
    "wave": "B",
-   "region": "embedOne(): the units' dates, mirrored from the repository work board (t, src, data, linked, dir, opts in scope; a change pushes its line to linked, which rewrites plan.json)",
+   "region": "displayMirrors() (embedOne() and apply-event.js writeBoard()): the units' dates, mirrored from the repository work board (t, src, data, linked, dir, opts in scope; a change pushes its line to linked, which rewrites plan.json)",
    "cases": [
     "cases-unit-landed.js",
     "cases-tracking-plan-events.js",
@@ -2277,7 +2277,7 @@
    "kind": "code",
    "owner": "a1-data",
    "wave": "B",
-   "region": "embedOne(): the units' runs, mirrored from each unit's board (t, src, data, linked, dir, opts in scope; a change pushes its line to linked, which rewrites plan.json)",
+   "region": "displayMirrors() (embedOne() and apply-event.js writeBoard()): the units' runs, mirrored from each unit's board (t, src, data, linked, dir, opts in scope; a change pushes its line to linked, which rewrites plan.json)",
    "cases": [
     "cases-unit-landed.js",
     "cases-tracking-plan-events.js",

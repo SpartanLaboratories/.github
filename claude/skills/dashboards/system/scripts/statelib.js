@@ -233,6 +233,8 @@ function stateProblems(s) {
     else { if (!Number.isInteger(s.lastAmended.issue)) p.push("lastAmended.issue is not an issue number"); ["title", "sha"].forEach(k => { if (s.lastAmended[k] != null && typeof s.lastAmended[k] !== "string") p.push(`lastAmended.${k} is not a string`); }); }
   }
   if (s.written != null && (typeof s.written !== "object" || typeof s.written.sha !== "string")) p.push("written is not {sha}");
+  /* the system type, its facts and the adoption state, copied from the registry by apply-state.js (systemtypes.js) */
+  require("./systemtypes.js").stateProblems(s).forEach(x => p.push(x));
   /* the display build's shape checks (verify/slots.json) */
   try {
   /* slot s80 begin */
@@ -243,12 +245,14 @@ function stateProblems(s) {
   return p;
 }
 /* Where a board's state and its registry entry disagree: [field, page value, registry value] */
-function stateVsRegistry(s, e, kind) {
+function stateVsRegistry(s, e, kind, all) {
   const d = [], a = s.asIs || {}, b = e.asIs || {}, la = s.lastAmended || {}, lb = e.lastAmended || {};
   const cmp = (f, x, y) => { if (JSON.stringify(x == null ? null : x) !== JSON.stringify(y == null ? null : y)) d.push([f, x, y]); };
   cmp("asIs.ref", a.ref, b.ref); cmp("asIs.sha", a.sha, b.sha); cmp("asIs.date", a.date, b.date);
   cmp("lastAmended.issue", la.issue, lb.issue);
-  if (kind === "system") cmp("version", s.version, e.version);
+  if (kind === "system") { cmp("version", s.version, e.version);
+    /* the system type, its facts and the adoption state, inherited values resolved, as apply-state.js copies them (systemtypes.js) */
+    if (all) { const T = require("./systemtypes.js"), want = T.stateFields(all, e); ["systemType", "systemTypeFacts", "adoption"].forEach(f => cmp(f, s[f], want[f])); } }
   return d;
 }
 

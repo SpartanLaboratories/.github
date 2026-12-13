@@ -2227,6 +2227,10 @@ function writeBoard(dir, data, eol, enrich, label, ropts) {
   const rel = path.relative(VIEWING ? MAIN : ROOT, path.join(to, "dashboard.html")).split(path.sep).join("/");
   /* a text a sweep keeps in its warning stage (GUIDANCE.md §11, "A rule that can fail boards") is written with a warning in the summary, naming the sweep */
   lib.setViewLinks(VIEWING, MAIN); try { lib.resolveBoard(data, dir, ropts).filter(l => /, KEPT BY A SWEEP: /.test(l)).forEach(l => WARNINGS.push(l)); } finally { lib.setViewLinks(false); }
+  /* the display build's mirrors (embed.js displayMirrors(): on a tracking board its units' runs, dump figures and dates), written at the event as
+     embed.js writes them, so a board an event rewrites never lags its units' boards until the next embed; a view copy's read from the units'
+     view copies, as embed.js reads them; one that throws is a warning, the event goes on */
+  require("./embed.js").displayMirrors({ id: "plan" }, dir, data, [], to, ropts || {}).forEach(m => WARNINGS.push(`${rel}: a mirror of the board's displays failed: ${m}`));
   const json = (JSON.stringify(data, null, 2) + "\n").replace(/\n/g, eol);
   const closed = ["built", "abandoned"].includes(data.status) || ["landed", "cancelled"].includes((data.wip || {}).step);
   /* a board that closed before this event (written by a seeding, a reseed or a retime; never by the landed, cancelled or unit-landed that

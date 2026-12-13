@@ -53,21 +53,11 @@ function same(dir) {
 }
 /* An issue board's issue links and its units' runs are resolved from the folders on disk before it is embedded (lib.js
    linkIssueBoards); plan.json is rewritten first, keeping its line endings, so the board still embeds the committed file verbatim. */
-function embedOne(dir, opts) {
-  const t = target(dir);
-  /* a view copy (docs/plans/.live/view/, lib.js viewSource(); plan/RULES.md §4, "The live view of a landing") resolves its links, its
-     units' runs, its excerpts and its rendered copies from the tracked folder it stands for, and keeps its <base> line */
-  const src = (t.id === "plan" && viewSource(dir)) || dir;
-  let json = fs.readFileSync(t.json, "utf8");
-  const data = JSON.parse(json); // refuse to embed a file that does not parse
-  setViewLinks(src !== dir, src !== dir ? require("./lib.js").viewParts(dir).root : null);
-  /* opts.refresh: true re-copies every excerpt, a list of statements theirs alone (lib.js copyExcerpts()) */
-  const refresh = opts && Array.isArray(opts.refresh) ? opts.refresh : !!(opts && opts.refresh);
-  let linked; try { linked = t.id === "plan" ? resolveBoard(data, src, { refresh }) : []; } finally { setViewLinks(false); }
-  /* the repository work board and the org work board name no private repository either (plan/RULES.md §1, "Private repositories"): an issue's
-     title has the name cut to "…", any other text that names one throws, nothing written (privaterefs.js; an issue board's is resolveBoard()'s) */
-  if (t.id === "board") linked.push(...require("../../system/scripts/privaterefs.js").guardBoard(data, undefined, "board.json"));
-  /* the display build's mirrors (verify/slots.json), each owned by one job; one that throws is named in the result, the embed goes on */
+/* The display build's mirrors on a board (verify/slots.json), each owned by one job: t the board's kind (target()), src the folder its
+   units' boards are read from, data its plan, read and rewritten in place, linked the list each change pushes its line to, dir the folder
+   written (a view copy's, or src), opts embedOne()'s. Run by embedOne() and by apply-event.js writeBoard(), so an event that rewrites a
+   tracking board leaves its units' mirrors as embed.js would (plan/RULES.md §3). Returns the messages of the mirrors that threw. */
+function displayMirrors(t, src, data, linked, dir, opts) {
   const slotErrors = [];
   try {
   /* slot s103 begin */
@@ -139,6 +129,24 @@ function embedOne(dir, opts) {
   }
   /* slot s105 end */
   } catch (e) { slotErrors.push(e.message); }
+  return slotErrors;
+}
+function embedOne(dir, opts) {
+  const t = target(dir);
+  /* a view copy (docs/plans/.live/view/, lib.js viewSource(); plan/RULES.md §4, "The live view of a landing") resolves its links, its
+     units' runs, its excerpts and its rendered copies from the tracked folder it stands for, and keeps its <base> line */
+  const src = (t.id === "plan" && viewSource(dir)) || dir;
+  let json = fs.readFileSync(t.json, "utf8");
+  const data = JSON.parse(json); // refuse to embed a file that does not parse
+  setViewLinks(src !== dir, src !== dir ? require("./lib.js").viewParts(dir).root : null);
+  /* opts.refresh: true re-copies every excerpt, a list of statements theirs alone (lib.js copyExcerpts()) */
+  const refresh = opts && Array.isArray(opts.refresh) ? opts.refresh : !!(opts && opts.refresh);
+  let linked; try { linked = t.id === "plan" ? resolveBoard(data, src, { refresh }) : []; } finally { setViewLinks(false); }
+  /* the repository work board and the org work board name no private repository either (plan/RULES.md §1, "Private repositories"): an issue's
+     title has the name cut to "…", any other text that names one throws, nothing written (privaterefs.js; an issue board's is resolveBoard()'s) */
+  if (t.id === "board") linked.push(...require("../../system/scripts/privaterefs.js").guardBoard(data, undefined, "board.json"));
+  /* the display build's mirrors (displayMirrors()); one that throws is named in the result, the embed goes on */
+  const slotErrors = displayMirrors(t, src, data, linked, dir, opts);
   if (linked.length) { const eol = /\r\n/.test(json) ? "\r\n" : "\n"; json = (JSON.stringify(data, null, 2) + "\n").replace(/\n/g, eol); atomicWrite(t.json, json); }
   let html = writeBlock(fs.readFileSync(t.html, "utf8"), t.id, json);
   /* an issue board's plan in its Source Tab (sourceviews.js; plan/RULES.md §1, "The Source Tab"): its forms rendered from the folder's plan.md at
@@ -192,4 +200,4 @@ if (require.main === module) {
     if (r.parent) { r.parent.linked.forEach(l => console.log(`tracking board ${r.parent.dir}: ${l}`)); console.log(`re-embedded the parent's tracking board in ${r.parent.dir}${r.parent.linked.length ? "" : " (unchanged)"}`); }
   } catch (e) { console.error("embed failed: " + e.message); process.exit(1); }
 }
-module.exports = { embed, embedOne, same, target };
+module.exports = { embed, embedOne, same, target, displayMirrors };

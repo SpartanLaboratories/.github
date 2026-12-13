@@ -432,7 +432,7 @@ function stateChecks() {
       else notes.push("state: no state.json beside the board (the template's own sample)");
       const e = R && Array.isArray(R.systems) ? R.systems.find(x => x.slug === s.slug) : null;
       if (R && !e) problems.push(`STATE UNKNOWN SYSTEM: the state names ${JSON.stringify(s.slug)}, which docs/dashboards/systems.json does not list`);
-      else if (e) { const d = L.stateVsRegistry(s, e, kind); d.forEach(([f, a, b]) => problems.push(`STATE DISAGREES WITH REGISTRY: ${f} is ${JSON.stringify(a)} on the board and ${JSON.stringify(b)} in systems.json`)); if (!d.length) notes.push(`state: ${s.slug} at ${(s.asIs || {}).ref} @ ${(s.asIs || {}).sha}, as systems.json has it`); }
+      else if (e) { const d = L.stateVsRegistry(s, e, kind, R.systems); d.forEach(([f, a, b]) => problems.push(`STATE DISAGREES WITH REGISTRY: ${f} is ${JSON.stringify(a)} on the board and ${JSON.stringify(b)} in systems.json`)); if (!d.length) notes.push(`state: ${s.slug} at ${(s.asIs || {}).ref} @ ${(s.asIs || {}).sha}, as systems.json has it`); }
     }
   }
   /* Built or planned is the code's (system/RULES.md §7, §10): every system the board draws whose code paths the registry records, its
@@ -452,6 +452,9 @@ function stateChecks() {
       { const P = require(path.join(__dirname, "palette.js")), C = P.colourSlots(all), folded = all.filter(e => e.kind !== "repo" && e.status !== "archived" && !C.slot(e.slug) && C.holder(e.slug) && C.holder(e.slug).slug === e.slug).map(e => e.slug);
         if (folded.length) notes.push(`warning: SYSTEM COLOUR FOLDED: ${folded.join(", ")} found no free slot of the ${P.PALETTE.light.length} (archived systems hold none): drawn neutral`); }
       const unset = drawn.filter(e => e.kind !== "repo" && e.status !== "archived" && !visOf(e)).map(e => e.slug);
+      /* the system type, its facts and the adoption state (system/RULES.md §7; systemtypes.js): the registry's three fields in their form, and
+         the warnings on the systems drawn */
+      { const T = require(path.join(__dirname, "systemtypes.js")); T.registryProblems(all).forEach(x => problems.push(x)); T.registryWarnings(all, drawn).forEach(x => notes.push(x)); }
       if (unset.length) notes.push(`warning: VISIBILITY UNSET: ${unset.join(", ")} ${unset.length === 1 ? "records" : "record"} no visibility in systems.json (public, internal-org or internal-repo; a part takes its parent's): the Systems tab draws ${unset.length === 1 ? "it" : "them"} in the "unset" group`); }
     drawn.forEach(e => { const d = code.systems.get(e.slug);
       if (d && d.status !== e.status) problems.push(`STATUS DISAGREES WITH CODE: ${e.slug} is ${e.status} in systems.json, the code at ${sha} says ${d.status} (${d.status === "built" ? "present: " + d.present.join(", ") : "none of " + d.missing.join(", ") + " is there"}): run apply-state.js`);

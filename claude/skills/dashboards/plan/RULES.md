@@ -1765,14 +1765,14 @@ unit in progress. Two things say where the work is, and they never mix:
   repository"; on a landed unit with none, "not recorded"; on a unit to come, nothing. Its inspector entry, on Design and on Landing
   Order alike, draws the whole figure, lines included, with the merge it was read at, and says in words why none is drawn ("Not recorded
   for this unit." on a landed unit, "it is recorded when the unit lands" on one to come). Nobody writes `unit.dump` by hand: `embed.js`
-  writes it at every embed of the tracking board, as it writes `unit.tests`, from the unit's board in the same tree (its view copy where
+  writes it at every embed of the tracking board, and an event at every rewrite of it (`apply-event.js`, the same mirrors), as it writes `unit.tests`, from the unit's board in the same tree (its view copy where
   that is fresher), and clears it where that board is not in the tree or records no change of the dumps. On a closed tracking board it
   writes a figure its unit's board records and clears none, so the board keeps the figures it closed with; a closed board drawn before
   the figures keeps its rendering and draws none (R-1179 (Diverging, checking, fixing) [1179-T15], "Closed work boards"). It is generated, never
   merged.
 - **The units' run records** (the display build's wave B). Each unit Row of an open tracking board whose own board is in the tree
   carries `unit.run`, that board's run's record in the form a Row of the repository work board carries it (§5, "A run's record"), landed
-  units included. Nobody writes it by hand: `embed.js` copies it at every embed of the tracking board from the unit's board (its view copy
+  units included. Nobody writes it by hand: `embed.js` copies it at every embed of the tracking board, and an event at every rewrite of it (`apply-event.js`, the same mirrors), from the unit's board (its view copy
   where that is fresher), by the same rule as `board.js` (`plan/scripts/runrecord.js`), and clears it where the unit's board is not in the
   tree; it is generated, never merged: where two branches changed it, take either side and re-embed. A unit whose own board is a tracking
   board has no run of its own: it carries `unit.runs`, `[{issue, run}]`, its own units' runs two levels down, in its Rows' order, each read
@@ -1783,7 +1783,7 @@ unit in progress. Two things say where the work is, and they never mix:
   stale (§8).
 - **The units' dates** (the display build's wave B). Each unit with a Row on the repository work board in the tracking board's tree
   (`docs/plans/board.json`) carries `unit.dates` `{created, landed}` on its Row: that Row's `created`, and its `landed.date` once it has
-  landed, each a calendar day (`YYYY-MM-DD`), a date not recorded `null`. `embed.js` writes it at every embed of an open tracking board; a
+  landed, each a calendar day (`YYYY-MM-DD`), a date not recorded `null`. `embed.js` writes it at every embed of an open tracking board, and an event at every rewrite of it; a
   date the work board does not record keeps the one already mirrored (a work board generated without the tracker records no filing date,
   and a recorded date does not change), it writes nothing while the tree holds no work board, and a landed or cancelled tracking board is
   kept as it closed. Nobody writes it by hand. A work board that does not parse fails this mirror alone, named in the embed's result; the

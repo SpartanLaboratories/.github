@@ -154,6 +154,20 @@ module.exports = function casesUnitLanded(X) {
     c.push(["…and check.js passes on it", failsOf(B.vT).length === 0, js(failsOf(B.vT).slice(0, 3))]);
   });
 
+  guard("landed on a sub-issue that is not the last: the tracking board's copy mirrors the unit's run as the event leaves it, with no embed after", c => {
+    /* #69 (feeds), with its board, lands while #70 is still to come: the tracking board stays open, and its copy's mirrors (the unit's run, its dump
+       figure, its dates; embed.js's display mirrors) are written at the event itself (apply-event.js writeBoard()), so check.js warns of no mirror
+       that lags the unit's board */
+    const B = repo("ul-sub-open", false, true);
+    const q = wr(path.join(sc, `rq-${++n}.json`), js({ v: 1, action: "plan-board", github: B.repo, issue: 69, event: "landed", folder: `${TF}/69-feeds`, facts: { pr: 99, sha: B.M, merge: B.M, date: "2026-10-26", mergedAt: "2026-10-26T11:00:00Z" } }));
+    const l = parse(run(APPLY, ["--event", q, "--worktree", B.main, "--main", B.main, "--no-gh", "--at", "2026-10-26T11:05:00Z", "--json", "--view"], { env })), v = P(B.vT), row = v.rows.find(r => r.id === "feeds");
+    c.push(["landed on #69's board: the unit landed on the tracking board's copy, which stays open", l.result === "ok" && (row.asBuilt || {}).state === "landed" && v.status !== "built", js([l.result, l.error, l.check, row && row.asBuilt, v.status])]);
+    const warns = run(CHECK, [B.vT, "--root", B.main], { env }).stdout.split(/\r?\n/).filter(x => /^warn\b/.test(x) && /rows\(feeds\)\.unit|MIRROR STALE: rows\(feeds\)/.test(x));
+    c.push(["…its copy mirrors #69's run as #69's landed copy holds it: check.js warns of no lagging mirror of the unit", !warns.length && !!(row.unit && row.unit.run), js([warns.slice(0, 3), row.unit && row.unit.run && row.unit.run.merged])]);
+    const before = fs.readFileSync(path.join(B.vT, "plan.json"), "utf8"), e = run(EMBED, [B.vT], { env });
+    c.push(["…and embed.js on the copy afterwards changes nothing in its plan.json", e.status === 0 && fs.readFileSync(path.join(B.vT, "plan.json"), "utf8") === before, js([e.status, (e.stdout || "").split(/\r?\n/).filter(x => /^linked|mirror/.test(x)).slice(0, 4)])]);
+  });
+
   guard("the refresh: a tied tracking copy kept while its board-less unit's record is unfinished; reseed brings the finished record", c => {
     const B = repo("ul-race", false);
     const r = ev(B, B.main, "unit-landed", LANDED(B), "2026-10-26T10:05:00Z", ["--view"]);

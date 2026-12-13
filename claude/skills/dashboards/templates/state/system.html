@@ -343,6 +343,19 @@ pre.dsl .c{color:var(--muted)} pre.dsl .k{color:var(--server);font-weight:600} p
 .states rect.planned{stroke-dasharray:6 4;opacity:.6}
 .states line,.states path{stroke:var(--ink-2);stroke-width:1.5;fill:none}
 
+/* system types and adoption states (system/RULES.md §7): a state's glyph and word in the neutral ramp; delinquent alone marked in the warning
+   colour, under its word and behind its glyph, the text kept in the ink */
+.st-state{display:inline-flex;gap:4px;align-items:baseline;font:600 11.5px/1.3 var(--mono);color:var(--ink);white-space:nowrap}
+.st-state i{font-style:normal;color:var(--ink-2)}
+.st-state.warn{border-bottom:2px solid var(--warning)}
+.st-state.warn i{background:color-mix(in srgb,var(--warning) 35%,transparent);border-radius:3px;padding:0 2px;color:var(--ink)}
+.st-facts{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0}
+.st-facts dt{font:11px/1.5 var(--mono);color:var(--muted)}
+.st-facts dd{margin:0;color:var(--ink)}
+.st-rows{width:100%;border-collapse:collapse;font-size:12px}
+.st-rows th,.st-rows td{text-align:left;font-weight:400;padding:3px 8px 3px 0;border-top:1px solid var(--line);vertical-align:top}
+.st-rows thead th{font:11px/1.4 var(--mono);color:var(--muted);border-top:0}
+.st-typechip{font:600 11px/1 var(--mono);color:var(--ink-2)}
 /* guarantees — always visible under the tab stage, whatever tab is open; one compact titled guarantee card per guarantee */
 .guarantees{margin-top:20px}
 .guarantees>h2{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:0 0 10px}
@@ -1541,6 +1554,57 @@ function renderState(){
 }
 renderState();
 
+/* ---------- System types and adoption states (system/RULES.md §7, "System type and adoption state") ----------
+   The same block in the system and the supersystem templates, its values those of system/scripts/systemtypes.js (verify/cases-system-types.js
+   holds them equal); the terms are R-151 (Systems — the system types and the adoption state). A system's type is one node of the tree, drawn
+   as its path from the top. A system of a Traditional type has an adoption state, each drawn with its glyph in the neutral ramp, delinquent
+   alone in the warning colour. Delinquent is never recorded: the board works it out, an intended standard at a stable version (1.0 or above,
+   with no pre-release suffix). An addition's classifier is a neutral Badge, a planned one dashed; its ref links where the standard records it. */
+const ST_TYPES=[{id:"traditional",name:"Traditional",parent:null},{id:"novel",name:"Novel",parent:null},{id:"meta",name:"Meta",parent:"traditional"},{id:"build",name:"Build",parent:"meta"},{id:"failure",name:"Failure",parent:"meta"},{id:"logging",name:"Logging",parent:"meta"},{id:"testing",name:"Testing",parent:"meta"},{id:"primitive",name:"Primitive",parent:"traditional"},{id:"common",name:"Common",parent:"traditional"},{id:"networking",name:"Networking",parent:"common"}];
+const ST_CARDS={networking:["format","api","protocol"]};
+const ST_STATES=[{k:"standard",g:"≡"},{k:"augmented",g:"≡+"},{k:"declined",g:"⊘"},{k:"unstandardized",g:"∅"},{k:"intended",g:"→≡"},{k:"delinquent",g:"≢",warn:true,derived:true}];
+const ST_CLASSIFIERS=["unconsidered","planned","partial","excluded"];
+const stType=id=>ST_TYPES.find(t=>t.id===id)||null;
+const stPath=id=>{ const out=[]; let t=stType(id); while(t&&out.length<ST_TYPES.length){ out.unshift(t); t=stType(t.parent); } return out; };
+const stPathText=id=>stPath(id).map(t=>t.name).join(" › ");
+const stTraditional=id=>stPath(id).some(t=>t.id==="traditional");
+const stEsc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const stStable=v=>{ const m=/^(\d+)\.(\d+)(?:\.(\d+))?([-+].*)?$/.exec(String(v==null?"":v).trim()); return !!m&&Number(m[1])>=1&&!(m[4]&&m[4].startsWith("-")); };
+/* the state the board shows: the recorded one, but intended toward a stable standard is delinquent */
+const stShown=a=>{ if(!a||typeof a!=="object"||!ST_STATES.some(S=>S.k===a.state&&!S.derived)) return null; return a.state==="intended"&&a.standard&&stStable(a.standard.version)?"delinquent":a.state; };
+const stStateHtml=k=>{ const S=ST_STATES.find(x=>x.k===k); return S?`<span class="st-state${S.warn?" warn":""}"><i aria-hidden="true">${S.g}</i> ${S.k}</span>`:""; };
+const stStandard=a=>a&&a.standard&&typeof a.standard==="object"?`<code>${stEsc(String(a.standard.repo||"").split("/").pop())}</code> ${stEsc(a.standard.version)}`:"";
+/* a ref: owner/repo#n opens that issue, an https URL itself; anything else is said as written */
+const stRef=(r,words)=>{ const s=String(r==null?"":r).trim(), m=/^([\w.-]+\/[\w.-]+)#(\d+)$/.exec(s), url=m?`https://github.com/${m[1]}/issues/${m[2]}`:/^https:\/\//.test(s)?s:null;
+  return url?`<a href="${stEsc(url)}" target="_blank" rel="noopener">${stEsc(words)}</a>`:`<code>${stEsc(s)}</code>`; };
+/* an adoption record drawn: its state and the standard with its version, then the justification or the additions; "" when none is in its form */
+function stAdoptionHtml(a,full){ const k=stShown(a); if(!k) return "";
+  let h=`<p>${stStateHtml(k)}${a.standard?` · ${stStandard(a)}`:""}${k==="delinquent"?` <small>recorded intended; the standard's version is stable</small>`:""}</p>`;
+  if(a.state==="declined"&&a.justification) h+=full?`<p>${stEsc(a.justification)}</p>`:"";
+  if(a.state==="augmented"&&Array.isArray(a.additions)&&a.additions.length) h+=full?`<p>additions <small>${a.additions.length}</small></p><ul>${a.additions.map(x=>{ const pl=x&&x.classifier==="planned";
+    return `<li${pl?' class="planned"':""}>${stEsc(x&&x.what)} <span class="badge st-cls${pl?" planned":""}">${stEsc(x&&x.classifier)}</span>${x&&x.ref?` ${stRef(x.ref,pl?"its plan":"its record")}`:""}</li>`; }).join("")}</ul>`:` <small>${a.additions.length} addition${a.additions.length===1?"":"s"}</small>`;
+  return h; }
+/* the Guarantees' Legend entries for what the block drew in the section */
+function stLegend(sec){ if(!sec) return []; const shown=[...new Set([...sec.querySelectorAll(".st-state")].map(e=>e.textContent.trim().split(/\s+/).pop()))];
+  return [shown.length?`<span>${ST_STATES.filter(S=>shown.includes(S.k)).map(S=>stStateHtml(S.k)).join(" ")} the adoption state: where the repository stands on the standard system of its type${shown.includes("delinquent")?"; delinquent, in the warning colour, is worked out by the board: an intended standard at a stable version":""}</span>`:"",
+    sec.querySelector(".st-cls")?`<span><span class="badge st-cls">classifier</span> an addition's classifier: where the standard system stands on it, not the repository's own code${sec.querySelector(".st-cls.planned")?"; dashed: planned":""}</span>`:""]; }
+/* ---------- System types and adoption states: end ---------- */
+
+/* the system's type and its adoption state on its board (system/RULES.md §2, §5): drawn from state.json, which apply-state.js copies from the
+   registry at the stamp, never by hand: the "system type" Tag in the header, its path from the top, before the as-is stamp; in the
+   Guarantees Panel, the type's card where its type lists card fields, each field's value or a gap, and the Adoption state card of a system of a
+   Traditional type. A system with no type records none of them and draws none. */
+function renderTypes(){ const S=STATE||{}, chips=document.querySelector("header .chips"), at=document.getElementById("chip-asis");
+  const old=document.getElementById("chip-type"); if(old) old.remove();
+  if(S.systemType&&stType(S.systemType)&&chips){ const c=document.createElement("span"); c.className="chip"; c.id="chip-type"; c.innerHTML=`<span class="ck">system type</span> <b>${stEsc(stPathText(S.systemType))}</b>`; chips.insertBefore(c,at&&at.parentNode===chips?at:null); }
+  const G=document.querySelector("section.guarantees .guarantee-cards"); if(!G) return;
+  G.querySelectorAll(".st-card").forEach(e=>e.remove());
+  if(!stType(S.systemType)) return;
+  const card=ST_CARDS[S.systemType], f=S.systemTypeFacts&&typeof S.systemTypeFacts==="object"?S.systemTypeFacts:{};
+  if(card) G.insertAdjacentHTML("beforeend",`<div class="guarantee-card st-card" id="st-type-card"><h3>${stEsc(stType(S.systemType).name)}</h3><dl class="st-facts">${card.map(k=>`<dt>${stEsc(k)}</dt><dd>${typeof f[k]==="string"&&f[k].trim()?stEsc(f[k]):'<span class="gap">not recorded</span>'}</dd>`).join("")}</dl></div>`);
+  if(stTraditional(S.systemType)) G.insertAdjacentHTML("beforeend",`<div class="guarantee-card st-card" id="st-adoption-card"><h3>Adoption state</h3>${stAdoptionHtml(S.adoption,true)||'<p><span class="gap">no adoption state recorded</span></p>'}</div>`); }
+renderTypes();
+
 /* ---------- The Guarantees' and the Context's legends (GUIDANCE.md §2) ----------
    Generated from what each section draws, so a hand-written guarantee card or card needs no legend of its own: the system swatches present, a
    planned (dashed, faded) row, a gap, the one neutral series of the test-set bars, the badges and their meaning, a tracking issue's
@@ -1566,7 +1630,7 @@ function sectionKeys(){
     if(!html){ if(k) k.remove(); return; } if(!k){ k=document.createElement("div"); k.className="legend"; k.id=id; sec.appendChild(k); } k.innerHTML=html; };
   const G=document.querySelector("section.guarantees"), C=document.querySelector("section.context"), has=(s,q)=>!!(s&&s.querySelector(q));
   const swatches=(s,cls)=>typeof sysKey==="function"&&s?sysKey([...new Set([...s.querySelectorAll("[data-sys]")].map(e=>e.dataset.sys))],cls):"";
-  put(G,"guarantees-key",[swatches(G,"swk"),
+  put(G,"guarantees-key",[swatches(G,"swk"),...(typeof stLegend==="function"?stLegend(G):[]),
     has(G,".bars")?`<span><i class="barsk"></i>test classes per set: one series, one neutral fill</span>`:"",
     has(G,".planned")?`<span><i class="pln"></i>dashed, faded: about a planned part, nothing built yet</span>`:"",
     has(G,".gap")?`<span><i class="gapk">gap</i>italic, muted: not established, said as a gap</span>`:"",

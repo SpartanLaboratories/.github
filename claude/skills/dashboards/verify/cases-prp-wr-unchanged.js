@@ -3,7 +3,9 @@
 // [--out <dir>] [--make <dir>]. The standard fixtures (verify/fixtures/tracking.plan.json, sub-issue.plan.json, live-issue.plan.json), and boards
 // derived from them in fixed ways, are taken through a fixed list of events with --at; the plan.json each leaves, check.js's output on it and the
 // repository work board's board.json are compared with what the scripts gave before the route line, kept under verify/prp/wr-route-scripts/unchanged/
-// (with --make <dir> the case writes them there instead, which is how they were made, from the scripts before the route line). So are lib.js
+// (with --make <dir> the case writes them there instead, which is how they were made, from the scripts before the route line; tracking-plan.json
+// was made again once an event wrote a tracking board's display mirrors as embed.js does, its only change the mirrors of units with no board in
+// its tree cleared and their three warnings gone). So are lib.js
 // documentSteps() and shownBranch(), and apply-event.js withUnitSteps(), on every line of STEPS_BY_LEVEL. It reads nothing outside the skill tree
 // it runs in. Each group returns [title, cases], a case [name, ok, detail].
 "use strict";
