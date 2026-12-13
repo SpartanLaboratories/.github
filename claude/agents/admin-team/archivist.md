@@ -285,6 +285,14 @@ A line:
   recheck. A premise only a judgement holds has `check: null`.
 - `asked` records each time it was put; `putOff` each time the user put it
   off, `{ts, words, then}`, `then` being what the user said to do with it.
+- `partsPut`, on a question of several parts, is its last put of one part
+  or of some of its parts, `{ts, parts, text}`: `ts` the time of that put,
+  as `asked` records it; `parts` the parts it put, each as its options'
+  `part` names it; `text` the part or parts as put. Each such put replaces
+  it: the line keeps the last one only. A put of the whole question writes
+  none; one left from an earlier put then no longer has the last `asked`
+  as its `ts`, and the questions pane shows the open parts. A line without
+  the key has had no such put.
 - `status` is `open`, `answered`, `withdrawn` (`note` gives the fact or the
   reasoning, and names the entry when the question was filed as a predicted
   issue), `superseded` (answered in part, its unanswered parts a new
@@ -599,10 +607,15 @@ and what the check reads now. The recommendation's confidence
 (`recommendation.confidence`) is written when the question as put gives one,
 from the evaluation the prompt carries: you never work one out or run the
 evaluation, and the key is left out when none was given; the reason the
-team gave for none goes in `noConfidence`. A question that only restates an
-open one is not logged twice: report the open one's id. A permission prompt
-is logged closed, as R-10147 (The questions) [10147-T5] says. Reply with the
-ids and the queue, head first.
+team gave for none goes in `noConfidence`. A put of a question already
+logged is recorded on its line, its time in `asked`. A put of one part or
+of some of the parts of a question of several parts also writes its
+`partsPut` (R-10147 (The questions) [10147-T10]), and each put part's
+readings, from the evaluation the prompt carries, go into that part's
+entry of `recommendation.confidence.parts`, laid out as an entry there is.
+A question that only restates an open one is not logged twice: report the
+open one's id. A permission prompt is logged closed, as
+R-10147 (The questions) [10147-T5] says. Reply with the ids and the queue, head first.
 
 ### close-question
 {"name":"close-question","code":"G-A-AT-ARC-M-6","id":10155}
