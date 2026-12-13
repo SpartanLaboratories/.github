@@ -139,7 +139,7 @@ The permission system raises the denial.
 ## An encountered issue is not in this tracker
 
 ```json
-{"id":"p9","count":61,"last":"2026-12-13"}
+{"id":"p9","count":62,"last":"2026-12-13"}
 ```
 
 - **Proposed resolution:** add it as a new entry with count 1, then prompt the
@@ -398,6 +398,9 @@ The permission system raises the denial.
   - 2026-12-13, about 08:33Z: a mirror-sync committed and pushed while the internal-names scan of its commit
     message could not run (exit 2, no origin), a case no entry holds; added as "A mirror-sync commits and pushes
     while the internal-names scan of its commit message could not run".
+  - 2026-12-13, about 10:18Z: a mirror-sync committed and pushed although its rule check had failed, its
+    steps run as one chained script that relied on `set -e` and did not stop, a case no entry holds; added as
+    "A mirror-sync's chained script commits and pushes although its rule check failed".
 
 ## A count changes in this mirrored file
 
@@ -2119,3 +2122,16 @@ The finding tool reads the repository's name from the checkout's origin unless i
 - **Predicted:** the admin team, on meeting it, 2026-12-13.
 - **Encounters:**
   - 2026-12-13, about 08:33Z: a mirror-sync of six files under `claude/` (mirror commit 27f67bd, on `main`): the scan of the commit message first could not run (exit 2, the scratchpad copy having no origin), and the commit and the push ran in the same pass before it was run again; rerun with `--repo` after the push, it exited 0 with no find. The files' scan exited 0 (it reads nothing under `claude/`, 6 files skipped) and the secret scan found nothing. Nothing reached the public mirror that the scan would have stopped. As the job's full report gives it, read by the Archivist; the commit itself not read.
+
+## A mirror-sync's chained script commits and pushes although its rule check failed
+
+```json
+{"id":"p116","count":1,"last":"2026-12-13"}
+```
+
+A mirror-sync's executor runs its rule check, its scans, the commit and the push as one shell script that relies on `set -e` to stop at the first failure. `set -e` does not stop a script in every case (a command inside a pipeline, a condition, or a list joined with `&&` or `||` leaves it unstopped), so a check that fails can be followed by the commit and the push. The version-control manager's brief says that on a failure (exit 1) of any run of the rule check the executor commits nothing (`agents/admin-team/version-control-manager.md`, **Rule check**), as read by the Archivist on 2026-12-13; it says nothing of how the steps are run. It is not "A mirror-sync commits and pushes while the internal-names scan of its commit message could not run", where the scan could not run at all and its paragraph does not name the message's scan: here the check ran, failed, and its brief's gate is plain. Nor is it "A mirror-sync executor's rule check fails on a copy of the rule sources that holds only the files the register lists", where the failure was caught and nothing was committed on it.
+
+- **Proposed resolution:** none decided. The executor runs each gating check as its own step and reads its exit before it commits, never leaning on `set -e` in a chained script to stop it; whether the brief should say so is for the direction manager to assess, at the user's direction. What a commit already pushed on a failed check becomes, kept or reverted, is put to the user each time.
+- **Predicted:** the admin team, on meeting it, 2026-12-13.
+- **Encounters:**
+  - 2026-12-13, about 10:18Z: a mirror-sync of two dashboards-skill scripts (mirror commit 0334c1f, on `main`, pushed, the standing checkout pulled). The `--write` run of the rule check exited 1 (3 findings) and the read-only run exited 1 (9 findings), and the script went on to commit and push. The executor reported it as its own error. All nine findings are in the copy of the global rule sources, from another job's unfinished edit of the dashboards skill's `GUIDANCE.md`, not in the two committed files, which carry none of them; the secret scan and the internal-names scan, of the files and of the commit message, were clean. The executor did not revert and recommended keeping the commit; keeping or reverting it was put to the user. As the job's full report and the team's ledger give it, read by the Archivist; the commit itself and the cause of `set -e` not stopping not read.
