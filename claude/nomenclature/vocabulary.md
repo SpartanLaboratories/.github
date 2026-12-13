@@ -1,8 +1,9 @@
-# Vocabulary — grades, levels and sets
-{"name":"Vocabulary — grades, levels and sets","code":"G-N-VO","id":112}
+# Vocabulary — grades, levels, sets and evaluated options
+{"name":"Vocabulary — grades, levels, sets and evaluated options","code":"G-N-VO","id":112}
 
-The words for three scales: how much work an issue is, where a piece of documentation sits, and
-which group a test belongs to. Each word names one thing and means what this file says wherever it
+The words for three scales, how much work an issue is, where a piece of documentation sits, and
+which group a test belongs to, and for how an option of a question put at the team's console
+fares in its evaluation. Each word names one thing and means what this file says wherever it
 is used. The rules that use a word are at the home its entry names; this file says what the word
 means and holds none of those rules (R-1000 (Single source) [1000-T2]).
 
@@ -41,4 +42,26 @@ each set by folder / package) [1027-T1].
 
 ```jsonl
 {"term":"set","not":["test level"],"case":"any"}
+```
+
+## An evaluated option
+{"name":"An evaluated option","code":"G-N-VO-E","id":1336}
+
+### Triple A
+{"name":"Triple A","code":"G-N-VO-E-1","id":10181}
+Jev's Choice on a question put at the team's console, when Jev's evaluation rates it A (0.90 and up)
+in each of its three readings: the Choice, the Noul and the Score (R-10134 (Questions) [10134-T32], **Saying
+it**). It is also written "AAA", and the question is a Triple A question.
+
+```jsonl
+{"term":"Triple A","not":[]}
+```
+
+### Gold Star
+{"name":"Gold Star","code":"G-N-VO-E-2","id":10182}
+A Triple A option that is also the option the question's recommender recommends; the question is a
+Gold Star question.
+
+```jsonl
+{"term":"Gold Star","not":[]}
 ```
