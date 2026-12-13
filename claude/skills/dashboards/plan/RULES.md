@@ -1699,8 +1699,8 @@ unit in progress. Two things say where the work is, and they never mix:
   committed on the branch, no land following) are recorded inside the `sub-issues` step and frozen with that visit at the first unit's
   start, which clears them, so no Document, landing or merge visit is drawn before the units; every unit lands into the branch ("The
   units' landings", below), the last one and the final review of the branch's combined change (a unit of its own the architecture
-  plans) included, and the board stays at `implementation`, its detail counting the units landed into the branch. A unit's landing
-  lands nothing on the tracking board: once every counted unit has landed, the board stays where it is, its detail saying its Document
+  plans) included, and the board stays at `implementation`, its detail counting the units landed into the branch. No unit's landing
+  lands the tracking board: once every counted unit has landed, the board stays where it is, its detail saying its Document
   step, landing and merge follow. The tracking issue then has a landing of its own, a run of its own on the branch, whose events of those
   names move the board through its own `document`, `landing` and `merge` (forward only, never while the board waits on you), and its
   `landed`, at the merge of the branch into the default branch, lands it as above: at that merge, once every part is resolved and the
