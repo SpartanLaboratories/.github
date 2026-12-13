@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- The `architect` agent runs on Fable at max effort, set in its own file. The planner no
+  longer passes it a model and no longer falls back to Opus: a Fable usage or rate limit
+  stops the architecture step, and the planner reports that it waits on the limit.
+
 ### Added
 
 - The rule checker reads a level the register declares under a root, a segment with no folder,

@@ -9,8 +9,8 @@ description: >-
   settled and before any implementation planning. It designs at the systems
   level only — no file-by-file breakdown, no method bodies, no implementation.
 tools: Read, Grep, Glob, Bash, Write, Edit, WebFetch
-model: sonnet
-effort: high
+model: fable
+effort: max
 ---
 # Architect
 {"name":"Architect","code":"G-A-AR","id":122}
