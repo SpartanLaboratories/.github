@@ -13,7 +13,10 @@
 // --at         the event's time (default: facts.at, else now); every stamp the event writes takes it
 // --arrived    the request's arrival time at the team, given for a run's event (team-raised events and backfills go without it): a facts.at
 //              that is missing, or more than ARRIVAL_TOLERANCE_S (2 minutes) from it, is replaced by the arrival time, and the summary's
-//              "arrival" line says so, for the team to tell the run; a facts.at within it is kept. The raised time of each open point the
+//              "arrival" line says so, for the team to tell the run; a facts.at within it is kept. A facts.at more than that before the
+//              arrival and before the board's last event, on an event that would take a stage or the step back, is a late delivery: it
+//              writes nothing, result "late", and the arrival line and a
+//              LATE EVENT warning say so (plan/RULES.md §4, "A late delivery"). The raised time of each open point the
 //              event newly raises and the resolved time of each it newly resolves (facts.open; a point carried forward with what the board
 //              holds is not read) are held to bounds, not to closeness: a missing one is stamped at the arrival time; one is kept when it is
 //              not after the arrival plus the tolerance and, for a resolved time, not before the last event that still showed the point
@@ -2889,6 +2892,42 @@ function mirrorHolds(v, was) { return typeof v === "string" ? was.has(v) : Array
    ARRIVAL_TOLERANCE_S from the arrival time, is replaced by the arrival time, in the facts every path below reads, and the summary's arrival
    line says so; one within it is kept, with no line. A facts.at that is no ISO time is left for the refusal that names it; --at still wins.
    Without --arrived (team-raised events, backfills) nothing changes. */
+let LATE_SENT = null;
+/* A run's event delivered late (plan/RULES.md §4, "A late delivery"): sent (its own facts.at) more than ARRIVAL_TOLERANCE_S before it
+   arrived and before the board's last event, and taking the board back were it applied, so the board already holds a newer state than
+   the one it reports. It writes nothing: no stage, step, status, detail, trail entry or time is taken back, and nothing it carries is
+   merged into the newer state. The summary's arrival line says so (it reaches the run's reply), and a warning names what it would have
+   taken back and what it carries that the board does not hold, for the team to judge. Returns whether it is one. A correction (retime,
+   reword, backfill-start, steps-line) and a late update are not. */
+function lateDelivery(orig, ev, facts, req) {
+  if (!RUN_SENT || !LATE_SENT || CORRECTION || ev === "late-update") return false;
+  const E0 = (orig.wip || {}).event || {};
+  if (!lib.isTime(E0.at) || !(Date.parse(LATE_SENT) < Date.parse(E0.at))) return false;
+  /* its age alone does not make it one: a time sent rounded or guessed reads as old too. Applied in memory at its own time, it is a late
+     delivery only where it would take the board back: a stage (implementation or plan) to an earlier state, or the step to an earlier one.
+     One that takes nothing back is applied as before, its facts.at replaced by the arrival. */
+  const w0 = WARNINGS.length, o0 = new Set(OPEN_HELD), T = applyEvent(orig, ev, facts, req, LATE_SENT);
+  WARNINGS.splice(w0); OPEN_HELD.clear(); o0.forEach(x => OPEN_HELD.add(x));
+  const W = orig.wip || {}, W1 = (T.plan || {}).wip || {}, rank = s => SSTATES.length - 1 - SSTATES.indexOf(s), back = [];
+  const cmp = (have, now, what) => (Array.isArray(have) ? have : []).forEach(h => { if (!h || typeof h.id !== "string" || !SSTATES.includes(h.state)) return;
+    const x = (Array.isArray(now) ? now : []).find(y => y && y.id === h.id); if (x && SSTATES.includes(x.state) && rank(x.state) < rank(h.state)) back.push(`${what}${h.id} ${h.state} → ${x.state}`); });
+  cmp(W.stages, W1.stages, ""); cmp((W.plan || {}).stages, (W1.plan || {}).stages, "plan stage ");
+  const seq = STEPS.slice(0, STEPS.indexOf("landed") + 1), s0 = seq.indexOf(W.step), s1 = seq.indexOf(W1.step);
+  if (s0 >= 0 && s1 >= 0 && s1 < s0) back.push(`step ${W.step} → ${W1.step}`);
+  if (!back.length) return false;
+  const arrived = new Date(ARRIVED).toISOString().replace(/\.\d+Z$/, "Z");
+  S.result = "late"; S.live = "untouched"; S.check = "nothing to check";
+  S.arrival = `delivered late: facts.at ${LATE_SENT} kept as its age, arrived ${arrived}, older than the board's last event (${E0.name}, ${E0.at}): nothing written, the board's newer state kept`;
+  S.applied.push(`${ev} at ${LATE_SENT} is older than ${E0.name} at ${E0.at} and would take the board back: nothing written`);
+  /* what it carries that the board does not hold is named, never merged: an older report's fact has no place in a newer state without the later events' say */
+  const have = Array.isArray(W.stages) ? W.stages : [], ahead = [];
+  (Array.isArray(facts.stages) ? facts.stages : []).forEach(s => { if (!s || typeof s.id !== "string") return; const h = have.find(x => x && x.id === s.id);
+    if (!h) ahead.push(`${s.id} (not on the board)`); else if (SSTATES.includes(s.state) && SSTATES.includes(h.state) && rank(s.state) > rank(h.state)) ahead.push(`${s.id} ${h.state} → ${s.state}`); });
+  const known = new Set((Array.isArray(W.open) ? W.open : []).map(x => x && x.text)), newOpen = (Array.isArray(facts.open) ? facts.open : []).filter(x => x && typeof x.text === "string" && !known.has(x.text)).map(x => JSON.stringify(x.text.slice(0, 40)));
+  const parts = [`it would have taken back ${back.join(", ")}`, ...(ahead.length ? [`it carries stage states the board does not hold: ${ahead.join(", ")}`] : []), ...(newOpen.length ? [`open points the board does not hold: ${newOpen.join(", ")}`] : [])];
+  S.warnings.push(`LATE EVENT: ${ev} sent at ${LATE_SENT} arrived at ${arrived}, after ${E0.name} at ${E0.at}; nothing written; ${parts.join("; ")}`);
+  return true;
+}
 function holdToArrival(facts) {
   if (ARRIVED == null) return;
   const arrived = new Date(ARRIVED).toISOString().replace(/\.\d+Z$/, "Z");
@@ -2898,6 +2937,8 @@ function holdToArrival(facts) {
   if (typeof sent !== "string" || isNaN(Date.parse(sent))) return;
   const off = Math.abs(Date.parse(sent) - Date.parse(arrived)) / 1000;
   if (off <= ARRIVAL_TOLERANCE_S) return;
+  /* sent well before it arrived: its own time is what tells its age against the board's last event (lateDelivery(), below) */
+  if (Date.parse(sent) < Date.parse(arrived)) LATE_SENT = new Date(sent).toISOString().replace(/\.\d+Z$/, "Z");
   facts.at = arrived;
   S.arrival = `facts.at ${sent} replaced by arrival ${arrived} (off by ${Math.ceil(off)} s, over ${ARRIVAL_TOLERANCE_S / 60} min)`;
 }
@@ -3052,6 +3093,8 @@ async function main() {
     }
     if (had && lib.isTime(had.at)) resentAt = had.at;
   }
+  /* a run's event delivered after a newer one (lateDelivery()): after the resent verdict's own check, so a resend stays a duplicate */
+  if (lateDelivery(orig, ev, facts, req)) return;
   /* the same event twice changes nothing: applied again at its own recorded time, it gives the board it left */
   const last = (orig.wip || {}).event;
   if (!["run-restarted", "retime", "reword"].includes(ev) && last && last.name === ev && last.at) {

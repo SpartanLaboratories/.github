@@ -276,6 +276,17 @@ On a tracking issue's board the Rows are its units. Four to twelve Rows is usual
 Columns 1–3 are written once. A factual error found later is corrected in place and noted
 under `notes.corrections` (an event's wrongly recorded time through `retime`, a run's recorded text worded wrongly through `reword`, each sent by the run for its own events or raised by the team at the presenter's word, §4; a Document task's time through a fill's `wip.document`, §4); a change of mind goes in column 4, never into column 3.
 
+**A team mistake** (the user's decision of 2026-12-13, console/board-correction-standing). A mistake the team made on a board (an event
+the fast path applied wrongly, twice or over a newer state, a time the team recorded in place of the run's, a wrong fact a fill, a seed or a
+regeneration wrote) is corrected in place by the presenter without asking the user, on any board, a closed one included, and the user is told
+afterwards. Through these routes where one reaches it (a fill, an event raised again, a re-embed or a regeneration among them); where none
+does, the board's record is rebuilt from what the ledger and the run's documents establish (its state before the mistake, the events after
+it applied again in their order with their own times) and written in place, the board held and marked as being updated while it is
+(GUIDANCE.md §11, "A board being updated"). Its trace is one `notes.corrections` entry, written through `fill.js`:
+what the mistake changed, what was restored, and how the restored state was established and checked. What the record does not establish
+faithfully is left as it stands, never guessed. A run's own record, what a run sent wrongly in its own events, is not a team mistake: it is
+corrected through the routes above alone.
+
 ### The Gap Cell
 {"name":"The Gap Cell","code":"G-S-DB-P-C-1","id":10088}
 
@@ -1972,7 +1983,8 @@ with what needs the folder's documents, only when the script says so.
 
     node ~/.claude/skills/dashboards/plan/scripts/apply-event.js --event <request.json> --worktree <path> [--repo <owner/repo>] [--arrived <UTC ISO time>]
 
-**A fill merges, so events keep applying.** The presenter writes through `fill.js`, never to `plan.json` directly. Composing a fill takes minutes, and
+**A fill merges, so events keep applying.** The presenter writes through `fill.js`, never to `plan.json` directly, save in the
+repair of a team mistake no route reaches (§2, "A team mistake"). Composing a fill takes minutes, and
 events apply during it: the script merges the fields it is handed, a partial `plan.json`, onto the board as it stands then, under the short lock it shares with
 `apply-event.js`, embeds, checks, and puts every file back if the fill would add a failure. It refuses what the events own (`wip`, `trail`, `status`, `sized`,
 `branch`, `asBuilt`, `kind` and the board's identity), but for the narrow ways its head names, drops a grade, naming it, and holds the text it is given to the writers' one rule (`namerefs.js` `cleanWritten()`, R-1185 (4. Facts) [1185-T13]): reworded where a safe rewording exists and named in its notes, and refused, exit 2 with nothing written and the field and the name said, where it would still hold a barred name. One of the narrow ways is `wip.waitingOn`: where the fast path left the run's text out (an internal name or a grade in it) and wrote the detail in its stead, the presenter writes it, neutrally worded; while the board is halted or escalated the stop's trail entry and a detail that quoted the old text follow it, and once an event has taken the board out of the stop the last stop's trail entry alone takes it. Whichever event takes the board out of a stop clears `wip.waitingOn` and `wip.resume` (`apply-event.js`). Two more correct a text the board already stores, each for one that should never have been written (an internal name, a grade): `wip.detail` rewrites the WIP line, and `trailFix`, a list of `{label, to}`, rewords trail entries already there, each found by its label, a label not there named and skipped. And `wip.open`, `[{text, resolved}]`, corrects the time an open point already resolved was recorded at, on `wip.open` and on every snapshot holding the same record, a factual correction the fill also notes under `notes.corrections` (§2): an open point not yet resolved is refused, as resolving one is the events', and so is a time after the board's last event (KotlinBottools #23, a resolution stamped with the run's estimate). And `wip.document`, `[{id, started?, finished?, reason}]`, corrects the recorded start or finish of a task of the Document step, on an issue board and a tracking board alike: the task on `wip.document`, and every saved visit copy in `wip.history` that holds it, shown as the corrected times put it at that visit's end, with one `notes.corrections` entry the fill writes itself, `{what, when, taskTimes: [{id, field, from, to}]}`, from the reasons (§2); it corrects times only, so a key other than these four, a task the board does not hold, a start on a task still to come, a finish on a task not done, a finish before the start, a time after the board's last event and a time outside the Document step's own bounds (its first visit's start; while it runs the board's last event, else its last visit's end) are refused, nothing written, and the same correction again writes nothing (KotlinBottools #24, a halt's tasks the board did not yet read). `impact.units` merges by unit, and `impact.changes` and a unit entry's `changes` by what each names, so a concurrent entry stays: `{ ..., "$remove": true }` drops an entry, and a list there replaces nothing.
@@ -2002,6 +2014,20 @@ it, and the summary's `arrival` line says so (`facts.at <sent> replaced by arriv
 missing: stamped at arrival <arrived>`; in `--json`, the `arrival` field), for the team to tell the run in its reply. A `facts.at` within
 the tolerance is kept, with no line. A `facts.at` that is no ISO time is not replaced: the event is refused, naming it, as without the
 option.
+
+**A late delivery** (predicted issue p32; KotlinBottools #64, two stage reports delivered an hour late, after the report that replaced
+them). A run's event whose `facts.at` is more than the tolerance before its arrival and before the board's last event (`wip.event.at`),
+and which, applied in memory at that time, would take the board back (an implementation or plan stage to an earlier state, or the step to
+an earlier one), is a late delivery: its own `facts.at` tells its age, not the arrival. It **writes nothing**, no stage, step, status,
+detail, trail entry or time taken back and nothing it carries merged into the newer state, as no fact of an older report has a place in
+it without the later events' say; the result is `late`, `enrich: no`, the arrival line says `delivered late: facts.at <sent> kept as its
+age, arrived <arrived>, older than the board's last event (<event>, <time>): nothing written, the board's newer state kept`, for the run's
+reply, and a `LATE EVENT` warning names what it would have taken back and the stage states and open points it carries that the board
+does not hold, for the team to judge (a repair, R-1179 (Diverging, checking, fixing) [1179-T18], "Team mistakes", where the board needs one). One
+that would take nothing back, a time sent rounded or guessed among them, is applied as before, its `facts.at` replaced by the arrival. A
+Quality Review verdict resent is judged first, as the qa-pass row says. Not a late delivery: one arrived within the tolerance of its
+`facts.at` (an event the team held and raises again keeps its first arrival), a team-raised event (no `--arrived`), a correction
+(`retime`, `reword`, `backfill-start`, `steps-line`) and a late update. The cases: `verify/cases-arrival.js`.
 
 **A late update is the one exception** (dashboards/plan-stages-q-215, q-219; §3, "The late update"). A `late-update` carries no
 `facts.at`, and is given none: it is raised with `--arrived` as every event of the run's is, its missing `facts.at` is not stamped and the

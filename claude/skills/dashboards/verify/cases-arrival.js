@@ -307,6 +307,36 @@ module.exports = function casesArrival(X) {
       const a = run(APPLY, ["--event", rq, "--worktree", B.root, "--no-gh", "--no-live", "--json", "--arrived", sec(60)]), S = parse(a); return a.status === 0 && S.result === "nothing" && /facts\.at missing: stamped at arrival/.test(S.arrival || ""); })(), "the stage open: nothing written, the arrival line still said"]);
   });
 
+  /* a run's event delivered after a newer one (plan/RULES.md §4, "A late delivery"), as KotlinBottools #64 met it: two stage reports held
+     back and delivered after the report that replaced them, their facts.at an hour old, the arrival check had replaced it with the arrival
+     and the older state was applied over the newer one, a done stage reopened and the current one put back to todo */
+  guard("apply-event.js --arrived: an event delivered after a newer one writes nothing and takes nothing back", c => {
+    const G = (s1, s2, s3, s4) => [{ id: "S1", name: "Stage one", state: s1 }, { id: "S2", name: "Stage two", state: s2 }, { id: "S3", name: "Stage three", state: s3 }, { id: "S4", name: "Stage four", state: s4 }];
+    const at1 = sec(-3600), at2 = sec(-3000), at3 = sec(-2400);
+    /* the run's reports as the board took them, each arriving within seconds; the second then delivered an hour late, at A */
+    const B = lay(), r1 = send(B, { stage: "S1", stages: G("done", "current", "todo", "todo"), at: at1 }, ["--arrived", sec(-3590)]);
+    const r3 = send(B, { stage: "S3", stages: G("done", "done", "done", "current"), at: at3, detail: "Stage three built and checked." }, ["--arrived", sec(-2390)]);
+    c.push(["the newer reports applied at their own times", r1.a.status === 0 && r3.a.status === 0 && r3.p.wip.event.at === at3 && r3.p.wip.stages.find(x => x.id === "S4").state === "current", js([r1.S.error, r3.S.error, r3.p && r3.p.wip.event])]);
+    const pre = rd(path.join(B.dir, "plan.json")), html = rd(path.join(B.dir, "dashboard.html"));
+    const late = send(B, { stage: "S2", stages: G("done", "done", "current", "todo"), at: at2, detail: "Stage two built." }, ["--arrived", A]);
+    c.push(["delivered late: exit 0, result late, nothing to fill", late.a.status === 0 && late.S.result === "late" && late.S.enrich === "no", js([late.a.status, late.S.result, late.S.enrich, late.S.error])]);
+    c.push(["plan.json and the board as they were: no stage reopened, no time, step, detail or trail entry taken back", rd(path.join(B.dir, "plan.json")) === pre && rd(path.join(B.dir, "dashboard.html")) === html, js(late.p && late.p.wip.stages.map(x => [x.id, x.state]))]);
+    c.push(["its own facts.at tells its age: the arrival line keeps it and names the newer event", /^delivered late: facts\.at /.test(late.S.arrival || "") && (late.S.arrival || "").includes(at2) && (late.S.arrival || "").includes(at3) && !/replaced by arrival/.test(late.S.arrival || ""), js(late.S.arrival)]);
+    c.push(["a LATE EVENT warning names what it would have taken back", late.S.warnings.some(w => /^LATE EVENT: /.test(w) && w.includes("S3 done → current") && w.includes("S4 current → todo")), js(late.S.warnings)]);
+    const again = send(B, { stage: "S2", stages: G("done", "done", "current", "todo"), at: at2, detail: "Stage two built." }, ["--arrived", sec(30)]);
+    c.push(["delivered again, still late: nothing written", again.S.result === "late" && rd(path.join(B.dir, "plan.json")) === pre, js([again.S.result, again.S.error])]);
+    /* the bounds: what is not a late delivery applies as before */
+    const C = lay(); send(C, { stage: "S1", stages: G("done", "current", "todo", "todo"), at: at3 }, ["--arrived", sec(-2390)]);
+    const near = send(C, { stage: "S2", stages: G("done", "done", "current", "todo"), at: sec(-2460) }, ["--arrived", sec(-2340)]);
+    c.push(["sent before the board's last event but arrived within 2 minutes of it: applied at its own time, as before", near.S.result === "ok" && near.p.wip.event.at === sec(-2460) && near.p.wip.stages.find(x => x.id === "S3").state === "current", js([near.S.result, near.S.arrival, near.p && near.p.wip.event])]);
+    const D = lay(); send(D, { stage: "S1", stages: G("done", "current", "todo", "todo"), at: at1 }, ["--arrived", sec(-3590)]);
+    const slow = send(D, { stage: "S2", stages: G("done", "done", "current", "todo"), at: at2 }, ["--arrived", A]);
+    c.push(["delivered late but after the board's last event: applied, its facts.at replaced by the arrival, as before", slow.S.result === "ok" && slow.p.wip.event.at === A && /replaced by arrival/.test(slow.S.arrival || "") && slow.p.wip.stages.find(x => x.id === "S3").state === "current", js([slow.S.result, slow.S.arrival])]);
+    const E = lay(); send(E, { stage: "S3", stages: G("done", "done", "done", "current"), at: at3 }, ["--arrived", sec(-2390)]);
+    const team = send(E, { stage: "S2", stages: G("done", "done", "current", "todo"), at: at2 }, []);
+    c.push(["raised without --arrived (the team's, a repair's replay): applied as sent, as before", team.S.result === "ok" && team.p.wip.event.at === at2, js([team.S.result, team.S.error])]);
+  });
+
   return groups;
 };
 
