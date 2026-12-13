@@ -27,3 +27,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - The rule checker accepts a pointer rule or a splinter as the replacement of a retired id, and
   no longer reports the pointers and pointer rules of a retired id as parts that nothing holds.
+- The rule checker reads a quoted heading on a line that names a file by its path against that
+  file alone, so it is no longer reported against another file of the same base name; a bare
+  file name still stands for any file of that name.

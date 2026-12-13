@@ -613,8 +613,11 @@ function check(ctx) {
     }
     for (const q of L.findQuoted(e.read)) {
       for (const x of ruleReads) {
-        const names = [x.rel, path.basename(x.rel)];
-        if (!names.some(n => q.lineText.includes(n))) continue;
+        const base = path.basename(x.rel);
+        if (!q.lineText.includes(x.rel) && !q.lineText.includes(base)) continue;
+        // a line that names the file by a path is read for that path alone; a bare name stands for any file of that name
+        const given = (q.lineText.match(/[\w.~$-]*(?:\/[\w.-]+)+/g) || []).filter(p => path.posix.basename(p) === base);
+        if (given.length && !given.some(p => ('/' + p).endsWith('/' + x.rel) || ('/' + x.rel).endsWith('/' + p))) continue;
         if (x.read.items.some(i => i.level >= 2 && i.heading === q.quoted)) findings.push(`${sys.where(e)}:${q.line}: a quoted section reference, "${q.quoted}" of ${x.rel}, which is inside the rule system; point at it by id (Structure.md, Pointers)`);
       }
     }
