@@ -598,7 +598,8 @@ append rather than reorder.
    repository state board and the supersystem boards): read its report, settle any conflict it names, fill any new board-filled line it names.
    The splice merges from the template versions `verify/verified.json` records; their text is cached in `verify/history/`, which
    is local and kept out of the `.github` mirror. A version missing from the cache is rebuilt on demand (`scripts/history.js`)
-   from the mirror's git history at `claude/skills/dashboards/<template path>`, from a local clone given with
+   from the mirror's git history at `claude/skills/dashboards/<template path>`, and for a version still missing at the path its
+   cached copy once had there, `claude/skills/dashboards/verify/history/<its file>`, from a local clone given with
    `--history-repo <path>`, else through `gh api`, matched by its recorded LF-normalised sha256 and written back into the cache.
    A version nothing matches is a `WARNING` in the report (say so in yours); with none left to read, the splice is two-way, the
    board against the current template alone, so check the parts it replaced.

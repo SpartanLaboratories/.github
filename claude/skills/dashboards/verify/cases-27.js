@@ -4,7 +4,8 @@
 // fixture git repository laid out as the mirror is (claude/skills/dashboards/<template path>): a missing version rebuilt from the clone
 // (--history-repo) and the splice three-way from it; the rebuilt copy then read from the cache; a cached copy that no longer hashes to its
 // record rebuilt; gh api's path, through a stand-in gh served from the fixture; a version nothing matches warned on, the splice going on
-// with what is left, and two-way with nothing left. Each group returns [title, cases], a case [name, ok, detail].
+// with what is left, and two-way with nothing left; a version only the mirror's removed copy under verify/history/ held, rebuilt from
+// that path's history, through the clone and through gh api. Each group returns [title, cases], a case [name, ok, detail].
 "use strict";
 const fs = require("fs"), path = require("path"), cp = require("child_process");
 
@@ -86,6 +87,28 @@ module.exports = function cases27(X) {
     c.push(["with no recorded version left, the splice is two-way and warns so", r.status === 0 && j && j.history.read === 0 && j.warnings.some(w => /none of the 2 recorded versions could be read or rebuilt: a two-way splice/.test(w)) && /with no recorded version to merge from/.test(how(j, "style block 1").how || ""), JSON.stringify(j && { w: j.warnings, p: how(j, "style block 1") })]);
     const notRepo = path.join(sc, "not-a-clone"); fs.mkdirSync(notRepo, { recursive: true }); clearHist(); wr(page, old); ({ r, j } = splice("--history-repo", notRepo));
     c.push(["a --history-repo that is no git repository is warned on with git's reason, and the splice still runs", r.status === 0 && j && j.warnings.some(w => /git log in .* failed|0 commits read/.test(w)), JSON.stringify(j && j.warnings).slice(0, 300)]);
+
+    /* 7. a version only the mirror's tracked cache copy held: the template path never had it, the copy at
+       claude/skills/dashboards/verify/history/<its file> was committed and later removed; it is rebuilt from that path's history */
+    const RELC = "claude/skills/dashboards/verify/history/" + vOld.file;
+    const G3 = path.join(sc, "mirror-cache"); fs.mkdirSync(G3, { recursive: true }); cp.spawnSync("git", ["init", "-q", G3]);
+    wr(path.join(G3, ...REL.split("/")), cur); wr(path.join(G3, ...RELC.split("/")), old.replace(/\n/g, "\r\n")); git(G3, "add", "-A"); git(G3, "commit", "-qm", "the template and its cached copies");
+    git(G3, "rm", "-q", "-r", "claude/skills/dashboards/verify/history"); git(G3, "commit", "-qm", "the cached copies removed");
+    const addRef = (git(G3, "log", "--format=%h", "--diff-filter=A", "--", RELC).stdout || "").trim().slice(0, 7);
+    c.push(["the fixture mirror's cache copy is in its history and gone from its head", !!addRef && !fs.existsSync(path.join(G3, ...RELC.split("/"))), git(G3, "log", "--oneline").stdout]);
+    clearHist(); const L3 = H.load(TPL, { historyRepo: G3 });
+    c.push(["a version only the removed cache copy held is rebuilt from that path in the clone, at the commit that added it, and cached", L3.versions.length === 2 && !L3.missing.length && L3.rebuilt.some(x => x.v.sha256 === vOld.sha256 && x.ref === addRef) && fs.existsSync(hf(vOld)) && sha(rd(hf(vOld))) === vOld.sha256, JSON.stringify({ rebuilt: L3.rebuilt.map(x => [x.v.note, x.ref]), missing: L3.missing })]);
+    clearHist(); wr(page, old); ({ r, j } = splice("--history-repo", G3));
+    c.push(["splice.js --history-repo merges three ways from the version rebuilt from the cache copy, with no warning", r.status === 0 && j && j.history.read === 2 && !j.warnings.length && /replaced: the board had not changed it/.test(how(j, "style block 1").how || ""), JSON.stringify(j && { history: j.history, warnings: j.warnings })]);
+    resetHist(); const calls3 = [];
+    const ghCache = a => { calls3.push(a.join(" ")); const u = a.find(x => x.startsWith("repos/")) || "";
+      const cm = u.match(/^repos\/SpartanLaboratories\/\.github\/commits\?path=([^&]+)&/); if (cm) return { status: 0, stdout: git(G3, "log", "--format=%H", "--", decodeURI(cm[1])).stdout };
+      const m = u.match(/^repos\/SpartanLaboratories\/\.github\/contents\/(.+)\?ref=([0-9a-f]+)$/); if (m && a.includes("Accept: application/vnd.github.raw+json")) { const s = git(G3, "show", `${m[2]}:${decodeURI(m[1])}`); return { status: s.status, stdout: s.stdout, stderr: s.stderr }; }
+      return { status: 1, stdout: "", stderr: "unexpected call" }; };
+    const viaGh3 = H.readVersion(TPL, v => /old version/.test(v.note || ""), { gh: ghCache });
+    c.push(["through gh api too: the cache copy's path is asked after the template's, the commit that removed it skipped, the copy rebuilt", viaGh3 === old && fs.existsSync(hf(vOld)) && calls3.some(x => x.includes(`commits?path=${RELC}&`)) && calls3.filter(x => x.includes(`contents/${RELC}?ref=`)).length === 2, calls3.join(" || ").slice(0, 600)]);
+    resetHist(); const L4 = H.load(TPL, { historyRepo: G2 });
+    c.push(["a version neither path matches is reported missing, its reason naming both paths", L4.missing.length === 1 && new RegExp(`no version of ${REL.replace(/\./g, "\\.")} in the local clone .* \\(1 commit read\\) hashes to it, nor its cached copy at ${RELC.replace(/\./g, "\\.")} \\(0 commits read\\)`).test(L4.missing[0].why), JSON.stringify(L4.missing)]);
   } catch (e) { c.push(["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]); }
   return [[TITLE, c]];
 };
