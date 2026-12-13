@@ -32,8 +32,9 @@ issue's folder, as a folded-in issue's would, unless the fix is a GitHub sub-iss
 follows its own sub-issue chain. Either way, the earlier issue's `consequences.md` takes the fix's
 follow-ups and known gaps, each naming the fix; notes what the fix made no longer current, with a
 link to the fix; and marks closed, with a link, any follow-up or known gap the fix closes. These are
-the only edits a landed document takes. Otherwise such a fix has a `consequences.md` only when it
-leaves a follow-up or known gap.
+the only edits a landed document takes, with one more for a superseded copy: the relative links its
+move into `superseded/` broke may be rewritten to resolve from there. Otherwise such a fix has a
+`consequences.md` only when it leaves a follow-up or known gap.
 
 ## What an issue folder holds
 <!-- {"name":"What an issue folder holds","code":"P-D-PD-IF","id":1109} -->
