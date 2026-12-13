@@ -67,7 +67,9 @@ that agent in this run, the same two ways
 conversation, as every reply to a subagent's request does
 (R-1272 (6. Subagents) [1272-T1]). When that reply is `rejected` and the agent
 is still running, pass its reason to the agent with `SendMessage`: it sends a
-fixed correction or lets the record stand.
+fixed correction or lets the record stand. When the agent has already finished,
+the record stays as it was and no agent is launched again for it: note the
+refused correction and its reason in the run's report (R-1266 (8. Report) [1266-T1]).
 
 The team raises the issue board's `state-boards` step itself inside the
 `state-boards` request of step 6, the commit task (`document-landing`) inside

@@ -785,6 +785,9 @@ branch into the default branch
   unresolved planner open decisions, a failed publish waiting on the user's
   retry or drop at the admin team's console, and any downstream-consumer
   coordination the land's result flagged.
+- Every board correction a subagent sent that the team refused after that
+  agent had finished, with the team's reason: its record stands as it was
+  (R-1264 (Plan-board events (grades 2–4, every run)) [1264-T11], **Correcting your own record**).
 - The **decisions taken by default** under the run's prompt flags, each as
   R-1256 (Prompt flags) [1256-T20] lists it, its readings included, or that none was taken. They stay in this report:
   never on a board or in a document.
