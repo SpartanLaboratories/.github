@@ -135,15 +135,18 @@ const blank = s => s.replace(/[^\n]/g, " ");
 const maskCode = t => String(t).replace(/```[\s\S]*?```/g, blank).replace(/`[^`\n]*`/g, blank).replace(/<(code|pre)\b[^>]*>[\s\S]*?<\/\1>/gi, blank)
   .replace(/\]\([^)]*\)/g, m => "]" + blank(m.slice(1))).replace(/\b[a-z][a-z0-9+.-]*:\/\/\S+/gi, blank).replace(/(?:[\w.-]+\/)+[\w.-]*/g, blank);
 const isIdentifier = t => /^[\w.:/#@-]+$/.test(t) && !/^[A-Z][a-z]/.test(t);
-/* an allowed longer name as written, each word but its last in its possessive as well */
-const allowSource = a => { const ws = String(a).split(" "); return ws.map((w, i) => esc(w) + (i < ws.length - 1 ? `(?:${APOS}s)?` : "")).join(" "); };
+/* a ruled-out word as written: its words joined by a space, a line break or a hyphen, read alike */
+const ruledSource = w => wordsOf(w).map(esc).join(SEP);
+/* an allowed longer name as written, each word but its last in its possessive as well, its words joined as a ruled-out word's are */
+const allowSource = a => { const ws = wordsOf(a); return ws.map((w, i) => esc(w) + (i < ws.length - 1 ? `(?:${APOS}s)?` : "")).join(SEP); };
 /* Every term pattern of the vocabularies asked for: [{ list, entry, word, re, allow }] */
 function termPatterns(L, which) {
   const out = [];
   which.forEach(key => termList(L, key).lines.forEach(t => {
     const fl = t.case === "any" ? "gi" : "g";
-    t.not.forEach(w => out.push({ list: VOCABULARIES[key], entry: t.term, word: w, sayInstead: t.term, source: `\\b${esc(w)}s?\\b`, flags: fl,
-      re: new RegExp(`\\b${esc(w)}s?\\b`, fl), allow: t.allow.map(a => new RegExp(allowSource(a), fl)) }));
+    t.not.forEach(w => { const src = `\\b${ruledSource(w)}s?\\b`;
+      out.push({ list: VOCABULARIES[key], entry: t.term, word: w, sayInstead: t.term, source: src, flags: fl,
+        re: new RegExp(src, fl), allow: t.allow.map(a => new RegExp(allowSource(a), fl)) }); });
   }));
   return out;
 }

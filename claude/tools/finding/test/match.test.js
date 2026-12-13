@@ -250,7 +250,8 @@ N.grades.forEach(r => r.words.forEach(w => {
   fs.writeFileSync(path.join(d, "internal-names.md"), say);
   fs.writeFileSync(path.join(d, "finding.md"), fs.readFileSync(path.join(live, "finding.md"), "utf8"));
   fs.writeFileSync(path.join(d, "vocabulary.md"), ["| Term | X |", "|---|---|", "| **Card** | c |", "", "```",
-    '{"term":"Card","not":["Bubble"],"allow":["Bubble Chart"]}', '{"term":"Tile","not":["Box"],"case":"any"}', "```", ""].join("\n"));
+    '{"term":"Card","not":["Bubble"],"allow":["Bubble Chart"]}', '{"term":"Tile","not":["Box"],"case":"any"}',
+    '{"term":"Panel","not":["Side area"],"allow":["Side area Map"]}', "```", ""].join("\n"));
   const V = load({ dirs: { nomenclature: d, glossary: d }, env: {}, readStored: () => null, home: path.join(dir, "nohome") });
   const w = M.finds(single, { loaded: V });
   ok(w.length === 1 && w[0].sayInstead === "the fixture wording", "a find carries its row's wording", JSON.stringify(w));
@@ -274,6 +275,11 @@ N.grades.forEach(r => r.words.forEach(w => {
   ok(T("Bubble shows the struck text").length === 1 && T("open the Bubble the user chose").length === 1 && T("Bubbles the run made").length === 1
     && T("Bubble pages against it").length === 1 && T("so Bubble the rest").length === 1,
     "a ruled-out word that opens a sentence followed by another word, mid-sentence, or in its plural, found");
+  ok(T("the Side area here").length === 1 && T("the Side\narea here").length === 1 && T("the Side \r\n  area here").length === 1 && T("the Side-area here").length === 1,
+    "a ruled-out word of two words found with a space, a line break or a hyphen between");
+  ok(T("the Side\n\narea here").length === 0, "a ruled-out word of two words across a blank line not found");
+  ok(T("the Side area\nMap").length === 0 && T("the Bubble\nChart").length === 0 && T("the Bubble's\nChart").length === 0,
+    "an allowed longer name wrapped across a line break not found");
   ok(M.finds("a Box", { loaded: V, lists: ["vocabulary"] }).length === 1 && M.finds("a Box", { loaded: V }).length === 0, "finds(): the vocabularies only when asked for");
 }
 
