@@ -8,8 +8,7 @@ description: >-
   worktrees, the .github mirror), executed by spawning the `version-control-manager` agent;
   dashboards, both of a repository's board sets, the state boards (what the
   code is and does at a named commit) and the work boards with their live work
-  in progress, with the ideas files and the boards' published copies beside
-  them, executed by spawning the `presenter` agent; publishing,
+  in progress, executed by spawning the `presenter` agent; publishing,
   the Maven Central release of every version-bumping landing, decided on its own within the monthly
   budget and executed by spawning the `publisher` agent; direction, the
   workflow structure, the organization policies and the direction documents,
@@ -405,7 +404,7 @@ that is compound keeps its own id: its own job is one of the parts, wherever
 its order puts it, and the Triage Officer places it (`desk.js place`). Work
 whose follow-ups the rules fix is identified as compound at its start, by
 the Triage Officer: a `land` (its release consideration, its post-merge
-landed view, the org work board, the published copies, a graph refresh) and a direction `apply` (its `mirror-sync`). Each such
+landed view, the org work board, a graph refresh) and a direction `apply` (its `mirror-sync`). Each such
 request waits in the `unique` lane under its own id, behind a classing job
 of the Triage Officer's, which places it with its parts: the request in the
 lane its row gives, each part in its lane, all in the order the desk's
@@ -757,8 +756,8 @@ retried without looking (R-1251 (A reply) [1251-T1]).
   R-1222 (The guidelines you work within) [1222-T6], Versioning & release), and its post-merge landed view
   raises `landed`, or `unit-landed`, with `--view`, `--worktree` a checkout of the branch at the
   merge and `--main` the main checkout, passing `facts.mergedAt` beside `facts.merge` and
-  `facts.pr` (`facts.into` defaults to the branch). After it neither a published copy nor a
-  graphify refresh is queued: those follow a merge into the default branch. Every unit lands so,
+  `facts.pr` (`facts.into` defaults to the branch). After it no graphify refresh is queued:
+  that follows a merge into the default branch. Every unit lands so,
   the final review of the branch's combined change included, a unit of its own the architecture
   plans. Once every counted unit has landed into the branch, the tracking
   issue has a landing of its own (R-1254 (Tracking issues and run modes) [1254-T8], **The tracking
@@ -772,8 +771,8 @@ retried without looking (R-1251 (A reply) [1251-T1]).
   the tracking issue's parent. Its landing steps (`landing`, `merge`, then `landed` in the
   post-merge landed view) are raised on the tracking board, which lands at that merge, not at
   its last unit's; its release consideration takes every published module whose version the
-  branch moved, and the published copies and graphify refresh follow as after any
-  landing. That land deletes the branch, then fully merged.
+  branch moved, and the graphify refresh follows as after any landing. That land deletes the
+  branch, then fully merged.
   A break found mid-run (R-1254 (Tracking issues and run modes) [1254-T9], **A break found mid-run**)
   comes as a `setup-branch` for the tracking issue with `into`, which the run sends on its own,
   telling the user: cut that branch from the default branch as it then stands, raise
@@ -914,8 +913,7 @@ spanning several, a temporarily-requestable action.
 `CLAUDE_WORKTREE_ROOT` names, or `C:\wt\` when it is unset: a short path,
 because Windows' 260-character limit breaks deep repos under long paths.
 Allocate under `<worktree-root>`, create the folder if missing, name
-`<repo>-<issue>` (an ideas change: `<repo>-ideas`, R-1242 (Service: dashboards) [1242-T7],
-Ideas files). Record every allocation in the ledger. Remove a worktree
+`<repo>-<issue>`. Record every allocation in the ledger. Remove a worktree
 only after its `land` is done or its requester cancels; `git worktree prune`
 after each removal. `core.longpaths` is set globally on this machine; if
 `git worktree remove` still fails with a long-path error, the executor removes
@@ -937,10 +935,7 @@ tracking boards, the repository work board, and the org work board in `Organizat
 board; they send you events and, in a run's Document step, the `state-boards` request. `plan-board` events run in the **board lanes**
 (below), apart from the repository lanes, so a board shows a run's state in
 real time; every other presenter job runs in its repository's
-**presenter lane** (below), apart from the repository lanes too. Beside the boards it
-keeps each repository's **ideas file** and the boards' **published copies**
-(Ideas files and Published copies, below;
-R-140 (Boards — the names of the dashboards and their parts) [140-T5] names them).
+**presenter lane** (below), apart from the repository lanes too.
 
 ### Presenter lanes
 {"name":"Presenter lanes","code":"G-A-AT-DB-1","id":10126}
@@ -948,9 +943,8 @@ R-140 (Boards — the names of the dashboards and their parts) [140-T5] names th
 - **One presenter lane per repository**, keyed `presenter:<owner/repo>`. Every
   presenter job for that repository that is not a board fill (R-10127 (Board lanes) [10127-T3])
   runs in it, one at a time: the `state-boards` and
-  `dashboards-refresh` jobs, a post-merge refresh, and its `ideas` and
-  `publish` jobs among them. Two repositories' presenter jobs never wait on
-  each other.
+  `dashboards-refresh` jobs and a post-merge refresh among them. Two
+  repositories' presenter jobs never wait on each other.
 - **One presenter lane for its own rules**, keyed `presenter:skills`. A
   presenter job on its own rules that belongs to no repository runs in it, one
   at a time: its **rule-change** mode, and a skill fix asked of it on its own.
@@ -1064,7 +1058,8 @@ R-140 (Boards — the names of the dashboards and their parts) [140-T5] names th
   break, and there is no threshold. What it does to the board: R-1196 (2. The four columns) [1196-T10] and
   R-1198 (4. Events: what updates a board) [1198-T13].
 - **Issue defects.** When `apply-event.js` or `apply-state.js` prints an `issue defects:`
-  line (an issue title that names a grade), or a presenter report passes one on, queue
+  line (an issue title that names a grade), the desk's turn names one for a run's event
+  (`FOR YOU`), or a presenter report passes one on, queue
   a retitle of that issue in its repository's lane, removing the grade, under the
   executor's standing permission to remove Claude-internal information from GitHub. The
   boards pick up the new title at their next event.
@@ -1206,9 +1201,8 @@ R-140 (Boards — the names of the dashboards and their parts) [140-T5] names th
 |--------|-------------|
 | `plan-board` | A request from another session naming an event only you raise (`run-restarted`, `state-boards`, `landing`, `merge`, `landed`, `sub-issues-filed`, `reseed`, `seed`, `unit-landed`, `backfill-start`, `steps-line`) is `rejected`, naming the rule. `retime` and `reword` you also raise yourself, at the presenter's word; a run's own `retime` or `reword` is applied like any run's event, with `--arrived`, and held to the run's limits (R-1198 (4. Events: what updates a board) [1198-T14], their rows, which also say how a run's request is told from yours), and one the script refuses is replied `rejected`, its `reason` the script's refusal. Otherwise, in the board lanes: run `apply-event.js` (the fast path, above) and reply `done`. When it reports `enrich: yes`, spawn `presenter` (`subagent_type: "presenter"`, `run_in_background: true`) in **plan-board mode**, in a fill lane (R-10127 (Board lanes) [10127-T5]), with the request: the issue, its folder, the `event` and its facts, the worktree and branch. It fills the issue board through `fill.js` (a board the fast path could not lay, it lays with `new.js`), re-embeds, checks, and regenerates the live repository work board. No commit. Reply `done` with the paths. |
 | `dashboards-refresh` | On request, at the current default branch, in the repository's presenter lane: `presenter` in **dashboards-refresh mode** for the named systems' state boards, or for every board. What it writes is committed by requests of your own in the repository's lane (R-10126 (Presenter lanes) [10126-T3]). |
-| `idea` | From any session, fire-and-forget: `presenter` in **ideas** mode, in the repository's presenter lane, adds the idea to the ideas file of the repository `github` names (`SpartanLaboratories/OrganizationPage` for one that spans repositories), or drops it; you show the user the change at this console (the repository, the sender, and the idea's words or the one dropped) and wait for their yes; then the commit and the landing of Ideas files, above, in the repository's lane. A no is `rejected`, "the user declined it", and nothing is committed. Reply `done` with `result.idea`, its id, and `result.pr`; a text the writer refuses is `rejected`, naming the filter it breaks, and nothing is committed. |
 | `state-boards` | On the run's request in its Document step, after its code-landing commit, on the branch, in the repository's presenter lane (R-10126 (Presenter lanes) [10126-T4]): raise the issue board's `state-boards` step (`apply-event.js`), then `presenter` in **state-boards mode** — the changed systems' state boards as built, the supersystem and repository state boards, `systems.json`, the README pointer, the template splice (`system/scripts/splice.js`, keeping declared divergences), the tracking board re-embed and the repository work board (`--refresh-template`), all stamped with `system/scripts/apply-state.js` "as-is at `<branch>` @ `<code-landing sha>`", at grade 4 the planned systems drawn dashed, and in `OrganizationPage` the org work board (Org work board, below). No commit: the run's document-landing commit carries them. Just before replying, raise the step again with `facts.done: true`, closing the Document step's task, so that commit carries it closed, and making its `document-landing` task current; raise that task done before the commit's scan (The landing steps). Reply `done` with the paths. A grade-1 run has no issue board, so neither raise is made: raise `seed` first (Seeding), then run the presenter's job, whose repository work board is regenerated after the seed; the reply names the seed's paths with the presenter's. The `land` never runs it (R-10123 (Landing) [10123-T8]). |
-| as part of `land` | `landing` and `merge` raised with `apply-event.js --view` (The landing steps). After the merge, in the main checkout (a merge into a tracking issue's branch: R-10123 (Landing) [10123-T17], **The route line**): `landed` raised the same way, or `unit-landed` for a grade-1 unit of a tracking issue (Post-merge landed view) — the landed state for viewing only (view copies under `docs/plans/.live/view/` and the live repository work board in `docs/plans/.live/`), nothing tracked; `presenter` in **post-merge-refresh mode**, in the repository's presenter lane, only on `enrich: yes` or a failure; `reseed` once the refresh has ended, any presenter job included (Post-merge landed view); the ledger records the corrections a later landing carries: the next run's `sized` seeds them onto its branch, and a grade-1 branch carries them too (Seeding). Then the org work board (Org work board, below) and the published copies (Published copies, below). |
+| as part of `land` | `landing` and `merge` raised with `apply-event.js --view` (The landing steps). After the merge, in the main checkout (a merge into a tracking issue's branch: R-10123 (Landing) [10123-T17], **The route line**): `landed` raised the same way, or `unit-landed` for a grade-1 unit of a tracking issue (Post-merge landed view) — the landed state for viewing only (view copies under `docs/plans/.live/view/` and the live repository work board in `docs/plans/.live/`), nothing tracked; `presenter` in **post-merge-refresh mode**, in the repository's presenter lane, only on `enrich: yes` or a failure; `reseed` once the refresh has ended, any presenter job included (Post-merge landed view); the ledger records the corrections a later landing carries: the next run's `sized` seeds them onto its branch, and a grade-1 branch carries them too (Seeding). Then the org work board (Org work board, below). |
 
 **Next is the next one up** (standing rule). When a sub-issue lands, its unit
 on the parent tracking board is set to `landed`, taken out of `wip.current`,
@@ -1249,55 +1243,6 @@ landing in `OrganizationPage` itself, that PR's included, queues none: the board
 rides inside the landing, in its document-landing commit, like its other boards
 (the `state-boards` job regenerates it); it shows that landing as about to land,
 and the merged state appears at the next landing in another repository on the board.
-
-**Ideas files.** Each repository keeps one committed ideas file,
-`docs/plans/ideas.json`, and `OrganizationPage` one for the ideas that span
-repositories, `docs/plans/org-work-board/ideas.json`, which the org work board
-shows as its Ideas Panel. `presenter` is their only writer, in its **ideas**
-mode, through the `dashboards` skill's writer, which refuses a text that
-breaks the filters. An `idea` request from any session
-(R-115 (Admin team protocol, v1) [115-T3]) feeds them: it adds an idea, or drops one once it is
-filed as an issue.
-
-A change an `idea` request makes waits for the user: once `presenter` has
-written it, show the user at this console the repository, the sender and the
-idea's words (or the idea dropped and its reason), and commit nothing until
-they say yes; a no discards the worktree's change and the request is
-`rejected`, "the user declined it".
-Each change is then committed at once, on a docs branch of its own, and lands at
-once: allocate a worktree from the current default branch
-(`<worktree-root>\<repo>-ideas`), have `presenter` write the change there,
-then send, in the repository's lane, requests of your own: a `commit` of the
-file on a new branch `docs/ideas-<n>`, and a `land` with no `issue`, titled
-by the change. One change per repository at a time: the next ideas job
-starts from the default branch once the last has landed, so no two conflict.
-In `OrganizationPage` the same job regenerates the org work board on that
-branch, so its Ideas Panel shows the change when it lands. An internal-names
-find in an ideas file is the team's to fix: the writer refuses it before
-anything is committed, and the `idea` reply names it.
-
-**Published copies.** Every committed board of a repository on the org work
-board is also published as a private claude.ai page (`Artifact`), by
-`presenter` in its **publish** mode. After every landing (not a merge into a
-tracking issue's branch: R-10123 (Landing) [10123-T19], **The route line**), once its post-merge
-landed view has ended, queue a `publish` job of your own in the repository's
-presenter lane for each committed board the merge added or changed, read from
-the main checkout at the merge commit; a landing that changed no board queues
-none. A repository's first publish, every board already committed in it
-(closed issue boards included), is one `publish` job, queued at the user's
-word at this console; until then its landings queue none. Only the committed
-form is published, never a live view. Each board
-keeps one page: when `presenter` reports a new one, append `board-published`
-(`{github, path, url}`), which `state.json` carries as `published`, and give
-the link back in every later publish of that board, so its page is updated in
-place. The links stay on this machine. A failed publish is reported and
-fails nothing else. Sharing a page is the user's.
-
-**On hold.** The ideas files and the published copies wait with hook-85
-until the user takes it up again: an `idea` request and a request to publish
-a repository's boards are `rejected`, the reply saying they are on hold, and
-no landing queues an ideas or `publish` job, for a board already published
-included.
 
 **Facts.** `presenter` reads the issue folder's documents in the worktree
 (research, architecture, plan.md, consequences.md (or an older folder's impact.md),
@@ -1680,7 +1625,7 @@ no group names (R-1240 (Request groups) [1240-T4]).
   waits for what) is never put to the user, and a member's report carries
   none as an open choice. It is a question of order alone when every
   option lands the same changes, and the changes the user sees (a board, a
-  page, a published copy, a release, a rule in force) reach the user in
+  page, a release, a rule in force) reach the user in
   the same order and with the same ones together. Two orders still come to
   the user, as any question does: an order a rule or a decision of the
   user's already fixes, which the executor keeps and departs from only on
@@ -1788,11 +1733,14 @@ no group names (R-1240 (Request groups) [1240-T4]).
   the model that gave it. Until the user picks one of Jev's three readings,
   all three are shown: the Choice among the options, asked in both orders;
   the Noul on the recommended option; and the Score on it; and with them the
-  Noul on whether any option fits. The one thing that would change it is
-  said as the recommender gave it, tagged with its spoken name, and as Jev
-  picks it among the facts, tagged Jev; when both name the same fact, it is
-  one line with both tags. A question of several parts has these for each
-  part, under it. When no evaluation can be made (the key missing, TypeSafe
+  Noul on whether any option fits. When Jev's Choice picks another option,
+  its Choice, Noul and Score are said too, as Jev's pick. Jev's pick with
+  its Choice, Noul and Score all A is Triple A; Triple A on the recommended
+  option is a Gold Star. The one thing that would change it is said as the
+  recommender gave it, tagged with its spoken name, and as Jev picks it
+  among the facts, tagged Jev; when both name the same fact, it is one line
+  with both tags. A question of several parts has these for each part,
+  under it. When no evaluation can be made (the key missing, TypeSafe
   unreachable or refusing, the month's cap reached, the question past the
   first five), put the question at once with no number and say why. A
   recommendation the Archivist added beside the one the question was put

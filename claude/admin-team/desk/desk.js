@@ -96,7 +96,7 @@
 //                                             know is refused, as for place), --reads names the job whose outcome it
 //                                             reads (it is cancelled if that job does not complete); one of an action
 //                                             classed at the start waits in the Triage Officer's lane for its placing,
-//                                             unless --classed (placed already)
+//                                             unless --classed (placed already), and takes its --after and --reads there
 //   node desk.js raise <event> --github <g> --worktree <w> [...]   a step the team raises itself, recorded
 //   node desk.js lane --lane <l> --job <text> --state <s> [--detail <d>] | lane --lane <l> --clear
 //                                             a row set by hand (lane-set in the ledger), for a change the desk does not
@@ -266,6 +266,8 @@ function derive(L) {
         carriesReply: j.carriesReply || r.carriesReply, replaceQueued: j.replaceQueued || r.replaceQueued });
       // a request waiting in the Triage Officer's lane for its placing: the lane its row gives, and the job that places it
       Object.assign(r, { rowLane: j.rowLane || r.rowLane, classing: j.classing || r.classing });
+      // and the order its enqueue gave it (--after, --reads), applied at its placing
+      Object.assign(r, { placeAfter: j.placeAfter || r.placeAfter, placeReads: j.placeReads || r.placeReads });
       const q = j.request || {};
       r.action = q.action || q.mode || j.action || r.action;
       if (q.action === 'land' && q.github) lands[q.github + '#' + q.issue] = r;
@@ -281,7 +283,7 @@ function derive(L) {
     if (kind === 'part-resolved' && req[j.id]) req[j.id].request = Object.assign({}, req[j.id].request, j.request);
     if (kind === 'part-after' && req[j.id]) req[j.id].after = [...(req[j.id].after || []), ...(j.add || [])];
     // a waiting request placed by the Triage Officer (desk.js place): its lane, its member and the jobs it comes after
-    if (kind === 'request-placed' && req[j.id]) Object.assign(req[j.id], { placed: true, lane: j.lane, member: j.member, after: j.after || undefined, ahead: j.ahead || req[j.id].ahead });
+    if (kind === 'request-placed' && req[j.id]) Object.assign(req[j.id], { placed: true, lane: j.lane, member: j.member, after: j.after || undefined, ahead: j.ahead || req[j.id].ahead, fromJob: j.fromJob || req[j.id].fromJob });
     if (kind === 'worker-wanted') workers[j.token] = { lane: j.lane, token: j.token, member: j.member, state: 'wanted', at: j.ts, worked: 0 };
     if (kind === 'worker-claimed' && workers[j.token]) Object.assign(workers[j.token], { state: 'claimed', at: j.ts });
     if (kind === 'worker-agent' && workers[j.token]) workers[j.token].agent = j.agent;
@@ -432,7 +434,7 @@ function parseFrame(f) {
 // ---------------------------------------------------------------------------------------------------------------
 function laneOf(q) {
   if (q.action === 'plan-board') return 'board-update';
-  if (q.action === 'state-boards' || q.action === 'dashboards-refresh' || q.action === 'idea') return 'presenter:' + q.github;
+  if (q.action === 'state-boards' || q.action === 'dashboards-refresh') return 'presenter:' + q.github;
   if (q.action === 'mirror-sync') return 'mirror';
   if (q.action === 'log-hook') return 'archive-hooks';
   // a target names a repository, perhaps with an issue (owner/repo#n): its lane is the repository's
@@ -908,10 +910,24 @@ function applyBoardEvent(q, f, base, D) {
   }
   const why = Array.isArray(r.why) ? r.why : [];
   const result = { enrich: r.enrich, check: r.check || null, arrival: r.arrival || null };
+  if (r.result) result.outcome = r.result;
   if (r.verdicts && r.verdicts.left) result.verdictsLeft = r.verdicts.left;
+  // an issue title that names a grade (apply-event.js's defects): the team retitles it (the team's brief, Board lanes,
+  // Issue defects), so it reaches the Coordinator whichever way the event goes on
+  const defects = Array.isArray(r.defects) ? r.defects.filter(Boolean) : [];
+  if (defects.length) {
+    result.defects = defects;
+    forYou.push(`${q.id}: issue defects on ${board}: ${defects.join(' | ').slice(0, 300)} — queue a retitle removing the grade (Issue defects)`);
+  }
   if (r.enrich !== 'yes') {
     emit({ type: 'state', id: q.id, attempt: q.attempt, state: 'done', lane, result });
-    queueReply(f.replyTo, f.fromName, reply(q, 'done', { lane, position: 0, result: { applied: (r.applied || []).slice(0, 6), enrich: 'no', check: r.check || null, arrival: r.arrival || null, committed: false } }, `applied${r.arrival ? '; ' + String(r.arrival).slice(0, 160) : ''}`));
+    // apply-event.js wrote nothing for a late, stale, duplicate or empty event: the reply says so first, and gives no
+    // arrival note but a late one's, so that no run corrects the time of an event the board does not record
+    const wrote = !r.result || r.result === 'ok';
+    const arrival = wrote || r.result === 'late' ? r.arrival || null : null;
+    const said = wrote ? 'applied' + (arrival ? '; ' + String(arrival).slice(0, 160) : '')
+      : (`nothing written (${r.result}); ` + (arrival || (r.applied || [])[0] || '')).slice(0, 160).replace(/; $/, '');
+    queueReply(f.replyTo, f.fromName, reply(q, 'done', { lane, position: 0, result: { applied: (r.applied || []).slice(0, 6), enrich: 'no', check: r.check || null, arrival, outcome: r.result || null, committed: false } }, said));
     return;
   }
   // enrich: yes. A reason a fill can act on queues a fill, or folds into the one queued; when every reason is one no
@@ -1295,7 +1311,9 @@ function placeCmd(id) {
     if (D.TERMINAL.has(root.state)) die(`${id} is ${root.state}: nothing to place`);
     const list = PARTS()[root.action];
     const placeRoot = (lane, member, after, ahead) => {
-      emit({ event: 'request-placed', id, attempt: root.attempt, lane, member, after: after.length ? after : undefined, ahead: ahead || undefined, from: root.lane, by });
+      // the order its enqueue gave (--after, --reads) joins the order its placing gives
+      after = [...new Set(after.concat(root.placeAfter || []))];
+      emit({ event: 'request-placed', id, attempt: root.attempt, lane, member, after: after.length ? after : undefined, ahead: ahead || undefined, fromJob: root.placeReads || undefined, from: root.lane, by });
       emit({ type: 'state', id, attempt: root.attempt, state: 'queued', lane });
       if (!D.live.find(w => w.lane === lane && w.member === member)) needed.add(`${lane} (${member})`);
       said.push(`PLACED ${id} in ${lane} (${member})${after.length ? ', after ' + after.join(', ') : ''}`);
@@ -1663,7 +1681,7 @@ function enqueue() {
       const q = Object.assign({ v: 1, id, attempt: 1, from: 'admin-team', action: opts.action }, request);
       for (const k of Object.keys(q)) if (q[k] == null) delete q[k];
       waitForPlacing({ type: 'request', id, attempt: 1, from: 'admin-team', member: opts.member || undefined, ahead: opts.ahead || undefined, parent: opts.parent || undefined, brief: brief || undefined,
-        cluster: opts.cluster && opts.cluster !== true ? opts.cluster : undefined, request: q }, q, opts.lane, cid, 'compound', D);
+        cluster: opts.cluster && opts.cluster !== true ? opts.cluster : undefined, placeAfter: after.length ? after : undefined, placeReads: reads || undefined, request: q }, q, opts.lane, cid, 'compound', D);
       res = { id, lane: CONFIG.unroutedTo, member: 'waiting for its placing' }; cres = { id: cid, lane: CONFIG.unroutedTo, member: memberOf(CONFIG.unroutedTo, null) };
     } else {
       res = enqueueOne({ id, lane: opts.lane, action: opts.action, member: opts.member || null, ahead: !!opts.ahead, parent: opts.parent || null, brief,

@@ -92,7 +92,7 @@ const state = {
   whiteboards: boards,
   published: pages,
   runningSession: sess,
-  holds: { 'hook-85': 'no ideas or publish job is queued, and an idea request is rejected as not live yet (the user\'s hold)' },
+  holds: { 'hook-85': 'the Whiteboards, the ideas files and the published copies are out of the instructions, kept with hook-85 until the user takes it up again: no job for them is queued (the user\'s hold)' },
   onResume: old.onResume || null
 };
 const summary = { ledgerLines: n, unparsed: bad, lanes: Object.fromEntries(Object.entries(lanes).map(([k, v]) => [k, v.length])), olderOpen: older, grades: Object.keys(grades).length, corrections: Object.keys(corr), worktrees: wtFolders, tempPermissions: temp, hooks: state.hooks, waitingOnUser: waiting.length, sessions: sess.length };

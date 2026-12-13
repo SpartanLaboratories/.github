@@ -111,7 +111,6 @@ A pipeline's steps map to actions like this:
 | A dashboard refresh on request | `dashboards-refresh` |
 | The Document step's documentation-review effort delta, once per run (`resolve-issue`, Document step, task 2) | `log-hook` with `area` `documentation-review`, the two reviews' **Effort delta** lines as `text` and the issue in `links` (fire-and-forget) |
 | An idea the user should revisit later | `log-hook` with `text` (the idea, in your words), `area` and optional `links`; no `repo` or `github` (fire-and-forget). The `done` reply carries `result.hook`, the hook id, and `result.executor`, the list of who would carry the idea out; its assessment goes to the user, not to you |
-| An idea about a repository's code, for its committed ideas file | `idea` with `repo`, `github`, `text`, `kind` and optional `concerns` and `issue`; or `op: "drop"` with the idea's id and `reason` once it is filed as an issue (fire-and-forget). Never for a defect, design flaw or missing capability (`file-issue`) or for an idea about the workflow (`log-hook`). The `done` reply carries `result.idea` and `result.pr`. On hold until the user takes up hook-85 again: the team turns it down (`rejected`) |
 | Where is my request | `status` |
 
 ## 4. Send and wait
@@ -122,7 +121,7 @@ A pipeline's steps map to actions like this:
 your session has no issue. The reply comes back as a cross-session
 message from `admin team` and starts your next turn when you are idle, so end
 your turn after sending a request that you need the result of; do not poll. A
-`commit`, `plan-board`, `idea` or `log-hook` request needs no wait. A reply
+`commit`, `plan-board` or `log-hook` request needs no wait. A reply
 you wait on comes alone and at once; the rest (an acknowledgement, a start,
 a board event's completion) come together in a status report, about a minute
 later (R-1251 (A reply) [1251-T4]).

@@ -33,7 +33,6 @@
     "fixture-pull-request": "version-control-manager",
     "state-boards": "presenter",
     "dashboards-refresh": "presenter",
-    "idea": "presenter",
     "log-hook": "archivist"
   },
   "coordinatorActions": [
@@ -180,15 +179,6 @@
           "replaceQueued": true
         },
         {
-          "key": "published-copies",
-          "from": "post-merge",
-          "when": "result.followUps.publishedBoards",
-          "member": "presenter",
-          "action": "publish",
-          "lane": "presenter:{github}",
-          "each": "result.followUps.publishedBoards"
-        },
-        {
           "key": "graph",
           "from": "post-merge",
           "when": "result.followUps.graph",
@@ -262,7 +252,6 @@
     ],
     "noWait": [
       "plan-board",
-      "idea",
       "log-hook"
     ],
     "words": {
