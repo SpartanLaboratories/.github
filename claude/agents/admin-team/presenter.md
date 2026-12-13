@@ -423,7 +423,7 @@ tier and opt-in markers, the thread contracts in the KDoc, the `stop` / `close`
 members, the version and what the build checks, the `api` dependencies. Count
 what you report (files, lines, test classes per set, open issues touching the
 system via `gh issue list`), and map those issues to the roadmap: each tracking
-issue's sub-issues (`gh issue view <n> --json subIssues,parent`) and the
+issue's sub-issues (the GraphQL `subIssues` and `parent` fields, read with `gh api graphql`: `gh issue view --json` does not offer them) and the
 entries of any roadmap document the repo keeps; the open issues no item claims
 are the unscheduled ones. Cite the commit the board reflects and the issue that
 amended it last. A fact you could not verify does not go on the board; a gap you

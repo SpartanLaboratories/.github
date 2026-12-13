@@ -25,7 +25,7 @@ description: >-
   build it, and it goes on from what it finds built.
 argument-hint: "[issue-number] [consecutive|concurrent] [--no-questions] [--no-signoff] [--accept-grade] [--accept-escalation] [--unattended] [--confirm-before-land] [--no-implement] [--confidence-threshold <number|letter>] [--chain <tracking-issue>]"
 disable-model-invocation: true
-allowed-tools: Bash(gh issue list *), Bash(gh issue view *), Bash(gh pr list *), Bash(gh repo view *), Bash(git status *), Bash(git log *), Bash(git branch *), Bash(git diff *)
+allowed-tools: Bash(gh issue list *), Bash(gh issue view *), Bash(gh pr list *), Bash(gh repo view *), Bash(git status *), Bash(git log *), Bash(git branch *), Bash(git diff *), Bash(gh api graphql *)
 ---
 # The resolve-issue skill
 {"name":"The resolve-issue skill","code":"G-S-RI","id":16}
@@ -161,9 +161,10 @@ sub-issues yet is not planned: work it as an ordinary issue, at its grade.
 
 - **Order.** The landing order comes from the sub-issues' *blocked by* links;
   ties keep the order of the tracking issue's sub-issue list. A sub-issue is
-  **unblocked** when every issue blocking it is closed. Read both with
-  `gh issue view <n> --json subIssues,blockedBy` (the GraphQL `subIssues` and
-  `blockedBy` connections).
+  **unblocked** when every issue blocking it is closed. Read both from
+  the GraphQL `subIssues` and `blockedBy` connections, which `gh issue view
+  --json` does not offer, in one call:
+  `gh api graphql -f query='query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){issue(number:$n){subIssues(first:100){nodes{number state blockedBy(first:50){nodes{number state}}}}}}}' -f o=<owner> -f r=<repo> -F n=<n>`.
 - **`/resolve-issue <n>`** on a planned tracking issue: run steps 1–8 on its
   **next** unblocked sub-issue in landing order — one sub-issue, one run.
 - **`/resolve-issue <n> consecutive`**: run steps 1–8 on every open sub-issue in
@@ -705,8 +706,8 @@ implementation pass before the user has built: it pauses first, and spawns
      grade's brief above says, changing nothing in place save as the plan
      requires, and reporting a clash between the plan and what is in place
      under **Not done / blocked**; at grade 2, with the fix already in place,
-     it records that the fix was in place before its test ran, instead of a
-     failing run. It sends the board events of what it builds, as on any
+     it runs the regression test against the base and records that failing
+     run instead (its brief's grade-2 rule for a fix built before its test). It sends the board events of what it builds, as on any
      build.
 
   Then the rest of this step applies as to any build: a **Not done /
@@ -751,8 +752,8 @@ Spawn `qa` with `grade:<N>` over the change set (`git diff --merge-base
 <base-branch>` plus untracked files), the plan document path (or, for grade 1,
 the issue text) and, for grade 2, the recorded fail-before/pass-after test
 run: `rookie-dev`'s or, for a fix the user built (step 4, **Built by the
-user**), the one the user gave; with neither, say that none exists because the
-fix was in place before its test ran. QA
+user**), the one the user gave; for a fix the user
+built before its test, the run against the base that `rookie-dev` recorded. QA
 gates the **tests and the code** only — the test-inspector and the code-reviewer
 (grade 1: the code-reviewer alone, checking that the diff is comments and
 documentation only and matches the issue); documentation is reviewed in step 6.
@@ -764,9 +765,13 @@ this one and every re-run, send the `qa-pass` event with `verdict: "running"`
 - **PASS** -> step 6.
 - **CHANGES REQUESTED, every fix minor** — each is easily made and has no
   fallout: a misplaced or misnamed test, a small mechanical code fix that
-  changes no behaviour, public API or design. Fix them on the spot (a short
-  `rookie-dev` pass), record what was fixed for step 8, and go on to step 6
-  **without another `qa` pass**.
+  changes no behaviour, public API or design. Route on the tags in the
+  report's **Severity** section; an untagged finding is `other`. Fix them on
+  the spot (a short `rookie-dev` pass), then re-run the change's own tests
+  (the test-inspector's run, not a full `qa` pass). If they pass, record what
+  was fixed for step 8 and go on to step 6 **without another `qa` pass**; if
+  they fail, the fixes were not minor after all: go on as for a remediation
+  pass (below), which counts toward the three `qa` passes.
 - **CHANGES REQUESTED, otherwise** -> do a remediation pass: `rookie-dev` for a
   code or test gap; `planner` then `rookie-dev` if the plan itself is wrong.
   When the plan re-pass gates only part of the fixes, split them: the fixes
@@ -811,6 +816,14 @@ boards (task 6):
    the bump moved, empty when no version moved. Carry both forward: every
    state board is stamped at the sha, and task 5 files the CHANGELOG entry
    under the versions.
+   **A sync that merged base commits is re-tested.** Note the branch's head
+   before you send the request. When the sync merged the base into the branch
+   (`git log --merges --format=%H <noted head>..<result.head>` lists a merge),
+   re-run the change's own tests on the merged head (the test-inspector's run,
+   as for a conflict below) before task 1, even though the merge had no
+   conflict: the `qa` verdict was given before the base's commits were in. A
+   failure stops the run: relay the failing tests, the merge and the branch to
+   the user, since from here on only documents change on the branch.
    A `needs-rework` reply with `result.overlap` means a conflict the team
    cannot resolve itself, in the files it names: re-verify with the change's
    own tests (the test-inspector's run), and `qa` if the conflict touches
@@ -1009,8 +1022,8 @@ in any landing.
 Under `--confirm-before-land`, the run has already halted once before the
 document-landing commit (R-1256 (Prompt flags) [1256-T18]). The change set is already committed: the code-landing commit (step 6, task 0)
 and the document-landing commit (end of step 6). Send the admin team a `land`
-request with the **grade**, the branch and worktree, the code-landing sha
-(`head`), the `qa` verdict as for `prepare-landing` (step 6,
+request with the issue, the **grade**, the branch and worktree, the change set
+(`paths`, as for `prepare-landing`), the code-landing sha (`head`), the `qa` verdict as for `prepare-landing` (step 6,
 task 0), the plan or architecture document, every `.md` file created or
 updated this run (for the resolution comment's links), and `publish: true`
 only if **the user asked for a
@@ -1031,6 +1044,10 @@ a conflict the team cannot resolve itself — re-verify and resend the same
 `id` with
 `attempt + 1` (with `result.conflicts`, fix the markers as in step 6, task 0);
 a `needs-user` means a gate is waiting on the user at the team's console.
+A clean re-sync inside the `land` merges new base commits with no re-test (the
+team never runs a change's tests); the repository's required CI checks on the
+pull request are the only guard there, so say so in step 8 when the reply
+reports a re-sync.
 
 **Grade 4** lands the planning documents only: a `docs:` PR that says
 `Refs #<n>` — never `Closes` — and no version bump. After the `done` reply,
