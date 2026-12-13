@@ -139,7 +139,7 @@ The permission system raises the denial.
 ## An encountered issue is not in this tracker
 
 ```json
-{"id":"p9","count":60,"last":"2026-12-13"}
+{"id":"p9","count":61,"last":"2026-12-13"}
 ```
 
 - **Proposed resolution:** add it as a new entry with count 1, then prompt the
@@ -395,6 +395,9 @@ The permission system raises the denial.
   - 2026-12-13, by 07:42Z: a hand-queued board fill's work order, and a routed post-merge job's, came through
     with their placeholders unfilled, a case no entry holds; added as "A board fill or post-merge job queued by
     hand gets a work order with its placeholders unfilled". Counted with its three encounters that day.
+  - 2026-12-13, about 08:33Z: a mirror-sync committed and pushed while the internal-names scan of its commit
+    message could not run (exit 2, no origin), a case no entry holds; added as "A mirror-sync commits and pushes
+    while the internal-names scan of its commit message could not run".
 
 ## A count changes in this mirrored file
 
@@ -2103,3 +2106,16 @@ The desk builds a board fill's work order from its template `desk/prompts/fill.m
   - 2026-12-13, 06:37Z to 06:41Z: the presenter's fill `admin-team/presenter-SpartanLaboratories-SpartanLabsBuildFramework/fill-mxlh1pq4`, queued by the Coordinator for request `Resolve issue 1/4/73` (its request carrying `github` and `worktree`, no `board`, `branch` or `folder`): its order read `{{BOARD}}`, folder `?`, branch `{{BRANCH}}`, main checkout `?`, and `{{EVENTS}}`. The job ended `done` at 06:41:18Z. Read by the Archivist in its work order and its ledger lines.
   - 2026-12-13, 06:52Z to 06:53Z: the version-control manager's `admin-team/SpartanLaboratories-SpartanLabsBuildFramework/post-merge-mxlhkxfz`, queued with no parent for request `Resolve issue 1/4/75` (its request carrying `github` alone): its order read the landing `?`, the main checkout `?` and `replyFor` `?`. The job raised `landed` and `reseed` and ended `done` at 06:53:53Z. Read by the Archivist in its work order and its ledger lines.
   - 2026-12-13, 07:39Z to 07:42Z: the presenter's fill `admin-team/presenter-SpartanLaboratories-GeneralTools/fill-mxlj8vbp`, queued for the user's decision `console/q-831/answer` (its request carrying `github` and `issue`): its order read `{{BOARD}}`, folder `?`, worktree `?`, branch `{{BRANCH}}`, main checkout `?`, and `{{EVENTS}}`. The job ended `done` at 07:42:18Z. Read by the Archivist in its work order and its ledger lines.
+
+## A mirror-sync commits and pushes while the internal-names scan of its commit message could not run
+
+```json
+{"id":"p115","count":1,"last":"2026-12-13"}
+```
+
+The finding tool reads the repository's name from the checkout's origin unless it is given `--repo`, and stops with exit 2, "the scan could not run", in a folder with no origin, such as a copy in the scratchpad. The version-control manager's brief has an exit 2 of the internal-names scan commit nothing (`agents/admin-team/version-control-manager.md`, Executor mode, **Internal-names scan**), but that paragraph names the scan of the files a commit carries; a scan of the commit message itself, which the same brief's standing rule keeps free of internal names, is not named there, as read by the Archivist on 2026-12-13. A scan that could not run should commit nothing, the message's as the files'.
+
+- **Proposed resolution:** none decided. The executor scans the commit message before it commits, with `--repo` given wherever its folder may have no origin, and treats an exit 2 of that scan as the files' scan's: commit nothing and report the message. Whether the brief should name the message's scan and its folder is for the direction manager to assess, at the user's direction.
+- **Predicted:** the admin team, on meeting it, 2026-12-13.
+- **Encounters:**
+  - 2026-12-13, about 08:33Z: a mirror-sync of six files under `claude/` (mirror commit 27f67bd, on `main`): the scan of the commit message first could not run (exit 2, the scratchpad copy having no origin), and the commit and the push ran in the same pass before it was run again; rerun with `--repo` after the push, it exited 0 with no find. The files' scan exited 0 (it reads nothing under `claude/`, 6 files skipped) and the secret scan found nothing. Nothing reached the public mirror that the scan would have stopped. As the job's full report gives it, read by the Archivist; the commit itself not read.
