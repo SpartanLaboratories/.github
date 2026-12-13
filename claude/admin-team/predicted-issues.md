@@ -139,7 +139,7 @@ The permission system raises the denial.
 ## An encountered issue is not in this tracker
 
 ```json
-{"id":"p9","count":58,"last":"2026-12-08"}
+{"id":"p9","count":59,"last":"2026-12-13"}
 ```
 
 - **Proposed resolution:** add it as a new entry with count 1, then prompt the
@@ -388,6 +388,10 @@ The permission system raises the denial.
     replies` printed, and the desk's check resent it as printed, a case no entry holds; added as "The Triage
     Officer sends a status line changed from the one the desk printed, and the requester gets it twice". Counted
     late, on 2026-12-08, with its three later encounters.
+  - 2026-12-13, by 06:55Z: an org-work-board landing job handed the org work board's refresh back to the
+    presenter with no worktree of the board's repository allocated, so the refresh names none, a case no entry
+    holds; added as "An org work board's landing hands its refresh back before any worktree is allocated, and the
+    refresh names none".
 
 ## A count changes in this mirrored file
 
@@ -2066,3 +2070,16 @@ A run sends a Quality Review verdict (`qa-pass`) again for a pass the board alre
 - **Predicted:** the admin team, on meeting it, 2026-12-13.
 - **Encounters:**
   - 2026-12-13, 04:03:50Z: request `Resolve issue 1/4/62`, SpartanLabsBuildFramework #4's run, a `qa-pass` for Quality Review 3 (`CHANGES REQUESTED`, test 4, code 2, severity minor 6) sent again to carry the route `on-the-spot`, three Rows (`workspace-nested-build`, `sample-project-plugin-source`, `component-tests`) and the remediation's three sub-steps. The fast path recorded it `done` at 04:03:53Z with "Quality Review 3 changes-requested is already recorded at 2026-12-09T00:35:44Z, with events since: nothing written", no warning, and the held reply `done`, comment `applied`; at 04:04:19Z the Coordinator held a `warning` for the run: send the route, Rows and steps as an `implementation-stage` with `facts.remediation` and `facts.rows`, and do not resend the `qa-pass`. The event after the verdict being a resume is as the Coordinator gives it, not traced by the Archivist. As the team's ledger records it (the request, its `state` and its two `reply-held` lines), read by the Archivist.
+
+## An org work board's landing hands its refresh back before any worktree is allocated, and the refresh names none
+
+```json
+{"id":"p113","count":1,"last":"2026-12-13"}
+```
+
+After a landing, the org work board's `docs:` landing runs as a job of the version-control manager in the board repository's lane (OrganizationPage). Its work order's first step, "When you start, and not before", hands the board's regeneration back to the Triage Officer for the presenter, with the brief "naming the org work board, at the current default branch of SpartanLaboratories/OrganizationPage, on the branch this job lands"; it has no step that allocates the board's worktree or branch before that, and the brief names none. The presenter never branches and never writes the board into the main checkout, so a refresh queued so has nowhere to write and is rejected. On 2026-12-07 the same brief was so rejected (`dashboards-refresh-mxcm4ict`: "no worktree to write the org work board in"; the parent job had handed it back in the second it started), and the org-work-board job then allocated a worktree and handed the refresh back again with its path, as the Triage Officer gives it; that occurrence was not counted here. Read by the Archivist: the work order of `admin-team/org-work-board/Resolve_issue_1_4_75-a1` (step 1 the hand-back, step 2 the land, no allocation step) and the 2026-12-07 rejection's full report. Not checked: which part of the desk or the team's brief writes this work order.
+
+- **Proposed resolution:** none decided. As the presenter's rejection and the Triage Officer's report give it: the org-work-board job allocates the board's worktree on a `docs/` branch from the current default branch first, and hands the refresh back naming its path and branch; the work order gains that step before its hand-back.
+- **Predicted:** the admin team, on meeting it, 2026-12-13.
+- **Encounters:**
+  - 2026-12-13, by 06:55Z: after the landing of SpartanLaboratories/SpartanLabsBuildFramework#4 (`Resolve issue 1/4/75`), its org-work-board job handed the refresh back at 06:53:30Z, a second after it started, with no worktree of OrganizationPage allocated (the repository's checkout list holding only its main checkout, as the Triage Officer read it), and the presenter's refresh `dashboards-refresh-mxlhocn2` was queued ahead naming none, likely to be rejected as the one of 2026-12-07 was. Its outcome not yet in the ledger when this was logged. As the team's ledger and the hand-back's full report (`handback-…-mxlhmapw`) give it, read by the Archivist; the checkout list not re-read by the Archivist.
