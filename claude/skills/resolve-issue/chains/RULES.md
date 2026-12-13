@@ -25,7 +25,8 @@ sub-issues yet is not planned: work it as an ordinary issue, at its grade.
   (R-1255 (Chain members) [1255-T2]). Each lands before the next one starts.
 - **`/resolve-issue <n> concurrent`**: start steps 1–8 at once on every open,
   unblocked sub-issue. Whenever one lands, start every sub-issue it unblocked.
-  Keep going until every sub-issue is done.
+  Keep going until every sub-issue is done, and then, on the route line,
+  through the tracking issue's landing (**The tracking issue's landing**).
 - **A mode word with no number** takes the oldest open planned tracking issue.
 - **Nested plans.** A sub-issue that is itself a planned tracking issue is
   expanded into its own sub-issues, in the same mode, by the session that
@@ -39,7 +40,74 @@ sub-issues yet is not planned: work it as an ordinary issue, at its grade.
   every sub-issue closed, so a nested plan's last landing also closes the
   plan it is a unit of when nothing else of that plan is open (step 7). A
   sub-issue still open keeps its tracking issue open, whether or not it is
-  a unit of the plan, and the land's reply names it.
+  a unit of the plan, and the land's reply names it. On the route line the
+  last unit's landing closes no tracking issue: the tracking issue's own
+  landing does (**The tracking issue's landing**).
+- **The route line.** A plan whose units, landed one by one on the default
+  branch, would leave it in a breaking intermediate state takes the route
+  line: its units land into the tracking issue's branch, which merges into
+  the default branch at the tracking issue's own landing once they all have
+  (**The tracking issue's landing**, below), so the default branch never
+  holds a break half made and nothing half made is released. A breaking
+  intermediate state is a landed unit's change to a published API that forces
+  a major version (R-25 (Versioning) [25-T9]) while later units are still to land,
+  even when that break is complete in itself; an internal change, or one to
+  an Experimental seam, is none. The architecture states which route its
+  units take (step 2, `HALT — architecture`), and on the route line plans the
+  final review of their combined change as a unit of its own; the user
+  approves the route with the sub-issue list, at the sign-off or in advance
+  with `--no-signoff`. Step 7 hands the list to the admin team with `into`,
+  the tracking issue's branch, `feat/issue-<n>-<slug>`, which the team cuts
+  from the head of the plan's branch, the plan's documents committed on it,
+  and then deletes the plan's branch. Every other plan takes the standard
+  route: the plan lands, and each unit lands on the default branch.
+- **A break found mid-run.** The route line is a safety, not a permission. A
+  unit's run on the standard route that finds, once one unit or more has
+  landed, that its own change or a later unit's would leave the default
+  branch in a breaking intermediate state moves the units still open onto
+  the route line on its own, before its `prepare-landing`, asking no
+  approval, and tells the user: it sends the admin team a `setup-branch` for
+  the tracking issue with `into`, the tracking issue's branch,
+  `feat/issue-<n>-<slug>`, to cut from the default branch as it then stands,
+  and amends the plan to say so. Every unit still open lands into that branch
+  from then on, this one included, and the amendment lands with this unit.
+  The units already landed stay on the default branch.
+- **Publishing on the route line.** Nothing is published from the tracking
+  issue's branch: a unit's landing into it is no release candidate. The
+  tracking issue's own landing, which merges the branch into the default
+  branch, is the release candidate for every version the branch moved,
+  considered as any landing's is (R-1243 (Service: publishing) [1243-T5]).
+- **The tracking issue's landing.** On the route line every unit, the last
+  included, lands into the tracking issue's branch, and the branch reaches
+  the default branch in a landing of the tracking issue's own, once no unit
+  is left open: a run of its own on the tracking issue, which
+  `/resolve-issue <n>` on a tracking issue on the route line with no open
+  sub-issue starts, and which a chain starts last, as a member, under either
+  mode, once every sub-issue has landed (R-1255 (Chain members) [1255-T3], "When a
+  member ends"). It runs on that branch, and only these steps:
+  - step 1 as any run, save the `sized` event (its board is the tracking
+    board, already laid) and its **Branch** (the branch exists);
+  - step 3's confirm-only `setup-branch` on the branch;
+  - step 6: `prepare-landing`, whose sync of the branch with the default
+    branch is the landing's only check (the final review is a unit's, landed
+    into the branch before it), and which commits the one bump the branch's
+    change calls for (R-25 (Versioning) [25-T10]), a major one for a breaking change,
+    the units landed into the branch having bumped nothing; README and
+    CHANGELOG for the release, the units' entries under
+    `## [Unmerged: #<n>]` renamed to that version's heading,
+    `## [X.Y.Z] - <date>` (R-135 (READMEs and CHANGELOGs) [135-T7]); and
+    `state-boards`, the systems drawn as released, each task reported on the
+    tracking board with `document`;
+  - step 7: a `land` into the default branch whose pull request says `Closes`
+    for the tracking issue, and for each tracking issue above it the merge
+    completes, and whose release consideration takes every version the
+    branch moved (R-1243 (Service: publishing) [1243-T6]);
+  - step 8.
+
+  A finding the landing meets that is fixed on the spot is fixed in it; any
+  other finding, and a conflict at its sync the team cannot resolve, goes to
+  the user, and its fix is a unit of its own, filed under the tracking issue
+  and landed into the branch first.
 - **Flags.** The prompt flags given apply to every run in the chain, nested
   plans and the sub-issues filed into it included (R-1256 (Prompt flags) [1256-T8]); each
   member is started with them.
@@ -52,7 +120,9 @@ sub-issues yet is not planned: work it as an ordinary issue, at its grade.
   breaks deep repos under long paths), passed as the repo to every agent of
   that run. The team removes the worktree once the run lands.
 - **Landing one at a time** is the admin team's job: its lane lands one
-  change set at a time, brings each branch up to date with `master` when the
+  change set at a time, brings each branch up to date with its base (the
+  default branch; on the route line, the tracking issue's branch, which it
+  first brings up to date with the default branch) when the
   run's Document step opens (`prepare-landing`), and checks the base has not
   moved again before each merge. The state boards and README are brought up to
   date on the branch in the Document step, not inside the land. A
@@ -122,7 +192,9 @@ allocates (**Isolation**).
   `name` is the member's), or the `id` of its entry in `claude agents --json`.
   If that launch is refused, stop the chain and show the user the command.
 - **A member** is a run invoked with `--chain <n>`. Before anything else it
-  checks that its issue is an open sub-issue of `<n>` and that the chain folder
+  checks that its issue is an open sub-issue of `<n>`, or `<n>` itself for the
+  tracking issue's landing (R-1254 (Tracking issues and run modes) [1254-T14],
+  **The tracking issue's landing**), and that the chain folder
   holds `chain.md`; if either fails, it stops and asks the user. Otherwise it
   runs steps 1–8 on its issue as any run does (under `concurrent`, after its
   `allocate-worktree` request, in the worktree the reply names:
@@ -171,7 +243,10 @@ allocates (**Isolation**).
   its place, "Nested plans") and start the next member (under `concurrent`,
   every one the landing unblocked), or, with no open sub-issue left and no
   member running, end the chain with its summary: the last landing has
-  closed the tracking issue ("The end of a chain"). After `stopped`, under
+  closed the tracking issue ("The end of a chain"). On the route line, with
+  no open sub-issue left and no member running, start a member for the
+  tracking issue's landing first (`/resolve-issue <n> --chain <n> <flags>`),
+  and end the chain once it has ended `landed`. After `stopped`, under
   `consecutive` the chain ends with its summary, since each sub-issue lands
   before the next one starts; under `concurrent` the members that do not
   depend on it go on ("Halts"). Only then, for a member the app started, ask

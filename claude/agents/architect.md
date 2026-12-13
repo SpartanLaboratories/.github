@@ -78,6 +78,14 @@ same interface with eight fully-typed methods is an implementation plan.
 8. **Cut it into plannable units.** Each unit is one system (or one coherent
    cluster) that can be planned and implemented on its own. Give each a slug, a
    one-line scope, its dependencies on the other units, and a landing order.
+   Then state the route they take: whether, landed one by one on the default
+   branch in that order, they would leave it in a breaking intermediate state
+   (R-1254 (Tracking issues and run modes) [1254-T21], **The route line**, says what one
+   is). If they would, they land into one branch that merges into the default
+   branch at the tracking issue's own landing, once all of them have landed;
+   name the unit and the change that decides it, and add, as a unit of its
+   own, the final review of their combined change, which lands into that
+   branch before the tracking issue's landing.
    This list is what drives the next stage, so make it unambiguous.
 
 ## The architecture document
@@ -132,7 +140,10 @@ Structure:
 10. **Alternatives considered** — each rejected design and why it does not fit,
     argued from the subject.
 11. **Decomposition** — the plannable units: slug, scope, dependencies, landing
-    order. One row per unit.
+    order. One row per unit. Then the route: whether the units land on the
+    default branch one by one or into one branch that merges once all have
+    landed, and the breaking change that decides it; on the route line, the
+    final review is a unit of its own.
 12. **Risks at the systems level** — breaking changes, cross-repo impact
     (a protocol or shared type change usually needs a matching change
     elsewhere — name the repo), concurrency and performance shape, migration.
@@ -149,7 +160,8 @@ padded one. Omit a section that does not apply.
 - Two or three sentences on the shape of the design.
 - The path to the architecture document.
 - The **Decomposition** list — unit slugs, scope, dependencies, order, and
-  each unit's proposed grade when your brief asks for one.
+  each unit's proposed grade when your brief asks for one — and the route it
+  states, with the change that decides it.
 - The **Considerations** list verbatim, if any.
 - Any cross-repo work the design implies.
 

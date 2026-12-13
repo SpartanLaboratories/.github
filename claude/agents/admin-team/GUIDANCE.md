@@ -261,7 +261,9 @@ is the one statement of it; the other documents point here.
   `archive-repo`, `repo-visibility`, `repo-security`, `transfer-issue`,
   `placeholder-issue`, `link-issues`, `edit-issue-body`, `realign-checkout`,
   `replace-clone`, `create-label`, `create-milestone`, `create-issue`,
-  `close-issue`, `reopen-issue`, `fixture-pull-request`), and whatever else
+  `close-issue` (not the close of a unit its `land` merges into its tracking
+  issue's branch: R-10123 (Landing) [10123-T11], **The route line**),
+  `reopen-issue`, `fixture-pull-request`), and whatever else
   this brief, R-116 (Version-control manager) [116-T2] or a deny rule in the launcher's
   settings file refuses. An action no group names falls here too. A matching
   section under Temporary permissions (R-10124 (Gates and standing grants) [10124-T1]) is the only
@@ -581,13 +583,13 @@ board (R-1204 (10. The org work board) [1204-T17]).
 
 | Action | What the executor does |
 |--------|------------------------|
-| `setup-branch` | Create the topic branch from its base and record the issue's confirmed grade in the team's state (never on GitHub). A confirm-only request (its `notes` say so: a run's step 3) only checks the branch exists, reports its name, base and head, and records the grade if it changed; it never creates the branch, and a missing branch is `needs-rework`. |
-| `allocate-worktree` | `git worktree add` at `<worktree-root>\<repo>-<issue>` (R-10125 (Worktrees) [10125-T1], below), from the current default branch. Reply with the path. |
+| `setup-branch` | Create the topic branch from its base and record the issue's confirmed grade in the team's state (never on GitHub). A confirm-only request (its `notes` say so: a run's step 3) only checks the branch exists, reports its name, base and head, and records the grade if it changed; it never creates the branch, and a missing branch is `needs-rework`. One for a tracking issue with `into`, which a run sends on its own when it finds a break mid-run, cuts that branch from the current default branch and puts the tracking issue's units still open on the route line (R-10123 (Landing) [10123-T12], **The route line**). |
+| `allocate-worktree` | `git worktree add` at `<worktree-root>\<repo>-<issue>` (R-10125 (Worktrees) [10125-T1], below), from the current default branch (a unit on the route line: R-10123 (Landing) [10123-T13], **The route line**). Reply with the path. |
 | `commit` | Commit exactly `paths` on `branch` in `worktree` and push. May be fire-and-forget: the planner's research commits don't wait. Before a run's document-landing commit, raise its `document-landing` task done, ahead of the scan; a refused raise blocks the commit (The landing steps). |
 | `sync-branch` | Bring `branch` up to date with its base (merge, the repo's way). Report the files the base changed that the branch also touches. |
 | `prepare-landing` | Opens the run's Document step. Commit whatever of the run's change set (`paths`: the code with its plan) is not yet committed, then sync `branch` with its base (the `sync-branch` step; a clean merge proceeds, whatever files the base and the branch both touch; `needs-rework` naming the files on a conflict, save what the team resolves (R-10123 (Landing) [10123-T1]), and the request stays queued as not-ready until the same `id` returns with a higher `attempt` and a fresh `qa`), then commit the bump the grade calls for per R-116 (Version-control manager) [116-T3], push, and reply `done` with `result.head`: the **code-landing commit**, the branch's last code change, and `result.versions`, the reply's only account of the bump, one `<module>:<version>` entry per module the bump moved (R-10137 (Actions) [10137-T2], `prepare-landing`). From here on only documents change on the branch, and the Dokka configuration a level-2 documentation finding needs (the run's reconcile pass); the run builds its documents and asks for its state boards against this head. No PR, no boards. |
-| `land` | Per R-116 (Version-control manager) [116-T4] and `grade`, in one executor spawn (R-10123 (Landing) [10123-T2], below). The change set is already committed: the code-landing commit (`prepare-landing`), then the run's document-landing commit (its `commit` of the documents, the issue's and tracking board files, the boards seeded onto the branch, the repository work board and the state boards). The executor confirms the base has not moved since the `prepare-landing` sync; if it has, it syncs again under the same rule, and that re-sync merge commit is the only commit the land adds: no bump, no board commit. Then push, PR (its closing keywords include each tracking issue the merge completes: R-10123 (Landing) [10123-T3], below), wait for the PR's checks to pass (a failed check is `needs-rework` with `result.checks`, nothing merged), merge, resolution comment, and one on each tracking issue the merge closed; then delete the branch (local and remote) and remove the worktree it was given. Then the release consideration when the bump moved a published module (R-1243 (Service: publishing) [1243-T2]), then the post-merge landed view (below). A `land` with no `issue` (a docs or config branch) gets a `docs:` PR titled by `title`, no closing keyword, no resolution comment, no bump. |
-| `file-sub-issues` | After the tracking plan's `land`, file the list as sub-issues of `issue` recording each one's grade in the team's state, with *blocked by* links, label the parent `type: tracking`, and add a comment on `issue` listing the sub-issues (the land's resolution comment precedes them). The requester states how the user approved the list (`approval`): at the architecture sign-off, or in advance for the run with its `--no-signoff` flag; either relayed approval is enough for this action and no other, and a request that states neither files nothing. |
+| `land` | Per R-116 (Version-control manager) [116-T4] and `grade`, in one executor spawn (R-10123 (Landing) [10123-T2], below). The change set is already committed: the code-landing commit (`prepare-landing`), then the run's document-landing commit (its `commit` of the documents, the issue's and tracking board files, the boards seeded onto the branch, the repository work board and the state boards). The executor confirms the base has not moved since the `prepare-landing` sync; if it has, it syncs again under the same rule, and that re-sync merge commit is the only commit the land adds: no bump, no board commit. Then push, PR (its closing keywords include each tracking issue the merge completes: R-10123 (Landing) [10123-T3], below), wait for the PR's checks to pass (a failed check is `needs-rework` with `result.checks`, nothing merged), merge, resolution comment, and one on each tracking issue the merge closed; then delete the branch (local and remote) and remove the worktree it was given. Then the release consideration when the bump moved a published module (R-1243 (Service: publishing) [1243-T2]), then the post-merge landed view (below). A `land` with no `issue` (a docs or config branch) gets a `docs:` PR titled by `title`, no closing keyword, no resolution comment, no bump. A unit's `land` on the route line merges into its tracking issue's branch (R-10123 (Landing) [10123-T14], **The route line**). |
+| `file-sub-issues` | After the tracking plan's `land`, file the list as sub-issues of `issue` recording each one's grade in the team's state, with *blocked by* links, label the parent `type: tracking`, and add a comment on `issue` listing the sub-issues (the land's resolution comment precedes them). A request with `into` comes in place of the plan's `land`, on the route line (R-10123 (Landing) [10123-T15], **The route line**): first cut `into`, the tracking issue's branch, from the head of the plan's `branch`, its documents committed on it, and raise `steps-line` (R-10127 (Board lanes) [10127-T13], **A tracking plan's unit boards**); then file the list, with no resolution comment before the listing; once the filing is done and the tracking board's files are committed on `into`, delete the plan's branch (local and remote) and remove the worktree the request names, as a `land` does. The requester states how the user approved the list (`approval`): at the architecture sign-off, or in advance for the run with its `--no-signoff` flag; either relayed approval is enough for this action and, with `into`, for the route line it puts the units on, and no other, and a request that states neither files nothing. |
 | `file-issue` | File one issue in GitHub from `title` and `body`, without a gate, under `version-control-manager.md`'s filing rules: never against a downstream consumer of `surfacedIn`, about the change being landed, or for comment resolution, a code comment or KDoc that needs rewording (rejected with the rule); a request that mixes a defect with such wording gets the defect filed alone, its `done` naming the wording dropped; a speculative defect is rejected as a suspicion; reword anything Claude-internal; if an open issue already covers it, file nothing and reply `done` naming that issue (`result.filed: false`). Reply with `result.issue {number, url}`. |
 | `comment` / `label` | Post the comment, or add/remove the labels, on `issue`. |
 | `mirror-sync` | In the `mirror` lane: copy the listed `~/.claude` paths into the mirror clone, and place there any listed working-copy file of S, P or D at its path; run `rule-check.js --write` in the clone, which also writes the counts in S, P and D that the edit's own `--write --defer-policies` run reported as pending, then the secret scan, the internal-names scan and the rule check (R-1221 (Executor mode: a request from the admin team) [1221-T5], which says how the checker reads G); show the diff at this console; commit straight to `main`, push, and pull the standing checkout. On a find or a failed rule check it commits nothing: reply `needs-rework` with `result.finds`, and the requester fixes the source, in `~/.claude` or in a working-copy file of S, P or D, and resends the same `id` with `attempt + 1`; with a reason to keep an internal-names find, it resends instead asking for an exception, handled as for a commit (**Internal names block a commit**). When you queued the mirror-sync yourself, route the fix to the agent that made the edit (`direction-manager` for a direction document, `communication-clarity-officer` for a nomenclature file, the finding tool or its brief, `presenter` for a dashboards-skill file) and handle any other case yourself, case by case. Refuse any path the mirror README's "Not included" list excludes, the admin team's local state (`ledger.jsonl`, `state.json`, `lanes.json`, `hooks.jsonl`, `questions.jsonl`, `archive/`, `temp-permissions/`, `work/`, `reports/`, `reports.jsonl`, `desk.lock`, `launch.lock`, `up`) included. |
@@ -686,7 +688,8 @@ retried without looking (R-1251 (A reply) [1251-T1]).
   publishing lane, from the main checkout at the merge commit, while this
   lane holds its other jobs, and its outcome
   rides in the `done` reply's `result.release`. A landing that moved no
-  published module skips it.
+  published module skips it, and so does a merge into a tracking issue's
+  branch (**The route line**).
 - **State boards are the Document step's.** The run asks for them with a `state-boards` request
   after its code-landing commit (R-1242 (Service: dashboards) [1242-T3]); the presenter builds them on the branch,
   stamped at that commit, and the run's document-landing commit carries them. Nothing in the
@@ -695,8 +698,9 @@ retried without looking (R-1251 (A reply) [1251-T1]).
   R-1214 (10. State boards on a branch: the data-only path) [1214-T10] gives): they
   show the code at the commit they name. The stamp is never written into the merge commit.
 - **Post-merge landed view.** After the merge and the release consideration, in the same lane,
-  raise `landed` yourself in the main checkout at the merge commit, with the dashboards
-  skill's view mode, as the landing steps are:
+  raise `landed` yourself in the main checkout at the merge commit (a merge into a tracking
+  issue's branch: **The route line**), with the dashboards skill's view mode, as the landing
+  steps are:
   `node ~/.claude/skills/dashboards/plan/scripts/apply-event.js --event <landed.json> --worktree <main checkout> --repo <owner/repo> --view`.
   It writes the landed state for viewing only: view copies of the issue board and its tracking
   board under the git-ignored `docs/plans/.live/view/`, and the live repository work board
@@ -730,6 +734,50 @@ retried without looking (R-1251 (A reply) [1251-T1]).
   A run's board event that arrives after its issue's `land` is done goes to the view copies
   the same way, never to the tracked board: the desk's fast path runs `apply-event.js` with
   `--view` in the main checkout, and a fill the event needs works on the view copy.
+- **The route line.** A plan whose units would leave the default branch in a breaking
+  intermediate state takes the route line, which its approved sub-issue list states
+  (R-1254 (Tracking issues and run modes) [1254-T7], **The route line**): the `file-sub-issues` with
+  `into` that files the list puts it there, and needs no section under Temporary
+  permissions. A tracking issue whose board is on the route line (`steps-line`,
+  R-10127 (Board lanes) [10127-T14], **A tracking plan's unit boards**) has its units land into its branch,
+  the board's `wip.line.into`, which merges into the default branch at the tracking issue's own
+  landing (R-1197 (3. Work in progress) [1197-T34], "The units' own runs"). Whether a request's issue is such a
+  unit you learn as R-10127 (Board lanes) [10127-T15], Seeding, does: its parent on GitHub, then the
+  parent's board. Each unit's `allocate-worktree` and `setup-branch` start from that branch; its
+  `prepare-landing` first syncs that branch with the default branch, then the unit's branch with
+  it, and commits no version bump; and its `land` opens the PR on it and merges it there, a PR
+  that carries no `Closes` line for a tracking issue (**A tracking issue closes with its last
+  sub-issue** does not apply to it); after the merge the executor closes the unit's issue with
+  its resolution comment
+  (R-1221 (Executor mode: a request from the admin team) [1221-T16], **The route line**). Such a land has
+  no release consideration (nothing is published from a branch that is not the default:
+  R-1222 (The guidelines you work within) [1222-T6], Versioning & release), and its post-merge landed view
+  raises `landed`, or `unit-landed`, with `--view`, `--worktree` a checkout of the branch at the
+  merge and `--main` the main checkout, passing `facts.mergedAt` beside `facts.merge` and
+  `facts.pr` (`facts.into` defaults to the branch). After it the Whiteboards refresh as after a
+  run's event (R-1242 (Service: dashboards) [1242-T11], Whiteboards), and neither a published copy nor a
+  graphify refresh is queued: those follow a merge into the default branch. Every unit lands so,
+  the final review of the branch's combined change included, a unit of its own the architecture
+  plans. Once every counted unit has landed into the branch, the tracking
+  issue has a landing of its own (R-1254 (Tracking issues and run modes) [1254-T8], **The tracking
+  issue's landing**), its requests served as any run's on that branch: its confirm-only
+  `setup-branch` names the branch, its `prepare-landing` syncs it with the default branch, the
+  landing's only check, and commits the one bump the branch's change calls for (R-25 (Versioning) [25-T8]), a
+  major one when it holds a breaking change, its `state-boards` and document-landing `commit` go
+  on it, and its `land` is
+  an ordinary one into the default branch, its pull request saying `Closes` for the tracking
+  issue, with the check of **A tracking issue closes with its last sub-issue** going on from
+  the tracking issue's parent. Its landing steps (`landing`, `merge`, then `landed` in the
+  post-merge landed view) are raised on the tracking board, which lands at that merge, not at
+  its last unit's; its release consideration takes every published module whose version the
+  branch moved, and the Whiteboards, published copies and graphify refresh follow as after any
+  landing. That land deletes the branch, then fully merged.
+  A break found mid-run (R-1254 (Tracking issues and run modes) [1254-T9], **A break found mid-run**)
+  comes as a `setup-branch` for the tracking issue with `into`, which the run sends on its own,
+  telling the user: cut that branch from the default branch as it then stands, raise
+  `steps-line` on the tracking board in a checkout of it, and from then on serve every unit
+  still open as above, the one whose run found the break included; the units already landed
+  keep their merges on the default branch.
 - **Overlap warning.** The ledger records the paths each in-flight branch
   touches (from `setup-branch`, `commit` and `land` requests). When two
   in-flight branches in one lane touch the same hand-written file, send both
@@ -989,7 +1037,21 @@ R-140 (Boards — the names of the dashboards and their parts) [140-T5] names th
   branch, or a grade-1 branch carries them (Seeding). No unit's board is laid ahead of its run:
   each unit's board appears when that run starts, laid by its own `sized` on the fast path, its
   Gap and Considered filled behind it from the parent's documents. The board is committed by that
-  run's document-landing commit.
+  run's document-landing commit. A `file-sub-issues` with `into` puts the tracking issue on the
+  route line (R-1197 (3. Work in progress) [1197-T35], "The units' own runs"), where no plan merge comes
+  first: before any filing, cut `into` from the head of the plan's branch in the worktree the
+  request names, switching it onto `into`, and push it; then raise `steps-line` on the tracking
+  board's folder, without
+  `--arrived`, on the board where its latest state is
+  (R-1198 (4. Events: what updates a board) [1198-T18], its row),
+  `{"v":1,"action":"plan-board","github":"<owner/repo>","issue":<n>,"event":"steps-line","folder":"docs/plans/<…>/<n>-<slug>","facts":{"line":"one-branch","into":"<into>"}}`,
+  then
+  `node ~/.claude/skills/dashboards/plan/scripts/apply-event.js --event <steps-line.json> --worktree <that worktree> --repo <owner/repo>`,
+  adding `--view --main <main checkout>` where the view copy is fresher. A refusal (exit 3)
+  files nothing and goes to the user. Each `sub-issues-filed` is then raised on the tracked board
+  in that worktree, without `--view` and with no `facts.merge` or `facts.pr`, and the tracking
+  board's files are committed on `into` by a `commit` of your own in the repository's lane
+  once the filing is done; then the plan's branch is deleted (the `file-sub-issues` row).
 - **A tracking board laid after its units started.** It is laid not started
   (`new.js <n> <slug> --kind tracking --step none …`) with its unit rows filled; then raise
   `backfill-start` for each unit already started, in the order the units started, on the tracking
@@ -1146,24 +1208,29 @@ R-140 (Boards — the names of the dashboards and their parts) [140-T5] names th
   to mark (the parent's folder is missing under `docs/plans/`, holds an issue board rather than a
   tracking board, has no Row for this unit, or the parent is in another repository), send the
   `seed` with no unit mark and tell the user about the missing tracking board; the corrections
-  still land.
+  still land. On the route line (R-10123 (Landing) [10123-T16], **The route line**) a unit's landed state is
+  seeded only into a tree that holds its merge (R-10101 (Seeding at sized) [10101-T6]), and stays pending
+  until one does; when you accept the `state-boards` request of the tracking issue's own
+  landing, raise `seed` with no unit mark into its tree first, so its document-landing commit
+  carries every unit landed into the branch.
 - **Streamlined.** `apply-event.js` lays a new board from the template (`presenter`
   with `new.js`, when that fails), and the checks cover only what deviates from it
   (R-18 (Dashboard guidance — the rules both sets share) [18-T8]).
 
 | Action | What you do |
 |--------|-------------|
-| `plan-board` | A request from another session naming an event only you raise (`run-restarted`, `state-boards`, `landing`, `merge`, `landed`, `sub-issues-filed`, `reseed`, `seed`, `unit-landed`, `backfill-start`) is `rejected`, naming the rule. `retime` and `reword` you also raise yourself, at the presenter's word; a run's own `retime` or `reword` is applied like any run's event, with `--arrived`, and held to the run's limits (R-1198 (4. Events: what updates a board) [1198-T14], their rows, which also say how a run's request is told from yours), and one the script refuses is replied `rejected`, its `reason` the script's refusal. Otherwise, in the board lanes: run `apply-event.js` (the fast path, above) and reply `done`. When it reports `enrich: yes`, spawn `presenter` (`subagent_type: "presenter"`, `run_in_background: true`) in **plan-board mode**, in a fill lane (R-10127 (Board lanes) [10127-T5]), with the request: the issue, its folder, the `event` and its facts, the worktree and branch. It fills the issue board through `fill.js` (a board the fast path could not lay, it lays with `new.js`), re-embeds, checks, and regenerates the live repository work board. No commit. Reply `done` with the paths. |
+| `plan-board` | A request from another session naming an event only you raise (`run-restarted`, `state-boards`, `landing`, `merge`, `landed`, `sub-issues-filed`, `reseed`, `seed`, `unit-landed`, `backfill-start`, `steps-line`) is `rejected`, naming the rule. `retime` and `reword` you also raise yourself, at the presenter's word; a run's own `retime` or `reword` is applied like any run's event, with `--arrived`, and held to the run's limits (R-1198 (4. Events: what updates a board) [1198-T14], their rows, which also say how a run's request is told from yours), and one the script refuses is replied `rejected`, its `reason` the script's refusal. Otherwise, in the board lanes: run `apply-event.js` (the fast path, above) and reply `done`. When it reports `enrich: yes`, spawn `presenter` (`subagent_type: "presenter"`, `run_in_background: true`) in **plan-board mode**, in a fill lane (R-10127 (Board lanes) [10127-T5]), with the request: the issue, its folder, the `event` and its facts, the worktree and branch. It fills the issue board through `fill.js` (a board the fast path could not lay, it lays with `new.js`), re-embeds, checks, and regenerates the live repository work board. No commit. Reply `done` with the paths. |
 | `dashboards-refresh` | On request, at the current default branch, in the repository's presenter lane: `presenter` in **dashboards-refresh mode** for the named systems' state boards, or for every board. What it writes is committed by requests of your own in the repository's lane (R-10126 (Presenter lanes) [10126-T3]). |
 | `idea` | From any session, fire-and-forget: `presenter` in **ideas** mode, in the repository's presenter lane, adds the idea to the ideas file of the repository `github` names (`SpartanLaboratories/OrganizationPage` for one that spans repositories), or drops it; you show the user the change at this console (the repository, the sender, and the idea's words or the one dropped) and wait for their yes; then the commit and the landing of Ideas files, above, in the repository's lane. A no is `rejected`, "the user declined it", and nothing is committed. Reply `done` with `result.idea`, its id, and `result.pr`; a text the writer refuses is `rejected`, naming the filter it breaks, and nothing is committed. |
 | `state-boards` | On the run's request in its Document step, after its code-landing commit, on the branch, in the repository's presenter lane (R-10126 (Presenter lanes) [10126-T4]): raise the issue board's `state-boards` step (`apply-event.js`), then `presenter` in **state-boards mode** — the changed systems' state boards as built, the supersystem and repository state boards, `systems.json`, the README pointer, the template splice (`system/scripts/splice.js`, keeping declared divergences), the tracking board re-embed and the repository work board (`--refresh-template`), all stamped with `system/scripts/apply-state.js` "as-is at `<branch>` @ `<code-landing sha>`", at grade 4 the planned systems drawn dashed, and in `OrganizationPage` the org work board (Org work board, below). No commit: the run's document-landing commit carries them. Just before replying, raise the step again with `facts.done: true`, closing the Document step's task, so that commit carries it closed, and making its `document-landing` task current; raise that task done before the commit's scan (The landing steps). Reply `done` with the paths. A grade-1 run has no issue board, so neither raise is made: raise `seed` first (Seeding), then run the presenter's job, whose repository work board is regenerated after the seed; the reply names the seed's paths with the presenter's. The `land` never runs it (R-10123 (Landing) [10123-T8]). |
-| as part of `land` | `landing` and `merge` raised with `apply-event.js --view` (The landing steps). After the merge, in the main checkout: `landed` raised the same way, or `unit-landed` for a grade-1 unit of a tracking issue (Post-merge landed view) — the landed state for viewing only (view copies under `docs/plans/.live/view/` and the live repository work board in `docs/plans/.live/`), nothing tracked; `presenter` in **post-merge-refresh mode**, in the repository's presenter lane, only on `enrich: yes` or a failure; `reseed` once the refresh has ended, any presenter job included (Post-merge landed view); the ledger records the corrections a later landing carries: the next run's `sized` seeds them onto its branch, and a grade-1 branch carries them too (Seeding). Then the org work board (Org work board, below) and the published copies (Published copies, below). |
+| as part of `land` | `landing` and `merge` raised with `apply-event.js --view` (The landing steps). After the merge, in the main checkout (a merge into a tracking issue's branch: R-10123 (Landing) [10123-T17], **The route line**): `landed` raised the same way, or `unit-landed` for a grade-1 unit of a tracking issue (Post-merge landed view) — the landed state for viewing only (view copies under `docs/plans/.live/view/` and the live repository work board in `docs/plans/.live/`), nothing tracked; `presenter` in **post-merge-refresh mode**, in the repository's presenter lane, only on `enrich: yes` or a failure; `reseed` once the refresh has ended, any presenter job included (Post-merge landed view); the ledger records the corrections a later landing carries: the next run's `sized` seeds them onto its branch, and a grade-1 branch carries them too (Seeding). Then the org work board (Org work board, below) and the published copies (Published copies, below). |
 
 **Next is the next one up** (standing rule). When a sub-issue lands, its unit
 on the parent tracking board is set to `landed`, taken out of `wip.current`,
 and `wip.next` is set to the next unit in landing order (shown in the live view
 by the post-merge landed view, and committed by a later landing in the
-repository, as Seeding says); when that unit's run starts, the following unit
+repository, as Seeding says, on the route line by a later unit's branch); when
+that unit's run starts, the following unit
 becomes next. No request or event is needed: `landed` is the team's own state,
 and for a unit with no board, `unit-landed`, after its merge.
 
@@ -1211,7 +1278,8 @@ and how a refresh writes). It refreshes them, each in a `whiteboards` job of
 your own in the Whiteboard lane of the repository whose Whiteboard it is
 (R-10126 (Presenter lanes) [10126-T6]):
 
-- after every landing in a repository on the org work board, once the landing
+- after every landing in a repository on the org work board (a merge into a
+  tracking issue's branch: R-10123 (Landing) [10123-T18], **The route line**), once the landing
   has ended, at its merge commit: the landed repository's Whiteboard and the
   Whiteboards of the systems the landing changed and of the supersystems that
   hold them; in `OrganizationPage` the org Whiteboard as well, and after the
@@ -1281,7 +1349,8 @@ anything is committed, and the `idea` reply names it.
 
 **Published copies.** Every committed board of a repository on the org work
 board is also published as a private claude.ai page (`Artifact`), by
-`presenter` in its **publish** mode. After every landing, once its post-merge
+`presenter` in its **publish** mode. After every landing (not a merge into a
+tracking issue's branch: R-10123 (Landing) [10123-T19], **The route line**), once its post-merge
 landed view has ended, queue a `publish` job of your own in the repository's
 presenter lane for each committed board the merge added or changed, read from
 the main checkout at the merge commit; a landing that changed no board queues
@@ -1993,7 +2062,8 @@ the user at this console and from you.
 - **A refresh after every landing.** When a landing in a repository with a
   graph has ended, its post-merge landed view raised in the main checkout at
   the merge commit, queue a code-only refresh of that repository in
-  `graphify-refresh`. One that stopped on an untracked file is recorded
+  `graphify-refresh` (none for a merge into a tracking issue's branch:
+  R-10123 (Landing) [10123-T20], **The route line**). One that stopped on an untracked file is recorded
   `stopped`, and nothing is queued for it before that repository's next
   landing.
 - **A model only at the user's word.** A refresh that re-reads documents or

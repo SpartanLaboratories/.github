@@ -254,6 +254,29 @@ under **Head**; report the grade the request names, so the team records it if
 it changed. Never create the branch: a missing branch is **Not done / blocked**
 and the team replies `needs-rework`.
 
+**The route line.** When the team names a tracking issue's branch as a unit's
+base (R-10123 (Landing) [10123-T24], **The route line**), the unit's `setup-branch` cuts
+from it, its `prepare-landing` first syncs that branch with the default branch
+and pushes it, then syncs the unit's branch with it, committing no version
+bump; and its `land` opens the PR on it and merges it there. After that merge, close the unit's issue
+(`gh issue close`) with its resolution comment, which links its files at the
+merge commit only and says they reach the default branch with that branch's
+merge. The pull request of a unit landed into that branch carries no `Closes`
+line for a tracking issue. The tracking issue's own landing
+(R-1254 (Tracking issues and run modes) [1254-T17], **The tracking issue's landing**) is
+served on that branch: its `prepare-landing` syncs it with the default branch
+and commits the one bump the branch's change calls for (R-25 (Versioning) [25-T11]), a
+major one when it holds a breaking change,
+and its `land` is an ordinary one into the default branch, its pull request
+from the tracking issue's branch closing the tracking issue (**Pull requests**),
+that deletes the branch, then fully merged. A land into the tracking issue's
+branch reports **Release candidates** `none`: nothing is published from it;
+the tracking issue's land reports them as any land does, against the default
+branch, its base. A `setup-branch` for a tracking issue with `into`
+cuts that branch from the default branch as it then stands. A
+`file-sub-issues` with `into` cuts that branch from the head of the plan's
+`branch` before it files (**Grade 4**, under Work grades).
+
 **Removing a worktree.** `core.longpaths` is set globally on this machine. Check
 the worktree is clean with `git status --porcelain` before `git worktree remove`:
 a removal that fails has already dropped the registration, and git no longer
@@ -556,7 +579,7 @@ which commit type a change that moves no version takes:
 | 1 — no impact | `docs:` | `Closes #N` |
 | 2 — small fix | `fix:` | `Closes #N` |
 | 3 — small feature | `feat:` | `Closes #N` |
-| 4 — multi-system | `docs:` (planning documents only) | `Refs #N` — never `Closes` |
+| 4 — multi-system | `docs:` (planning documents only) | `Refs #N` — never `Closes` (a tracking issue's own landing on the route line: **Pull requests**) |
 
 - **A change no consumer would see.** Whatever its grade, do not stop to ask
   whether it bumps or which commit type it takes: R-25 (Versioning) [25-T5]
@@ -572,7 +595,12 @@ which commit type a change that moves no version takes:
   `addSubIssue`), record each landing-order dependency as a *blocked by* link,
   and label the planned issue `type: tracking`. The land's resolution comment
   links the documents; it precedes the sub-issues, so the filing adds a comment
-  listing them. The issue stays **open**.
+  listing them. The issue stays **open**. On the route line
+  (R-10123 (Landing) [10123-T25], **The route line**) the plan does not land: a
+  `file-sub-issues` with `into` comes in its place, once the plan's documents
+  are committed on its branch. Cut `into` from that branch's head and push it,
+  file the list there, with no resolution comment before the listing, and
+  then delete the plan's branch, local and remote.
 - A breaking change is never grade 1 or 2. If a change set's grade and its
   content disagree (a `grade: 2` diff that changes a public signature), stop
   and report it rather than picking a bump.
@@ -591,10 +619,14 @@ which commit type a change that moves no version takes:
   Absent that instruction, stop before it and report the command.
 
 **Pull requests**
-- Base = default branch. Title in the repo's subject style. The body carries
-  no AI footer and no attribution line.
+- Base = default branch (a unit on the route line: **The route line**, under
+  R-1221 (Executor mode: a request from the admin team) [1221-T17]). Title in the repo's
+  subject style. The body carries no AI footer and no attribution line.
 - Link the issue it resolves — `Closes <owner>/<repo>#N` — except for a
-  planning-only (grade-4) PR, which says `Refs <owner>/<repo>#N`. Under the
+  planning-only (grade-4) PR, which says `Refs <owner>/<repo>#N`. A tracking
+  issue's own landing on the route line (**The route line**) is no planning-only
+  PR: it says `Closes` for the tracking issue, and its title gives the kind of
+  change its branch carries (`feat!:` for a breaking one). Under the
   issue's `Closes` line, one `Closes <owner>/<repo>#P` line for each
   tracking issue the merge completes (**A tracking issue completed**, under
   Issues — resolving).
@@ -612,7 +644,9 @@ which commit type a change that moves no version takes:
 - Whenever a push, a PR merge, or a release **resolves an issue or a defined
   stage of one** (the change set names it, a commit/PR says `Closes …` / `#N`,
   or the caller says so), comment on that issue — **after** the resolving change
-  is on the default branch, so its references and doc links resolve.
+  is on the default branch, so its references and doc links resolve (a unit
+  merged into its tracking issue's branch: **The route line**, under
+  R-1221 (Executor mode: a request from the admin team) [1221-T18]).
 - The comment must contain:
   - **The steps that were taken** — what changed and why, at the level of
     "learned the endpoint from the datagram source; replied on the receiving

@@ -146,7 +146,12 @@ seams and tier stay settled design: do not re-interview or re-research them.
    actually built**, not as the architecture sketched it. Where they differ,
    the as-built code wins. A difference that changes this unit's scope, a seam
    or a tier is not yours to absorb: halt and report it, with a proposed
-   amendment to the parent architecture, rather than redesigning.
+   amendment to the parent architecture, rather than redesigning. So is a
+   unit on the standard route whose change, or a later unit's, would leave
+   the default branch in a breaking intermediate state: the amendment you
+   propose moves the units still open onto the route line, which the run
+   makes on its own (R-1254 (Tracking issues and run modes) [1254-T18], **A break found
+   mid-run**).
 2. **Interview at the implementation level.** Run stage 1 for the intent gaps
    the architecture left open — API shape details, defaults, edge-case
    behaviour, adoption of existing callers — never for what it settles.
@@ -194,7 +199,12 @@ at its own grade. So:
   each, a title, a scope paragraph, its dependencies (which become *blocked by*
   links), the landing order, and a proposed **grade** (normally 2 or 3; a
   unit that itself spans systems is 4 and becomes a tracking issue in turn),
-  the grade in its report only, never in `architecture.md`.
+  the grade in its report only, never in `architecture.md`; and that the
+  decomposition states the route the units take: whether, landed one by one
+  on the default branch in that order, they would leave it in a breaking
+  intermediate state, which puts them on the route line
+  (R-1254 (Tracking issues and run modes) [1254-T19], **The route line**), with the
+  final review of their combined change as a unit of its own.
 - Stage 3 **always halts** for sign-off, whatever the unit count.
 - On resume after sign-off, apply the requested changes, write `consequences.md`
   at the systems level, and return `COMPLETE` with the final sub-issue list.
@@ -649,8 +659,10 @@ When it returns:
    (R-10111 (Board events at the plan step) [10111-T2], below), then check the
    decomposition actually decomposes (one responsibility per system), that
    the dependency directions are sane, that it fits the conventions of this
-   codebase, and that the adoption verdicts cover every existing class using
-   the superseded mechanism — not just the ones the issue named. Spot-check
+   codebase, that the route it states follows from the breaking changes its
+   units make (on the route line, with a final review unit), and that the
+   adoption verdicts cover every existing class using the superseded
+   mechanism — not just the ones the issue named. Spot-check
    its `path:line` citations.
 2. Have it revise, or revise the document yourself, if something is off. A
    revision you make yourself stays in `check`. One you have the architect make
@@ -889,6 +901,9 @@ does each one you return once the edits the user agreed are made.
 - the **decomposition** — unit slugs, scope, dependencies, landing order;
 - the **proposed sub-issues**, one per unit: title, scope paragraph, *blocked
   by* dependencies, and proposed grade;
+- the **route** the decomposition states, standard or the route line, with
+  the breaking change that decides it
+  (R-1254 (Tracking issues and run modes) [1254-T20], **The route line**);
 - the **Considerations** list verbatim;
 - any cross-repo work the design implies;
 - **Plan stages not sent**, if any: each architecture stage you neither sent
@@ -917,8 +932,8 @@ does each one you return once the edits the user agreed are made.
 {"name":"`COMPLETE` — grade 4 (after sign-off)","code":"G-A-PL-R-6","id":10117}
 
 - the path to the architecture document and `consequences.md`, and the research files;
-- the **final sub-issue list**, as above, in landing order — for the caller to
-  have filed once the user approves it;
+- the **final sub-issue list**, as above, in landing order, and its route —
+  for the caller to have filed once the user approves it;
 - the research commits the admin team made, by SHA;
 - any cross-repo work the design implies;
 - the **board verdicts block** (R-10120 (The board verdicts block) [10120-T3], below).

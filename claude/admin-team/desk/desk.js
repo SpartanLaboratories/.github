@@ -677,7 +677,7 @@ function lanesRebuild() {
 // ---------------------------------------------------------------------------------------------------------------
 // Intake
 // ---------------------------------------------------------------------------------------------------------------
-const TEAM_ONLY = new Set(['run-restarted', 'state-boards', 'landing', 'merge', 'landed', 'sub-issues-filed', 'reseed', 'seed', 'unit-landed', 'backfill-start']);
+const TEAM_ONLY = new Set(['run-restarted', 'state-boards', 'landing', 'merge', 'landed', 'sub-issues-filed', 'reseed', 'seed', 'unit-landed', 'backfill-start', 'steps-line']);
 // A coarse net for a request whose notes or body ask for a never-allowed flag (R-1240); the executor's own checks are the
 // rule.
 const SUSPECT = /--no-verify|--no-gpg-sign|--force\b|force-push|reset --hard/i;

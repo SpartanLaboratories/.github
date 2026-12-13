@@ -72,7 +72,7 @@ skill runs a different pipeline per grade:
 | 4. Implement | `rookie-dev` from the issue text | `rookie-dev`, test-first | `rookie-dev` | **skipped** |
 | 5. QA | `qa grade:1` | `qa grade:2` | `qa grade:3` | **skipped** |
 | 6. Document | `admin team`: `prepare-landing` (sync, no bump); documentation review and reconcile; Dokka check; README only; `admin team`: `state-boards` | `admin team`: `prepare-landing` (sync, version bump if any); documentation review and reconcile; Dokka check; `planner` reconciles the plan; README and CHANGELOG; `admin team`: `state-boards` | `admin team`: `prepare-landing` (sync, version bump if any); documentation review and reconcile; Dokka check; `planner` reconciles the plan; README and CHANGELOG; `admin team`: `state-boards` | `admin team`: `prepare-landing` (sync, no bump); architecture and `consequences.md` confirmed final; `admin team`: `state-boards` draws the planned systems |
-| 7. Land | `admin team`: `land` | `admin team`: `land` | `admin team`: `land` | `admin team`: `land` (docs PR with `Refs`) then `file-sub-issues` |
+| 7. Land | `admin team`: `land` | `admin team`: `land` | `admin team`: `land` | `admin team`: `land` (docs PR with `Refs`) then `file-sub-issues` (on the route line, `file-sub-issues` with `into` alone) |
 
 **No internal names in committed content.** Every document and board this run commits (plans,
 research, architecture, `consequences.md`, `final-implementation.md`, the issue board) never names
@@ -269,9 +269,12 @@ these shapes; route on it:
   decision. Relay it as for the interview and resume the same planner.
 - **`HALT — architecture`** (grade 4) — the grand design needs sign-off. Relay
   the architecture document path, the decomposition, the proposed sub-issues,
-  and any open decisions, sending first what its **Plan stages not sent**
-  calls for (above); wait for the user to approve it, as proposed or with
-  changes, or to have it reconsidered (`--no-signoff`: R-1256 (Prompt flags) [1256-T13]); then
+  the route the architecture states for them, standard or the route line
+  (R-1254 (Tracking issues and run modes) [1254-T10], **The route line**), with the
+  breaking change that decides it, and any open decisions, sending first
+  what its **Plan stages not sent** calls for (above); wait for the user to
+  approve it, as proposed or with changes, or to have it reconsidered
+  (`--no-signoff`: R-1256 (Prompt flags) [1256-T13]); then
   resume the same planner with `SendMessage`. An approval is the sign-off:
   send `architecture-signed-off` at it, before you resume the planner. A
   design to be reconsidered is no sign-off: send none, and the planner
@@ -517,7 +520,10 @@ boards (task 6):
    (`NONE` for grade 4), `publish` (true only if the user asked for a publish
    this run). The team's executor commits the change set,
    syncs the branch with its base (a merge, the repository's way), decides
-   and commits the version bump the grade calls for (none at grades 1 and 4),
+   and commits the version bump the grade calls for (none at grades 1 and 4,
+   and none for a unit landing into its tracking issue's branch; a tracking
+   issue's own landing commits the one its branch's change calls for:
+   R-1254 (Tracking issues and run modes) [1254-T11], **The tracking issue's landing**),
    and replies `done` with the head sha, `result.head` — the **code-landing
    commit** — and `result.versions`, one `<module>:<version>` entry per module
    the bump moved, empty when no version moved. Carry both forward: every
@@ -601,7 +607,9 @@ boards (task 6):
    Changelog layout (`### Added` / `### Changed` / `### Fixed` / `### Removed`
    / `### Deprecated` / `### Security`) — under `## [X.Y.Z] - <date>` when
    `prepare-landing` bumped a version (pass `rookie-dev` the entries of its
-   `done` reply's `result.versions`), else under `## [Unreleased]` — creating
+   `done` reply's `result.versions`), else under `## [Unreleased]`, or, for a
+   unit landing into its tracking issue's branch, under
+   `## [Unmerged: #<tracking issue>]` (R-135 (READMEs and CHANGELOGs) [135-T6]) — creating
    `CHANGELOG.md` if the repository has none. **Grade 1** updates the README
    only, no CHANGELOG entry.
 6. **State boards — `admin team`: `state-boards`.** Send a `state-boards`
@@ -707,6 +715,19 @@ open until the landing of its last sub-issue closes it
 (R-1254 (Tracking issues and run modes) [1254-T6], **The end of a chain**). If the user has not approved the list,
 neither at the sign-off nor in advance with `--no-signoff` (R-1256 (Prompt flags) [1256-T19]),
 send nothing and the list goes back to the user.
+
+**On the route line**, the route the user approved with the list
+(R-1254 (Tracking issues and run modes) [1254-T12], **The route line**), the plan does
+not land: its documents are committed on this run's branch (step 6), and the
+run sends `file-sub-issues` with `into` in place of the `land`: the tracking
+issue's branch, `feat/issue-<n>-<slug>`, `<slug>` the one in this run's
+branch name, which the team cuts from this branch's head before it files the
+list, then deleting this branch (R-10123 (Landing) [10123-T21], **The route line**). The
+approval that files the list puts its units on that route. Its units then run
+as any sub-issue does; the team cuts each from that branch and lands it
+there, the last included, and the tracking issue's own landing takes the
+branch into the default branch
+(R-1254 (Tracking issues and run modes) [1254-T13], **The tracking issue's landing**).
 
 - Relay the `done` reply's **result** as-is.
 - Surface a `needs-user` reply to the user: a gate waits at the team's
