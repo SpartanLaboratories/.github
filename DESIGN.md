@@ -48,6 +48,6 @@ An expected failure is part of a function's contract:
 A repository adopts the organization's standard system of a system type, where one exists, rather
 than building its own. Where a repository's system stands on it is recorded as the system's
 adoption state:
-[R-1341 (The adoption state of each system)](policy/documentation/boards.md#the-adoption-state-of-each-system "1341-T1").
+[R-1341 (The system type and adoption state of each system)](policy/documentation/boards.md#the-system-type-and-adoption-state-of-each-system "1341-T1").
 Its own system still meets every Policy that governs it, such as
 [R-30 (Logging)](policy/logging/README.md "30-T3").

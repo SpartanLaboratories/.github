@@ -550,7 +550,7 @@ root is committed, and then no link is drawn. `check-board.js` fails a malformed
 copy (`node scripts/embed.js systems.json index.html systems`).
 
 **System type and adoption state** (the user's decisions of 2026-12-13). The terms are R-151 (Systems — the system types and the
-adoption state) [151-T3]; the record is R-1341 (The adoption state of each system) [1341-T2], and the principle R-10184 (Adopt the standard system) [10184-T1]. Three
+adoption state) [151-T3]; the record is R-1341 (The system type and adoption state of each system) [1341-T2], and the principle R-10184 (Adopt the standard system) [10184-T1]. Three
 fields, apart from `kind`, which they do not replace; a part takes its parent system's where it records none, as `visibility`; the
 repository's own entry records none of them. The tree, its card fields, the states and the classifiers are `scripts/systemtypes.js`'s, and
 the two state templates carry the same values in one block (`verify/cases-system-types.js` holds them equal):

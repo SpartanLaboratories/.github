@@ -1,6 +1,6 @@
 // The system types and the adoption state of the state boards (system/RULES.md §7, "System type and adoption state"; the terms are
 // R-151 (Systems — the system types and the adoption state), policy/nomenclature/systems.md in the organization repository; the recording
-// Policy is R-1341 (The adoption state of each system)). Not a command: check-board.js, statelib.js and apply-state.js read it, and the
+// Policy is R-1341 (The system type and adoption state of each system)). Not a command: check-board.js, statelib.js and apply-state.js read it, and the
 // system and supersystem templates carry the same tree, states, classifiers and glyphs (verify/cases-system-types.js holds them equal).
 // Three registry fields of a system (never of the repository's own entry), each taken from its parent system where it records none, as
 // visibility is: systemType, one node of TYPES (any node, not only a leaf); systemTypeFacts, {field: value} for the fields its type's card

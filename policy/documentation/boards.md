@@ -10,8 +10,8 @@ Each board is defined in
 
 The state boards are the repository's architecture documentation, browsable and of high fidelity.
 
-## The adoption state of each system
-<!-- {"name":"The adoption state of each system","code":"P-D-B-AS","id":1341} -->
+## The system type and adoption state of each system
+<!-- {"name":"The system type and adoption state of each system","code":"P-D-B-AS","id":1341} -->
 
 The state boards record the system type of each system and, for each system of a Traditional system
 type, its adoption state, with the justification of a declined system and the classifier of each

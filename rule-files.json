@@ -70,7 +70,7 @@
           "The README": "RM", "The CHANGELOG": "CL"
         } },
         "policy/documentation/boards.md": { "segment": "B", "sections": {
-          "The state boards": "SB", "The adoption state of each system": "AS",
+          "The state boards": "SB", "The system type and adoption state of each system": "AS",
           "The work boards": "WB"
         } },
         "policy/documentation/commenting.md": { "segment": "C", "sections": {
