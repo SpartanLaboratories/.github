@@ -158,11 +158,13 @@ function topDeclarations(text) {
 const isType = d => TYPE_KINDS.includes(d.kind);
 /* what a consumer may implement or subclass: an interface (a fun interface included) or an abstract or open class, none sealed */
 const isSeamKind = (kind, mods) => !/\bsealed\b/.test(mods || "") && (kind === "interface" || kind === "fun interface" || (kind === "class" && /\b(abstract|open)\b/.test(mods || "")));
-/* One test file: the @Test annotations inside a body (JUnit's and kotlin.test's, qualified or not; @TestFactory and the like are other
+/* One test file: the @Test annotations inside a body (JUnit's and kotlin.test's, qualified or not, or by the name an import gives
+   Test with "as": import org.junit.jupiter.api.Test as JUnitTest makes @JUnitTest one; @TestFactory and the like are other
    annotations), and the top-level classes that hold one */
 function testsIn(text) {
   const code = strip(text), lines = code.split("\n"), depth = depths(lines), decls = topDeclarations(text);
-  let tests = 0; const holders = new Set(), re = /@(?:[A-Za-z_]\w*\.)*Test(?![\w])/g;
+  const aliases = [...code.matchAll(/^[ \t]*import[ \t]+(?:[A-Za-z_]\w*\.)+Test[ \t]+as[ \t]+([A-Za-z_]\w*)/gm)].map(m => m[1]).filter(a => a !== "Test");
+  let tests = 0; const holders = new Set(), re = new RegExp(`@(?:(?:[A-Za-z_]\\w*\\.)*Test${aliases.map(a => "|" + a).join("")})(?![\\w])`, "g");
   /* a backticked name is read as a name: an "@Test" in its words is none */
   lines.forEach((L0, k) => { const L = L0.replace(/`[^`\n]*`/g, x => " ".repeat(x.length)); re.lastIndex = 0; let m; while ((m = re.exec(L))) {
     const before = L.slice(0, m.index); let dHere = depth[k]; for (const c of before) { if (c === "{") dHere++; else if (c === "}") dHere = Math.max(0, dHere - 1); }
