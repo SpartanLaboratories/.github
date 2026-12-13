@@ -96,8 +96,8 @@ function scrubNames(text, opts) {
   s = onFinds(s, new RegExp(`(^|[;,(]\\s*)${R}\\s*:\\s*`, "gi"), "$1");
   /* the agent phrase */
   s = onFinds(s, new RegExp(`\\s+by\\s+(?:the\\s+)?${R}\\b(?!['’]s)`, "gi"), "");
-  /* a role's work (the implementing agent by its name and its older one; each rewording applies only where the list finds the name) */
-  [[new RegExp(`\\bplanner\\s+(re-?pass(?:es)?|leg)\\b`, "gi"), "plan $1"], [new RegExp(`\\b(?:implementer|rookie${H}dev)\\s+(fix(?:es)?|pass(?:es)?|stage|stages)\\b`, "gi"), "$1"],
+  /* a role's work */
+  [[new RegExp(`\\bplanner\\s+(re-?pass(?:es)?|leg)\\b`, "gi"), "plan $1"], [new RegExp(`\\brookie${H}dev\\s+(fix(?:es)?|pass(?:es)?|stage|stages)\\b`, "gi"), "$1"],
     [new RegExp(`\\bqa['’]s\\s+test${H}inspector\\b`, "gi"), "the review's test check"], [new RegExp(`\\btest${H}inspector\\b`, "gi"), "test check"],
     [new RegExp(`\\bcode${H}reviewer\\b`, "gi"), "code check"], [new RegExp(`\\bdocumentation${H}reviewer\\b`, "gi"), "documentation check"],
     [/\bqa\s+(has|had)\s+approved\b/gi, "the review $1 approved"], [/\bqa\s+approved\b/gi, "the review approved"]].forEach(([re, to]) => { s = onFinds(s, re, to); });

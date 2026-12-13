@@ -85,10 +85,9 @@ const countsOf = s => { const m = {}; s.split(/\s*,\s*/).forEach(x => { const r 
 const findingsReordered = (n, noun, kinds, sevs) => { const sv = findingParts(countsOf(sevs), FINDING_SEVERITIES), kd = findingParts(countsOf(kinds), FINDING_KINDS);
   return `${n} ${noun}${sv.length || kd.length ? ` (${[sv.join(", "), kd.join(", ")].filter(Boolean).join("; ")})` : ""}`; };
 /* the progress notes, by the work they report (a note's file name is its writer's; the board shows the work). A Quality Review's three
-   checks read "documentation check", "code check", "test check" (plan/RULES.md §3, "Progress notes"), the words scrubNames() writes for them too.
-   The implementing agent's notes read "implementation" by its name and by its older one, which older notes still carry */
+   checks read "documentation check", "code check", "test check" (plan/RULES.md §3, "Progress notes"), the words scrubNames() writes for them too */
 const NOTE_WORK = { planner: "planning", interviewer: "interview", researcher: "research", verifier: "verification", architect: "architecture", "plan-writer": "plan writing",
-  implementer: "implementation", "rookie-dev": "implementation", "test-inspector": "test check", qa: PASS_NAME, "code-reviewer": "code check", "documentation-reviewer": "documentation check" };
+  "rookie-dev": "implementation", "test-inspector": "test check", qa: PASS_NAME, "code-reviewer": "code check", "documentation-reviewer": "documentation check" };
 /* the documentation check's older label, as the scripts wrote it (NOTE_WORK, scrubNames(); plan/RULES.md §8): lowercase, so the
    Document step's task "Documentation review" (lib.js DOC_TASKS) is not one; "reviewed" and "reviewer" are other words */
 const CHECK_LABEL_OLD = /\bdocumentation\s+review(s?)(?![-\w])/g;
