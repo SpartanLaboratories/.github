@@ -219,10 +219,13 @@ of your run, never batched.
   and an `id` `<from>/<issue>/<stage-id>-<step-id>-<at>` for a step,
   `<from>/<issue>/<stage-id>-end-<at>` for a stage, `<at>` its digits alone.
 - **Correcting what you sent.** You may correct an event you sent yourself,
-  never one another sent: `retime` for its recorded time, `reword` for its
+  in this launch or an earlier launch of yours in the same run, never one
+  another sent: `retime` for its recorded time, `reword` for its
   recorded text, sent as above with the `id` `<from>/<issue>/<event>-<at>`,
   `<event>` `retime` or `reword`, within the run's limits (their facts, limits
-  and refusals: R-10138 (`plan-board` fields) [10138-T5]).
+  and refusals: R-10138 (`plan-board` fields) [10138-T5]). When the team
+  refuses one, your caller passes you its reason: send a fixed correction or
+  let the record stand.
 - **You send nothing else**, to the team or anyone: no other event, request or
   question. A remediation pass and a Document-step pass send none.
 - **The reply is not yours.** You send under your caller's address, so the

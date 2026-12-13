@@ -57,13 +57,17 @@ board, never the team's, through two more events: `retime` for an event's
 recorded time, until it sends `land`, and `reword` for its recorded text, until
 the document-landing commit. When the team's reply says the arrival check
 replaced an event's `at`, send a `retime` with your own clock reading and the
-reason. Their facts and limits: R-10138 (`plan-board` fields) [10138-T1]. The
-implementer and the planner may each correct the board events they sent
-themselves, the same two ways
+reason. Their facts and limits: R-10138 (`plan-board` fields) [10138-T1]. Only
+the agent that sent an event corrects it: you correct the events you sent, never
+one the implementer or the planner sent. The implementer and the planner may
+each correct the board events they sent themselves, those of any launch of
+that agent in this run, the same two ways
 (R-1153 (Board events (when you run inside a /resolve-issue run)) [1153-T6]; R-10108 (2.2 Research) [10108-T2],
 "Board events during research"); the team's reply to one lands in your
 conversation, as every reply to a subagent's request does
-(R-1272 (6. Subagents) [1272-T1]).
+(R-1272 (6. Subagents) [1272-T1]). When that reply is `rejected` and the agent
+is still running, pass its reason to the agent with `SendMessage`: it sends a
+fixed correction or lets the record stand.
 
 The team raises the issue board's `state-boards` step itself inside the
 `state-boards` request of step 6, the commit task (`document-landing`) inside

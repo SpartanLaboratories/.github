@@ -571,12 +571,15 @@ point (`[{text, raised, ref?, resolved?}]`), e.g. a plan inconsistency you
 settle by amending the plan.
 
 **Correcting what you sent.** You may correct a board event you sent
-yourself, any of the events above or a plan or architecture stage, never one
+yourself, in this launch or an earlier launch of yours in the same run, any
+of the events above or a plan or architecture stage, never one
 another sent: `retime` for its recorded time, `reword` for its recorded text,
 one `plan-board` request each, within the run's limits (their facts, limits
 and refusals: R-10138 (`plan-board` fields) [10138-T3]).
 Its reply lands in your caller's conversation, as every reply to a
-request of yours does (R-1272 (6. Subagents) [1272-T2]).
+request of yours does (R-1272 (6. Subagents) [1272-T2]); when the team
+refuses one, your caller passes you its reason: send a fixed correction or
+let the record stand.
 
 **Resuming part-way.** If findings files already exist for some questions,
 reuse them and research only the ones still missing.

@@ -88,10 +88,12 @@ with no issue has no handoff. Handoffs are local and never mirrored.
 A `/resolve-issue` run that finishes leaves a handoff of a second kind only when something it leaves
 cannot be committed. Every follow-up that can be committed goes in its `consequences.md`
 (R-138 (Planning documents) [138-T2]); the handoff holds only what cannot be, says
-the run finished, and points at that `consequences.md`, so it tells no session that work was
-interrupted. Each of its items is cleared once a later run or the user acts on it or records it
-durably, and the file is emptied when none is left. Later runs in the repository read it for its
-follow-ups (R-1253 (1. Pick and size the issue) [1253-T1], **Follow-ups**).
+the run finished, and points at that `consequences.md` where the run wrote one, so it tells no
+session that work was interrupted. Both kinds share the issue's one file: a run that leaves either
+keeps what the file already holds, and clearing one kind leaves the other. Each of its items is
+cleared once a later run or the user acts on it or records it durably, and the file is emptied
+when none is left. Later runs in the repository, a later run on the same issue included, read it
+for its follow-ups (R-1253 (1. Pick and size the issue) [1253-T1], **Follow-ups**).
 
 ## graphify — the code knowledge graph
 {"name":"graphify — the code knowledge graph","code":"G-144-P1","id":"144-P1"}

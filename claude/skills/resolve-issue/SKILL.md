@@ -134,11 +134,12 @@ and asks for no exception (R-1256 (Prompt flags) [1256-T3]).
   open) still counts — this run's goal is the **next step**, not necessarily
   the whole issue.
 - **Follow-ups.** Read every non-empty handoff of the same repository
-  (`~/.claude/handoffs/<owner>-<repo>-*.md`) other than the run's own, and
+  (`~/.claude/handoffs/<owner>-<repo>-*.md`), the run's own for what a
+  finished run on the issue left in it, and
   the `consequences.md` of every landed sibling (a sub-issue of the issue's
   parent whose work has landed), for the follow-ups they leave open. A
   finished run's handoff holds only what cannot be committed and points at
-  its `consequences.md`, which holds the rest (R-1128 (Session handoffs) [1128-T2]).
+  its `consequences.md` where it wrote one, which holds the rest (R-1128 (Session handoffs) [1128-T2]).
   List the follow-ups in the report below, each with your recommendation
   whether it falls inside this run; the user says which do, and those go into
   the planner's brief (step 2), or at grade 1, which has no planner, into the
@@ -795,7 +796,8 @@ A run that finishes (resolved, a step taken, or planned) leaves a handoff,
 `~/.claude/handoffs/<owner>-<repo>-<issue>.md`, only when something it leaves
 cannot be committed: the second kind R-1128 (Session handoffs) [1128-T7]
 describes, holding only that and pointing at the run's
-`consequences.md`, where every follow-up that can be committed is.
+`consequences.md`, where every follow-up that can be committed is, when it
+wrote one.
 
 Do not start a second issue. One issue per `/resolve-issue` — except in the
 `consecutive` and `concurrent` modes above, which work every sub-issue of one
