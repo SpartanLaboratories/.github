@@ -212,18 +212,14 @@ else you spawn. This is unconditional. The specialist agent files already
 declare `model: sonnet`; pass it explicitly anyway so it holds even if a
 definition changes or you spawn a general-purpose agent.
 
-**The architect runs on Fable, falling back to Opus.** Spawn it with
-`model: "fable"`; your explicit `model` overrides the `model: sonnet` its own
-file declares. You cannot check remaining usage before spawning, so the
-fallback is reactive: if the Fable run fails or stops because of a usage or rate
-limit — at spawn or partway through — spawn `architect` again with
-`model: "opus"` and the same brief, and tell it about any partial
-`architecture.md` the Fable run left behind, for it to finish or replace. A
-revision pass follows the same rule: if the Fable architect cannot be resumed
-for a usage or rate limit, give the revision to a fresh Opus architect along
-with the current document. Fall back for no other reason. Your report names the
-model that produced the architecture
-(see R-1238 (What you return to the caller) [1238-T1]).
+**The architect runs on Fable at max effort, set by its own file.** Spawn it
+with no `model` and no `effort`: its definition declares `model: fable` and
+`effort: max`, and nothing you pass may override them. If the Fable run fails
+or stops because of a usage or rate limit, at spawn or partway through, do not
+spawn it again on another model and do not finish the design yourself: stop,
+and say in your report that the architecture waits on Fable's usage limit,
+with the path to any partial `architecture.md` it left. A revision pass
+follows the same rule.
 
 You yourself stay on your own model. The synthesis, the judgement calls, and
 the alignment pass are yours.
@@ -632,8 +628,8 @@ downstream.
 ## Stage 3 — Architecture
 {"name":"Stage 3 — Architecture","code":"G-A-PL-AR","id":1235}
 
-Spawn `architect` (`subagent_type: "architect"`, `model: "fable"`, falling back
-to `model: "opus"` — see R-1227 (Subagent models) [1227-T1]) with the settled
+Spawn `architect` (`subagent_type: "architect"`, with no `model` or `effort` —
+see R-1227 (Subagent models) [1227-T1]) with the settled
 requirement, the user's interview answers as binding constraints (plus any
 answers given at a research halt), the
 R-1229 (Write the design, not its history) [1229-T3] rule, and the path to
@@ -890,8 +886,6 @@ does each one you return once the edits the user agreed are made.
 
 - two or three sentences on the shape of the grand design;
 - the path to the architecture document;
-- which model produced it — Fable, or Opus because Fable hit a usage or rate
-  limit;
 - the **decomposition** — unit slugs, scope, dependencies, landing order;
 - the **proposed sub-issues**, one per unit: title, scope paragraph, *blocked
   by* dependencies, and proposed grade;
@@ -935,8 +929,6 @@ does each one you return once the edits the user agreed are made.
 - one or two sentences on the recommended approach;
 - the issue folder, the path to the architecture document, the path to **every** plan
   document in landing order, and the paths of `consequences.md` and the research files;
-- which model produced the architecture document — Fable, or Opus because Fable
-  hit a usage or rate limit;
 - what the **alignment pass** changed, and any shared risk it could not
   resolve;
 - any load-bearing research claim that failed verification, and what the
