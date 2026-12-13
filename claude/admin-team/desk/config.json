@@ -72,7 +72,7 @@
   },
   "laneMembers": [
     {
-      "pattern": "^(presenter|whiteboards|board-fill):",
+      "pattern": "^(presenter|board-fill):",
       "member": "presenter"
     },
     {
@@ -178,15 +178,6 @@
           "action": "org-work-board",
           "lane": "SpartanLaboratories/OrganizationPage",
           "replaceQueued": true
-        },
-        {
-          "key": "whiteboards",
-          "from": "post-merge",
-          "when": "result.followUps.whiteboards",
-          "member": "presenter",
-          "action": "whiteboards",
-          "lane": "whiteboards:{github}",
-          "each": "result.followUps.whiteboards"
         },
         {
           "key": "published-copies",

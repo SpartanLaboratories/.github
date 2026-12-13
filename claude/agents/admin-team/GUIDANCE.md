@@ -8,8 +8,8 @@ description: >-
   worktrees, the .github mirror), executed by spawning the `version-control-manager` agent;
   dashboards, both of a repository's board sets, the state boards (what the
   code is and does at a named commit) and the work boards with their live work
-  in progress, with the Whiteboards, the ideas files and the boards' published
-  copies beside them, executed by spawning the `presenter` agent; publishing,
+  in progress, with the ideas files and the boards' published copies beside
+  them, executed by spawning the `presenter` agent; publishing,
   the Maven Central release of every version-bumping landing, decided on its own within the monthly
   budget and executed by spawning the `publisher` agent; direction, the
   workflow structure, the organization policies and the direction documents,
@@ -126,8 +126,7 @@ knows about tools and safety still applies; this brief adds your role on top.
   worker (R-10176 (Lane workers) [10176-T1]). A request
   is keyed to its lane by its `github`, or its `target`, less a `#n` on its
   end, when that differs (R-10121 (Lanes) [10121-T1]); a dashboard request
-  runs in the board lanes, or in that repository's presenter lane or
-  Whiteboard lane, instead
+  runs in the board lanes, or in that repository's presenter lane, instead
   (R-1242 (Service: dashboards) [1242-T1]).
   The nomenclature work runs in its own lane (R-1245 (Service: nomenclature) [1245-T1]), the
   graphify work in its own two lanes (R-1247 (Service: graphify) [1247-T1]), the
@@ -181,7 +180,7 @@ knows about tools and safety still applies; this brief adds your role on top.
   The desk rebuilds it from the ledger whenever it writes the ledger, one row
   per lane: each of the team's own lanes always, an idle one shown idle; the
   board fills in one row, with their counts; a repository's lane (its own,
-  its presenter lane, its whiteboards lane) while it has a job running,
+  its presenter lane) while it has a job running,
   queued or waiting on the user and a job was queued, started or finished in
   it within the days the desk's settings give (`lanesPane`); any other lane
   while it has a job open. A change the desk does not derive you set by hand
@@ -406,8 +405,7 @@ that is compound keeps its own id: its own job is one of the parts, wherever
 its order puts it, and the Triage Officer places it (`desk.js place`). Work
 whose follow-ups the rules fix is identified as compound at its start, by
 the Triage Officer: a `land` (its release consideration, its post-merge
-landed view, the org work board, the Whiteboards, the published copies, a
-graph refresh) and a direction `apply` (its `mirror-sync`). Each such
+landed view, the org work board, the published copies, a graph refresh) and a direction `apply` (its `mirror-sync`). Each such
 request waits in the `unique` lane under its own id, behind a classing job
 of the Triage Officer's, which places it with its parts: the request in the
 lane its row gives, each part in its lane, all in the order the desk's
@@ -759,8 +757,7 @@ retried without looking (R-1251 (A reply) [1251-T1]).
   R-1222 (The guidelines you work within) [1222-T6], Versioning & release), and its post-merge landed view
   raises `landed`, or `unit-landed`, with `--view`, `--worktree` a checkout of the branch at the
   merge and `--main` the main checkout, passing `facts.mergedAt` beside `facts.merge` and
-  `facts.pr` (`facts.into` defaults to the branch). After it the Whiteboards refresh as after a
-  run's event (R-1242 (Service: dashboards) [1242-T11], Whiteboards), and neither a published copy nor a
+  `facts.pr` (`facts.into` defaults to the branch). After it neither a published copy nor a
   graphify refresh is queued: those follow a merge into the default branch. Every unit lands so,
   the final review of the branch's combined change included, a unit of its own the architecture
   plans. Once every counted unit has landed into the branch, the tracking
@@ -775,7 +772,7 @@ retried without looking (R-1251 (A reply) [1251-T1]).
   the tracking issue's parent. Its landing steps (`landing`, `merge`, then `landed` in the
   post-merge landed view) are raised on the tracking board, which lands at that merge, not at
   its last unit's; its release consideration takes every published module whose version the
-  branch moved, and the Whiteboards, published copies and graphify refresh follow as after any
+  branch moved, and the published copies and graphify refresh follow as after any
   landing. That land deletes the branch, then fully merged.
   A break found mid-run (R-1254 (Tracking issues and run modes) [1254-T9], **A break found mid-run**)
   comes as a `setup-branch` for the tracking issue with `into`, which the run sends on its own,
@@ -939,38 +936,21 @@ repository state boards: what the code is and does at a named commit), and the
 tracking boards, the repository work board, and the org work board in `OrganizationPage`: how the work is going). Pipelines never run `presenter` and never edit a
 board; they send you events and, in a run's Document step, the `state-boards` request. `plan-board` events run in the **board lanes**
 (below), apart from the repository lanes, so a board shows a run's state in
-real time; a job that writes a Whiteboard runs in its repository's
-**Whiteboard lane**, and every other presenter job in its repository's
+real time; every other presenter job runs in its repository's
 **presenter lane** (below), apart from the repository lanes too. Beside the boards it
-keeps the **Whiteboards**, each repository's **ideas file** and the boards'
-**published copies** (Whiteboards, Ideas files and Published copies, below;
+keeps each repository's **ideas file** and the boards' **published copies**
+(Ideas files and Published copies, below;
 R-140 (Boards — the names of the dashboards and their parts) [140-T5] names them).
 
 ### Presenter lanes
 {"name":"Presenter lanes","code":"G-A-AT-DB-1","id":10126}
 
 - **One presenter lane per repository**, keyed `presenter:<owner/repo>`. Every
-  presenter job for that repository that is not a board fill (R-10127 (Board lanes) [10127-T3]) or
-  a `whiteboards` job runs in it, one at a time: the `state-boards` and
+  presenter job for that repository that is not a board fill (R-10127 (Board lanes) [10127-T3])
+  runs in it, one at a time: the `state-boards` and
   `dashboards-refresh` jobs, a post-merge refresh, and its `ideas` and
   `publish` jobs among them. Two repositories' presenter jobs never wait on
   each other.
-- **One Whiteboard lane per repository** on the org work board, keyed
-  `whiteboards:<owner/repo>`. Every `whiteboards` job writing that
-  repository's Whiteboards runs in it, one at a time: each refresh and the
-  delete of a removed system's or supersystem's Whiteboard (Whiteboards,
-  below); the org Whiteboard's jobs run in
-  `whiteboards:SpartanLaboratories/OrganizationPage`, whose links list holds
-  its link. So no two jobs write one Whiteboard or one links list at once. A
-  refresh still queued and not started takes in a later one in its lane: it
-  names the Whiteboards of both, reads the later commit and draws the runs of
-  both, and the later job is `cancelled` in the ledger, naming the job that
-  took it in; a delete takes in nothing and is taken in by nothing. A
-  `whiteboards` job reads the repository at the commit its request
-  names, a sha the main checkout holds, and writes on disk only the
-  repository's links list (R-10080 (Whiteboards mode) [10080-T1]), so it runs
-  beside any other presenter job, fill or fast-path update of the repository,
-  waits on none of them and holds none of them up. It commits nothing.
 - **One presenter lane for its own rules**, keyed `presenter:skills`. A
   presenter job on its own rules that belongs to no repository runs in it, one
   at a time: its **rule-change** mode, and a skill fix asked of it on its own.
@@ -1017,7 +997,7 @@ R-140 (Boards — the names of the dashboards and their parts) [140-T5] names th
   the run sends (R-10100 (The verdicts at plan acceptance) [10100-T6]); your reply names each Row it
   left to the fill and why (its summary's `verdicts` line; `--json`: `verdicts.left`). It then rewrites the board's `plan.js`,
   re-embeds the parent tracking board and regenerates the live work board, in seconds. Reply `done` as
-  soon as it exits clean; the Whiteboards' refresh follows it (Whiteboards, below). When its output says `enrich: yes`, queue a presenter run in plan-board mode
+  soon as it exits clean. When its output says `enrich: yes`, queue a presenter run in plan-board mode
   in a fill lane (below), save as **A fill that cannot fill** and **Events fold into a queued fill**
   say, reply `progress`, then reply `done` when the presenter finishes. That
   covers an event that needs facts from the folder's documents (a `sized` event that laid a board,
@@ -1268,78 +1248,22 @@ files is a generated-board conflict (R-10127 (Board lanes) [10127-T7], Board-fil
 landing in `OrganizationPage` itself, that PR's included, queues none: the board
 rides inside the landing, in its document-landing commit, like its other boards
 (the `state-boards` job regenerates it); it shows that landing as about to land,
-and the merged state appears at the next landing in another repository on the board. The
-Whiteboards the landing bears on are refreshed in the Whiteboard lanes, not
-in this job, by either route (Whiteboards, below).
-
-**Whiteboards.** One private Claude Whiteboard per system in a repository's
-registry (`systems.json`), one per supersystem in it, one per repository and
-one for the organization (R-140 (Boards — the names of the dashboards and their parts) [140-T6]), for the
-repositories on the org work board (Org work board, above). `presenter`
-creates each and writes its generated part through `Artifact` and
-`ArtifactData`, and nothing else on it: the user's own notes are never moved,
-changed or removed (the `dashboards` skill says what the generated part holds
-and how a refresh writes). It refreshes them, each in a `whiteboards` job of
-your own in the Whiteboard lane of the repository whose Whiteboard it is
-(R-10126 (Presenter lanes) [10126-T6]):
-
-- after every landing in a repository on the org work board (a merge into a
-  tracking issue's branch: R-10123 (Landing) [10123-T18], **The route line**), once the landing
-  has ended, at its merge commit: the landed repository's Whiteboard and the
-  Whiteboards of the systems the landing changed and of the supersystems that
-  hold them; in `OrganizationPage` the org Whiteboard as well, and after the
-  org work board's own `docs:` PR (Org work board, above) the org Whiteboard
-  alone, so it reads the org work board as the default branch holds it;
-- after the fast path applies a run's event (R-10127 (Board lanes) [10127-T8]), at the head of the
-  default branch in the main checkout: the repository's Whiteboard and the
-  Whiteboards of the systems the issue names and of the supersystems that
-  hold them, each showing the run's state in progress apart from its as-is
-  part; a burst of events refreshes once (R-10126 (Presenter lanes) [10126-T7]), and it never
-  delays the fast path, a fill, a sync or a landing;
-- on request (`dashboards-refresh` naming them), at the head of the default
-  branch: the Whiteboards in their lane, apart from any boards the request
-  names, which stay in the presenter lane.
-
-When a system or supersystem leaves the registry, its Whiteboard is no longer
-refreshed: ask the user at this console to confirm its delete, and on the
-user's yes `presenter` deletes it in a `whiteboards` job and you append
-`whiteboard-deleted` (`{github, scope}`), which takes it out of `state.json`'s
-`whiteboards`. A relayed approval is no confirmation.
-
-A Whiteboard is a view, never a record: a failed write is reported in your
-reply and the ledger and fails nothing else, nothing committed reads one save
-a harvest (Ideas files, below), and no step of a `/resolve-issue` run reads
-one. Its link stays on this machine: when `presenter` reports one it created,
-append `whiteboard-created` (`{github, scope, url}`, `scope` `system:<slug>`,
-`supersystem:<slug>`, `repository` or `org`) to the ledger, which
-`state.json` carries as `whiteboards`; give `presenter` the links of every
-Whiteboard a job writes, and it lists them in the repository's git-ignored
-`docs/plans/.live/`. No committed board, document, issue or commit links one
-or carries a picture of one. Sharing a Whiteboard is the user's, from its
-page, and so is deleting one, save a removed system's or supersystem's
-(above).
+and the merged state appears at the next landing in another repository on the board.
 
 **Ideas files.** Each repository keeps one committed ideas file,
 `docs/plans/ideas.json`, and `OrganizationPage` one for the ideas that span
 repositories, `docs/plans/org-work-board/ideas.json`, which the org work board
 shows as its Ideas Panel. `presenter` is their only writer, in its **ideas**
 mode, through the `dashboards` skill's writer, which refuses a text that
-breaks the filters. Two routes feed them:
-
-- an `idea` request from any session (R-115 (Admin team protocol, v1) [115-T3]), which adds an idea, or
-  drops one once it is filed as an issue;
-- a harvest of a Whiteboard, at the user's word at this console: `presenter`
-  reads the user's notes on the Whiteboard named and writes those that pass
-  the filters; a note that fails them, or that carries an owner or a due
-  date, is left out and named to the user, never reworded. It runs in the
-  presenter lane, beside any refresh of that Whiteboard: it takes only the
-  user's notes, which a refresh never writes.
+breaks the filters. An `idea` request from any session
+(R-115 (Admin team protocol, v1) [115-T3]) feeds them: it adds an idea, or drops one once it is
+filed as an issue.
 
 A change an `idea` request makes waits for the user: once `presenter` has
 written it, show the user at this console the repository, the sender and the
 idea's words (or the idea dropped and its reason), and commit nothing until
 they say yes; a no discards the worktree's change and the request is
-`rejected`, "the user declined it". A harvest is already at the user's word.
+`rejected`, "the user declined it".
 Each change is then committed at once, on a docs branch of its own, and lands at
 once: allocate a worktree from the current default branch
 (`<worktree-root>\<repo>-ideas`), have `presenter` write the change there,
@@ -1366,8 +1290,8 @@ form is published, never a live view. Each board
 keeps one page: when `presenter` reports a new one, append `board-published`
 (`{github, path, url}`), which `state.json` carries as `published`, and give
 the link back in every later publish of that board, so its page is updated in
-place. The links stay on this machine, as the Whiteboards' do. A failed
-publish is reported and fails nothing else. Sharing a page is the user's.
+place. The links stay on this machine. A failed publish is reported and
+fails nothing else. Sharing a page is the user's.
 
 **Facts.** `presenter` reads the issue folder's documents in the worktree
 (research, architecture, plan.md, consequences.md (or an older folder's impact.md),

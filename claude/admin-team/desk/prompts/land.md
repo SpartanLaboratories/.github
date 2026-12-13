@@ -10,7 +10,7 @@ The request, verbatim:
 1. `landing`, when you accept the request, before anything else;
 2. `merge`, the moment you have opened the pull request, with `--at` the time you read from the clock then (`date -u +%FT%TZ`), which you also give as `result.pr.opened`.
 
-What follows the merge (the release consideration, the post-merge landed view, `corrections-pending`, a post-merge refresh, `reseed`, the org work board, the Whiteboards, the published copies, a graph refresh) is not yours: it was queued as the landing's parts when the Triage Officer placed it at the start, and `desk.js done` settles them from your `json:` line, dropping a part your outcome shows is not needed and queuing by its recipe one the placing did not (R-10177 (Compound and complex)).
+What follows the merge (the release consideration, the post-merge landed view, `corrections-pending`, a post-merge refresh, `reseed`, the org work board, the published copies, a graph refresh) is not yours: it was queued as the landing's parts when the Triage Officer placed it at the start, and `desk.js done` settles them from your `json:` line, dropping a part your outcome shows is not needed and queuing by its recipe one the placing did not (R-10177 (Compound and complex)).
 
 **Before anything is committed** (a re-sync's merge commit): the secret scan and the internal-names scan, as your brief has them. On any find, commit nothing and report.
 

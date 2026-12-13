@@ -549,9 +549,9 @@ function ensureSendReplies(D) {
 // from the ledger by every call that writes the ledger, so no row outlives the job it shows. A row is an object with
 // "lane", "job" and "state" text, and "detail" text or none, the form the pane's mod reads; the pane refuses the whole
 // file for one row that is not. The lanes: the team's own (the settings' lanesPane.lanes), each shown idle while it has
-// no work; the board fills, all in one row (lanesPane.fills); a repository's lane (its own, its presenter lane, its
-// whiteboards lane) while it has a job open and a job was queued, started or finished in it within the last
-// lanesPane.repositoryDays days; any other lane while it has a job open; and a lane given a row by hand (desk.js lane).
+// no work; the board fills, all in one row (lanesPane.fills); a repository's lane (its own or its presenter lane)
+// while it has a job open and a job was queued, started or finished in it within the last lanesPane.repositoryDays days;
+// any other lane while it has a job open; and a lane given a row by hand (desk.js lane).
 // The file's other keys (the questions export's "questions") are kept as they are. A lane's state:
 // waiting on you while a job of it waits on the user (needs-user), else running while one is started, else queued
 // while one is queued, else idle. Its job names the job that waits, runs or is next; its detail what more there is.
@@ -563,7 +563,7 @@ const jobText = r => { const q = r.request || {}; return `${actionText(r)}${q.gi
 const boardText = b => { const [g, i] = String(b).split('#'); return `${shortRepo(g)} #${i}`; };
 const PANE = () => CONFIG.lanesPane || {};
 const FILL_LANE = /^board-fill(:|$)/;
-const REPO_LANE = /^((presenter|whiteboards):)?[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
+const REPO_LANE = /^(presenter:)?[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 const cut = (s, n) => { s = String(s || ''); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
 function laneRows(D, L) {
   const P = PANE(), fillsLane = P.fills || 'board fills';
