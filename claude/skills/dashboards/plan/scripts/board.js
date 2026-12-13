@@ -480,6 +480,8 @@ if (live) {
   });
   boards.forEach(b => { try { const r = md.copyBoardDocs(b.plan, b.dir); if (r.skipped && !/not git-ignored/.test(r.skipped)) notes.add(r.skipped); } catch (e) { notes.add(`#${b.plan.issue}'s copies failed: ${e.message}`); } });
   viewNotes.forEach(n => notes.add(n));
+  /* a repository with no name clip: the clip to make at once (plan/RULES.md §3, "Sound"); its boards skip it meanwhile */
+  try { require("./sounds.js").missingNames([repo]).forEach(m => notes.add(`sound: no name clip for ${m.repo}: make ${m.file}, speaking "${m.text}"`)); } catch (e) { /* the list unreadable: the copy above said so */ }
   notes.forEach(n => console.log("live: " + n));
 }
 console.log(`${live ? `live board, ${trees.length} worktree${trees.length === 1 ? "" : "s"}: ` : ""}board.json: ${rows.length} runs in ${board.groups.length} groups, ${roadmap.length} roadmap items, ${unscheduled.length} unscheduled issues; index.html embedded`);

@@ -1637,19 +1637,27 @@ While the run waits on the user the dot holds still. The live repository work bo
 
 **Sound** (GUIDANCE.md §6, "Sound"). A board that follows a live run on this machine announces each step and each stage the run
 completes, as its redraw finds it: a chime the board makes itself, two rising notes for a step and one short note for a stage, then the
-spoken clip that names it ("Research complete.", "Check and accept complete."). A **step** is complete when `wip.step` moves on from it to any
+spoken clips that name it. A step completed is spoken in three clips, one after the other: the run's repository by its name clip, "has
+completed <step>." and "Now starting <step>." for the step the run moved to ("WebTools has completed Research. Now starting Plan."). A
+stage completed is spoken in its one clip, as before ("Check and accept complete."). A **step** is complete when `wip.step` moves on from it to any
 step but `halted`, `escalated` or `cancelled`: a halt, an escalation or a cancellation completes nothing, and neither does the resume from one.
-The merge completes as the run lands; `landed` is the run's end and is never announced. The remediation step is announced by the name its
-route gives it ("Correction complete.", "Resolution complete."). A **stage** is complete when it turns `done` or ends another round: a plan or
+The merge completes as the run lands, and only the first sentence is spoken ("WebTools has completed Merge."); `landed` is the run's end and is
+never announced or started. The remediation step is named as its route names it, completed or started (Correction; Resolution on the
+route that re-plans first). A clip that is missing or fails to load is skipped and the next one plays, so an announcement never breaks: a
+repository with no name clip is announced without its name until the clip is made (GUIDANCE.md §6, "Sound", **A repository's name
+clip**). A **stage** is complete when it turns `done` or ends another round: a plan or
 architecture stage is announced by its id, and an implementation stage, whose name is free text, as "Stage complete.". A stage recorded late
 completed nothing at that time. One update speaks once per run, and a step comes before its stages. A tracking board also announces each
 unit's run it mirrors (`unit.live`). The live repository work board (§5) announces each run's step from its rows, and the live org work
 board (§10) each repository's runs' steps. What a board reads in its first twelve seconds is the state it opened on, and is not announced.
 An update older than the data shown completes nothing: for example, the tracked file shown again in place of a fresher view copy.
 One completion is spoken once across the boards open on this machine: the first board able to play it claims it for three minutes. The
-clips are in `templates/sounds/`, each with its transcript in `sounds.json`. `plan/scripts/sounds.js` copies them into each checkout's
-git-ignored `docs/plans/.live/sounds/` whenever `board.js --live` or `org-board.js` writes the live view there. They are never committed,
-so a board opened anywhere else plays the chime alone. The case: `verify/cases-sound.js`.
+clips are in `templates/sounds/`, each with its transcript in `sounds.json`, a name clip's words the repository's name, so a repository's
+clip is added with no change to the boards. `plan/scripts/sounds.js` copies them into each checkout's
+git-ignored `docs/plans/.live/sounds/` whenever `board.js --live` or `org-board.js` writes the live view there, and both name a repository
+that has no name clip. They are never committed,
+so a board opened anywhere else plays the chime alone. The sound code is one source, `templates/sounds/board-sound.js`, written into the
+three templates by `plan/scripts/sounds.js --templates`; a change is made there, never in a template. The case: `verify/cases-sound.js`.
 
 **A tracking board's strip is a set of Cards** once it has units: (1) the tracking issue's own
 phase — its step, steps line and detail — with the chain's progress (landed of all, complete) and the chain of units as a StepBar (above, "The chain is a StepBar"), its blockers and its landing; (2) one Card per unit in

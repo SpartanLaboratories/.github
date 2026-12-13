@@ -199,11 +199,14 @@ function main() {
   fs.writeFileSync(path.join(LIVE_DIR, "index.js"), "/* docs/plans/.live/org-work-board/index.js: the live org work board on this machine (plan/scripts/org-board.js). Never committed. */\n(window.DASHBOARDS_LIVE=window.DASHBOARDS_LIVE||{}).orgBoard=\"index.html\";\n");
   /* the spoken clips the live view reads from this checkout (sounds.js; plan/RULES.md §3, "Sound") */
   try { require("./sounds.js").ensure(root); } catch (e) { console.error(`org-board.js: the sound clips were not copied: ${e.message}`); }
+  /* each repository shown with no name clip: the clip to make at once (plan/RULES.md §3, "Sound"); the board skips it meanwhile */
+  let noNameClip = [];
+  try { noNameClip = require("./sounds.js").missingNames(all.map(r => `${r.owner}/${r.name}`)).map(m => ({ repo: m.repo, file: m.file, text: m.text })); } catch (e) { /* the list unreadable: the copy above said so */ }
   /* the checks on both forms; the committed snapshot in --auto, as every board before its commit (GUIDANCE.md §8) */
   const checked = (LIVE_ONLY ? [LIVE_DIR] : [SNAP_DIR, LIVE_DIR]).map(d => { const c = cp.spawnSync(process.execPath, [path.join(__dirname, "check.js"), d, ...(d === SNAP_DIR ? ["--auto"] : [])], { encoding: "utf8", windowsHide: true, stdio: ["ignore", "pipe", "pipe"] }); const lines = (c.stdout || "").split(/\r?\n/); return { path: path.relative(root, d).split(path.sep).join("/"), status: c.status, fail: lines.filter(l => /^FAIL/.test(l)), warn: lines.filter(l => /^warn/.test(l)) }; });
   console.log(JSON.stringify({ generated, snapshot: LIVE_ONLY ? null : SNAP_DIR, live: LIVE_DIR, bytes: { json: (wrote.snapshot || wrote.live).json.length, html: (wrote.snapshot || wrote.live).html.length },
     repositories: all.map(r => ({ repo: `${r.owner}/${r.name}`, branch: r.defaultBranch, head: r.head.slice(0, 7), source: r.source && r.source.file, rows: r.board ? (r.board.rows || []).length : 0, boards: Object.keys(r.boards).length, unlinked: r.unlinked, links: Object.keys(r.links) })),
-    notShown: notShown.map(x => x.repository), unaccounted, check: checked }, null, 2));
+    notShown: notShown.map(x => x.repository), unaccounted, ...(noNameClip.length ? { noNameClip } : {}), check: checked }, null, 2));
   process.exit(checked.some(c => c.status !== 0) ? 1 : 0);
 }
 /* privateRefs() and elidePrivate() are system/scripts/privaterefs.js's, exported here as well for a script that still reads them from this file */

@@ -1,7 +1,7 @@
 // The comments and labels of the skill, as a whole (verify/commentscan.js; GUIDANCE.md §10, Hygiene), run by verify-templates.js (it passes
 // its helpers in), or on its own with no browser: node verify/cases-prp-wc-comments.js. (1) No job id (with the team's prefix or with it
 // dropped, a lane word, a slash and the job's slug: commentscan.js LANES) and no dated reference to a decision in any comment of the skill's
-// scripts, the five templates, the verify files and the JSON files' "$comment" keys, outside the data list; with the wider set on
+// scripts, the five templates and their shared code, the verify files and the JSON files' "$comment" keys, outside the data list; with the wider set on
 // (commentscan.js WIDER_SET), no question, hook, predicted-issue or ledger id and no wording that credits a decision to the user either.
 // (2) No label of a check or a group carries a job id, a question id, a ledger id or decision wording (with the wider set on, no hook or
 // predicted-issue id either). (3) The template comments name the vocabularies by their full homes, each with its repository, and no short
@@ -24,6 +24,7 @@ module.exports = function casesPrpWcComments(X) {
     ["the plan scripts", rel => /^plan\/scripts\//.test(rel)],
     ["the system scripts", rel => /^system\/scripts\//.test(rel)],
     ["the five templates", rel => CS.TEMPLATES.includes(rel)],
+    ["the templates' shared code (templates/sounds/board-sound.js)", rel => /^templates\/[^/]+\/[^/]+\.js$/.test(rel)],
     ["the verify tools", rel => /^verify\/(?!cases-)[^/]+\.js$/.test(rel) || /^verify\/prp\/.*\.js$/.test(rel)],
     ["the case files", rel => /^verify\/cases-[^/]+\.js$/.test(rel)],
     ["the JSON files' \"$comment\" keys", rel => /\.json$/.test(rel)],

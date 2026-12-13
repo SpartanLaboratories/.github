@@ -537,11 +537,20 @@ and org work boards carry both only while their inspector stands (R-1199 (5. The
 
 **Sound** (the user's decisions of 2026-12-13). The work boards are the issue and tracking boards, the repository work board and the org
 work board. While one follows a live run on this machine, it announces each step and each stage a run completes (`plan/RULES.md` §3,
-"Sound"). It plays a chime it makes itself with the browser's audio, then a recorded voice naming what completed. The board stores no
+"Sound"). It plays a chime it makes itself with the browser's audio, then a recorded voice naming what completed: for a step, the
+repository and the steps, "WebTools has completed Research. Now starting Plan.". The board stores no
 sound file for the chime, and no generated chime or effect is ever stored or committed. The voice clips are speech only, in one voice. They
-are kept in `templates/sounds/` with their transcripts in `sounds.json`, whose words are checked as a board's are (§4). A board reads them
-only from its checkout's git-ignored `docs/plans/.live/sounds/` (`plan/scripts/sounds.js`). They are never embedded and never committed, so
-a board elsewhere, such as a clone, plays the chime at most.
+are kept in `templates/sounds/` with their transcripts in `sounds.json`, whose words are checked as a board's are (§4), and the voice and
+the model they were made with. A board reads them
+only from its checkout's git-ignored `docs/plans/.live/sounds/` (`plan/scripts/sounds.js`). They are never embedded, never committed and
+never mirrored, so a board elsewhere, such as a clone, plays the chime at most. The three templates' sound code has one source,
+`templates/sounds/board-sound.js`, which `plan/scripts/sounds.js --templates` writes into each; `verify/cases-sound.js` fails a template
+whose copy differs from it.
+**A repository's name clip** is made as soon as a repository with none is seen (the user's decision of 2026-12-13). `board.js --live`
+names it in its summary (`live: sound: no name clip for …`), and `org-board.js` lists it under `noNameClip`, each with the clip's file and
+its words, the repository's name. The presenter reports it under **Not done / blocked** with that file and those words, and the
+admin team's Coordinator makes it at once in the same voice and model (the presenter has no voice tool); the presenter then lists it in `sounds.json`. Until it exists the board skips
+the clip and speaks the rest.
 **The sound Switch** stands in the topbar left of the inspector Switch, or of the theme Switch where there is none, and in their look: the
 word "sound", then the track, its knob right while the sound is on. It is there only while the board follows a live run: a committed or
 published board follows nothing and carries none. It is on when a board opens until it is turned off, and the choice is remembered across
