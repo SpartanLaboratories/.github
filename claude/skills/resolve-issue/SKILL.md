@@ -139,8 +139,12 @@ and asks for no exception (R-1256 (Prompt flags) [1256-T3]).
   parent whose work has landed), for the follow-ups they leave open. A
   finished run's handoff holds only what cannot be committed and points at
   its `consequences.md`, which holds the rest (R-1128 (Session handoffs) [1128-T2]).
-  List the follow-ups in the report below; the user says
-  which fall inside this run, and those go into the planner's brief (step 2).
+  List the follow-ups in the report below, each with your recommendation
+  whether it falls inside this run; the user says which do, and those go into
+  the planner's brief (step 2), or at grade 1, which has no planner, into the
+  implementer's (step 4). A grade-1 run can take only a follow-up that is
+  itself grade-1 work, which needs no plan (R-143 (Work grades) [143-T11]); every other
+  stays open, and you recommend it outside the run.
   An item of a finished run's handoff that this run acts on or records
   durably it clears as R-1128 (Session handoffs) [1128-T3] says.
 - **Size it.** Ask the admin team for the issue's recorded grade (a `status`
@@ -153,8 +157,9 @@ and asks for no exception (R-1256 (Prompt flags) [1256-T3]).
 - Tell the user the invocation as you parsed it (its issue number, mode word
   and flags, each as given or as absent), the issue number, title, the
   **grade** (the recorded grade and your check), the prompt flags in force
-  (or that none is), the follow-ups found (**Follow-ups**, or that none was)
-  for the user to say which fall inside this run, and a one-line statement
+  (or that none is), the follow-ups found, each with your recommendation
+  (**Follow-ups**, or that none was), for the user to say which fall inside
+  this run, and a one-line statement
   of what you intend to do this run, and **confirm
   before proceeding** — this run creates branches and commits and posts a
   comment (`--unattended` gives that go-ahead in advance: R-1256 (Prompt flags) [1256-T6]). If
@@ -349,7 +354,8 @@ and its `state-boards` task, which draws the planned systems dashed.
 ## 4. Implement — `rookie-dev` (grades 1–3)
 {"name":"4. Implement — `rookie-dev` (grades 1–3)","code":"G-S-RI-I","id":1261}
 
-- **Grade 1:** spawn `rookie-dev` with the issue text as its spec, the work
+- **Grade 1:** spawn `rookie-dev` with the issue text as its spec, the
+  follow-ups the user put inside this run (step 1, **Follow-ups**), the work
   grade, and "comment and documentation changes only — no executable line may
   change; if the issue needs one, stop and report `ESCALATE — grade`; commit
   nothing".

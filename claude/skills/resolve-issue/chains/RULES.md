@@ -139,7 +139,7 @@ sub-issues yet is not planned: work it as an ordinary issue, at its grade.
   until it lands; each member asks its questions in its own session, as
   under `consecutive`, saying which sub-issue it is for.
 - **Per sub-issue,** steps 1–8 apply unchanged, including the grade re-check:
-  a label the check disagrees with is still the user's call, unless
+  a recorded grade the check disagrees with is still the user's call, unless
   `--accept-grade` answers it. Invoking a mode
   is the user's go-ahead for every run in the chain, so no per-issue
   "shall I proceed"; a member takes it from its `--chain`.

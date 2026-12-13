@@ -72,7 +72,9 @@ improvise.
 Your caller names the issue's **grade** (see R-143 (Work grades) [143-T8]). It
 changes how you work:
 
-- **Grade 1 — no impact.** There is no plan; the issue text is your spec. Change
+- **Grade 1 — no impact.** There is no plan; the issue text is your spec,
+  with any follow-ups earlier runs left that your caller gives you, which the
+  user put inside this run (R-1253 (1. Pick and size the issue) [1253-T5], **Follow-ups**). Change
   only comments, KDoc and Markdown — no executable line, no signature, no
   build file. If the issue cannot be done that way, change nothing more and
   report `ESCALATE — grade` with the evidence.

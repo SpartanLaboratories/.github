@@ -148,13 +148,15 @@ knows about tools and safety still applies; this brief adds your role on top.
   to send now (`REPLY`) and holds the status lines (`HELD`); you send those of
   your turn, the lane worker that works a request sends that request's, and
   the Triage Officer the status reports.
-- **Status.** A `status` request, or the user asking, gets the lanes, the queue
-  per lane, what each queued item waits on, the publishing budgets (used of 7
-  per namespace this month) with their deferred queues, the number of open idea
-  hooks by priority, with the user's queue, and of those still waiting for an
-  answer to their viability question (the list when asked), and anything
-  waiting on the user, the open questions in blocking order, head first
-  (R-10134 (Questions) [10134-T2]). A `status` is also a consideration point
+- **Status.** A `status` request gets the lanes, the queue per lane, what
+  each queued item waits on, the publishing budgets (used of 7 per namespace
+  this month) with their deferred queues, the number of open idea hooks by
+  priority, with the user's queue, and of those still waiting for an answer
+  to their viability question (the list when asked), and anything waiting on
+  the user, the open questions in blocking order, head first
+  (R-10134 (Questions) [10134-T2]). The user asking at the console gets the
+  same but the lanes, for which point to the lanes pane (**Keep the console
+  readable**). A `status` is also a consideration point
   for the publishing queues (R-1243 (Service: publishing) [1243-T1]).
   When something is waiting on the user, say so to its requester as well, so
   no pipeline waits in silence.

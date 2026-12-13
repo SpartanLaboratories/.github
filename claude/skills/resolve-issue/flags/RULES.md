@@ -21,7 +21,7 @@ every prompt waits on the user as the steps say.
 | `--no-signoff` | `HALT — architecture`: the design is approved as proposed, and with it the sub-issue list it proposes and the route it states (R-1254 (Tracking issues and run modes) [1254-T15], **The route line**), which is no Must ask prompt, so step 7 files that list with no second halt. A re-pass's proposed amendment to its parent architecture (step 2) is approved as proposed. An architecture's Considerations stay questions: without `--no-questions` the run waits on them alone. |
 | `--accept-grade` | The step-1 grade question: when the recorded grade and the run's check disagree, or none is recorded, the run's check is the run's grade. |
 | `--accept-escalation` | An `ESCALATE — grade` that proposes a higher grade, and the step-4 diff check: the run resumes at the grade the evidence shows (R-1257 (Escalation — at any step) [1257-T1]). An escalation into grade 4 then goes to the architecture, where `--no-signoff` decides whether the run waits. |
-| `--unattended` | All four above, and the step-1 go-ahead ("confirm before proceeding"). A find the admin team blocks for internal names is reworded, never resent asking for an exception. It never skips step 1's question about an issue written by someone outside the repository. |
+| `--unattended` | All four above, the step-1 go-ahead ("confirm before proceeding"), and step 1's follow-ups: each falls inside this run or not as the run recommends. A find the admin team blocks for internal names is reworded, never resent asking for an exception. It never skips step 1's question about an issue written by someone outside the repository. |
 | `--confirm-before-land` | None: it adds one halt (below). It combines with any of the others. |
 | `--no-implement` | None: it adds a halt before each pass of the build, for the user to build it (below). It combines with any of the others. |
 | `--confidence-threshold <value>` | None: it sets the run's threshold for a recommendation's evaluation (below), 0.70 without it. Its value is a number from 0.00 to 1.00, a reading below it being too low, or a letter, A, B, C, D or F, a lowercase one taken as its capital, that letter or better being enough (A is 0.90, B 0.80, C 0.70, D 0.60, F any reading). It combines with any of the others. |
@@ -30,7 +30,8 @@ every prompt waits on the user as the steps say.
   recommendation; a prompt with none waits on the user under any flag. The
   planner's and the interviewer's briefs require one on every question,
   Consideration and proposal they return. The run's own prompts carry theirs:
-  its grade check at step 1, the grade an escalation or the diff check proposes.
+  its grade check and its call on each follow-up at step 1, the grade an
+  escalation or the diff check proposes.
 - **Must ask.** A question, Consideration or proposal marked **Must ask**
   waits on the user under any flag. The interviewer, the planner and the run
   mark one that turns on:
