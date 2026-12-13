@@ -52,20 +52,18 @@ Tab.
 ## Companions of the boards
 <!-- {"name":"Companions of the boards","code":"P-N-B-CB","id":1118} -->
 
-Beside the boards stand their companions, which are not boards: none is held to a board's template or checks, and no committed board links one.
+Beside the boards stand their companions, which are not boards: none is held to a board's template or checks, and no committed board links one. The Whiteboards stand as last written: nothing writes or refreshes them, and they are kept only on their pages.
 
 | Companion | What it is |
 |-----------|------------|
-| **system Whiteboard** | a private Claude Whiteboard beside a system board: the system's as-built structure, generated, with its open issues, follow-ups and ideas as notes, and room around it for the user's own thinking |
+| **system Whiteboard** | a private Claude Whiteboard beside a system board: the system's as-built structure as last generated, with its open issues, follow-ups and ideas as notes, and room around it for the user's own thinking |
 | **supersystem Whiteboard** | the same beside a supersystem board: its systems as sections and how they interact |
 | **repository Whiteboard** | the same for a repository: its supersystems and systems as sections and how they interact |
 | **org Whiteboard** | one for the organization, drawn from the org work board, with a free area for the ideas that span repositories |
 | **ideas file** | a repository's committed ideas, `docs/plans/ideas.json`, and the organization's, `docs/plans/org-work-board/ideas.json`: each idea's kind, its text and the parts it concerns |
 | **published copy** | a committed board also published as a private claude.ai page: still that board, the page only where the copy is read |
 
-Together they are "the Whiteboards" ("Whiteboard" capitalised, the product's name), "the ideas files" and "the published copies". A
-Whiteboard's **generated part** is what is written on it from its sources, a run's section in progress included; everything else on it is the
-**user's part**. A Whiteboard is never called a board, and a board never a Whiteboard.
+Together they are "the Whiteboards" ("Whiteboard" capitalised, the product's name), "the ideas files" and "the published copies". A Whiteboard is never called a board, and a board never a Whiteboard.
 
 ## Board UI
 <!-- {"name":"Board UI","code":"P-N-B-BU","id":1119} -->
