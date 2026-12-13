@@ -65,11 +65,13 @@ that agent in this run, the same two ways
 (R-1153 (Board events (when you run inside a /resolve-issue run)) [1153-T6]; R-10108 (2.2 Research) [10108-T2],
 "Board events during research"); the team's reply to one lands in your
 conversation, as every reply to a subagent's request does
-(R-1272 (6. Subagents) [1272-T1]). When that reply is `rejected` and the agent
-is still running, pass its reason to the agent with `SendMessage`: it sends a
-fixed correction or lets the record stand. When the agent has already finished,
-the record stays as it was and no agent is launched again for it: note the
-refused correction and its reason in the run's report (R-1266 (8. Report) [1266-T1]).
+(R-1272 (6. Subagents) [1272-T1]), and its `id` names the agent that sent it
+(`rookie-dev-` or `planner-` before the event). When that reply is `rejected`
+and the agent is still running, pass its reason to the agent with
+`SendMessage`: it sends a fixed correction or lets the record stand. When the
+agent has already finished, the record stays as it was and no agent is
+launched again for it: note the refused correction, the agent its `id` names
+and the reason in the run's report (R-1266 (8. Report) [1266-T1]).
 
 The team raises the issue board's `state-boards` step itself inside the
 `state-boards` request of step 6, the commit task (`document-landing`) inside

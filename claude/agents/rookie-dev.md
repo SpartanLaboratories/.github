@@ -221,8 +221,9 @@ of your run, never batched.
 - **Correcting what you sent.** You may correct an event you sent yourself,
   in this launch or an earlier launch of yours in the same run, never one
   another sent: `retime` for its recorded time, `reword` for its
-  recorded text, sent as above with the `id` `<from>/<issue>/<event>-<at>`,
-  `<event>` `retime` or `reword`, within the run's limits (their facts, limits
+  recorded text, sent as above with the `id`
+  `<from>/<issue>/rookie-dev-<event>-<at>`, `<event>` `retime` or `reword`, so
+  a refusal names you, within the run's limits (their facts, limits
   and refusals: R-10138 (`plan-board` fields) [10138-T5]). When the team
   refuses one, your caller passes you its reason: send a fixed correction or
   let the record stand.

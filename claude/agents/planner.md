@@ -574,8 +574,10 @@ settle by amending the plan.
 yourself, in this launch or an earlier launch of yours in the same run, any
 of the events above or a plan or architecture stage, never one
 another sent: `retime` for its recorded time, `reword` for its recorded text,
-one `plan-board` request each, within the run's limits (their facts, limits
-and refusals: R-10138 (`plan-board` fields) [10138-T3]).
+one `plan-board` request each, its `id` `<from>/<issue>/planner-<event>-<at>`
+(`<event>` `retime` or `reword`, `<at>` its digits alone), so a refusal names
+you, within the run's limits (their facts, limits and refusals:
+R-10138 (`plan-board` fields) [10138-T3]).
 Its reply lands in your caller's conversation, as every reply to a
 request of yours does (R-1272 (6. Subagents) [1272-T2]); when the team
 refuses one, your caller passes you its reason: send a fixed correction or
