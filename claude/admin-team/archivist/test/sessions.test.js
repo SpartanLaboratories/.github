@@ -68,13 +68,16 @@ function transcript(id, day, team, extra) {
   fs.mkdirSync(path.join(ROOT, 'session-env', id), { recursive: true });
 }
 // S3 holds Remote Control records as a team transcript does: a bridge-session
-// record repeated, and a bridge_status record per link; one link twice.
+// record repeated, and a bridge_status record per link; one link twice; and, as
+// a fork does, a parent's record copied in under the parent's sessionId.
 const RC1 = 'https://claude.ai/code/session_fixtureLinkA'; const RC2 = 'https://claude.ai/code/session_fixtureLinkB';
+const RC0 = 'https://claude.ai/code/session_fixtureParentLink';
 const rcStatus = (h, url) => ({ type: 'system', subtype: 'bridge_status', content: `/remote-control is active · ${url}`, url, isMeta: false, timestamp: `2026-11-03T${h}:00:00.000Z` });
 transcript(S.s1, '01', true); transcript(S.s2, '02', true);
 transcript(S.s3, '03', true, [{ type: 'bridge-session', bridgeSessionId: 'cse_fixtureLinkA', lastSequenceNum: 0 }, rcStatus('10', RC1),
   { type: 'bridge-session', bridgeSessionId: 'cse_fixtureLinkA', lastSequenceNum: 0 }, rcStatus('11', RC1), rcStatus('12', RC2),
-  { type: 'system', subtype: 'bridge_status', content: 'no link', timestamp: '2026-11-03T12:30:00.000Z' }]);
+  { type: 'system', subtype: 'bridge_status', content: 'no link', timestamp: '2026-11-03T12:30:00.000Z' },
+  Object.assign(rcStatus('13', RC0), { sessionId: 'a-parent-session-not-s3' })]);
 transcript(S.kept, '10', true); transcript(S.run, '12', true); transcript(S.held, '05', true);
 transcript(S.foreign, '04', false); transcript(S.fresh, '06', true);
 for (const m of [S.m1, S.m2]) { put(path.join(PROJECT, m, 'subagents', 'agent-b.meta.json'), '{"agentType":"planner"}'); put(path.join(PROJECT, m, 'tool-results', 'x.txt'), 'x'); fs.mkdirSync(path.join(ROOT, 'session-env', m), { recursive: true }); }
@@ -408,9 +411,15 @@ ok(exists(path.join(HASH, S.orphan)) && exists(path.join(PROJECT, S.s2 + '.jsonl
 ok(exists(path.join(ARCHIVE, 'scratch', S.s1, 'tasks', 'task1.output')), 'delete: the scratchpad copy stays in the archive');
 ok(!exists(started), 'delete: the empty started/ goes with the temp folder');
 ok(!exists(path.join(HASH, S.s1, 'images')) && !exists(msg) && !exists(vlog) && !exists(path.join(ARCHIVE, 'scratch', S.s1, 'images')) && !exists(path.join(ARCHIVE, 'scratch', S.s1, 'msg.txt')) && !exists(path.join(ARCHIVE, 'scratch', S.s1, 'verify-full.log')), 'delete: the pasted images, the loose msg.txt and the loose verify-full.log go with the temp folder and are not copied into the archive');
-put(path.join(DIR, 'del.json'), r.out);
+put(path.join(DIR, 'del.json'), r.out); const r0out = r.out;
 r = run('archive.js', ['record-deletion', path.join(DIR, 'del.json')]);
 ok(r.code === 0 && j(r).recorded[0].deleted.stores.length === 6, 'record-deletion: the index records what was removed');
+put(path.join(DIR, 'del-bom.json'), '\uFEFF' + r0out);
+r = run('archive.js', ['record-deletion', path.join(DIR, 'del-bom.json')]);
+ok(r.code === 0 && (j(r).recorded || []).length === 1, 'record-deletion: a byte-order mark costs no record');
+put(path.join(DIR, 'del-torn.json'), r0out.trim() + '\n{"id": \n');
+r = run('archive.js', ['record-deletion', path.join(DIR, 'del-torn.json')]);
+ok(r.code === 1 && /does not parse/.test(j(r).refused || ''), 'record-deletion: a line that does not parse refuses the file whole');
 
 // An item over the cap is described, not copied, and goes with the session.
 const B2 = base(`2026-11-02-${S.s2.slice(0, 8)}`);
@@ -442,6 +451,7 @@ const BM2 = base(`2026-10-02-${S.m2.slice(0, 8)}`);
 run('extract-session.js', [S.s3, B3]); put(path.join(B3, 'summary.md'), '2026-11-03' + HEADS);
 const m3 = JSON.parse(fs.readFileSync(path.join(B3, 'meta.json'), 'utf8'));
 ok(JSON.stringify(m3.remoteControlLinks) === JSON.stringify([RC1, RC2]), 'extract: meta.json holds each Remote Control link once, in transcript order');
+ok(!m3.remoteControlLinks.includes(RC0), 'extract: a parent\'s record copied into a fork gives no link');
 ok(m3.from === '2026-11-03T10:00:00.000Z' && m3.to === '2026-11-03T14:00:00.000Z' && m3.counts.team === 2 && m3.counts.toolCalls === 3, 'extract: Remote Control records change neither the span nor the counts');
 ok(!fs.readFileSync(path.join(B3, 'conversation.md'), 'utf8').includes('fixtureLink'), 'extract: the links stay out of conversation.md');
 run('extract-session.js', [S.m2, BM2]); put(path.join(BM2, 'summary.md'), new Date(Date.now() - 3600e3).toISOString().slice(0, 10) + HEADS);

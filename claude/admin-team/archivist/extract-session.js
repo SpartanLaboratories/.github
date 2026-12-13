@@ -13,8 +13,9 @@
 // transcript order. For remains, which have no transcript, it holds a listing
 // of the folder and the subagents' final reports. meta.json's
 // remoteControlLinks holds the session's Remote Control links, the url of each
-// bridge_status record, each once, in transcript order: [] for a session that
-// has none, null for remains. Refuses a running, held or foreign session.
+// bridge_status record of its own, each once, in transcript order (a fork's
+// transcript holds its parent's records under the parent's sessionId, and
+// those are not its own): [] for a session that has none, null for remains. Refuses a running, held or foreign session.
 
 'use strict';
 const fs = require('fs');
@@ -68,11 +69,14 @@ function inputEntry(ts, t, origin, typed, counts) {
   return null;
 }
 
-// The session's Remote Control links: the url of each bridge_status record,
-// each once, in transcript order.
-function remoteControlLinks(records) {
+// The session's Remote Control links: the url of each bridge_status record of
+// its own, each once, in transcript order. A record copied from a parent into a
+// fork carries the parent's sessionId and is skipped; one with no sessionId is
+// read as the session's own.
+function remoteControlLinks(records, id) {
   const out = [];
   for (const r of records) {
+    if (id && r.sessionId && r.sessionId !== id) continue;
     if (r.type === 'system' && r.subtype === 'bridge_status' && typeof r.url === 'string' && r.url && !out.includes(r.url)) out.push(r.url);
   }
   return out;
@@ -156,7 +160,7 @@ function main() {
     meta.transcriptBytes = fs.statSync(t).size;
     meta.transcriptSha256 = L.sha256File(t);
     meta.records = e.records.length;
-    meta.remoteControlLinks = remoteControlLinks(e.records);
+    meta.remoteControlLinks = remoteControlLinks(e.records, sid);
     meta.counts = e.counts;
   } else {
     const listing = [];

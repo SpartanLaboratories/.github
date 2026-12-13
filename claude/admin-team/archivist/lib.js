@@ -43,14 +43,19 @@ function paths() {
   };
 }
 
-function readJsonl(file) {
-  if (!fs.existsSync(file)) return [];
-  const out = [];
-  for (const line of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
-    if (!line.trim()) continue;
-    try { out.push(JSON.parse(line)); } catch (e) { /* a torn line is skipped */ }
-  }
-  return out;
+// A JSON-lines file's records, a byte-order mark at its start dropped; a line
+// that does not parse is skipped (a transcript's torn line).
+function readJsonl(file) { return readJsonlLines(file).records; }
+// The same, with the number of each line that does not parse, for a reader that
+// refuses such a file whole.
+function readJsonlLines(file) {
+  const out = [], bad = [];
+  if (!fs.existsSync(file)) return { records: out, bad };
+  fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '').split(/\r?\n/).forEach((line, i) => {
+    if (!line.trim()) return;
+    try { out.push(JSON.parse(line)); } catch (e) { bad.push(i + 1); }
+  });
+  return { records: out, bad };
 }
 function sha256File(file) { return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'); }
 function sha256Text(text) { return crypto.createHash('sha256').update(text).digest('hex'); }
@@ -239,5 +244,5 @@ function safeTarget(parent, id, suffix, target) {
   return null;
 }
 
-module.exports = { ID_RE, QUIET_MS, opt, flag, slug, paths, readJsonl, sha256File, sha256Text, walk, isAlive,
+module.exports = { ID_RE, QUIET_MS, opt, flag, slug, paths, readJsonl, readJsonlLines, sha256File, sha256Text, walk, isAlive,
   liveRecords, readTranscriptHead, tempFolders, stores, orphans, readIndex, classify, safeTarget };

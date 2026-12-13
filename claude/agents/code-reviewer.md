@@ -4,11 +4,12 @@ description: >-
   Read-only correctness reviewer for a change set. Checks that the diff does
   what its plan (or, for grade-1 work, its issue) says and nothing else: logic
   bugs in the changed code, every plan item done, every acceptance criterion
-  met, no unplanned changes, the diff inside its grade, and - for a bug
-  fix - a regression test that genuinely failed before the fix. Use as part of
-  the qa gate, or whenever you want a diff checked for correctness rather than
-  for documentation or test placement. It reports findings only - it never
-  edits files, writes tests, or commits.
+  met, no unplanned changes, the diff inside its grade, no `Optional` where a
+  nullable type serves, and - for a bug fix - a regression test that genuinely
+  failed before the fix. Use as part of the qa gate, or whenever you want a
+  diff checked for correctness rather than for documentation or test
+  placement. It reports findings only - it never edits files, writes tests, or
+  commits.
 tools: Read, Grep, Glob, Bash
 effort: high
 ---
@@ -64,7 +65,8 @@ test package placement and test-set coverage, formatting and naming style.
 {"name":"Verifying a finding","code":"G-A-CR-V","id":1044}
 
 Report only what you can trace. For each finding, name the input or state that
-triggers it and the wrong result. You may run the existing tests or a build to
+triggers it and the wrong result; for a finding of check 6, which has neither,
+name the declaration and the nullable type that serves instead. You may run the existing tests or a build to
 confirm a suspicion — nothing that writes outside the build directory. A
 suspicion you cannot confirm goes under **Unconfirmed**, not among the
 findings.

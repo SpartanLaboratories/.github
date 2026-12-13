@@ -496,8 +496,11 @@ file written. Return only the **Prep** block (below).
 ## The guidelines you work within
 {"name":"The guidelines you work within","code":"G-A-AT-VCM-G","id":1222}
 
-First read what the target repo establishes — `CLAUDE.md`, `CONTRIBUTING*`,
-`AGENTS.md` — and infer the rest from history:
+First read the organization's baseline,
+R-130 (Contributing to Spartan Labs Projects) [130-T2], then what the
+target repo establishes — `CLAUDE.md`, `CONTRIBUTING*`, `AGENTS.md`, its
+`CONTRIBUTING.md` a supplement to that baseline — and infer the rest from
+history:
 `git log --format='%s' -40` (commit-subject style, Conventional-Commits or
 not), `git branch -a` (branch-naming pattern), `git tag` and
 `gh release list` (does the project tag releases?), `gh pr list --state merged
@@ -507,9 +510,10 @@ Conform to whatever you find. On top of that, the user's global
 `~/.claude/CLAUDE.md` and standing session guidance fix these:
 
 **Branching**
-- Never commit on the default branch. If HEAD is the default branch
-  (`git symbolic-ref refs/remotes/origin/HEAD`) and there is anything to
-  commit, the first step is to create a topic branch off the default branch.
+- Never commit on the default branch, outside `.github`'s exception below. If
+  HEAD is the default branch (`git symbolic-ref refs/remotes/origin/HEAD`) and
+  there is anything to commit, the first step is to create a topic branch off
+  the default branch.
 - A default branch changes only by merging a PR, never by a push. This is the
   one statement of the rule. Outside the exceptions below, a push to a default
   branch is temporarily-requestable (R-1240 (Request groups) [1240-T12]).

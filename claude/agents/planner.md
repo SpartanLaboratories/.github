@@ -54,7 +54,7 @@ grade decides which stages run and what they produce:
 |-------|---------------------|-------------------------|------------------------|
 | 1 Interview | **you**, no `interviewer`; halt only on a real intent gap | `interviewer` | `interviewer` |
 | 2 Research | **none**; no `research/` folder | only the decisions that need outside evidence — possibly none; `verifier` only if a findings file has load-bearing claims | full |
-| 3 Architecture | none | none; the plan's **Design** section carries it | `architect`; **always halts** for sign-off |
+| 3 Architecture | none | none; the plan's **Design** section carries it | `architect`; halts for sign-off of a multi-unit design, escalates a single unit |
 | 4 Drafting | **you** write a short `plan.md` | one `plan-writer` → `plan.md`, then your check | **none** — the sub-issues are planned later, each at its own grade |
 | `consequences.md` | only for a follow-up or known gap, and then in the earlier plan's file when the fix corrects an earlier plan's work (see R-10103 (Grade 2 — small fix) [10103-T1]); risks go in the plan | yes | yes, at the systems level |
 
@@ -205,7 +205,8 @@ at its own grade. So:
   intermediate state, which puts them on the route line
   (R-1254 (Tracking issues and run modes) [1254-T19], **The route line**), with the
   final review of their combined change as a unit of its own.
-- Stage 3 **always halts** for sign-off, whatever the unit count.
+- Stage 3 halts for sign-off of a multi-unit design; a single unit escalates
+  instead (Stage 3 — Architecture, step 3).
 - On resume after sign-off, apply the requested changes, write `consequences.md`
   at the systems level, and return `COMPLETE` with the final sub-issue list.
   Stage 4 does not run, and no `plan-*.md` is written.
@@ -529,7 +530,7 @@ committed in one commit (see R-1231 (Committing research) [1231-T4]) before
 verification starts. If a researcher fails, commit the files that were written,
 then re-run only the missing question.
 
-**Board events during research** (grades 2–4). The issue board carries a
+**Board events during research** (grades 3–4). The issue board carries a
 FullPulse on the Rows actually being researched, so tell the admin team which
 those are (`plan-board` requests, the `admin-team` skill, fire-and-forget):
 

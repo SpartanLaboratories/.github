@@ -164,7 +164,10 @@ function main() {
     writeIndex(P, lines); say(line); return 0;
   }
   if (cmd === 'record-deletion') {
-    const recs = L.readJsonl(path.resolve(a1)).filter(r => r.id && !r.refused && !r.orphan);
+    // a line that does not parse refuses the file whole: a record silently dropped would leave a deletion unrecorded
+    const read = L.readJsonlLines(path.resolve(a1));
+    if (read.bad.length) { say({ refused: `line ${read.bad.join(', ')} does not parse: save the deletion output as UTF-8 JSON lines` }); return 1; }
+    const recs = read.records.filter(r => r.id && !r.refused && !r.orphan);
     if (!recs.length || recs.some(r => r.dryRun || !Array.isArray(r.removed))) { say({ refused: 'not a deletion record' }); return 1; }
     const lines = L.readIndex(P);
     const missing = recs.filter(r => !lines.find(x => x.id === r.id)).map(r => r.id);
