@@ -1,11 +1,11 @@
 // The cases of a unit's landing on the route line (plan/RULES.md §3, "The units' own runs" and "The units' landings"; §4, the landed, unit-landed,
 // document, landing and merge rows), run by verify-templates.js (it passes its helpers in), or on its own with no browser:
-// node verify/cases-prp-wr-landing.js [--out <dir>]. Under a tracking board on the route line a unit that is not the last lands into the line's
+// node verify/cases-prp-wr-landing.js [--out <dir>]. Under a tracking board on the route line every unit, the last included, lands into the line's
 // branch: its board records asBuilt.into and says so, its Row on the tracking board keeps the branch (asBuilt.into, the unit.landing mirror) with
 // the plain fact "#n landed into `<branch>` …", and the tracking board stays at implementation. A facts.into that differs from the line is written
-// with a warning, one naming the default branch records none. The last unit's own Document step, landing and merge move the tracking board through
-// its own document, landing and merge, and its landing, the merge into the default branch, lands the board: built at that merge and not before. A
-// last unit that lands into the branch instead lands nothing, and the board's own Document step, landing and merge follow. The seeding: a branch cut
+// with a warning, one naming the default branch records none, with a warning. No unit's Document step, landing or merge moves the tracking board,
+// and no unit's landing lands it: the tracking issue's own Document step, landing and merge follow, and its own landed, the branch's merge into the
+// default branch, lands it once its impact is reconciled whole, staying at the merge until then. The seeding: a branch cut
 // from the feature branch after a unit's landing seeds it, one cut from the default branch does not, the team's seed carries it, and once the
 // branch has merged into the default branch the view copies are dropped. Each group returns [title, cases], a case [name, ok, detail].
 "use strict";
@@ -68,7 +68,7 @@ module.exports = function casesPrpWrLanding(X) {
     const a = run(APPLY, ["--event", q, "--worktree", B.wt || B.root, "--main", B.main || B.root, "--no-gh", "--at", at, "--json", ...(extra || ["--no-live"])]); return { a, S: parse(a) }; };
   const F47 = `${TF}/47-java-floor`, F62 = `${TF}/62-http-core`;
 
-  guard("a unit that is not the last lands into the line's branch; then the last unit's Document step, landing, merge and landing move the tracking board, built at that merge and not before", c => {
+  guard("every unit, the last included, lands into the line's branch; no unit's Document step, landing or merge moves the tracking board, and no unit's landing lands it", c => {
     const B = repo("rl-one", { "java-floor": "complete", "http-core": "complete" }, [[47, "java-floor"], [62, "http-core"]]);
     const M1 = mergeOf(B.root, BR, sideCommit(B.root, BR, "unit 47"), "Merge unit 47 into the branch"); git(B.root, "update-ref", `refs/heads/${BR}`, M1);
     const l1 = raise(B, "landed", { merge: M1, pr: 101, mergedAt: T(10) }, T(11), F47), u = P(B.sub[47]), t1 = P(B.tdir), r47 = row(t1, "java-floor");
@@ -79,29 +79,24 @@ module.exports = function casesPrpWrLanding(X) {
     c.push(["…the Row's unit.landing mirror carries the branch", js(r47.unit.landing) === js({ pr: 101, merge: M1, into: BR }), js(r47.unit.landing)]);
     c.push(["…the tracking board stays at implementation, building, its detail the chain's with the branch", t1.wip.step === "implementation" && t1.status === "building" && /^\d+ of \d+ units landed into `feat\/issue-55-route`; #62 complete, awaiting its landing\.$/.test(t1.wip.detail || ""), js([t1.wip.step, t1.status, t1.wip.detail])]);
     c.push(["…no warning of its own (the facts named no branch)", !(l1.S.warnings || []).some(w => /INTO/.test(w)), js(l1.S.warnings)]);
-    /* #62, the last unit: its own Document step, landing, merge and landing */
-    const d = raise(B, "document", { tasks: [{ id: "reconcile-plan", state: "done" }, { id: "readme-changelog", state: "current" }] }, T(12), F62), t2 = P(B.tdir), V = (t2.wip.history.implementation || []).slice(-1)[0] || {};
-    c.push(["#62's document: the tracking board at its own document step, the As built column glowing", d.a.status === 0 && t2.wip.step === "document" && t2.wip.since === T(12) && js(t2.wip.current) === js(["built"]) && t2.status === "building", js([d.S.error, d.S.check, t2.wip.step, t2.wip.current, t2.status])]);
-    c.push(["…its implementation visit frozen, ended by that event", V.endedBy === "document" && V.ended === T(12), js(V)]);
-    c.push(["…its detail and trail say the last unit's Document step on the branch", /^#62, the last unit, in its Document step: the final documents are reconciled on `feat\/issue-55-route`/.test(t2.wip.detail || "") && /^Document: #62, the last unit/.test(t2.trail.slice(-1)[0].label), js([t2.wip.detail, t2.trail.slice(-1)])]);
-    const sb = raise(B, "state-boards", {}, T(13), F62), t3 = P(B.tdir);
-    c.push(["#62's state-boards: the tracking board still at document", sb.a.status === 0 && t3.wip.step === "document" && t3.wip.since === T(12), js([sb.S.error, t3.wip.step])]);
-    const la = raise(B, "landing", { pr: 130 }, T(14), F62), t4 = P(B.tdir);
-    c.push(["#62's landing: the tracking board at landing, nothing glowing, not built", la.a.status === 0 && t4.wip.step === "landing" && js(t4.wip.current) === js([]) && t4.status === "building", js([la.S.error, la.S.check, t4.wip.step, t4.status])]);
-    const me = raise(B, "merge", { pr: 130 }, T(15), F62), t5 = P(B.tdir);
-    c.push(["#62's merge: the tracking board at merge, still not built", me.a.status === 0 && t5.wip.step === "merge" && t5.status === "building" && t5.asBuilt == null, js([me.S.error, t5.wip.step, t5.status, t5.asBuilt])]);
-    c.push(["…its visits in order: implementation, document, landing", ["implementation", "document", "landing"].every(s => (t5.wip.history[s] || []).length === 1), js(Object.keys(t5.wip.history))]);
-    const M2 = mergeOf(B.root, "main", BR, "Merge the branch into the default branch"); git(B.root, "update-ref", "refs/heads/main", M2);
+    /* #62, the last unit: its own Document step, state boards, landing and merge leave the tracking board as it is */
+    const t0 = P(B.tdir), keep = p => js([p.status, p.asBuilt || null, p.wip.step, p.wip.since, p.wip.current, p.wip.detail, p.wip.history, p.wip.document || null, p.trail]);
+    const d = raise(B, "document", { tasks: [{ id: "reconcile-plan", state: "done" }, { id: "readme-changelog", state: "current" }] }, T(12), F62);
+    const sb = raise(B, "state-boards", {}, T(13), F62), la = raise(B, "landing", { pr: 130 }, T(14), F62), me = raise(B, "merge", { pr: 130 }, T(15), F62), t5 = P(B.tdir);
+    c.push(["#62's document, state-boards, landing and merge: applied on its own board", [d, sb, la, me].every(x => x.a.status === 0 && x.S.result === "ok") && P(B.sub[62]).wip.step === "merge", js([d, sb, la, me].map(x => [x.a.status, x.S.result, x.S.error]))]);
+    c.push(["…the tracking board's step, visits, detail and trail left as they were: at implementation, building (its mirror of #62's run alone follows)", keep(t5) === keep(t0) && t5.wip.step === "implementation" && t5.status === "building", js([t5.wip.step, t5.status, t5.wip.detail, Object.keys(t5.wip.history), t5.trail.slice(-1)])]);
+    const M2 = mergeOf(B.root, BR, sideCommit(B.root, BR, "unit 62"), "Merge unit 62 into the branch"); git(B.root, "update-ref", `refs/heads/${BR}`, M2);
     const ld = raise(B, "landed", { merge: M2, pr: 130, mergedAt: T(16) }, T(17), F62), u62 = P(B.sub[62]), t6 = P(B.tdir);
     c.push(["#62's landed: applied, the check passing", ld.a.status === 0 && ld.S.result === "ok" && /^pass/.test(ld.S.check || ""), js([ld.a.status, ld.S.error, ld.S.check])]);
-    c.push(["…#62's board records no branch: its merge went into the default branch", u62.status === "built" && u62.asBuilt.into === undefined && u62.wip.detail === "Landed in PR #130.", js([u62.status, u62.asBuilt.into, u62.wip.detail])]);
-    c.push(["…the tracking board built at that merge, its step landed", t6.status === "built" && t6.wip.step === "landed" && (t6.asBuilt || {}).merge === M2 && t6.asBuilt.at === T(16) && js(t6.wip.current) === js([]), js([t6.status, t6.wip.step, t6.asBuilt])]);
-    c.push(["…its merge visit frozen, its Merged milestone at that merge, its detail the branch's merge", (t6.wip.history.merge || []).length === 1 && (t6.milestones.find(m => m.column === "built") || {}).note === `merged as ${M2.slice(0, 7)}` && /^Landed: \d+ of \d+ units; #62, the last, merged `feat\/issue-55-route` into the default branch in PR #130\.$/.test(t6.wip.detail || ""), js([Object.keys(t6.wip.history), t6.milestones.find(m => m.column === "built"), t6.wip.detail])]);
+    c.push(["…#62, the last unit, lands into the line's branch too (no facts.into)", u62.status === "built" && u62.asBuilt.into === BR && u62.wip.detail === `Landed into \`${BR}\` in PR #130.`, js([u62.status, u62.asBuilt.into, u62.wip.detail])]);
+    c.push(["…its Row landed into the branch", row(t6, "http-core").asBuilt.state === "landed" && row(t6, "http-core").asBuilt.into === BR, js(row(t6, "http-core").asBuilt)]);
+    c.push(["…the tracking board lands nothing: at implementation, building, no asBuilt", t6.status === "building" && t6.wip.step === "implementation" && t6.asBuilt == null && !t6.milestones.some(m => m.column === "built"), js([t6.status, t6.wip.step, t6.asBuilt])]);
+    c.push(["…its detail says the tracking issue's own Document step, landing and merge follow", t6.wip.detail === "Every unit landed into `feat/issue-55-route`; its Document step, landing and merge into the default branch follow.", t6.wip.detail]);
     const o = checkOut(B.tdir, B.root);
     c.push(["check.js passes the tracking board, no route-line warning", o.status === 0 && !o.route.length, js([o.fails, o.route])]);
   });
 
-  guard("a last unit that lands into the branch lands nothing; the tracking board's own Document step, landing, merge and landing follow", c => {
+  guard("a last unit that lands into the branch lands nothing; the tracking board's own Document step, landing, merge and landing follow, its landed once the impact is reconciled whole", c => {
     const B = repo("rl-held", { "java-floor": "complete" }, [[47, "java-floor"]]);
     const M1 = mergeOf(B.root, BR, sideCommit(B.root, BR, "unit 47"), "Merge unit 47 into the branch"); git(B.root, "update-ref", `refs/heads/${BR}`, M1);
     const l1 = raise(B, "landed", { merge: M1, pr: 101, mergedAt: T(10), into: BR }, T(11), F47), t1 = P(B.tdir);
@@ -113,8 +108,13 @@ module.exports = function casesPrpWrLanding(X) {
     const la = raise(B, "landing", { pr: 140 }, T(13), TF), me = raise(B, "merge", { pr: 140 }, T(14), TF), t3 = P(B.tdir);
     c.push(["…its own landing and merge, every unit landed: applied", la.a.status === 0 && me.a.status === 0 && t3.wip.step === "merge" && t3.status === "building", js([la.S.refused, la.S.error, me.S.refused, me.S.error, t3.wip.step])]);
     const M2 = mergeOf(B.root, "main", BR, "Merge the branch into the default branch");
-    const ld = raise(B, "landed", { merge: M2, pr: 140, mergedAt: T(15) }, T(16), TF), t4 = P(B.tdir);
-    c.push(["…its own landed: built at the merge into the default branch", ld.a.status === 0 && t4.status === "built" && t4.wip.step === "landed" && t4.asBuilt.merge === M2, js([ld.S.error, ld.S.check, t4.status, t4.wip.step, t4.asBuilt])]);
+    /* the impact not yet reconciled whole: its own landed records the merge and stays at the merge */
+    const pu = P(B.tdir); pu.impact = { basis: "plan", changes: [] }; wr(path.join(B.tdir, "plan.json"), JSON.stringify(pu, null, 2) + "\n"); run(EMBED, [B.tdir]);
+    const l0 = raise(B, "landed", { merge: M2, pr: 140, mergedAt: T(15) }, T(16), TF), t0 = P(B.tdir);
+    c.push(["…its own landed, the impact not reconciled whole: the merge recorded, not built, at the merge", l0.a.status === 0 && t0.status === "building" && t0.wip.step === "merge" && (t0.asBuilt || {}).merge === M2 && (l0.S.why || []).some(x => /reconciled whole/.test(x)), js([l0.S.error, l0.S.why, t0.status, t0.wip.step, t0.asBuilt])]);
+    const pr2 = P(B.tdir); pr2.impact.basis = "as-built"; wr(path.join(B.tdir, "plan.json"), JSON.stringify(pr2, null, 2) + "\n"); run(EMBED, [B.tdir]);
+    const ld = raise(B, "landed", { merge: M2, pr: 140, mergedAt: T(15) }, T(17), TF), t4 = P(B.tdir);
+    c.push(["…raised again once reconciled: built at the merge into the default branch", ld.a.status === 0 && t4.status === "built" && t4.wip.step === "landed" && t4.asBuilt.merge === M2, js([ld.S.error, ld.S.check, t4.status, t4.wip.step, t4.asBuilt])]);
     const o = checkOut(B.tdir, B.root);
     c.push(["check.js passes, no route-line warning", o.status === 0 && !o.route.length, js([o.fails, o.route])]);
     const bad = P(B.tdir); bad.asBuilt.merge = M1; wr(path.join(B.tdir, "plan.json"), JSON.stringify(bad, null, 2) + "\n"); run(EMBED, [B.tdir]); const ob = checkOut(B.tdir, B.root);
@@ -130,7 +130,8 @@ module.exports = function casesPrpWrLanding(X) {
     const b = ul(62, { into: "feat/other" }, T(21)), r2 = row(P(vT), "http-core");
     c.push(["#62 with facts.into off the line: written as the facts give it, with a warning", b.a.status === 0 && r2.asBuilt.into === "feat/other" && (b.S.warnings || []).some(w => /^INTO OFF THE LINE: facts\.into feat\/other is not feat\/issue-55-route/.test(w)), js([b.S.error, r2.asBuilt, b.S.warnings])]);
     const d = raise(B, "unit-landed", { tracking: TF, unit: 63, merge: sideCommit(B.root, "main", "unit 63"), pr: 153, mergedAt: T(22), into: "main" }, T(22), null, ["--view", "--no-live"]), r3 = row(P(vT), "test-support");
-    c.push(["#63, the last, with facts.into the default branch: no branch recorded, no warning (its landing is the merge into the default branch)", d.a.status === 0 && r3.asBuilt.state === "landed" && r3.asBuilt.into === undefined && !(d.S.warnings || []).some(w => /INTO/.test(w)), js([d.S.error, r3.asBuilt, d.S.warnings])]);
+    c.push(["#63, the last, with facts.into the default branch: no branch recorded, with a warning (the last unit lands into the branch too)", d.a.status === 0 && r3.asBuilt.state === "landed" && r3.asBuilt.into === undefined && (d.S.warnings || []).some(w => /^INTO THE DEFAULT BRANCH: facts\.into names main/.test(w)), js([d.S.error, r3.asBuilt, d.S.warnings])]);
+    c.push(["…and the tracking board lands nothing", P(vT).status !== "built" && P(vT).wip.step !== "landed", js([P(vT).status, P(vT).wip.step])]);
     const B2 = repo("rl-boardless-2", { "java-floor": "complete", "http-core": "complete" }, []), vT2 = path.join(B2.root, "docs", "plans", ".live", "view", ...TF.split("/").slice(2));
     const e = raise(B2, "unit-landed", { tracking: TF, unit: 47, merge: sideCommit(B2.root, "main", "unit 47"), pr: 137, mergedAt: T(23), into: "main" }, T(23), null, ["--view", "--no-live"]), r4 = row(P(vT2), "java-floor");
     c.push(["a unit not the last with facts.into the default branch: no branch recorded, with a warning", e.a.status === 0 && r4.asBuilt.into === undefined && (e.S.warnings || []).some(w => /^INTO THE DEFAULT BRANCH: facts\.into names main/.test(w)), js([e.S.error, r4.asBuilt, e.S.warnings])]);

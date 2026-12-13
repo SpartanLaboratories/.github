@@ -54,8 +54,9 @@
 // plan/RULES.md §4, "A refused correction is no failure").
 // The route line (plan/RULES.md §3, "The units' own runs"; §4, the steps-line row): the team-raised steps-line (facts { line: "one-branch", into? })
 // puts a tracking board on sizing · interview · research · architecture · sub-issues · implementation · document · landing · merge · landed and
-// records wip.line; on it the plan's Document tasks are the sub-issues step's, a unit that is not the last lands into the line's branch (asBuilt.into,
-// on its board and its Row), and the last unit's own document, landing and merge move the tracking board through its own, its landing landing it.
+// records wip.line; on it the plan's Document tasks are the sub-issues step's, every unit, the last included, lands into the line's branch (asBuilt.into,
+// on its board and its Row) and no unit's landing moves or lands the tracking board: the tracking issue's own landing, a run of its own, moves it
+// through its own document, landing and merge, and its landed, the branch's merge into the default branch, lands it.
 // A sized on a folder with no board lays the foundation itself and then applies the event to it (plan/RULES.md §4, "The foundation"; layFoundation(),
 // lib.js foundationPlan()), so the board can be opened within seconds of the run's start: the title, the issue's title and the function from
 // the event, the issue on the tracker (not with --no-gh), the parent's unit row or the registry, each from the first that tells it; what none
@@ -74,7 +75,8 @@
 // name it (seed());
 // the team-raised unit-landed (plan/RULES.md §4, its row), with --view after the merge, board-less as seed is: that docs-only unit landed
 // on its tracking board's view copy by the standing rule (unitLanded()); and at any unit's landing that is its tracking issue's last, the tracking
-// board's own landing once its impact is reconciled (lastUnitLanding()), else named for a fill;
+// board's own landing once its impact is reconciled (lastUnitLanding()), else named for a fill; never on the route line, where the tracking issue's
+// own landing lands it;
 // the carry merges (plan/RULES.md §4, "The carry merges"): every copy the seeding, seed or reseed carries is merged into its tracked
 // board (lib.js carryMerge(), on the base its landing's merge holds, carryBase()), never written over it, a copy the merge refuses not carried with the copies of
 // the same landing, and the copies written deepest first, so a tracking board's embed reads its units' boards seeded (unit.landing kept);
@@ -1180,11 +1182,11 @@ function applyEvent(orig, ev, facts, req, now) {
          after its landing: the state boards are never put back before a land that has begun */
       const shown = lib.shownStep(w), ln = Array.isArray(w.steps) ? w.steps : [], beforeLand = !shown || shown === "document" || (ln.includes(shown) && ln.includes("landing") && ln.indexOf(shown) < ln.indexOf("landing"));
       const docFlow = w.step === "document" || (stopped(w.step) && w.resume === "document") || (ln.includes("document") && beforeLand);
-      /* on the route line the branch lands once, after its last unit (plan/RULES.md §3, "The units' own runs"; §4, the landing and merge rows): the
-         tracking board's own landing or merge before every counted unit has landed is refused, nothing written */
+      /* on the route line the branch lands once, after its last unit, in the tracking issue's own landing (plan/RULES.md §3, "The units' own runs";
+         §4, the landing and merge rows): the tracking board's own landing or merge before every counted unit has landed is refused, nothing written */
       if (ev !== "state-boards" && lib.oneBranch(plan)) {
         const left = lib.countedUnits(plan).filter(r => !lib.UNIT_LANDED.includes(((r.asBuilt || {}).state) || "pending"));
-        if (left.length) lineRefuse(`${ev}: on the route line the branch lands once, after its last unit, and ${left.map(r => Number.isInteger(r.unit.issue) ? `#${r.unit.issue}` : r.id).join(", ")} ${left.length === 1 ? "has" : "have"} not landed: the last unit's own landing is the merge into the default branch`);
+        if (left.length) lineRefuse(`${ev}: on the route line the branch lands once, after its last unit, and ${left.map(r => Number.isInteger(r.unit.issue) ? `#${r.unit.issue}` : r.id).join(", ")} ${left.length === 1 ? "has" : "have"} not landed into it: the tracking issue's own landing, once every unit has landed into the branch, is the merge into the default branch`);
       }
       /* on the route line, before its units' runs, the state boards are a task of the plan's own documents, recorded inside the sub-issues step */
       if (ev === "state-boards" && lib.oneBranch(plan) && lib.lineBeforeUnits(plan)) {
@@ -1220,7 +1222,7 @@ function applyEvent(orig, ev, facts, req, now) {
       /* a tracking plan not started on its units: this is its plan's merge, recorded on wip.landing; its asBuilt is the initiative's, written when its last unit lands */
       if (tracking && plan.status === "planned") {
         /* on the route line no plan merge comes before the units (plan/RULES.md §4, the landed row): refused, nothing written */
-        if (lib.oneBranch(plan)) lineRefuse(`landed: the board is on the route line, where nothing lands on the default branch before its units, and its status is planned: the landing that lands it is its last unit's, into the default branch`);
+        if (lib.oneBranch(plan)) lineRefuse(`landed: the board is on the route line, where nothing lands on the default branch before its units, and its status is planned: the landing that lands it is the tracking issue's own, merging its branch into the default branch after every unit has landed into it`);
         recordPlanMerge(plan, w, facts, applied, txt);
         w.resume = null; w.waitingOn = null; setStep("merge"); setGlow("merge");
         const pr0 = Number.isInteger(facts.pr) ? facts.pr : null, m0 = (w.landing || {}).merge;
@@ -1237,7 +1239,7 @@ function applyEvent(orig, ev, facts, req, now) {
       const next = { ...A, ...(sha ? { sha } : {}), ...(typeof facts.merge === "string" && /^[0-9a-f]{7,40}$/.test(facts.merge) ? { merge: facts.merge } : {}), ...(pr ? { pr } : {}),
         ...(txt(facts.version, "version") ? { version: txt(facts.version, "version") } : {}), date: /^\d{4}-\d{2}-\d{2}$/.test(String(facts.date || "")) ? facts.date : (A.date || today) };
       /* the branch the merge went into when it is not the default (plan/RULES.md §3, "The units' landings"; the route line): facts.into, else the
-         branch the board records, else the branch the parent's route line names for a unit that is not its last (landedInto()) */
+         branch the board records, else the branch the parent's route line names, which every unit lands into (landedInto()) */
       const LI = landedInto(facts, A);
       if (LI.into) { if (next.into !== LI.into) applied.push(`asBuilt.into ${LI.into}`); next.into = LI.into; } else if (LI.dropped && next.into != null) { delete next.into; applied.push("asBuilt.into dropped: the facts name the default branch"); }
       /* the merge's time and the branch's step commits, for the Timeline tile (plan/RULES.md §2, "The KPI tiles"):
@@ -1272,12 +1274,17 @@ function applyEvent(orig, ev, facts, req, now) {
          pre-merge refresh resolves them it stays at the landing, its merge recorded */
       /* a row's recorded state: the outcome its as-built statements derive, else its stored state (plan/RULES.md §2, "Statements") */
       const open = rows.filter(r => ["pending", ...lib.BUILDING_STATES].includes(lib.recordedState(r)));
+      /* a tracking board on the route line, landed by its own landing at the branch's merge into the default branch (plan/RULES.md §3, "The units'
+         own runs"), lands as a tracking board at its last unit does: once the initiative's impact is reconciled whole (basis as-built) as well;
+         until then it stays at the merge, and landed raised again once a fill has reconciled it lands it */
+      const rec0 = tracking && lib.oneBranch(plan) ? lib.reconciliation(plan) : null, unrec = !!rec0 && rec0.state !== "as-built";
+      if (unrec) enrich.push(`landed: the initiative's impact is reconciled whole from the tracking folder's consequences.md (impact.md in an older folder) and final-implementation.md where it has one, basis "as-built" (plan/RULES.md §2, Consequences); then landed raised again on the tracking board lands it at this merge`);
       w.resume = null; w.waitingOn = null;
-      if (next.sha && next.date && !open.length) { if (plan.status !== "built") { plan.status = "built"; applied.push("status built"); } setStep("landed"); setGlow("landed"); }
-      else { const at = (Array.isArray(w.steps) && w.steps.includes("merge")) || ["merge", "state-boards"].includes(w.step) ? "merge" : "landing"; setStep(at); setGlow(at); enrich.push(open.length ? `landed: ${open.map(r => r.id).join(", ")} still to resolve before the board is built (it stays at the ${at === "merge" ? "merge" : "landing"} until then)` : "landed: asBuilt has no sha yet"); }
+      if (next.sha && next.date && !open.length && !unrec) { if (plan.status !== "built") { plan.status = "built"; applied.push("status built"); } setStep("landed"); setGlow("landed"); }
+      else { const at = (Array.isArray(w.steps) && w.steps.includes("merge")) || ["merge", "state-boards"].includes(w.step) ? "merge" : "landing"; setStep(at); setGlow(at); if (open.length) enrich.push(`landed: ${open.map(r => r.id).join(", ")} still to resolve before the board is built (it stays at the ${at === "merge" ? "merge" : "landing"} until then)`); else if (!(next.sha && next.date)) enrich.push("landed: asBuilt has no sha yet"); }
       /* what is still to write from the documents: the open parts are said above; the consequences while they are not reconciled, or not on the board with their document beside it. Nothing left, no enrichment */
       const rec = lib.reconciliation(plan), docs = DIR && ["consequences.md", "impact.md"].some(f => fs.existsSync(path.join(DIR, f)));
-      if (rec ? rec.state !== "as-built" : docs) enrich.push("landed: the consequences reconciled from final-implementation.md and consequences.md (impact.md in an older folder), on the board seeded at the next run's sized or by the presenter");
+      if (!unrec && (rec ? rec.state !== "as-built" : docs)) enrich.push("landed: the consequences reconciled from final-implementation.md and consequences.md (impact.md in an older folder), on the board seeded at the next run's sized or by the presenter");
       /* raised again on a board it already landed, the detail the landing's record wrote stays: the same event twice changes nothing */
       const inTo = next.into ? ` into ${code(next.into)}` : "";
       detail = detail || ((w.event || {}).name === "landed" && w.detail ? w.detail : `Landed${inTo}${pr ? " in PR #" + pr : ""}.`);
@@ -1426,8 +1433,8 @@ function applyEvent(orig, ev, facts, req, now) {
       break;
     }
     /* The route line chosen (plan/RULES.md §3, "The units' own runs"; §4, the steps-line row): team-raised on a tracking board whose units are
-       filed and linked with nothing landing on the default branch first, each landing into one branch, which merges into the default branch with
-       the last unit's landing. Facts { line: "one-branch", into?: the branch, the board's own branch when left out }. It writes wip.steps (the
+       filed and linked with nothing landing on the default branch first, each landing into one branch, which merges into the default branch at
+       the tracking issue's own landing, once every unit has landed into it. Facts { line: "one-branch", into?: the branch, the board's own branch when left out }. It writes wip.steps (the
        route line, lib.js ONE_BRANCH_STEPS) and wip.line { name, into, at }; the step where the line has it, a step the line has not (the plan's
        Document step or its land, before any unit's start) as sub-issues (implementation once a unit has started), a stop's resume alike; into on
        each landed unit Row, every one of whose merges git in the tree finds off the default branch; the detail, one trail entry and one
@@ -1475,12 +1482,12 @@ function applyEvent(orig, ev, facts, req, now) {
       const shown = lib.shownStep(w);
       plan.notes = lib.isObj(plan.notes) ? plan.notes : {};
       plan.notes.corrections = Array.isArray(plan.notes.corrections) ? plan.notes.corrections : [];
-      plan.notes.corrections.push({ what: `The board took the route line on ${today}: its units are filed with nothing landing on the default branch first, each lands into ${code(into)}, and the last unit's landing merges ${code(into)} into the default branch, so the Document step, landing and merge come after the units' runs. Its line was ${was.join(" · ") || "unrecorded"}; it is ${w.steps.join(" · ")}. What the board said before the move is kept as it was written.`, when: today, line: { from: was, to: w.steps.slice() } });
+      plan.notes.corrections.push({ what: `The board took the route line on ${today}: its units are filed with nothing landing on the default branch first, each lands into ${code(into)}, and the tracking issue's own landing, once every unit has landed, merges ${code(into)} into the default branch, so the Document step, landing and merge come after the units' runs. Its line was ${was.join(" · ") || "unrecorded"}; it is ${w.steps.join(" · ")}. What the board said before the move is kept as it was written.`, when: today, line: { from: was, to: w.steps.slice() } });
       applied.push("notes.corrections +1");
-      detail = lib.lineBeforeUnits(plan) ? `Its units are filed as sub-issues; each lands into ${code(into)}, and the last unit's landing merges ${code(into)} into the default branch.`
-        : `${chainDetail(plan)} Each unit lands into ${code(into)}, and the last unit's landing merges it into the default branch.`;
+      detail = lib.lineBeforeUnits(plan) ? `Its units are filed as sub-issues; each lands into ${code(into)}, and the tracking issue's own landing, after the last of them, merges ${code(into)} into the default branch.`
+        : `${chainDetail(plan)} Each unit lands into ${code(into)}, and the tracking issue's own landing, after the last of them, merges it into the default branch.`;
       note = null;
-      trail = { column: STEP_COLUMN[shown] || "built", label: `The route line: each unit lands into ${code(into)}, and the last unit's landing merges it into the default branch` };
+      trail = { column: STEP_COLUMN[shown] || "built", label: `The route line: each unit lands into ${code(into)}, and the tracking issue's own landing merges it into the default branch` };
       break;
     }
     default: refuse(`unknown event ${JSON.stringify(ev)}`);
@@ -1516,9 +1523,6 @@ function applyEvent(orig, ev, facts, req, now) {
   /* late-update likewise: it records a stage with no time, and is no event the board shows as its last (plan/RULES.md §3, "The late update") */
   /* steps-line likewise: the board's line corrected, said in its trail entry and its notes.corrections entry */
   if (!["run-restarted", "retime", "reword", "late-update", "steps-line"].includes(ev)) w.event = evRec;
-  /* the last unit's own Document step, landing and merge under a tracking board on the route line are that board's too (plan/RULES.md §3, "The
-     units' own runs"): its standing rule moves it with them (applyParent()) */
-  if (plan.parent && ROUTE && ROUTE.final && !parentOp && ["document", "state-boards", "landing", "merge"].includes(ev) && ["document", "landing", "merge"].includes(w.step)) parentOp = { kind: "step", step: w.step };
   w.updated = ["retime", "reword", "late-update"].includes(ev) && lib.isTime(w.updated) && Date.parse(w.updated) > Date.parse(now) ? w.updated : now;
   if (trail) {
     const t = { date: today, column: trail.column, label: trail.label, ...(trail.ref ? { ref: trail.ref } : {}) };
@@ -1583,7 +1587,7 @@ function trackingPlanStep(w, plan) {
   return plan && lib.oneBranch(plan) ? "sub-issues" : "document";
 }
 /* what follows a route-line board's architecture, in its detail (plan/RULES.md §4, the architecture-signed-off and plan-accepted rows) */
-const lineNext = plan => { const b = lib.lineInto(plan); return `its units are filed as sub-issues next; each lands into ${b ? code(b) : "its branch"}, and the last unit's landing merges ${b ? "it" : "that branch"} into the default branch.`; };
+const lineNext = plan => { const b = lib.lineInto(plan); return `its units are filed as sub-issues next; each lands into ${b ? code(b) : "its branch"}, and the tracking issue's own landing, after the last of them, merges ${b ? "it" : "that branch"} into the default branch.`; };
 /* The note, detail and trail entry of the plan's own documents on the route line, before the units' runs (plan/RULES.md §3, "The units' own
    runs"): documentWording()'s, said of the plan's documents on the branch, in the sub-issues step's column */
 function lineDocWording(w, note, detail, said, into) {
@@ -1593,24 +1597,24 @@ function lineDocWording(w, note, detail, said, into) {
     trail: { column: "considered", label: `The plan's documents: ${curWords || count || "the tasks begin"}` } };
 }
 /* The branch a sub-issue's merge went into (plan/RULES.md §3, "The units' landings"; §4, the landed row): facts.into, else the branch its board
-   records, else, under a tracking board on the route line, that line's branch for a unit that is not its last (ROUTE), whose landing is the merge
-   into the default branch. A facts.into that is no branch name is not read; one naming the default branch records none (the merge went into the
-   default), with a warning where the unit is not the last; one that differs from the line's branch is written, with a warning: the facts win.
-   Returns { into, dropped }. */
+   records, else, under a tracking board on the route line, that line's branch (ROUTE), which every unit lands into, the last included: the
+   tracking issue's own landing is the merge into the default branch. A facts.into that is no branch name is not read; one naming the default
+   branch records none (the merge went into the default), with a warning under a tracking board on the route line; one that differs from the
+   line's branch is written, with a warning: the facts win. Returns { into, dropped }. */
 function landedInto(facts, A) {
   const given = facts.into != null, said = typeof facts.into === "string" ? facts.into.trim() : facts.into;
   if (given && !lib.isBranchName(said)) WARNINGS.push(`INTO NOT A BRANCH: facts.into ${JSON.stringify(facts.into)} is no branch name: not written`);
   else if (given) {
     const def = lib.defaultBranchOf(ROOT) || (MAIN && path.resolve(MAIN) !== path.resolve(ROOT) ? lib.defaultBranchOf(MAIN) : null);
     if (def && said === def) {
-      if (ROUTE && !ROUTE.final) WARNINGS.push(`INTO THE DEFAULT BRANCH: facts.into names ${def}, the default branch, while the tracking board #${ROUTE.parent}'s other units have not all landed into ${ROUTE.into || "its branch"}: no asBuilt.into written, as the facts give it`);
+      if (ROUTE) WARNINGS.push(`INTO THE DEFAULT BRANCH: facts.into names ${def}, the default branch, while the tracking board #${ROUTE.parent}'s units land into ${ROUTE.into || "its branch"}, the last included, and its own landing merges that branch: no asBuilt.into written, as the facts give it`);
       return { into: null, dropped: true };
     }
     if (ROUTE && ROUTE.into && said !== ROUTE.into) WARNINGS.push(`INTO OFF THE LINE: facts.into ${said} is not ${ROUTE.into}, the branch the tracking board #${ROUTE.parent}'s units land into: written as the facts give it`);
     return { into: said };
   }
   if (lib.isBranchName(A && A.into)) return { into: A.into };
-  return { into: ROUTE && !ROUTE.final ? ROUTE.into : null };
+  return { into: ROUTE ? ROUTE.into : null };
 }
 /* The step a tracking board's "plan" names (TRACKING_PLAN_WORDS): its architecture, the step its run's plan is; once the board stands past
    its architecture in its own line (signed off: the Document step, its land, the filing, its units' runs), the step it stands at, so a
@@ -2021,14 +2025,6 @@ function applyParent(orig, sub, op, now) {
       w.step = "implementation"; w.since = now; applied.push(`#${plan.issue}: wip.step implementation`);
     }
     if (["planned"].includes(plan.status)) { plan.status = "building"; applied.push(`#${plan.issue}: status building`); }
-  } else if (op.kind === "step") {
-    /* the last unit's own Document step, landing and merge on the route line (plan/RULES.md §3, "The units' own runs"): the tracking board's own
-       last steps, moved forward with them, never back, and not while it waits on the user. Anything else leaves it as it is */
-    if (!lib.oneBranch(plan) || !lib.finalUnit(plan, sub.issue) || ["halted", "escalated"].includes(w.step)) return { plan, applied, enrich };
-    const L = w.steps, at = lib.shownStep(w);
-    if (!(L.indexOf(op.step) > L.indexOf(at))) return { plan, applied, enrich };
-    w.step = op.step; w.since = now; w.current = lib.glowFor(op.step);
-    applied.push(`#${plan.issue}: wip.step ${op.step}, with #${sub.issue}, its last unit`);
   } else if (["plan-landed", "units-filed", "units-start"].includes(op.kind)) {
     /* a unit that is itself a tracking issue (plan/RULES.md §3, "A unit that is itself a tracking issue"): its plan's merge, its own units' filing
        and its first own unit's start move its Row as its own board now stands (lib.js trackingUnitMove()); its plan's merge never lands it */
@@ -2066,7 +2062,8 @@ function applyParent(orig, sub, op, now) {
      unit lands, then landed. The board lands at that unit's merge, as an issue board lands at its own (the landed event): status built, asBuilt the
      last unit's merge (sha, merge, PR, date, the merge's time at), wip.step landed, nothing glowing; only once every part is resolved and the
      initiative's impact is reconciled whole (basis as-built), which is a fill's from the tracking folder's documents. Until then it stays at
-     implementation, every unit landed, and the summary names what is left; unit-landed raised again for that unit lands it then. */
+     implementation, every unit landed, and the summary names what is left; unit-landed raised again for that unit lands it then. On the route line
+     no unit's landing lands it: the tracking issue's own landed does (lastUnitLanding()). */
   const landing = op.kind === "landed" ? lastUnitLanding(plan, sub, now) : null;
   if (landing && landing.enrich) enrich.push(landing.enrich);
   const freezeAt = landing && landing.at ? landing.at : now;
@@ -2079,26 +2076,23 @@ function applyParent(orig, sub, op, now) {
     applied.push(`#${plan.issue}: every unit landed: status built, asBuilt at #${sub.issue}'s merge ${String(m).slice(0, 7)}${landing.mergedAt ? "" : " (its time not recorded)"}, wip.step landed`);
     if (!landing.mergedAt) WARNINGS.push(`landed: #${plan.issue}'s merge time (asBuilt.at) is not recorded: neither the facts (mergedAt) nor git here tell #${sub.issue}'s merge ${String(m).slice(0, 7)}; the next run's sized records it from git when it seeds this board`);
   }
-  /* on the route line (plan/RULES.md §3, "The units' own runs"): the last unit's steps said as the branch's, its landing as the merge of the branch */
+  /* on the route line (plan/RULES.md §3, "The units' own runs") no unit's landing lands the board: every unit landed, the tracking issue's own
+     Document step, landing and merge follow */
   const into = lib.lineInto(plan), br = into ? code(into) : "the branch", prOf = Number.isInteger(((sub || {}).asBuilt || {}).pr) ? " in PR #" + sub.asBuilt.pr : "";
-  const STEP_DETAIL = { document: `#${sub.issue}, the last unit, in its Document step: the final documents are reconciled on ${br} before it merges into the default branch.`,
-    landing: `Landing: #${sub.issue}, the last unit, lands ${br} into the default branch.`, merge: `Merge: merging ${br} into the default branch with #${sub.issue}, the last unit.` };
-  const d = op.kind === "step" ? STEP_DETAIL[op.step] : landing && landing.land ? (into ? `Landed: ${landing.total} of ${plural(landing.total, "unit")}; #${sub.issue}, the last, merged ${br} into the default branch${prOf}.` : `Landed: ${landing.total} of ${plural(landing.total, "unit")}, the last #${sub.issue}${prOf}.`)
+  const d = landing && landing.land ? `Landed: ${landing.total} of ${plural(landing.total, "unit")}, the last #${sub.issue}${prOf}.`
     : landing && landing.held ? `Every unit landed into ${br}; its Document step, landing and merge into the default branch follow.` : chainDetail(plan);
   if (w.detail !== d) { w.detail = d; applied.push(`#${plan.issue}: wip.detail`); }
   /* the tracking board's own step the unit's start ended (its plan's landing), frozen as any board's (plan/RULES.md §3, "Finished steps"); at its last
-     unit's landing, its implementation visit, ended at that unit's merge where its time is known; on the route line the step the last unit's own
-     Document step, landing or merge ended */
+     unit's landing, its implementation visit, ended at that unit's merge where its time is known */
   const FREEZE_BY = { start: "sized", landed: "landed", "plan-landed": "landed", "units-filed": "sub-issues-filed", "units-start": "sized" };
-  lib.freezeSteps(orig, plan, op.kind === "step" ? op.step : FREEZE_BY[op.kind] || "qa-pass", freezeAt, null).forEach(x => applied.push(`#${plan.issue}: ${x}`));
+  lib.freezeSteps(orig, plan, FREEZE_BY[op.kind] || "qa-pass", freezeAt, null).forEach(x => applied.push(`#${plan.issue}: ${x}`));
   if (applied.length) {
     w.updated = now;
     const words = { start: "started", complete: "complete: the review approved", landed: "landed" }[op.kind];
-    const STEP_TRAIL = { document: `Document: #${sub.issue}, the last unit, reconciles the final documents on ${br}`, landing: `Landing: #${sub.issue}, the last unit, lands ${br} into the default branch`, merge: `Merge: merging ${br} into the default branch with #${sub.issue}` };
     /* a unit that is itself a tracking issue: its plan's landing and its first unit's start are said; its units' filing only in its summary */
     const first = op.kind === "units-start" ? lib.firstUnitOf(sub) : null;
     const OWN_TRAIL = { "plan-landed": `#${sub.issue}'s plan landed`, "units-start": first ? `#${sub.issue}'s first unit, #${first}, started` : null };
-    const label = op.kind === "step" ? STEP_TRAIL[op.step] : op.kind in OWN_TRAIL ? OWN_TRAIL[op.kind] : op.kind === "units-filed" ? null : `#${sub.issue} ${words}`;
+    const label = op.kind in OWN_TRAIL ? OWN_TRAIL[op.kind] : op.kind === "units-filed" ? null : `#${sub.issue} ${words}`;
     const t = { date: now.slice(0, 10), column: "built", label };
     plan.trail = Array.isArray(plan.trail) ? plan.trail : [];
     if (label && !plan.trail.some(x => x && x.date === t.date && x.column === t.column && x.label === t.label)) plan.trail.push(t);
@@ -2157,7 +2151,8 @@ function startUpward(dir, plan, now) {
   writeBoard(up, P.plan, eol, S.enrich, `#${plan.issue}'s unit on #${pp.issue}`);
   return [up];
 }
-/* Whether a unit's landing is its tracking issue's last (plan/RULES.md §3), and whether the tracking board lands with it: { land, total, at, mergedAt }
+/* Whether a unit's landing is its tracking issue's last (plan/RULES.md §3), and whether the tracking board lands with it: { held } on the route line,
+   where it never does; { land, total, at, mergedAt }
    when every counted unit has landed, no part is open and the initiative's impact is reconciled (or the board records none); { enrich } naming what is
    left when every unit has landed but the board cannot land yet; null when a unit is still to land. The merge's time: the landing's asBuilt.at
    (facts.mergedAt on a board-less unit), else git in the tree, then the main checkout. */
@@ -2167,9 +2162,10 @@ function lastUnitLanding(plan, sub, now) {
   if (!counted.length || !counted.every(r => lib.UNIT_LANDED.includes(st(r)))) return null;
   if (plan.status === "built") return null;
   const A = (sub && sub.asBuilt) || {}, m = [A.merge, A.sha].find(s => typeof s === "string" && /^[0-9a-f]{7,40}$/.test(s)), who = `#${plan.issue}: every unit has landed`;
-  /* on the route line the board lands at the merge into the default branch (plan/RULES.md §3, "The units' own runs"): a last unit that landed into
-     a branch lands nothing; the board stays where it is, every unit landed, its own Document step, landing and merge to follow */
-  if (lib.oneBranch(plan) && lib.isBranchName(A.into)) return { held: true };
+  /* on the route line the board lands at the branch's merge into the default branch, in the tracking issue's own landing (plan/RULES.md §3, "The
+     units' own runs"): every unit lands into the branch, the last included, and lands nothing; the board stays where it is, every unit landed, its
+     own Document step, landing and merge to follow */
+  if (lib.oneBranch(plan)) return { held: true };
   if (!m) return { enrich: `${who}, but #${sub.issue}'s merge is not recorded: the tracking board lands at its last unit's merge (raise the event with facts.merge)` };
   const open = (plan.rows || []).filter(r => r && ["pending", ...lib.BUILDING_STATES].includes(lib.recordedState(r)));
   if (open.length) return { enrich: `${who}, but ${open.map(r => r.id).join(", ")} ${open.length === 1 ? "is" : "are"} still open: the tracking board lands once every part is resolved` };
@@ -2186,8 +2182,8 @@ function chainDetail(plan) {
   const counted = units.filter(r => !["dropped", "deferred"].includes(st(r)) && !lib.leftForLater(r)), landed = counted.filter(r => lib.UNIT_LANDED.includes(st(r)));
   const cur = units.filter(r => lib.unitInRun(w.current, r.id)), n = r => r.unit.issue ? "#" + r.unit.issue : r.name;
   const done = cur.filter(r => st(r) === "complete"), going = cur.filter(r => st(r) !== "complete"), nx = units.find(r => r.id === w.next);
-  /* on the route line the units landed before the last landed into its branch (plan/RULES.md §3, "The units' own runs") */
-  const into = lib.lineInto(plan), inTo = into && landed.length < counted.length ? ` into ${code(into)}` : "";
+  /* on the route line every unit lands into its branch (plan/RULES.md §3, "The units' own runs") */
+  const into = lib.lineInto(plan), inTo = into ? ` into ${code(into)}` : "";
   return [`${landed.length} of ${plural(counted.length, "unit")} landed${inTo}`, going.length ? `${going.map(n).join(", ")} in progress` : null,
     done.length ? `${done.map(n).join(", ")} complete, awaiting ${done.length > 1 ? "their landings" : "its landing"}` : null, nx ? `${n(nx)} up next` : null].filter(Boolean).join("; ") + ".";
 }
@@ -2595,8 +2591,8 @@ async function unitLanded(now, req, facts) {
   if (pp.status === "built" || w.step === "landed") { S.result = "nothing"; S.live = "untouched"; S.check = "nothing to check"; S.applied.push(`#${pp.issue} has landed already: nothing written`); return; }
   /* the unit's landing, as a sub-issue's asBuilt carries it: the merge, the pull request, the merge's time; and the branch it went into when that
      is not the default (plan/RULES.md §3, "The units' landings"): facts.into, else the one its Row records, else on the route line that line's
-     branch for a unit that is not the last (landedInto()) */
-  ROUTE = lib.oneBranch(pp) ? { into: lib.lineInto(pp), final: lib.finalUnit(pp, facts.unit), parent: pp.issue } : null;
+     branch, which every unit lands into (landedInto()) */
+  ROUTE = lib.oneBranch(pp) ? { into: lib.lineInto(pp), parent: pp.issue } : null;
   const LI = landedInto(facts, row.asBuilt || {});
   const sub = { issue: facts.unit, asBuilt: { merge, ...(Number.isInteger(facts.pr) ? { pr: facts.pr } : {}), ...(facts.mergedAt ? { at: facts.mergedAt } : {}), ...(LI.into ? { into: LI.into } : {}) } };
   if (st === "pending") S.applied.push(`#${pp.issue}: ${row.id} was not marked complete: marked landed at its merge`);
@@ -2783,13 +2779,12 @@ let DIR = null, ROOT = null, MAIN = null, LAY_HINT = null, EV = null, NO_FILL = 
    could not do, for the presenter to fix. */
 const CORRECTION_REFUSED = "a refused correction writes nothing, and no fill writes it: the refusal is the reason of the rejected reply";
 /* On the route line (plan/RULES.md §3, "The units' own runs"; §4, the landing, merge and landed rows) a land the line does not give (the tracking
-   board's own landing or merge before its last unit has landed, a plan merge's landed) is refused the same way: exit 3, nothing written, the
+   board's own landing or merge before every unit has landed into its branch, a plan merge's landed) is refused the same way: exit 3, nothing written, the
    refusal the reason of the rejected reply. lineRefuse() marks it so. */
 let LINE_REFUSED = false;
 const LINE_REFUSED_WHY = "a land the route line does not give writes nothing, and no fill writes it: the refusal is the reason of the rejected reply";
 const lineRefuse = m => { LINE_REFUSED = true; refuse(m); };
-/* the parent tracking board's route line as a sub-issue's event reads it (main(), before the event applies), or null: { into, final, parent }, final
-   whether this unit is the parent's last (lib.js finalUnit()) */
+/* the parent tracking board's route line as a sub-issue's landed reads it (main(), before the event applies), or null: { into, parent } */
 let ROUTE = null;
 /* why a plan-accepted's facts.verdicts were not written, when the board's check failed with them and the event was applied without them
    (plan/RULES.md §4, "The verdicts at plan acceptance": never a failed event) */
@@ -3128,13 +3123,13 @@ async function main() {
   const repo = REPO_SLUG || req.github || null;
   if (REPO_SLUG && req.github && REPO_SLUG !== req.github) refuse(`--repo ${REPO_SLUG} is not the request's github ${req.github}`);
   if (repo && orig.repo && repo !== orig.repo) refuse(`the board is ${orig.repo}'s, not ${repo}'s`);
-  /* a sub-issue's Document step and land under a tracking board on the route line (plan/RULES.md §3, "The units' own runs"): the parent read
-     as the event reads it (viewRead(): with --view its fresher copy), for the branch a unit lands into and whether this unit is the last, whose
-     landing is the merge into the default branch. A unit that is itself a tracking issue, and a parent on no such line, read nothing more */
-  if (orig.parent && orig.kind !== "tracking" && ["document", "state-boards", "landing", "merge", "landed"].includes(ev)) {
+  /* a sub-issue's landing under a tracking board on the route line (plan/RULES.md §3, "The units' own runs"): the parent read as the event reads
+     it (viewRead(): with --view its fresher copy), for the branch every unit lands into, the last included. A unit that is itself a tracking
+     issue, and a parent on no such line, read nothing more */
+  if (orig.parent && orig.kind !== "tracking" && ev === "landed") {
     const up0 = lib.parentFolder(DIR, orig); let pp0 = null;
     if (up0 && fs.existsSync(path.join(up0, "dashboard.html"))) { try { pp0 = JSON.parse(fs.readFileSync(viewRead(up0), "utf8")); } catch (e) { pp0 = null; } }
-    if (pp0 && lib.oneBranch(pp0)) ROUTE = { into: lib.lineInto(pp0), final: lib.finalUnit(pp0, orig.issue), parent: pp0.issue };
+    if (pp0 && lib.oneBranch(pp0)) ROUTE = { into: lib.lineInto(pp0), parent: pp0.issue };
   }
 
   /* a land step is known by its visit: raised again, whatever events came since (the merge, landed), it changes nothing (plan/RULES.md §4,

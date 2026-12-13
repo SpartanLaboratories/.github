@@ -58,7 +58,7 @@ module.exports = function casesPrpWrLine(X) {
     const corr = ((p.notes || {}).corrections || []).slice(-1)[0] || {};
     c.push(["…one notes.corrections entry naming the line it had and the line it has", ((p.notes || {}).corrections || []).length === ((p0.notes || {}).corrections || []).length + 1 && js(corr.line) === js({ from: STD, to: ROUTE }) && /route line/.test(corr.what || ""), js(corr)]);
     c.push(["…one trail entry, in the step's column", p.trail.length === p0.trail.length + 1 && /^The route line: each unit lands into `feat\/issue-55-route`/.test(p.trail.slice(-1)[0].label) && p.trail.slice(-1)[0].column === "considered", js(p.trail.slice(-1))]);
-    c.push(["…the detail says what follows", /each lands into `feat\/issue-55-route`, and the last unit's landing merges/.test(p.wip.detail || ""), p.wip.detail]);
+    c.push(["…the detail says what follows", /each lands into `feat\/issue-55-route`, and the tracking issue's own landing, after the last of them, merges/.test(p.wip.detail || ""), p.wip.detail]);
     const o = checkOut(B);
     c.push(["check.js passes, no route-line warning", o.status === 0 && !o.mis.length, js([o.fails, o.mis])]);
     c.push(["lib.js oneBranch() and lineInto() read it", lib.oneBranch(p) && lib.lineInto(p) === BR && !lib.oneBranch(p0), js([lib.oneBranch(p), lib.lineInto(p)])]);

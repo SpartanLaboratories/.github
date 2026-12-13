@@ -719,7 +719,7 @@ function checkPlan(plan, dir, root) {
     if (LB.oneBranch(plan) && plan.status === "built") {
       const m = String((plan.asBuilt || {}).merge || ""), same = x => !!x && m.length >= 7 && (String(x).startsWith(m) || m.startsWith(String(x)));
       rows.filter(r => r && r.unit && ((r.asBuilt || {}).into || (r.unit.landing || {}).into) && same((r.unit.landing || {}).merge || (r.asBuilt || {}).merge))
-        .forEach(r => warn(`BUILT AT A BRANCH MERGE: the board is built at ${m.slice(0, 7)}, the merge of ${posInt(r.unit.issue) ? "#" + r.unit.issue : r.id} into ${(r.asBuilt || {}).into || r.unit.landing.into}: on the route line the board lands at the merge into the default branch, its last unit's landing`)); } }
+        .forEach(r => warn(`BUILT AT A BRANCH MERGE: the board is built at ${m.slice(0, 7)}, the merge of ${posInt(r.unit.issue) ? "#" + r.unit.issue : r.id} into ${(r.asBuilt || {}).into || r.unit.landing.into}: on the route line the board lands at the merge of its branch into the default branch, the tracking issue's own landing`)); } }
   if (plan.roadmap && typeof plan.roadmap === "object") (plan.roadmap.items || []).forEach((x, i) => reasonCheck(x, `roadmap.items[${i}]`));
   (plan.followUps || []).forEach((f, i) => { if (!posInt(f.issue) && !str(f.name)) fail(`followUps[${i}] needs an issue number or, for an unfiled follow-up, a name`); });
   /* the Context's Ideas Card (plan/RULES.md §2): the repository's ideas that name this issue, as embed.js copies them ({id, kind, text, concerns}) */
@@ -1320,8 +1320,8 @@ function reconciliationCheck(plan, rows, tracking) {
     if (!UNIT_DONE.includes(st(r)) && none.length) warn(`impact.changes records "no change" for unit ${label(id)}, which has not landed (${st(r)}): a unit's effect is recorded in the pre-merge refresh that records its landing`);
   });
   const open = rows.filter(r => r.unit && !["dropped", "deferred"].includes(st(r)) && !UNIT_DONE.includes(st(r)));
-  if (R.state === "as-built" && open.length && plan.status !== "abandoned") warn(`inconsistent: the initiative's impact is reconciled (basis as-built), but ${open.length} of ${R.total} units have not landed (${open.slice(0, 4).map(r => label(r.id)).join(", ")}${open.length > 4 ? ", …" : ""}): it is reconciled whole at the last unit's landing; keep basis "plan" until then`);
-  if (R.state !== "as-built" && R.total && R.landed === R.total && plan.status !== "built") warn(`every unit has landed, but the initiative's impact is still ${RECON_WORDS[R.state]} (basis plan): the last unit's landing reconciles it whole and sets basis "as-built"`);
+  if (R.state === "as-built" && open.length && plan.status !== "abandoned") warn(`inconsistent: the initiative's impact is reconciled (basis as-built), but ${open.length} of ${R.total} units have not landed (${open.slice(0, 4).map(r => label(r.id)).join(", ")}${open.length > 4 ? ", …" : ""}): it is reconciled whole at ${require("./lib.js").oneBranch(plan) ? "the tracking issue's own landing" : "the last unit's landing"}; keep basis "plan" until then`);
+  if (R.state !== "as-built" && R.total && R.landed === R.total && plan.status !== "built") warn(`every unit has landed, but the initiative's impact is still ${RECON_WORDS[R.state]} (basis plan): ${require("./lib.js").oneBranch(plan) ? "the tracking issue's own landing" : "the last unit's landing"} reconciles it whole and sets basis "as-built"`);
 }
 const UNIT_DONE = ["landed", "as-planned", "amended", "deviated"];
 

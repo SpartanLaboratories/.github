@@ -2,8 +2,8 @@
 // verify-templates.js (it passes its helpers in), or on its own with no browser: node verify/cases-prp-wr-template.js [--out <dir>].
 // The templates' functions are read as verify/cases-stepbar.js reads them, in a vm context, no browser:
 //   1. on the route line (wip.line.name "one-branch"): the branch shown until the board has landed; the Sub-issues step Panel's wording, the
-//      plan's Document tasks listed (in wip.document, then in the Sub-issues visit); the step after Document; the Document step with no task of
-//      the board's own (its tasks on the last unit's board); the landed state's words in the Legends
+//      plan's Document tasks listed (in wip.document, then in the Sub-issues visit); the step after Document; the Document step with no task
+//      yet (the tracking issue's own landing reports them); the landed state's words in the Legends
 //      and the unit inspector naming the branch; a unit's own board landed into a branch ("Landed into <branch>"); the work boards' "landed into <branch>" while
 //      the tracking issue has not landed, plain "landed" once it has;
 //   2. on standard data (no wip.line, no into anywhere): every output equal to the one the templates gave before the route line, kept as
@@ -148,7 +148,7 @@ module.exports = function casesPrpWrTemplate(X) {
       { name: "implementation, the tasks frozen into the Sub-issues visit", plan: tracking("implementation", { status: "building", current: ["u1"], wip: { history: { "sub-issues": [{ since: "2026-11-23T00:00:00Z", ended: "2026-11-24T00:00:00Z", endedBy: "sized", units: { done: 4, total: 4 }, document: { tasks: TASKS.map(x => ({ ...x, state: "done" })) } }] } } }) }];
     const o = evalPlan(P, ins), p = o[0].panel;
     c.push(["the plan's documents are on the branch, named", p.includes(`The plan's documents are on the branch <code>${esc(BR)}</code>`), p.slice(0, 220)]);
-    c.push(["each unit is filed as a sub-issue; each but the last lands into that branch; the last unit's landing merges it into the default branch", p.includes("each unit of its architecture is filed as a sub-issue of this one; each unit but the last lands into that branch, and the last unit's landing merges the branch into the default branch."), p.slice(0, 400)]);
+    c.push(["each unit is filed as a sub-issue; each lands into that branch; the tracking issue's own landing, after the last of them, merges it into the default branch", p.includes("each unit of its architecture is filed as a sub-issue of this one; each unit lands into that branch, and the tracking issue's own landing, after the last of them, merges the branch into the default branch."), p.slice(0, 400)]);
     c.push(["no word that the plan has landed", !/The plan has landed/.test(p), /The plan has landed/.test(p) ? p.slice(0, 120) : "absent"]);
     c.push(["the plan's Document tasks counted and listed, as the Document step lists its tasks", p.includes(`<p class="sp-sum">The plan's Document tasks: 1 of 3 done</p><SUB document task: The plan's documents reconciled=done | State boards=current | The Document commit=todo>`), p]);
     c.push(["the units' filing still counted", /<UNITS filed>$/.test(p), p.slice(-40)]);
@@ -156,22 +156,22 @@ module.exports = function casesPrpWrTemplate(X) {
     c.push(["the finished Sub-issues visit lists the plan's tasks as they stood, as a finished step lists them", (o[2].past[0] || "").includes(`<p class="sp-sum">The plan's Document tasks: 3 of 3 done</p><SUB document task past: `) && /4 of 4 units filed as sub-issues/.test(o[2].past[0] || ""), js(o[2].past)]);
   });
 
-  guard("on the route line: the step after Document is the last unit's land, and the Document step's tasks are on that unit's board", c => {
+  guard("on the route line: the step after Document is the tracking issue's own land, and the Document step with no task yet says that landing reports them", c => {
     const o = evalPlan(P, [{ name: "document", plan: tracking("document", { status: "building", rows: units(4, 3) }) }]);
-    c.push(["Document: next, the last unit's land, which merges the branch into the default branch", o[0].next.document === `Landing: the last unit's land, which merges the branch ${BR} into the default branch`, js(o[0].next.document)]);
+    c.push(["Document: next, the tracking issue's own land, which merges the branch into the default branch", o[0].next.document === `Landing: the tracking issue's own land, which merges the branch ${BR} into the default branch`, js(o[0].next.document)]);
     c.push(["Sub-issues: next, the first unit's run, as on every line", o[0].next["sub-issues"] === "Implementation: the first unit's run, its board laid when it starts", js(o[0].next["sub-issues"])]);
     c.push(["Landing, Merge: next as on every line", o[0].next.landing === "Merge" && o[0].next.merge === "Landed", js([o[0].next.landing, o[0].next.merge])]);
-    /* the Document step with no task of the tracking board's own: the last unit's own Document step does its work */
+    /* the Document step with no task yet: the tracking issue's own landing, a run of its own after its last unit, reports its tasks */
     const SUBV = { since: "2026-11-23T00:00:00Z", ended: "2026-11-24T00:00:00Z", endedBy: "sized" };
     const d = evalPlan(P, [
-      { name: "document, no task of its own, one unit left", doc: true, plan: tracking("document", { status: "building", rows: units(4, 3), current: ["u4"] }) },
+      { name: "document, no task yet", doc: true, plan: tracking("document", { status: "building", rows: units(4, 3), current: ["u4"] }) },
       { name: "document, its own tasks", doc: true, plan: tracking("document", { status: "building", rows: units(4, 3), wip: { document: { tasks: TASKS } } }) },
       { name: "landed: the final Document visit with no task, and the plan's own Document visit with none", doc: true, plan: tracking("landed", { status: "built", rows: units(4, 4),
         wip: { history: { "sub-issues": [SUBV], document: [{ since: "2026-11-22T00:00:00Z", ended: "2026-11-22T12:00:00Z", endedBy: "steps-line" }, { since: "2026-11-30T00:00:00Z", ended: "2026-12-01T00:00:00Z", endedBy: "landing" }] } } }) },
       { name: "standard line, document, no task", doc: true, plan: tracking("document", { std: true, steps: STD_LINE }) }]);
-    c.push(["Document, no task of the board's own: its tasks are on the last unit's board, linked, which brings the documents up on the branch and then merges it", d[0].doc.endsWith(`<p>This step's tasks are on the last unit's board, <I:104>: its own Document step brings the documents up to the build on the branch <code>${esc(BR)}</code>, and its landing then merges the branch into the default branch.</p>`) && !/No task recorded yet/.test(d[0].doc), d[0].doc.slice(-260)]);
+    c.push(["Document, no task yet: the tracking issue's own landing brings the documents up on the branch and then merges it", d[0].doc.endsWith(`<p>No task recorded yet: the tracking issue's own landing, after its last unit, brings the documents up to the build on the branch <code>${esc(BR)}</code>, and then merges the branch into the default branch.</p>`) && !/last unit's board/.test(d[0].doc), d[0].doc.slice(-260)]);
     c.push(["Document with tasks of its own: counted and listed as on every line", /<p class="sp-sum">1 of 3 tasks done<\/p><SUB document task: /.test(d[1].doc) && !/last unit's board/.test(d[1].doc), d[1].doc.slice(-200)]);
-    c.push(["a finished Document visit after the units' runs began, with no task: the last unit's Document step did its work; one before them (ended by steps-line): \"No task was recorded.\"", d[2].docPast[1] === "<p>No task was recorded on this board: the last unit's own Document step did this step's work, its tasks on that unit's board.</p>" && d[2].docPast[0] === "<p>No task was recorded.</p>", js(d[2].docPast)]);
+    c.push(["a finished Document visit with no task, after the units' runs began or before them (ended by steps-line): \"No task was recorded.\"", d[2].docPast[1] === "<p>No task was recorded.</p>" && d[2].docPast[0] === "<p>No task was recorded.</p>", js(d[2].docPast)]);
     c.push(["the standard line's Document step with no task: \"No task recorded yet.\", as before", d[3].doc.endsWith("<p>No task recorded yet.</p>"), d[3].doc.slice(-60)]);
   });
 
