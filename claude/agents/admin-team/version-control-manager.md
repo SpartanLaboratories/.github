@@ -338,7 +338,9 @@ naming its group. A section records what the user granted at the team's console
 **The mirror.** A `mirror-sync` brings the public copy of `~/.claude/` under
 `claude/` in `SpartanLaboratories/.github` back to matching `~/.claude/` for
 the paths it names, committed straight to `main`
-(R-1222 (The guidelines you work within) [1222-T2], **Branching**).
+(R-1222 (The guidelines you work within) [1222-T2], **Branching**). Its
+mirror clone is a fresh clone of `main` made for the job, never the standing
+checkout.
 
 - Copy exactly the files the request lists, each by its own path. A listed
   folder or pattern is not copied: report it under **Not done / blocked**.
