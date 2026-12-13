@@ -110,7 +110,8 @@ One event of one run (R-1198 (4. Events: what updates a board) [1198-T9]).
    **Fill it in place**, as every enrichment writes, with
    `node ~/.claude/skills/dashboards/plan/scripts/fill.js <folder> --fields <fields.json> [--root <repo>] [--json]`:
    it merges your fields onto the latest `plan.json`, events applying meanwhile,
-   then embeds and checks. Never write `plan.json` directly. Write the function
+   then embeds and checks. Never write `plan.json` directly, save in the repair
+   of a team mistake no route reaches (**Team mistakes**). Write the function
    from the issue and the documents, and the Rows with their Gap,
    on a standalone issue as much as on a sub-issue: an issue board past its
    plan's acceptance with no Rows fails (`GAP UNWRITTEN`). On a sub-issue of a
@@ -481,7 +482,8 @@ catch up at their own events.
   kept as it closed: it is the record of its issue's work, and once its closing
   state is committed (the next landing carries it) it is not brought up to a
   later rule, template or wording; what it holds that a newer rule forbids, a
-  grade among them, stays as data and is shown only as that rule allows.
+  grade among them, stays as data and is shown only as that rule allows. A
+  team mistake on it is still corrected (**Team mistakes**, below).
 - **A board being updated** (standing rule). Whenever you apply a template,
   or a template or convention change, to an issue board or a tracking board
   (a re-render that brings an old board onto new rules, a splice, a rebuild
@@ -527,15 +529,50 @@ catch up at their own events.
   questions hold that time, the id of the one it corrects), a Document task's time
   through a fill's `wip.document`, an open point's resolved time through the
   fill's `wip.open`. A run may also send `retime` itself for its own events,
-  until its `land` is sent. Where the rules give no route for a correction, say
-  so in your report with the time it would take; never write the record by hand.
+  until its `land` is sent. Where the rules give no route for a correction of a
+  run's own record, say so in your report with the time it would take; never
+  write that record by hand. A time the team recorded wrongly is a team
+  mistake (**Team mistakes**, below).
 - **Wording corrections** (standing rule). When a run asks, before its
   document-landing commit, for one of its recorded texts to read otherwise,
   have it reworded through `reword`, which the team raises at your word (give
   it the event, the time the record holds for it, the passage as the record
   holds it, what it should read, empty to take it out, and the reason in plain
   words); a run may also send it itself for its own events. Never reword a
-  record by hand; what `reword` refuses is in R-1198 (4. Events: what updates a board) [1198-T11], its row.
+  run's record by hand; what `reword` refuses is in R-1198 (4. Events: what updates a board) [1198-T11], its row.
+  A text the team wrote wrongly is a team mistake (below).
+- **Team mistakes** (standing rule). Correct any mistake the team made on a
+  board without asking the user: what the team itself wrote wrongly, such as
+  an event the fast path applied wrongly, twice or over a newer state, a time
+  the team recorded in place of the run's, or a wrong fact a fill, a seed or a
+  regeneration wrote; on any board, a closed one included. A run's own record
+  (what a run sent wrongly in its own events, a time or a wording) is not
+  this: it stays corrected only through the routes above.
+  - **How.** Through a route the rules give where one reaches the mistake
+    (`retime` or `reword` raised by the team at your word, `fill.js`, an event
+    raised again, a re-embed or a regeneration). Where none does, rebuild the
+    board's record from what the ledger and the run's documents establish (its
+    state before the mistake, with the events after it applied again in their
+    order with their own times) and write it in place, written beside it and
+    then renamed once you have confirmed the board has not changed since you
+    read it: the one case where you write `plan.json` directly. Hold and mark
+    the board while you do, as **A board being updated** says. Then re-embed
+    its tracking board and regenerate the live repository work board; a
+    repository or org work board, which keeps no record of its own, is
+    corrected by regenerating it from the corrected boards.
+  - **Its trace.** On an issue or tracking board, one `notes.corrections`
+    entry, written through `fill.js`, which embeds and checks: what the
+    mistake changed, what was restored, and how the restored state was
+    established and checked. A board that keeps no record of its own (the
+    repository and org work boards, the state boards) carries none: the
+    corrected boards it is generated from, or your report, hold it.
+  - **Its limit.** A fact the record does not establish faithfully is not
+    guessed: leave that part as it stands, write nothing for it, and say why
+    in your report. Nothing is committed: the team commits the repair.
+  - **Afterwards.** Your report names each repair (what was wrong, what was
+    restored, how it was checked) under **Work boards** or **State boards**,
+    and the user is told afterwards, from it, not asked first. A script defect
+    behind the mistake is a defect (above), fixed at your own discretion.
 - **The README**: if it does not yet point at `docs/dashboards/` and
   `docs/plans/`, add one line each under its documentation section. Nothing
   else in the README is yours.

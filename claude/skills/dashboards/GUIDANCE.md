@@ -655,6 +655,11 @@ skill's templates, examples and scripts — where they live, and reports each sk
 `.github` mirror is synced. The **conventions** (this file and the rulesets) are the user's: a
 rule that seems wrong is proposed in the report, not changed.
 
+A **mistake the team made on a board** is corrected by the presenter the same way, without asking
+the user, who is told afterwards from its report; a run's own record, what a run sent wrongly in
+its own events, is corrected only through the routes `plan/RULES.md` §2 and §4 give (§11, "The
+decision of 2026-12-13"; `plan/RULES.md` §2, "A team mistake").
+
 ## 10. Hygiene
 {"name":"10. Hygiene","code":"G-S-DB-H","id":1191}
 
@@ -1344,6 +1349,16 @@ records) and the org work board at its next landing; none re-renders a state boa
   (3. Work in progress) [1197-T33], "The units' dates"): the tracking board, over its units, from the units' dates mirrored at every embed, which
   completes wave A's figure on the work boards. Not an issue board (one issue: one point filed, one landed), nor the state boards. Held
   by the `flow-units` probe.
+
+**The decision of 2026-12-13** (the user's, console/board-correction-standing), weighed for every type:
+
+- **A team mistake on a board, corrected without asking** (`plan/RULES.md` §2, "A team mistake"; §9): applied to every type, a closed board
+  included, the user told afterwards. Its trace differs by what the board keeps. Issue boards and tracking boards keep their record in
+  `plan.json`: through a route where one reaches the mistake, else the record rebuilt and written in place, held and marked as above ("A board
+  being updated"), with one `notes.corrections` entry. The repository work board and the org work board keep no record of their own: they are
+  corrected by regenerating them from the corrected boards, which carry the trace. The system, supersystem and repository state boards record
+  no run's events: the wrong fact is rewritten from the code at the board's stamp, and the presenter's report holds the trace. A run's own
+  record is not a team mistake on any type.
 
 ## 12. Elements — one name per function
 {"name":"12. Elements — one name per function","code":"G-S-DB-E","id":1193}
