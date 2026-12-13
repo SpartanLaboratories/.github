@@ -78,9 +78,9 @@ the reference that ends a Verdict statement ("§4.2", opening the section's exce
 **section Chip**, a landed unit's pull request and merge commit on its As built Cell ("PR #89",
 "merge 8122af7", each opening what it names) are its **PR Chip** and **merge Chip**, a figure and
 its noun in a Cell's head or foot (the Gap Cell's "· 2 evidence", the Verdict Cell's "1 step · 0
-tests · 2 risks", a stage's step with steps of its own in the step Panel, "11 of 19 done · at
-2-3-12", the figure muted at zero) is a **count Label**, and the Chip headed "Now" that holds the
-run's latest report in the step Panel is the **Now Chip**.
+tests · 2 risks", a stage's substage with substages of its own in the step Panel, "11 of 19 done
+· at 2-3-12", the figure muted at zero) is a **count Label**, and the Chip headed "Now" that holds
+the run's latest report in the step Panel is the **Now Chip**.
 
 Where a template's CSS class names an element's kind it carries the type word, so a reader can tell
 the kind from the markup without the board: `.card`, `.chip`, `.badge`, `.cell`, `.ring`, `.arrow`,
@@ -145,7 +145,7 @@ defines it.
 | Term | Its purpose on the boards |
 |------|---------------------------|
 | **Row** | an issue board's design point, a tracking board's unit |
-| **Disclosure** | a stage of the step Panel (an implementation stage, a plan stage, or a tracking board's architecture stage), a stage's step that has steps of its own, a remediation's sub-step, a Document task, a finished step's visit, a finished Implementation view, a folder line of a step's file list |
+| **Disclosure** | a stage of the step Panel (an implementation stage, a plan stage, or a tracking board's architecture stage), a stage's substage that has substages of its own, a remediation's stage, a stage of the Document step, a finished step's visit, a finished Implementation view, a folder line of a step's file list |
 | **CodeBlock** | an option's signature, beneath its name |
 | **ShareBar** | the Tiles' Bars, but the Quality Reviews Tile's (a SlotBar) and the Timeline Tile's (a Timeline) |
 | **SlotBar** | the Quality Reviews Tile's Bar: one slot per review allowed, filled in order by each review's result |
