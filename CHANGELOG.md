@@ -43,3 +43,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   repository applies the Dokka plugin decides it.
 - The planner and rookie-dev credit the admin team, not the old `version-control-manager`
   agent, with research commits, plan placeholders and branching.
+- The resolve-issue chain wait no longer calls its 30-minute deadline the most `Monitor`
+  allows, a limit nothing in the configuration states.
+- The resolve-issue Branch step confirms the branch step 1 created without restating step 1's
+  instructions, and says once that it never creates the branch.

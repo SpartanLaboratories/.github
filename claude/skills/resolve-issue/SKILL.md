@@ -150,7 +150,7 @@ and asks for no exception (R-1256 (Prompt flags) [1256-T3]).
   record the confirmed grade if it differs", and carry forward the branch name
   and base its `done` reply reports. A research commit that reaches the team
   before the branch exists still gets one from the team's executor, as a
-  backstop; step 3 never creates it.
+  backstop.
 
 ## Tracking issues and run modes
 {"name":"Tracking issues and run modes","code":"G-S-RI-T","id":1254}
@@ -287,9 +287,11 @@ allocates (**Isolation**).
   reads the line ("When a member ends").
 - **Waiting.** The chain session waits for that line, one wait per running
   member, with the `Monitor` tool
-  (loaded as the `admin-team` skill loads it): `until grep -q '^ended:'
+  (loaded with `ToolSearch` `select:Monitor`, as the `admin-team` skill
+  loads it): `until grep -q '^ended:'
   "docs/plans/.live/chain/<n>/<sub-issue>.md" 2>/dev/null; do sleep 15; done;
-  echo ended`, with a deadline of 30 minutes, the most `Monitor` allows; never
+  echo ended`, with a deadline of 30 minutes, armed again after each one as
+  below; never
   a Bash `sleep`, which the Bash tool stops at 10 minutes. For a member the
   app started, the app's note that the member ended a turn wakes the chain
   session too, and either one wakes it to read the member's file: a turn end
@@ -619,13 +621,12 @@ planner's last report, as for any plan (above).
 ## 3. Branch — confirm the branch, `branch-cut`
 {"name":"3. Branch — confirm the branch, `branch-cut`","code":"G-S-RI-B","id":1260}
 
-Confirm the topic branch the run created when it was sized (step 1): send the
-admin team a confirm-only `setup-branch` request with the issue reference, the
-**grade**, the `branch` and the note "confirm only: never create the
-branch, and record the confirmed grade if it differs", and carry forward the
-name, base and head its `done` reply reports; this step never creates the
-branch. A `needs-rework` reply means the branch does not exist and nothing was
-created. Then, at grades 2–4, send the `branch-cut` event with the
+Confirm the topic branch step 1 created: send the admin team a
+`setup-branch` request with the issue reference, the **grade**, the `branch`
+and the note "confirm only", and carry forward the name, base and head its
+`done` reply reports. The team records the grade only if it changed since
+step 1 (an escalation) and never creates the branch here: a `needs-rework`
+reply means the branch does not exist and nothing was created. Then, at grades 2–4, send the `branch-cut` event with the
 branch and the plan's stages (R-1264 (Plan-board events (grades 2–4, every run)) [1264-T4] below). A run whose branch
 already exists still sends `branch-cut` after `plan-accepted`, with its stages.
 Under `--no-implement`, step 4 opens with the pause (**Built by the user**).
