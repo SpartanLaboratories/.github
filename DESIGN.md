@@ -42,3 +42,12 @@ thing: [R-28 (Conventions)](design/conventions/README.md "28-T1").
 <!-- {"name":"Failures are designed, not discovered","code":"D-C-PR-7","id":10036} -->
 An expected failure is part of a function's contract:
 [R-29 (Error handling)](design/error-handling/README.md "29-T2").
+
+### Adopt the standard system
+<!-- {"name":"Adopt the standard system","code":"D-C-PR-8","id":10184} -->
+A repository adopts the organization's standard system of a system type, where one exists, rather
+than building its own. Where a repository's system stands on it is recorded as the system's
+adoption state:
+[R-1341 (The adoption state of each system)](policy/documentation/boards.md#the-adoption-state-of-each-system "1341-T1").
+Its own system still meets every Policy that governs it, such as
+[R-30 (Logging)](policy/logging/README.md "30-T3").
