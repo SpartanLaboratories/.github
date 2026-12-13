@@ -278,6 +278,9 @@ module.exports = function casesPrpA4Gen(X) {
     good.figureStamps = [...s0.figureStamps, FL.pointOf(good.figures, s0.asIs)]; put(good);
     const k0 = cb();
     c.push(["figures and a history in their form, at the board's stamp: passes, saying so", k0.status === 0 && /figures: read at [0-9a-f]{7}: \d+ source files/.test(k0.out) && /figure stamps: 3 recorded, the last at /.test(k0.out), lines_(k0.out, /figure|FAIL|INVALID/i)]);
+    const g1 = copy(good); g1.figures.seams = 1; g1.figures.source = { ...good.figures.source, files: 1 }; g1.figures.types = { public: 1, internal: 0 }; put(g1);
+    const k01 = cb();
+    c.push(["a count of one reads in the singular: 1 source file, 1 top-level type, 1 seam", /figures: read at [0-9a-f]{7}: 1 source file, 1 public of 1 top-level type, 1 seam[,]/.test(k01.out), lines_(k01.out, /figure|FAIL|INVALID/i)]);
     const m1 = copy(good); m1.figures.seams = -1; put(m1);
     const k1 = cb();
     c.push(["malformed figures fail (STATE INVALID)", k1.status !== 0 && /STATE INVALID: figures\.seams is not a count/.test(k1.out), lines_(k1.out, /INVALID|FAIL/)]);
@@ -309,7 +312,7 @@ module.exports = function casesPrpA4Gen(X) {
     const cbR = () => { const r = run(CB, [repoBoard, "--auto", "--no-browser"]); return { status: r.status, out: (r.stdout || "") + (r.stderr || "") }; };
     const rg = copy(rs0); rg.figures = { computed: { sha: rs0.asIs.sha, from: "git" }, systems: [{ slug: "system-alpha", source: last.source, types: last.types, seams: last.seams, dump: last.dump, tests: last.tests }] }; putR(rg);
     const kr = cbR();
-    c.push(["the repository state board with its form at its stamp: passes, naming the systems", kr.status === 0 && /figures: read at [0-9a-f]{7}: 1 systems side by side \(system-alpha\)/.test(kr.out), lines_(kr.out, /figure|FAIL|INVALID/i)]);
+    c.push(["the repository state board with its form at its stamp: passes, naming the systems", kr.status === 0 && /figures: read at [0-9a-f]{7}: 1 system side by side \(system-alpha\)/.test(kr.out), lines_(kr.out, /figure|FAIL|INVALID/i)]);
     const rb = copy(rs0); rb.figures = good.figures; putR(rb);
     c.push(["…a board's form there fails (STATE INVALID)", (k => k.status !== 0 && /STATE INVALID: figures is a board's form on the repository state board/.test(k.out))(cbR())]);
     wr(rsF, keepR); wr(repoBoard, keepRB);

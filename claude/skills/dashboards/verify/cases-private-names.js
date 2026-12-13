@@ -19,7 +19,7 @@
 // 2. The list: a fixture list read alone (DASHBOARDS_PRIVATES); under the verification (DASHBOARDS_VERIFY=1) with neither a fixture nor a stand-in gh,
 //    a failure that says why, and this machine's cache neither read nor written; from GitHub (a stand-in gh) into the cache; a fresh cache used as
 //    it stands; an older one used, and said, where GitHub cannot be read; with none, a failure that says why; a malformed fixture refused; the
-//    machine's cache outside every mirrored path; org-board.js, wblib.js and ideas.js reading the one module.
+//    machine's cache outside every mirrored path; org-board.js reading the one module.
 // 3. The writers: fill.js eliding a quoted title and refusing any other text (exit 2, nothing written); embed.js eliding an excerpt and a title,
 //    refusing a board whose other text names one; apply-event.js eliding the issue's title at a sized and failing an event whose facts name one,
 //    every file as it was; board.js eliding an issue's title and refusing a row's detail; apply-state.js eliding the last amendment's title and
@@ -185,7 +185,7 @@ module.exports = function casesPrivateNames(X) {
     c.push(["a fixture that is not a list of owner/name is refused, saying why", /not a list of owner\/name/.test(g6.error || ""), js(g6)]);
     const rel = path.relative(path.join(os.homedir(), ".claude"), PR.DEFAULT_CACHE).split(path.sep), MIRRORED = ["CLAUDE.md", "rule-index.md", "settings.json", "hooks", "agents", "shared", "skills", "admin-team", "nomenclature", "tools"];
     c.push(["this machine's cache is under ~/.claude/cache/, outside every mirrored path", rel[0] === "cache" && !MIRRORED.includes(rel[0]) && rel.join("/") === "cache/dashboards/private-repositories.json", rel.join("/")]);
-    c.push(["org-board.js, wblib.js and the ideas writer take the one module", require(sk("plan/scripts/org-board.js")).privateRefs === PR.privateRefs && require(sk("plan/scripts/org-board.js")).elidePrivate === PR.elidePrivate && /system", "scripts", "privaterefs\.js/.test(rd(sk("companions/scripts/wblib.js"))) && /privaterefs\.js/.test(rd(sk("plan/scripts/ideas.js"))) && !/function (elidePrivate|privateRefs)\b/.test(rd(sk("plan/scripts/org-board.js")) + rd(sk("companions/scripts/wblib.js")) + rd(sk("plan/scripts/ideas.js"))), ""]);
+    c.push(["org-board.js takes the one module", require(sk("plan/scripts/org-board.js")).privateRefs === PR.privateRefs && require(sk("plan/scripts/org-board.js")).elidePrivate === PR.elidePrivate && !/function (elidePrivate|privateRefs)\b/.test(rd(sk("plan/scripts/org-board.js"))), ""]);
   });
 
   /* an issue board in implementation, from the worked example (as cases-arrival.js lays one) */

@@ -170,8 +170,8 @@ function levelRefsIn(v, at, found, skip) {
 
 /* Issue titles (GUIDANCE.md §4, §5).An issue's title is quoted verbatim: never reworded, never elided.
    A sizing is internal to the pipeline and never part of an issue, so a title that names one is a defect in the issue, not in the board:
-   the checks flag it with the issue-title flag (TITLE_DEFECT), without failing the board (the team brings it to the user to
-   retitle on GitHub), and the sizing rule above leaves the title's text alone. The fields that quote an issue's title, by data file
+   the checks flag it with the issue-title flag (TITLE_DEFECT), without failing the board (the team retitles it on
+   GitHub), and the sizing rule above leaves the title's text alone. The fields that quote an issue's title, by data file
    (a path with its indices written []): an issue board's plan.json, the repository work board's board.json, a state board's state.json. */
 const TITLE_PATHS = {
   "plan-board": ["issueTitle", "parent.title", "followUps[].title", "roadmap.title", "roadmap.items[].title", "rows[].unit.title"],

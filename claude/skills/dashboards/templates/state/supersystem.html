@@ -141,6 +141,8 @@ h1{font-size:28px;margin:4px 0 2px;letter-spacing:-.01em;font-family:var(--mono)
    ending with planned. check-board.js fails a tab without a visible one. */
 .legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin:10px 0 0;font-size:12px;color:var(--ink-2)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
+/* a Legend entry's text that holds an element of its own (a scan's time): one run of text, not a column per element */
+.legend span.lt{display:inline}
 .legend i{display:inline-block;width:16px;height:11px;border-radius:3px;border:1.5px solid var(--ink-2);background:var(--surface);flex:none}
 .legend i.pub{background:var(--surface-2)}.legend i.std{border-style:dotted}.legend i.pln{border-style:dashed;background:none;opacity:.6}
 .legend i.srv{border-color:var(--server)}.legend i.cli{border-color:var(--client)}.legend i.wir{border-color:var(--wire)}
@@ -2392,7 +2394,7 @@ function repoLegend(M){ const l=[], rows=M.rows, vis=[...new Set(rows.filter(r=>
   l.push(`<span>✓ on · ✕ off: explicit-API mode; ✓ n lines · ✕ none: its ABI dump, raw lines</span>`);
   if(rows.some(r=>widest(r)&&noDump(r))) l.push(`<span><b>✕ none</b> bold: a public module, consumed by another organization, whose surface no ABI dump checks</span>`);
   if(rows.some(r=>!r.st.n)) l.push(`<span><i class="gapk">no public surface</i>no public declaration at the stamp</span>`);
-  const C=CONS(); l.push(C?`<span>consumers found: ${baseText(C)}</span>`:`<span><i class="gapk">not scanned</i>no scan of the organization's checkouts is recorded</span>`);
+  const C=CONS(); l.push(C?`<span>consumers found: <span class="lt">${baseText(C)}</span></span>`:`<span><i class="gapk">not scanned</i>no scan of the organization's checkouts is recorded</span>`);
   return `<div class="legend">${l.join("")}</div>`; }
 function inspectModule(M,r){ const s=r.sys, st=r.st, m=r.m, pub=centralOf(s), parts=r.slugs.filter(x=>!s||x!==s.slug);
   let h=`<div class="kicker">PUBLISHED MODULE${s&&s.status==="archived"?" · ARCHIVED":""}</div><div class="name">${E(m?m.module:sysName(s&&s.slug))}</div><div class="vis">${s?visCell(s):""}</div><dl>`;

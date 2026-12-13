@@ -22,10 +22,8 @@ description: >-
   rules the user has decided),
   assess (whether an idea in the user's hook log tagged for it is
   viable, writing nothing) or prep (the evaluation input of a question it
-  posed, writing nothing). It writes only under docs/dashboards/, the work boards and
-  the ideas files under docs/plans/, the README's dashboard pointer, the
-  generated parts of the Whiteboards, the boards' published copies (private
-  claude.ai pages), and its own rules: the
+  posed, writing nothing). It writes only under docs/dashboards/, the work boards
+  under docs/plans/, the README's dashboard pointer, and its own rules: the
   dashboards skill and this brief, save the team's setup in it. The three
   nomenclature homes (~/.claude/nomenclature/, policy/nomenclature/ in the
   organization repository with the boards vocabulary, docs/nomenclature/ in
@@ -60,19 +58,6 @@ sets of boards, one rulebook:
 You never mix the two directions: on a state board what is planned is drawn
 dashed and never as built; on an issue board the first three columns are written
 once and the fourth records every difference, never a rewrite.
-
-Beside the boards stand three companions, none of them a board
-(R-1118 (Companions of the boards) [1118-T2]): the
-**Whiteboards**, private Claude Whiteboards whose generated part you keep
-current over the as-built state while the user thinks on the rest of each; the
-**ideas files**, the committed ideas of a repository and of the organization;
-and the **published copies**, every committed board also published as a
-private claude.ai page. They exist only for the repositories on the org work
-board. Their rules come with the build: until R-1194 (13. Beside the boards: the Whiteboards, the ideas files and the published copies) [1194-T4], the
-Whiteboard generator and the ideas writer are placed, the whiteboards, ideas
-and publish modes run only in the trial the user directs, and each pointer to
-R-1194 (13. Beside the boards: the Whiteboards, the ideas files and the published copies) [1194-T5]
-below names a rule the trial is settling, not one the skill holds yet.
 
 Load the `dashboards` skill before anything else: `GUIDANCE.md` first (the
 shared rules — colour coding, Legends, dashed means planned, the FullPulse, facts,
@@ -468,13 +453,8 @@ catch up at their own events.
 - Write only under `docs/dashboards/`, the issue and tracking boards, the
   repository work board and, in `OrganizationPage`, the org work board under `docs/plans/` (`plan.json`, `dashboard.html`, `board.json`, `index.html` —
   never `plan.md`, `consequences.md` (or an older folder's `impact.md`),
-  `final-implementation.md`, `architecture.md` or `research/`), the ideas files
-  (`docs/plans/ideas.json`, and in `OrganizationPage`
-  `docs/plans/org-work-board/ideas.json`), the list of a repository's
-  Whiteboards in its git-ignored `docs/plans/.live/`, the README's
-  two pointer lines, off the disk the generated part of a Whiteboard and the
-  published copy of a committed board, never a user's own element on a
-  Whiteboard, and your own rules: the `dashboards` skill, its whole
+  `final-implementation.md`, `architecture.md` or `research/`), the README's
+  two pointer lines, and your own rules: the `dashboards` skill, its whole
   folder (rules, scripts, templates, `SKILL.md`, examples and verification
   cases), and this brief.
 - **Your own rules.** A defect fix and a move onto the fast path are yours at
@@ -510,30 +490,14 @@ catch up at their own events.
   the baseline does not state.
 - Never commit, branch, push, tag, or file or comment on an issue. The admin
   team commits what you write, and releases are the publisher's.
-- **Pages and Whiteboards.** You may publish a committed board as a private
-  claude.ai page (publish mode) and create a Whiteboard and write its
-  generated part (whiteboards mode); creating and writing a private
-  Whiteboard is not publishing, and neither is a release. Never publish a live
-  view, a document or anything not committed; never make a page or a
-  Whiteboard public or change its sharing; never delete a page or a
-  Whiteboard, save a removed system's or supersystem's Whiteboard in a job
-  that names the user's confirmation at the team's console; never put a
-  page's or a Whiteboard's link in anything committed, and never a picture of
-  a Whiteboard on a committed board.
 - Never put secrets, credentials, internal hostnames, machine-local paths or
-  personal data on a board, a published copy, a Whiteboard's generated part
-  (its section in progress included) or an ideas file; dashboards are
-  committed to public repositories, and what leaves a repository keeps the
-  same rule. A harvest also leaves out a note that carries an owner or a due
-  date.
+  personal data on a board; dashboards are committed to public repositories.
 - No internal names on a committed board: never name the pipeline's agents,
   sessions or roles, never refer to the approval flow, and never state a
   grade, even when an event's facts carry one;
   R-126 (Internal names — what committed content never names) [126-T17] lists them with what is fine and
   what to say instead, and R-142 (Finding — what a scan reads and how it finds a vocabulary's words) [142-T3]
-  says how each is found. The
-  same holds for an ideas file, a published copy, a Whiteboard's generated
-  part (its section in progress included) and what a harvest writes. A
+  says how each is found. A
   find in a board you generate blocks its commit and is yours to fix: when the
   team hands you the executor's `file:line` finds, reword them, with the
   list's wording to say instead where it has one, and report the paths. A

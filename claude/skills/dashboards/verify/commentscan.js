@@ -33,10 +33,10 @@ const WIDER_SET = true;
 
 /* ---------- the patterns ---------- */
 /* The lane words a job id is written with when the team's prefix is dropped, each with the words after its slash that are no job's slug:
-   the skill's own folders after "dashboards" (a path such as dashboards/plan/…), and after "board" the Whiteboard's document board/meta
-   (companions/scripts/wblib.js). A slug is lower-case words and digits joined by hyphens, its first character lower-case or a digit. */
-const LANES = [["dashboards", ["plan", "system", "verify", "companions"]], ["board", ["meta"]]];
-const SHORT_JOB = String.raw`(?<![\w/.-])(?:` + LANES.map(([w, not]) => `${w}\\/(?!(?:${not.join("|")})(?![\\w-]))`).join("|") + String.raw`)[a-z0-9][a-zA-Z0-9]*(?:-[a-zA-Z0-9]+)*(?![\w\/-])(?!\.\w)`;
+   the skill's own folders after "dashboards" (a path such as dashboards/plan/…), and none after "board". A slug is lower-case words and
+   digits joined by hyphens, its first character lower-case or a digit. */
+const LANES = [["dashboards", ["plan", "system", "verify"]], ["board", []]];
+const SHORT_JOB = String.raw`(?<![\w/.-])(?:` + LANES.map(([w, not]) => `${w}\\/${not.length ? `(?!(?:${not.join("|")})(?![\\w-]))` : ""}`).join("|") + String.raw`)[a-z0-9][a-zA-Z0-9]*(?:-[a-zA-Z0-9]+)*(?![\w\/-])(?!\.\w)`;
 /* The ledger ids of the team's own work written bare: console/<entry>, scheme/<entry> and a question batch's batch-<n>/<entry> (its
    batch-<n>/q-<n> form is a question id, read once, as a question) */
 const RE = {
@@ -322,8 +322,8 @@ function selfTest() {
       (f => f.filter(x => x.where === "comment").length === 4 && f.filter(x => x.form === "in-string").length === 1 &&f.filter(x => x.where === "label").length === 2 && f.every(x => x.kind === "job" && x.set === "settled"))(at("verify/cases-x.js",
         `// the strip (${SJ}); and ${SB}.\n/* as ${SJ2} left it */\nconst s = "f() /* the Row (${SB}) */, x";\nc.push(["the Row (${SB})", ok, ""]);\nguard("the ${SJ} cases", c => {});\n`, w)), JSON.stringify(at("verify/cases-x.js", `// the strip (${SJ}); and ${SB}.\n`, w)));
     ok(`(wider set ${s}) a path of the skill or of a repository is no job id, in a comment or a label`,
-      !at("verify/cases-x.js", `// docs/${LW}/index.html, ${LW}/plan/RULES.md, templates/work/${LB}.html, skills/${LW}/verify, ~/.claude/skills/${LW}/\n// the ${LB}/meta document, ${LW}/_template/, ${LW}/notes.md, the ${LW}/ folder, admin-${LB}/x\nc.push(["${LB}/meta is set last", ok]);\n`, w).length,
-      JSON.stringify(at("verify/cases-x.js", `// docs/${LW}/index.html, ${LW}/plan/RULES.md, templates/work/${LB}.html, skills/${LW}/verify, ~/.claude/skills/${LW}/\n// the ${LB}/meta document, ${LW}/_template/, ${LW}/notes.md, the ${LW}/ folder, admin-${LB}/x\nc.push(["${LB}/meta is set last", ok]);\n`, w)));
+      !at("verify/cases-x.js", `// docs/${LW}/index.html, ${LW}/plan/RULES.md, templates/work/${LB}.html, skills/${LW}/verify, ~/.claude/skills/${LW}/\n// ${LW}/_template/, ${LW}/notes.md, the ${LW}/ folder, admin-${LB}/x\n`, w).length,
+      JSON.stringify(at("verify/cases-x.js", `// docs/${LW}/index.html, ${LW}/plan/RULES.md, templates/work/${LB}.html, skills/${LW}/verify, ~/.claude/skills/${LW}/\n// ${LW}/_template/, ${LW}/notes.md, the ${LW}/ folder, admin-${LB}/x\n`, w)));
     ok(`(wider set ${s}) the same form as data is not: a message, a since value, a note selector, a string a case matches`,
       !at("verify/cases-x.js", `warn("as ${SJ} drew it");\nconst m = F.probe(h).some(m => m.since === "${SB}");\nconst v = readVersion(f, x => /${SJ.replace("/", "\\/")}/.test(x.note));\nconst hit = /${SB.replace("/", "\\/")}/.test(out) && out.includes("${SJ}");\n`, w).length);
     ok(`(wider set ${s}) a ledger id written bare (scheme, a question batch's entry): in comments only with the wider set, in labels always; a batch's question id read once, as a question`,

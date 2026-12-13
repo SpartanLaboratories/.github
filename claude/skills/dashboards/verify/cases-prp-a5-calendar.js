@@ -57,7 +57,6 @@ function layBoard(D, data) {
   const stage = D.el("div", { id: "work-stage", class: "work-stage" }, b), views = D.el("div", { class: "work-views" }, stage);
   const pr = D.el("section", { class: "view", role: "tabpanel", id: "p-repos" }, views);
   D.el("p", { id: "repos-lede" }, pr); D.el("div", { id: "repos" }, pr); D.el("div", { id: "repos-key" }, pr);
-  const ideas = D.el("section", { id: "ideas" }, pr); D.el("small", { id: "ideas-count" }, ideas); D.el("div", { id: "ideas-cards" }, ideas); D.el("div", { id: "ideas-key" }, ideas);
   const ps = D.el("section", { class: "view", role: "tabpanel", id: "p-source", hidden: true }, views); D.el("pre", { id: "source-view" }, ps); D.el("div", { id: "source-key" }, ps);
   const ctx = D.el("section", { class: "context" }, b); D.el("div", { id: "context" }, ctx); D.el("footer", { id: "footer" }, b);
   const s = D.el("script", { type: "application/json", id: "board" }, b); s.textContent = JSON.stringify(data);

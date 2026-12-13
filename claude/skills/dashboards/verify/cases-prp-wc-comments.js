@@ -23,7 +23,6 @@ module.exports = function casesPrpWcComments(X) {
   const AREAS = [
     ["the plan scripts", rel => /^plan\/scripts\//.test(rel)],
     ["the system scripts", rel => /^system\/scripts\//.test(rel)],
-    ["the companions' scripts", rel => /^companions\//.test(rel)],
     ["the five templates", rel => CS.TEMPLATES.includes(rel)],
     ["the verify tools", rel => /^verify\/(?!cases-)[^/]+\.js$/.test(rel) || /^verify\/prp\/.*\.js$/.test(rel)],
     ["the case files", rel => /^verify\/cases-[^/]+\.js$/.test(rel)],
@@ -62,7 +61,7 @@ module.exports = function casesPrpWcComments(X) {
     c.push(["the same id in a since comparison is not", !at("verify/cases-stand-in.js", `const ok = F.probe(h, "plan-board").some(m => m.since === "${J}");\n`).length]);
     const LW = "dash" + "boards", LB = "bo" + "ard", S1 = LW + "/gap-marks", S2 = LB + "/timeline-waits";
     c.push(["a stand-in job id with the team's prefix dropped is found in a comment and in a label", (f => f.length === 3 && f.every(x => x.kind === "job"))(at("verify/cases-stand-in.js", `// the marks (${S1}) and the waits (${S2})\nc.push(["the waits (${S2})", ok, ""]);\n`))]);
-    c.push(["a path of the skill or of a repository holding a lane word is not", !at("verify/cases-stand-in.js", `// docs/${LW}/index.html, templates/work/${LB}.html, ${LW}/plan/RULES.md, the Whiteboard's ${LB}/meta\nc.push(["${LB}/meta set last", ok]);\n`).length]);
+    c.push(["a path of the skill or of a repository holding a lane word is not", !at("verify/cases-stand-in.js", `// docs/${LW}/index.html, templates/work/${LB}.html, ${LW}/plan/RULES.md\n`).length]);
     c.push(["the same form as data (a message, a since value) is not", !at("verify/cases-stand-in.js", `warn("as ${S1} drew it");\nconst ok = F.probe(h).some(m => m.since === "${S2}");\n`).length]);
     const st = CS.selfTest(), bad = st.filter(x => !x[1]);
     c.push(["the scanner's self-test passes", !bad.length, bad.map(x => x[0]).join(" | ")]);

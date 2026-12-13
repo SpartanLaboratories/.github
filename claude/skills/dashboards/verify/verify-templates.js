@@ -108,8 +108,7 @@
 // the worked example (the Legend entries name the FullPulse and the Ring); the mark-class browser fixture, verify/fixtures/mark-classes/,
 // current with the templates. The StepBar (verify/cases-stepbar.js): the progress strip, the WIP strip and a tracking
 // issue's chain on the state boards' roadmap and the repository work board's rows, each labelled chevrons in order, done, current or to
-// come. The boards' companions (verify/cases-companions.js, GUIDANCE.md §13): the Whiteboards' generated parts read from git at a commit, the
-// refresh's plan and the batch check, the links list, the ideas writer and its check, the Ideas Card and the Ideas Panel, the publish step. The
+// come. The
 // private repositories (verify/cases-private-names.js, plan/RULES.md §1): one rule, quoted names cut to "…", other text refused, the checks failing. The
 // sweep of a rule that can fail boards (verify/cases-sweep.js, GUIDANCE.md §11): the sweep, its record, and its warning stage, in which the checks warn
 // on a text already on a board and the writers refuse only a text newly written, until the fixes land, a halted row's composed detail on the repository work
@@ -2520,10 +2519,6 @@ catch (e) { report("the StepBar cases", [["the cases run to the end", false, Str
 if (runs()) try { require("./cases-org-board.js")({ sk, out, node, stub, withData, NEEDS_BROWSER, notRun }).forEach(([what, cases]) => report(what, cases)); }
 catch (e) { console.log(`FAILED   the org work board's cases: ${e.message}`); linkFailures++; }
 
-/* The boards' companions (verify/cases-companions.js; GUIDANCE.md §13): the Whiteboards' generator, refresh plan, batch check and links list, the ideas
-   writer and its check, the Ideas Card and the Ideas Panel, the publish step. It needs no browser, and runs on its own too (node verify/cases-companions.js). */
-if (runs()) try { require("./cases-companions.js")({ sk, out, NEEDS_BROWSER, notRun }).forEach(([what, cases]) => report(what, cases)); }
-catch (e) { console.log(`FAILED   the companions' cases: ${e.message}`); linkFailures++; }
 
 /* The private repositories (verify/cases-private-names.js; plan/RULES.md §1, "Private repositories"): the one rule
    (system/scripts/privaterefs.js) and its list, every board writer cutting a quoted name to "…" and refusing any other text that names one, both

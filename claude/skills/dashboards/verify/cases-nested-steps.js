@@ -5,7 +5,8 @@
 // 2. apply-event.js step-complete: a leaf, a parent (every step under it), the last step closing its parent, twice (a duplicate), a stage to come, an
 //    unknown stage or step (a warning, nothing written), enrich no, no trail entry, the detail, the step, the stages and the glow unchanged, a halt kept,
 //    a landed board kept; a sub-issue's tracking board re-embedded, its mirror carrying the record.
-// 3. The records through a revised stage table: kept by id at any depth, dropped with their step; a flat step made a parent (#25's S2) takes its record down.
+// 3. The records through a revised stage table: kept by id at any depth, dropped with their step; a flat step made a parent (#25's S2) takes its record down;
+//    a branch-cut raised again keeps them, with the event's stages or without.
 // 4. An implementation-stage sent mid-stage, or while the run is halted, with the stage states unchanged: what it closes and what it resumes.
 // 5. check.js holds a step's record to its form; a fill keeps the records.
 // 6. The template's steps block (vm, no browser): the numbers, the marks (a note, the records, a done stage, a stage to come, the implementer ahead of the
@@ -174,6 +175,20 @@ module.exports = function casesNestedSteps(X) {
       "**Steps of S2**", "", "- `S2.texts`: The new bodies built", "- `S2.edits`: The nineteen edits", ...Array.from({ length: 19 }, (_, i) => `  - \`S2.edit-${i + 1}\`: Issue ${i + 1}`), ""].join("\n");
     const B25 = lay("revise-25", P25, T25), r25 = apply(B25, P25, "implementation-stage", { detail: "Resumed at S3." }, T1), S2 = r25.p.wip.stages[1];
     c.push(["#25-like: a done stage's steps brought to the nested table at the next implementation-stage, 19 under S2.edits", r25.a.status === 0 && S2.steps[1].steps.length === 19 && S2.state === "done", js([r25.S.result, r25.S.error, S2.steps.map(s => [s.id, (s.steps || []).length])])]);
+  });
+
+  /* ---------- 3b. a branch-cut raised again ---------- */
+  guard("a branch-cut raised again keeps the step records the board holds, with the event's stages or without them", c => {
+    [["with its stages", { branch: "fix/38-x", stages: STG }], ["without stages", { branch: "fix/38-x" }]].forEach(([how, facts], i) => {
+      const { B, P } = cut("recut-" + i);
+      apply(B, P, "step-complete", { stage: "S1", stepId: "r1" }, T1);
+      apply(B, P, "step-complete", { stage: "S2", stepId: "e2a" }, T1);
+      const r = apply(B, P, "branch-cut", facts, T2), r1 = stepOf(r.p, "S1", "r1"), e2a = stepOf(r.p, "S2", "e2a");
+      c.push([`${how}: it is applied`, r.a.status === 0, js([r.S.result, r.S.error, (r.a.stderr || "").slice(-200)])]);
+      c.push([`${how}: a flat step keeps its record`, !!r1 && r1.state === "done" && r1.finished === T1, js(r1)]);
+      c.push([`${how}: a nested step keeps its record`, !!e2a && e2a.state === "done" && e2a.finished === T1, js(e2a)]);
+      c.push([`${how}: a step with no record stays without one`, !(stepOf(r.p, "S1", "r2") || {}).state, js(stepOf(r.p, "S1", "r2"))]);
+    });
   });
 
   /* ---------- 4. implementation-stage mid-stage or halted ---------- */

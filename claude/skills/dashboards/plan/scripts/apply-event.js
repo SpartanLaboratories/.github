@@ -1647,6 +1647,8 @@ const STAGE_KEEP = ["brief", "kind", "steps", "ref", "started", "finished", "rep
 /* The brief goes on the board as the plan writes it, or not at all: a plan's text that names a sizing, an internal name or an older pass wording is the plan's to reword, never reworded here (GUIDANCE.md §4). */
 const stageNope = s => levelRefs(s).length ? "a grade" : nameRefs(s).some(unambiguous) ? "an internal name" : lib.passRefs(s).length ? "an older wording of a review" : null;
 const tableFields = (T, enrich) => lib.stageTableFields(T, stageNope, enrich);
+/* a stage's fields from its table row, its steps keeping the records the board holds by their ids (lib.js carrySteps()), as refreshStageTable() keeps them */
+const tableStage = (T, x, enrich) => { const f = tableFields(T, enrich); if (f.steps != null) f.steps = lib.carrySteps(f.steps, x.steps); return f; };
 /* After branch-cut the plan's stage table may say something else than the stages hold: a plan revised during a Correction (KotlinBottools #24,
    its plan re-passed after Quality Review 1, "S2 — The six files" become "S2 — The seven files") kept the first plan's link, briefs and steps.
    So every later stage event brings each stage the table names to its row, where the table says something else: its steps and link, and its
@@ -1697,7 +1699,7 @@ function mergeStages(w, facts, applied, enrich, first, ids, remed = !!facts.reme
     if (!have.length) enrich.push("the stages of plan.md, with the rows each touches, come from plan.md");
     else if (first && !have.some(x => x.state === "current")) { const t = have.find(x => x.state !== "done"); if (t) { t.state = "current"; lib.stampItem(t, { ...t, state: "todo" }, how.now, null); applied.push(`wip.stages ${t.id} current`); } }
     if (!first) refreshStageTable(have, table, facts, enrich, applied);
-    if (first && table.length) { let n = 0; have.forEach(x => { const T = lib.stageRow(table, x.id); if (T) { Object.assign(x, tableFields(T, enrich)); n++; } }); if (n) applied.push(`wip.stages: ${plural(n, "stage")} from the plan's stage table`); }
+    if (first && table.length) { let n = 0; have.forEach(x => { const T = lib.stageRow(table, x.id); if (T) { Object.assign(x, tableStage(T, x, enrich)); n++; } }); if (n) applied.push(`wip.stages: ${plural(n, "stage")} from the plan's stage table`); }
     return;
   }
   const out = facts.stages.map((s, i) => {
@@ -1716,7 +1718,7 @@ function mergeStages(w, facts, applied, enrich, first, ids, remed = !!facts.reme
     const keep = {}; STAGE_KEEP.forEach(k => { if (old[k] != null) keep[k] = old[k]; });
     return { id: s.id, name, state, rows, ...keep, given };
   });
-  if (first && table.length) { let n = 0; out.forEach(x => { const T = lib.stageRow(table, x.id); if (T) { Object.assign(x, tableFields(T, enrich)); n++; } }); if (n) applied.push(`wip.stages: ${plural(n, "stage")} from the plan's stage table`); }
+  if (first && table.length) { let n = 0; out.forEach(x => { const T = lib.stageRow(table, x.id); if (T) { Object.assign(x, tableStage(T, x, enrich)); n++; } }); if (n) applied.push(`wip.stages: ${plural(n, "stage")} from the plan's stage table`); }
   if (!first) refreshStageTable(out, table, facts, enrich, applied);
   /* the record per stage, from this event (lib.js stampItem()); a stage a board already shows done at branch-cut keeps its end unknown */
   { const ofOld = id => have.find(x => x && x.id === id);
@@ -2225,8 +2227,6 @@ function writeBoard(dir, data, eol, enrich, label, ropts) {
   const rel = path.relative(VIEWING ? MAIN : ROOT, path.join(to, "dashboard.html")).split(path.sep).join("/");
   /* a text a sweep keeps in its warning stage (GUIDANCE.md §11, "A rule that can fail boards") is written with a warning in the summary, naming the sweep */
   lib.setViewLinks(VIEWING, MAIN); try { lib.resolveBoard(data, dir, ropts).filter(l => /, KEPT BY A SWEEP: /.test(l)).forEach(l => WARNINGS.push(l)); } finally { lib.setViewLinks(false); }
-  /* the Context's Ideas Card, from the repository's ideas file (embed.js refreshIdeas(); plan/RULES.md §2): at every event, never on a closed board */
-  require("./embed.js").refreshIdeas(data, dir);
   const json = (JSON.stringify(data, null, 2) + "\n").replace(/\n/g, eol);
   const closed = ["built", "abandoned"].includes(data.status) || ["landed", "cancelled"].includes((data.wip || {}).step);
   /* a board that closed before this event (written by a seeding, a reseed or a retime; never by the landed, cancelled or unit-landed that
@@ -3316,7 +3316,7 @@ async function main() {
     if (wb) S.wrote.push("the repository work board: docs/plans/board.json, index.html, board.js (regenerated after seeding)");
     S.check = `pass (board: ${plural(warns[0], "warning")}${up ? `; parent: ${plural(warns[1], "warning")}` : ""}${above.length ? `; above the parent: ${plural(warns.slice(2).reduce((a, b) => a + b, 0), "warning")}` : ""})`;
     /* an issue title that names a sizing is a defect in the issue (levelrefs.js issueTitleRefs()): quoted verbatim,
-       never failing the board; named here so the team brings it to the user to retitle on GitHub */
+       never failing the board; named here so the team retitles it on GitHub */
     S.defects = [...new Set(cks.flatMap(c => c.stdout.split(/\r?\n/).map(l => (l.match(/^warn\s+(ISSUE TITLE NAMES A GRADE: #[\d?]+)/) || [])[1]).filter(Boolean)))];
     if (lv) {
       if (lv.status !== 0) throw new Error(`board.js --live failed: ${(lv.stderr || lv.stdout).trim().split(/\r?\n/).slice(-1)[0]}`);

@@ -3,7 +3,6 @@
 //   node check.js <plan-folder>          plan.json keeps the rules and dashboard.html embeds it verbatim
 //   node check.js docs/plans             the repository work board: board.json and index.html
 //   node check.js docs/plans/org-work-board   the org work board (schema org-work-board/2, an older /1 read alike; docs/plans/.live/org-work-board/ too): board.json, index.html, no sidecar
-//   node check.js docs/plans/ideas.json      an ideas file (GUIDANCE.md §13), docs/plans/org-work-board/ideas.json too: plan/scripts/ideas.js's check
 //   options: --root <repo> (default: found above the folder, the first one holding docs/plans)
 //            --browser [--out <dir>]     also run system/scripts/check-board.js: light, dark, 520 px, a 390 px frame and 1920 x 1080
 //            --auto [--out <dir>]        the usual mode (GUIDANCE.md §8): the data and the embed as always, then the browser pass
@@ -722,16 +721,6 @@ function checkPlan(plan, dir, root) {
         .forEach(r => warn(`BUILT AT A BRANCH MERGE: the board is built at ${m.slice(0, 7)}, the merge of ${posInt(r.unit.issue) ? "#" + r.unit.issue : r.id} into ${(r.asBuilt || {}).into || r.unit.landing.into}: on the route line the board lands at the merge of its branch into the default branch, the tracking issue's own landing`)); } }
   if (plan.roadmap && typeof plan.roadmap === "object") (plan.roadmap.items || []).forEach((x, i) => reasonCheck(x, `roadmap.items[${i}]`));
   (plan.followUps || []).forEach((f, i) => { if (!posInt(f.issue) && !str(f.name)) fail(`followUps[${i}] needs an issue number or, for an unfiled follow-up, a name`); });
-  /* the Context's Ideas Card (plan/RULES.md §2): the repository's ideas that name this issue, as embed.js copies them ({id, kind, text, concerns}) */
-  if (plan.ideas !== undefined) {
-    const I = require("./ideas.js");
-    if (!Array.isArray(plan.ideas) || !plan.ideas.length) fail("ideas, where present, lists the ideas naming this issue (embed.js leaves the field out where none does)");
-    else plan.ideas.forEach((x, i) => { const at = `ideas[${i}]`;
-      if (!x || typeof x !== "object") { fail(`${at} is not an object`); return; }
-      Object.keys(x).filter(k => !["id", "kind", "text", "concerns"].includes(k)).forEach(k => fail(`${at} carries ${k}: the Card shows an idea's id, kind, text and concerns, and no state, owner, date or priority`));
-      if (!posInt(x.id) || !I.KINDS.includes(x.kind) || !str(x.text) || !Array.isArray(x.concerns)) fail(`${at} needs id, kind (${I.KINDS.join(", ")}), text and concerns`);
-      else require(path.resolve(__dirname, "..", "..", "companions", "scripts", "wblib.js")).textProblems(x.text).forEach(p => fail(`${at}.text carries ${p.rule} (${p.hit})`)); });
-  }
   (plan.documents || []).forEach((d, i) => { if (!str(d.label) && !str(d.path)) fail(`documents[${i}] needs a label or a path`); checkLink(dir, d.path, `documents[${i}].path`); });
 
   /* the display build's checks of plan.json (verify/slots.json), each owned by one job; one that throws is a warning, never a failure */
@@ -1559,15 +1548,6 @@ const ORG_SCHEMAS = ["org-work-board/1", "org-work-board/2"];
 function checkOrgBoard(dir) {
   const b = JSON.parse(fs.readFileSync(path.join(dir, "board.json"), "utf8"));
   if (!ORG_SCHEMAS.includes(b.schema)) fail(`board.json schema must be "org-work-board/2" (or an older "org-work-board/1"; got ${JSON.stringify(b.schema)})`);
-  /* the Ideas Panel's ideas (org-work-board/2; plan/RULES.md §10): the organization's ideas file as copied, each with no source (it names a
-     Whiteboard's element) and nothing the ideas file may not hold; a /1 board has none */
-  if (b.schema === "org-work-board/1" && b.ideas !== undefined) fail("an org-work-board/1 board.json carries no ideas: its Ideas Panel came with org-work-board/2");
-  if (b.schema === "org-work-board/2") {
-    if (!Array.isArray(b.ideas)) fail("board.json needs ideas, the organization's ideas file as the Ideas Panel shows it ([] where it has none)");
-    else { const I = require("./ideas.js"), copy = { schema: I.SCHEMA, next: 1 + b.ideas.reduce((m, x) => Math.max(m, x && Number.isInteger(x.id) ? x.id : 0), 0), ideas: b.ideas.map(x => ({ ...x, noted: "2000-01-01T00:00:00Z" })) };
-      b.ideas.forEach((x, i) => { if (x && (x.source !== undefined || x.noted !== undefined)) fail(`ideas[${i}] carries ${x.source !== undefined ? "source" : "noted"}: the board copies an idea's id, kind, text, concerns and issue only`); });
-      I.problems(copy, { org: true }).forEach(p => fail(`board.json ${p}`)); }
-  }
   ["organization", "url", "generated"].forEach(k => { if (!str(b[k])) fail(`board.json needs ${k}`); });
   if (!Array.isArray(b.repositories) || !Array.isArray(b.organizations)) fail("board.json needs repositories and organizations");
   const orgs = b.organizations || [], repos = [...(b.repositories || []), ...orgs.flatMap(o => o.repositories || [])];
@@ -1611,13 +1591,6 @@ function findRoot(dir, args) {
 function run(dir, args) {
   args = args || [];
   const root = findRoot(dir, args), isBoard = fs.existsSync(path.join(dir, "board.json"));
-  /* an ideas file (GUIDANCE.md §13, "The ideas files"): its own check, plan/scripts/ideas.js */
-  if (/(?:^|[\\/])ideas\.json$/.test(dir) && fs.existsSync(dir) && fs.statSync(dir).isFile()) {
-    const I = require("./ideas.js"); let d; try { d = I.read(dir); } catch (e) { fail(e.message); return report(); }
-    const P = I.problems(d, { org: /(?:^|[\\/])org-work-board[\\/]ideas\.json$/.test(dir) }); P.forEach(p => fail(`ideas file: ${p}`));
-    if (!P.length) ok(`ideas file: ${d.ideas.length} idea${d.ideas.length === 1 ? "" : "s"}, ids under ${d.next}`);
-    return report();
-  }
   let isOrg = false; if (isBoard) { try { isOrg = ORG_SCHEMAS.includes(JSON.parse(fs.readFileSync(path.join(dir, "board.json"), "utf8")).schema); } catch (e) { /* checkBoard reports it */ } }
   if (isOrg) checkOrgBoard(dir);
   else if (isBoard) checkBoard(dir);

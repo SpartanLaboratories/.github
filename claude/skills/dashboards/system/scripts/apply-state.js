@@ -160,7 +160,7 @@ async function main() {
   if (folder && (folder.split("/").includes("..") || !/^docs\/plans\//.test(folder))) refuse(`the request's folder ${JSON.stringify(folder)} is not under docs/plans/`);
   /* the title is the issue's, quoted verbatim: never reworded, never elided (GUIDANCE.md §4, §5). A sizing
      is never part of an issue, so a title that names one is a defect in the issue: written as it stands and flagged by the issue-title
-     flag (levelrefs.js titleDefect()), in the summary's notes, for the team to bring to the user to retitle on GitHub */
+     flag (levelrefs.js titleDefect()), in the summary's notes, for the team to retitle on GitHub */
   /* which title a board's last amendment takes (system/RULES.md §2, state.json): facts.title when the event carries it; else the verbatim title the
      board's state.json already holds for the same issue (never overwritten by a folder name); else one another board in scope holds for it;
      else the issue board's own issueTitle (the request's folder's plan.json, for the same issue: quoted from GitHub when the board was laid);
@@ -389,7 +389,7 @@ async function main() {
           s.figures = fig;
           FL.disagreements(res, s.surface).forEach(d => S.notes.push(`warning: FIGURES DISAGREE WITH THE SURFACE: ${rel}: ${d}`));
           const f = res.figures;
-          if (JSON.stringify(fig) !== was) S.applied.push(`${rel}: figures at ${sha} (${e.kind === "repo" ? `${fig.systems.length} system${fig.systems.length === 1 ? "" : "s"} side by side: ` : ""}${f.source.files} source file${f.source.files === 1 ? "" : "s"}, ${f.source.lines} lines; ${f.types.public} public of ${f.types.public + f.types.internal} top-level types; ${f.seams} seam${f.seams === 1 ? "" : "s"}${f.dump ? `; an ABI dump of ${f.dump.lines} lines` : ""}${f.tests ? `; ${f.tests.tests} test${f.tests.tests === 1 ? "" : "s"} in ${f.tests.classes} class${f.tests.classes === 1 ? "" : "es"}` : ""})`);
+          if (JSON.stringify(fig) !== was) S.applied.push(`${rel}: figures at ${sha} (${e.kind === "repo" ? `${fig.systems.length} system${fig.systems.length === 1 ? "" : "s"} side by side: ` : ""}${f.source.files} source file${f.source.files === 1 ? "" : "s"}, ${f.source.lines} line${f.source.lines === 1 ? "" : "s"}; ${f.types.public} public of ${f.types.public + f.types.internal} top-level type${f.types.public + f.types.internal === 1 ? "" : "s"}; ${f.seams} seam${f.seams === 1 ? "" : "s"}${f.dump ? `; an ABI dump of ${f.dump.lines} lines` : ""}${f.tests ? `; ${f.tests.tests} test${f.tests.tests === 1 ? "" : "s"} in ${f.tests.classes} class${f.tests.classes === 1 ? "" : "es"}` : ""})`);
         } else {
           delete s.figures;
           if (why) S.notes.push(`warning: FIGURES NOT RECORDED: ${rel}: ${why}; nothing recorded at ${sha}${had ? ", the figures read at an earlier stamp dropped" : ""}; the board keeps its hand-written Tiles; the stamp goes on`);

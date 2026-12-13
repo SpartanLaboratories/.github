@@ -41,17 +41,8 @@ function init() {
 const siblingsHref = () => { if (!named || path.relative(path.dirname(root), SIBLINGS) === "") return null; const rel = path.relative(LIVE_DIR, SIBLINGS);
   return (path.isAbsolute(rel) ? require("url").pathToFileURL(SIBLINGS).href : rel.split(path.sep).join("/")).replace(/\/?$/, "/"); };
 const TEMPLATE = path.resolve(__dirname, "..", "..", "templates", "work", "org-board.html");
-/* org-work-board/2 adds the Ideas Panel's ideas (plan/RULES.md §10); a /1 file reads alike, with none */
+/* org-work-board/2 (plan/RULES.md §10); a /1 file reads alike */
 const SCHEMA = "org-work-board/2";
-/* The organization's ideas file beside the committed board (GUIDANCE.md §13, "The ideas files"), as the Ideas Panel shows it: each
-   idea's id, kind, text, concerns and issue (never its source, which names a Whiteboard's element); [] where there is none. A file that
-   does not pass its check stops the generation, as nothing on the board may come from it unchecked. */
-function orgIdeas(privates) {
-  const file = path.join(SNAP_DIR, "ideas.json"); if (!fs.existsSync(file)) return [];
-  const I = require("./ideas.js"), d = I.read(file), P = I.problems(d, { org: true, privates });
-  if (P.length) throw new Error(`docs/plans/org-work-board/ideas.json does not pass its check (${P.slice(0, 3).join("; ")}): nothing written`);
-  return d.ideas.map(i => ({ id: i.id, kind: i.kind, text: i.text, concerns: i.concerns || [], ...(i.issue != null ? { issue: i.issue } : {}) }));
-}
 
 /* GitHub, read only. DASHBOARDS_GH names another gh command (a .js file is run with node; verify/ uses it to stand in for GitHub). */
 const ghBin = process.env.DASHBOARDS_GH || "gh", ghVia = /\.js$/i.test(ghBin);
@@ -198,7 +189,7 @@ function main() {
   pub.filter(x => x.isArchived).forEach(x => notShown.push(entry(x, "archived")));
   pub.filter(x => !x.isArchived && refOnly.has(x.nameWithOwner.split("/")[1])).forEach(x => notShown.push(entry(x, "reference only")));
   const unaccounted = pub.filter(x => !shown.has(x.nameWithOwner) && !notShown.some(e => e.repository === x.nameWithOwner)).map(x => x.nameWithOwner);
-  const board = { schema: SCHEMA, organization: cfg.owner, url: cfg.url, generated, repositories, organizations, notShown, ideas: orgIdeas(privates) };
+  const board = { schema: SCHEMA, organization: cfg.owner, url: cfg.url, generated, repositories, organizations, notShown };
   /* nothing is written until the whole board reads clean of the private repositories */
   const sib = siblingsHref(), liveBoard = { ...board, live: true, ...(sib ? { siblings: sib } : {}) }, hits = privateRefs(JSON.stringify(liveBoard), privates);
   if (hits.length) throw new Error(`the board would name a private repository (${hits.length}): nothing written; find where the data names it`);

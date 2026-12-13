@@ -407,7 +407,8 @@ function stateChecks() {
         const me = R && Array.isArray(R.systems) ? R.systems.find(x => x.slug === s.slug) : null, repoForm = FL.isRepositoryForm(s.figures);
         if (me && !fp.length && (me.kind === "repo") !== repoForm) fp.push(repoForm ? "figures is the repository state board's form (a systems list) on a system or supersystem board" : "figures is a board's form on the repository state board, which holds each system side by side ({computed, systems})");
         fp.forEach(p => problems.push(`STATE INVALID: ${p}`));
-        const f = s.figures, sum = !fp.length ? (repoForm ? `${f.systems.length} systems side by side (${f.systems.map(x => x.slug).join(", ")})` : `${f.source.files} source files, ${f.types.public} public of ${f.types.public + f.types.internal} top-level types, ${f.seams} seams${f.dump ? ", an ABI dump" : ", no ABI dump"}${f.tests ? ", tests" : ", no tests under its paths"}`) : "";
+        const n = (k, one, many) => `${k} ${k === 1 ? one : many || one + "s"}`;
+        const f = s.figures, sum = !fp.length ? (repoForm ? `${n(f.systems.length, "system")} side by side (${f.systems.map(x => x.slug).join(", ")})` : `${n(f.source.files, "source file")}, ${f.types.public} public of ${n(f.types.public + f.types.internal, "top-level type")}, ${n(f.seams, "seam")}${f.dump ? ", an ABI dump" : ", no ABI dump"}${f.tests ? ", tests" : ", no tests under its paths"}`) : "";
         if (!fp.length && st && /^[0-9a-f]{7,40}$/.test(st) && !FL.sameSha(f.computed.sha, st)) notes.push(`warning: FIGURES STALE: the board's figures were read at ${f.computed.sha}, its stamp is ${st}: apply-state.js reads them again at the next stamp`);
         else if (!fp.length) notes.push(`figures: read at ${f.computed.sha}: ${sum}`);
       }
@@ -497,7 +498,7 @@ function featureChecks() {
 // The issue titles a board quotes (GUIDANCE.md §4, §5; levelrefs.js issueTitleRefs()), read without a
 // browser: a state board's Context titles (written <a data-board="N">title</a>) and its state block's lastAmended.title, a board's data
 // block's title fields. A title is quoted verbatim; one that names a sizing is a defect in the issue, flagged as a warning by the
-// issue-title flag (titleDefect()), never a problem of the board: the team brings it to the user to retitle on GitHub.
+// issue-title flag (titleDefect()), never a problem of the board: the team retitles it on GitHub.
 function titleChecks() {
   if (!src || /<meta name="dashboard" content="doc-copy">/.test(src)) return null;
   const { titleRefs: levelRefs, issueTitleRefs, titleDefect } = require("./levelrefs.js"), L = require("./statelib.js"), notes = [];   // a title read whole, a slug in it included

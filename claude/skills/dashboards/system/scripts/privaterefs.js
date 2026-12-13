@@ -1,5 +1,5 @@
-// The organizations' private repositories, which no board, no Whiteboard's generated part, no published copy and no ideas file names
-// (plan/RULES.md §1, "Private repositories"; §10). Not a command: every board writer, both checkers and the companions' scripts take it.
+// The organizations' private repositories, which no board names
+// (plan/RULES.md §1, "Private repositories"; §10). Not a command: every board writer and both checkers take it.
 //   privatesOf([owners])        the private repositories of the organizations (owner/name, a Set), read from GitHub (`gh repo list` for each
 //                               owner, the organizations of templates/work/org-board.repositories.json by default; DASHBOARDS_GH names another gh
 //                               command, as org-board.js reads it) and cached on this machine only, outside every mirrored path, in
@@ -259,7 +259,7 @@ function privatesOf(owners) {
       if (verifying() && !process.env.DASHBOARDS_GH) throw new Error("the verification reads no live GitHub and not this machine's cache of the private repositories: set DASHBOARDS_PRIVATES to a fixture list (verify/fixtures/private-repositories.json), or DASHBOARDS_GH to a stand-in gh");
       try { list = readGitHub(own); writeCache(file, own, list); lastSource = { source: "github", file }; }
       catch (e) {
-        if (!usable) throw new Error(`the private repositories could not be read from GitHub (${e.message}), and none are cached on this machine${file ? ` (${file})` : ""}: nothing written, as no board, Whiteboard, published copy or idea may name a private repository`);
+        if (!usable) throw new Error(`the private repositories could not be read from GitHub (${e.message}), and none are cached on this machine${file ? ` (${file})` : ""}: nothing written, as no board may name a private repository`);
         list = cached.private; lastSource = { source: "stale cache", file, read: cached.read };
         process.stderr.write(`private repositories: GitHub could not be read (${e.message}); the list cached at ${cached.read} is used\n`);
       }
