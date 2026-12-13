@@ -1293,6 +1293,12 @@ the link back in every later publish of that board, so its page is updated in
 place. The links stay on this machine. A failed publish is reported and
 fails nothing else. Sharing a page is the user's.
 
+**On hold.** The ideas files and the published copies wait with hook-85
+until the user takes it up again: an `idea` request and a request to publish
+a repository's boards are `rejected`, the reply saying they are on hold, and
+no landing queues an ideas or `publish` job, for a board already published
+included.
+
 **Facts.** `presenter` reads the issue folder's documents in the worktree
 (research, architecture, plan.md, consequences.md (or an older folder's impact.md),
 final-implementation.md) and the
