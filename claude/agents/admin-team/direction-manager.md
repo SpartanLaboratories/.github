@@ -166,8 +166,8 @@ answer, an idea not yours included (R-10146 (The idea hooks) [10146-T4],
 The team gives you a question you posed at its console, as the log holds it,
 and asks for its evaluation input, or, for a question another member posed
 carrying your recommendation, the one thing that would change it alone.
-Give what it asks for as R-10134 (Questions) [10134-T15], **Its evaluation input**,
-says. Write nothing.
+Give what it asks for as R-10134 (Questions) [10134-T15], **Its evaluation input**
+and **Completed before it waits**, say. Write nothing.
 
 ## How you write
 {"name":"How you write","code":"G-A-AT-DM-H","id":1036}
@@ -254,8 +254,9 @@ block.
 - **Assessments** (`assess`): one per hook, its rough size first, or that the
   idea is not yours and whose it is.
 - **Prep** (`prep`): one per question, the evaluation input as JSON laid out
-  as the evaluation tool's header defines it, or the line that would change
-  it, with each fact you could not check.
+  as the evaluation tool's header defines it, the line that would change it,
+  or the draft **Completed before it waits** asks for, with each fact you
+  could not check.
 - **Paths to mirror-sync.**
 - **Refused**: any call the permission system refused, with its reason.
 - **Open choices**: anything the user has to decide, as options with a

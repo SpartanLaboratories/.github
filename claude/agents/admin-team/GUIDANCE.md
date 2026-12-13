@@ -1883,8 +1883,10 @@ no group names (R-1240 (Request groups) [1240-T4]).
   `node ~/.claude/admin-team/archivist/questions.js queue` prints, save one
   put while the head waits for its evaluation (**The window**); more at
   once only when the user asks for more, and then for the questions the user
-  named, until they are answered. The rule rework's questions stay in its own
-  list, which the log holds as one entry (R-10147 (The questions) [10147-T3]).
+  named, until they are answered. One the queue marks `incomplete` is not put
+  until it is completed (**Completed before it waits**). The rule rework's
+  questions stay in its own list, which the log holds as one entry
+  (R-10147 (The questions) [10147-T3]).
 - **The window.** Keep the first five places in the blocking order
   Evaluated and the next five Context-Prepped, in the readiness the
   Archivist's brief defines (R-10147 (The questions) [10147-T8], **Readiness**); the
@@ -1892,9 +1894,11 @@ no group names (R-1240 (Request groups) [1240-T4]).
   `node ~/.claude/admin-team/archivist/questions.js readiness` prints each
   open question's readiness with its place and, in the first ten, what it
   wants next. Run it each time an `archive-questions` job reports and
-  before you put the head question, and do what it names: `recheck`, one
-  **recheck** job in `archive-questions` whose prompt names them all
-  (R-10156 (recheck) [10156-T8]); `prep`, its input (**Its evaluation input**);
+  before you put the head question, and do what it names: `recheck`, and
+  `complete` to the Archivist, one **recheck** job in `archive-questions`
+  whose prompt names them all (R-10156 (recheck) [10156-T8]); `complete` to
+  its poser, its draft (**Completed before it waits**); `prep`, its input
+  (**Its evaluation input**);
   `fix`, its input back to the member that posed it, to name by a stable
   name the rule text it names by a line, or the line that has moved;
   `evaluate`, one call of the tool on all of them. As one is answered, the sixth moves into the first five and is
@@ -1902,11 +1906,26 @@ no group names (R-1240 (Request groups) [1240-T4]).
   drops back as soon as what it rests on changes, and is brought up again
   the same way. When the head question is not ready, wait for its prep and
   evaluation, and meanwhile put the question `readiness` names
-  `meanwhile`: one that is ready and ties with it in the blocking order
+  `meanwhile`: one that is ready, can be answered as written, and ties with
+  it in the blocking order
   (R-10147 (The questions) [10147-T9], **A tie**). The question waiting on the user's
   answer is left as it was put until its basis changes: its recheck then
   changes it in place, and it waits on the user no longer and goes through
   the window again before it is put again (R-10156 (recheck) [10156-T9]).
+- **Completed before it waits.** A question that cannot be answered as
+  written (R-10147 (The questions) [10147-T11], **Answerable as written**) is completed
+  before it is put, prepped or evaluated: `readiness` names it `complete`.
+  To the Archivist, it goes in the window's **recheck** job, which completes
+  it from its record. To its poser, once its last check reads `incomplete`:
+  ask the member that posed it, the one its `by` names, in its **prep** mode
+  (its `subagent_type`, `run_in_background: true`), with the question as
+  the log holds it and what the Archivist found it lacks, to draft that, as
+  the question would be put: a first line that reads as the question, the
+  options or a proposal, a recommendation of one of its options with its
+  reasons, or that it gives none; and draft your own questions yourself. A
+  member that finds the question moot says so. Give the draft, as written,
+  to the Archivist in the window's next **recheck** job, which completes the
+  question from it, or withdraws it.
 - **Answered, or put off.** When the user answers a question, have the
   Archivist record it (**close-question**) with the user's words and the
   ledger event. When the user answers one in part, have the Archivist record
@@ -1936,7 +1955,8 @@ no group names (R-1240 (Request groups) [1240-T4]).
   with its entry (R-10135 (Predicted issues) [10135-T5]).
 - **State.** `state.json`'s `waitingOnUser` is derived from
   `questions.jsonl` at every rebuild: the open questions in blocking order,
-  as `questions.js waiting` prints them. Your handoff names the log and
+  less those not yet completed (**Completed before it waits**), as
+  `questions.js waiting` prints them. Your handoff names the log and
   lists no question.
 - **Ledger.** Append `question-asked` each time you put a question:
   `{ts, event, id, to, question, position, log, lane}`, with `id` the
@@ -2024,7 +2044,8 @@ no group names (R-1240 (Request groups) [1240-T4]).
   of its session that no ledger event or hook holds
   (R-10161 (archive) [10161-T2], step 4) and holds only `archive-sessions`:
   queue at once a **log-question** job in `archive-questions` for its
-  questions and a **log-hook** job in `archive-hooks` for its ideas, none put
+  questions, with what it found their record holds of what any of them
+  lacks, and a **log-hook** job in `archive-hooks` for its ideas, none put
   to the user first. Append `idea-hook` for each hook the log-hook job
   reports, and send the viability questions it gives you (R-10133 (Hooks) [10133-T3]). The session's files wait for
   those jobs: the archive job stops before its deletion

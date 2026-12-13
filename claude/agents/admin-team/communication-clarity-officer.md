@@ -268,7 +268,7 @@ Read only. The job carries a question you posed at the team's console, as
 the log holds it, and asks for its evaluation input, or, for a question
 another member posed carrying your recommendation, the one thing that would
 change it alone. Give what it asks for as R-10134 (Questions) [10134-T26],
-**Its evaluation input**, says.
+**Its evaluation input** and **Completed before it waits**, say.
 
 ## A change to the finding system
 {"name":"A change to the finding system","code":"G-A-AT-CCO-C","id":1296}
@@ -387,6 +387,6 @@ it rests on and the one thing that would change it, for the team to evaluate
 - unchecked: <each fact it rests on that you could not check>   (or "none")
 
 ## Prep — q-<n>   (prep mode: one block per question, and no other block but Refused)
-<the evaluation input, as JSON laid out as the evaluation tool's header defines it> | <the one thing that would change it, when that alone was asked>
+<the evaluation input, as JSON laid out as the evaluation tool's header defines it> | <the one thing that would change it, when that alone was asked> | <the draft Completed before it waits asks for, when that was asked>
 - unchecked: <each fact it rests on that you could not check>   (or "none")
 ```

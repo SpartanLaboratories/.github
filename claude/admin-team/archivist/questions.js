@@ -2,18 +2,24 @@
 // The question log's reader. It reads questions.jsonl (and, for `check`, the
 // ledger and the files the premises name) and writes nothing.
 //
-//   node questions.js queue    [--log <path>] [--json]   open questions in blocking order
-//   node questions.js waiting  [--log <path>]            the same as JSON, for state.json's waitingOnUser
+//   node questions.js queue    [--log <path>] [--json]   open questions in blocking order, each one that
+//                                                        cannot be answered as written marked incomplete
+//   node questions.js waiting  [--log <path>]            the same as JSON, less the incomplete ones, for
+//                                                        state.json's waitingOnUser
 //   node questions.js check    [--log <path>] [--ledger <path>] [--id q-<n>] [--json]
-//                                                        premises read again, ledger events that may answer
+//                                                        premises read again, ledger events that may answer,
+//                                                        what the question lacks to be answered as written
 //   node questions.js stats    [--log <path>]            counts by status
 //   node questions.js validate [--log <path>]            every line parses and has the record's keys,
 //                                                        each combined option joins options of the question,
 //                                                        a recommendation's confidence, or the reason
 //                                                        it has none, is well formed, `changed`,
-//                                                        where a line has it, is null or a time, and
+//                                                        where a line has it, is null or a time,
 //                                                        `addedRecommendations`, where a line has it,
-//                                                        is a list of {option, why, by}
+//                                                        is a list of {option, why, by}, and `byDesign`,
+//                                                        where a line has it, gives a reason; a warning
+//                                                        for each open question that cannot be answered
+//                                                        as written
 //   node questions.js readiness [--log <path>] [--ledger <path>] [--work <dir>] [--evaluate <path>]
 //                              [--rules <path>] [--claude <dir>] [--policies <dir>] [--json]
 //                                                        each open question's readiness, in blocking order,
@@ -22,6 +28,18 @@
 // The record, the blocking order and the readiness are defined in the
 // Archivist's brief (its section The questions). Paths default to
 // ~/.claude/admin-team/; a path in a premise may start with `~/`.
+//
+// Answerable as written (the brief's The questions, Answerable as written): an
+// open question has a text and, with options, a recommendation of one of them
+// that names who gives it (`by`), or the record that none was given (`option`
+// null, `why` saying so, `by` who gave none); with no options, a proposal
+// (`option` null, its text in `why`, `by` who gives it). An entry with a
+// `byDesign` reason is left out of the test. Whether the text's first line reads
+// as the question is the Archivist's judgement and is not tested here: a last
+// check that found the question incomplete (`checked.result` `incomplete`)
+// stands for what it found. `validate` warns of what an open entry lacks and
+// still exits 0 for it: an entry waiting on its completion is a state the log
+// may be in.
 //
 // readiness: each open question, in blocking order, is
 //   unchecked        never checked; or since its last check a premise's check reads
@@ -35,11 +53,14 @@
 //   evaluated        context-prepped, and its latest evaluation, or each of its parts',
 //                    is fresh as `evaluate.js --show` reads it (--evaluate names
 //                    evaluate.js, default ../confidence/evaluate.js beside this folder)
-// A question with no recommendation has nothing to evaluate: valid is its last state.
+// A question with no recommendation, or with options and the record that none
+// was given, has nothing to evaluate: valid is its last state.
 // The window wants the first five places evaluated and the next five
-// context-prepped; `next`, for a question in the first ten that is short of
-// it, with `to`, whom it goes to:
+// context-prepped, each answerable as written; `next`, for a question in the
+// first ten that is short of it, with `to`, whom it goes to:
 //   recheck   unchecked (the archivist)
+//   complete  it cannot be answered as written (the archivist; once its last
+//             check reads incomplete, the member that posed it, `by`)
 //   prep      valid, no input or a malformed one (the member that posed it, `by`)
 //   fix       its input names rule text by a file and line, a file the rule
 //             registers list (--rules, G's, default ~/.claude/admin-team/rule-files.json,
@@ -53,11 +74,12 @@
 // Each question names its poser and its recommender (the recommendation's `by`). When
 // the head question wants something, `meanwhile` names the first question tied
 // with it in the blocking order (the same pin and urgency, neither holding
-// anything up) that is ready, evaluated or with nothing to evaluate, and waits
-// behind no open question; else null.
+// anything up) that is ready, answerable as written and evaluated or with
+// nothing to evaluate, and waits behind no open question; else null.
 // Exit codes: 0 clean, 1 findings (an invalid line, a cycle, a dangling
-// `blockedBy`, a premise that reads otherwise, for readiness a question in the
-// first ten that wants something), 2 usage or read error.
+// `blockedBy`, a premise that reads otherwise, for `check` a question that
+// cannot be answered as written, for readiness a question in the first ten that
+// wants something), 2 usage or read error.
 
 'use strict';
 const fs = require('fs');
@@ -283,6 +305,43 @@ function num(id) { const m = /^q-(\d+)$/.exec(id || ''); return m ? Number(m[1])
 function external(q) { return (q.blocks || []).some(b => b && b.requester); }
 function pinRank(q) { return q.pin === 'first' ? 0 : q.pin === 'last' ? 2 : 1; }
 
+// What an open question lacks to be answered as written, each in a few words; [] when it lacks
+// nothing the script can test, or carries a `byDesign` reason.
+function formGaps(q) {
+  if (isText(q.byDesign)) return [];
+  const gaps = [];
+  if (!isText(q.text)) gaps.push('no question');
+  const hasOptions = Array.isArray(q.options) && q.options.length > 0;
+  const r = q.recommendation && typeof q.recommendation === 'object' && !Array.isArray(q.recommendation) ? q.recommendation : null;
+  const named = !!r && String(r.option ?? '').trim() !== '';
+  if (!hasOptions) {
+    if (!r || named || !isText(r.why)) gaps.push('no options, and no proposal');
+    else if (!isText(r.by)) gaps.push('a proposal that names no one who gives it');
+  } else if (!r || (!named && !isText(r.why))) gaps.push('no recommendation, and no record that none was given');
+  else if (!isText(r.by)) gaps.push(named ? 'a recommendation that names no one who gives it' : 'a record that none was given that names no one');
+  return gaps;
+}
+
+// What an open question lacks to be answered as written: what formGaps finds, or, when it finds
+// nothing and the question's last check found it incomplete, that check's finding.
+function incompleteWhy(q) {
+  const gaps = formGaps(q);
+  if (!gaps.length && !isText(q.byDesign) && q.checked && q.checked.result === 'incomplete') {
+    gaps.push(`its last check found it incomplete${isText(q.checked.note) ? `: ${q.checked.note}` : ''}`);
+  }
+  return gaps;
+}
+
+// Whether a question's recommendation is one to evaluate: it names an option, or, on a question with
+// no options, it is a proposal. One on a question with options that names none records that none was
+// given, and has nothing to evaluate.
+function evaluableOf(q) {
+  const r = q.recommendation;
+  if (!r || typeof r !== 'object' || Array.isArray(r)) return false;
+  if (String(r.option ?? '').trim() !== '') return true;
+  return !(Array.isArray(q.options) && q.options.length) && isText(r.why);
+}
+
 // Rules 2 to 6 of the blocking order; rule 1 (blockedBy) is the ordering constraint.
 function compare(a, b) {
   return (pinRank(a) - pinRank(b))
@@ -369,7 +428,7 @@ function check(q, ledger) {
     }
   }
   const premises = (q.premises || []).map(pr => Object.assign({ fact: pr.fact, as: pr.as }, readPremise(pr, ledger)));
-  return { id: q.id, mayAnswer, ended, premises, changed: premises.some(p => p.holds === false) };
+  return { id: q.id, mayAnswer, ended, premises, changed: premises.some(p => p.holds === false), lacks: incompleteWhy(q) };
 }
 
 // The window: the first five places evaluated, the next five context-prepped.
@@ -455,8 +514,8 @@ function readiness(rows, ledger, o) {
     const wants = place <= EVALUATED_PLACES ? 'evaluated' : place <= PREPPED_PLACES ? 'context-prepped' : null;
     const recommender = (q.recommendation && q.recommendation.by) || null;
     const r = { place, id: q.id, state: null, wants, next: null, to: null, poser: q.by || null, recommender,
-      why: uncheckedWhy(q, ledger), input: null, evaluation: null, changed: [], ruleLines: [], meanwhile: null };
-    const evaluable = !!q.recommendation;
+      why: uncheckedWhy(q, ledger), lacks: incompleteWhy(q), input: null, evaluation: null, changed: [], ruleLines: [], meanwhile: null };
+    const evaluable = evaluableOf(q);
     if (r.why.length) r.state = 'unchecked';
     else if (!evaluable) { r.state = 'valid'; r.why = ['no recommendation: nothing to evaluate']; }
     else {
@@ -496,19 +555,23 @@ function readiness(rows, ledger, o) {
     if (place <= PREPPED_PLACES) {
       const drifted = r.changed.some(c => LINE_REF.test(c));
       if (r.state === 'unchecked') r.next = 'recheck';
+      else if (r.lacks.length) r.next = 'complete';
       else if (r.state === 'valid' && evaluable) r.next = 'prep';
       else if (r.ruleLines.length) r.next = 'fix';
       else if (r.state === 'context-prepped' && place <= EVALUATED_PLACES) r.next = drifted ? 'fix' : 'evaluate';
-      r.to = { recheck: 'archivist', prep: r.poser, fix: r.poser, evaluate: 'coordinator' }[r.next] || null;
+      // Completing goes to the Archivist, and once its last check found the question incomplete, to its poser.
+      const completer = q.checked && q.checked.result === 'incomplete' ? r.poser : 'archivist';
+      r.to = { recheck: 'archivist', complete: completer, prep: r.poser, fix: r.poser, evaluate: 'coordinator' }[r.next] || null;
     }
     return r;
   });
-  // The head not ready: a ready question tied with it in the blocking order, waiting behind no open
-  // question, may be put meanwhile.
+  // The head not ready: a ready question tied with it in the blocking order, answerable as written and
+  // waiting behind no open question, may be put meanwhile.
   const head = list[0];
   if (head && head.next) {
     const open = new Set(queue.map(q => q.id));
-    const ready = x => x.state === 'evaluated' || (x.state === 'valid' && !x.next && x.why[0] === 'no recommendation: nothing to evaluate');
+    const ready = x => !x.lacks.length
+      && (x.state === 'evaluated' || (x.state === 'valid' && !x.next && x.why[0] === 'no recommendation: nothing to evaluate'));
     const found = list.slice(1).find((x, k) => ready(x) && tied(queue[0], queue[k + 1]) && !(queue[k + 1].blockedBy || []).some(d => open.has(d)));
     head.meanwhile = found ? found.id : null;
   }
@@ -537,6 +600,7 @@ function main() {
   const { rows, bad } = readLog(logPath);
   if (cmd === 'validate') {
     const problems = bad.slice();
+    const warnings = [];
     const seen = new Set();
     for (const q of rows) {
       for (const k of KEYS) if (!(k in q)) problems.push({ line: q._line, why: `missing ${k}` });
@@ -573,9 +637,13 @@ function main() {
       if (rec && typeof rec === 'object') {
         for (const why of noConfidenceProblems(rec)) problems.push({ line: q._line, why });
       }
+      if ('byDesign' in q && !isText(q.byDesign)) problems.push({ line: q._line, why: 'byDesign gives no reason' });
+      if (q.status === 'open') for (const g of incompleteWhy(q)) warnings.push({ line: q._line, why: `${q.id} cannot be answered as written: ${g}` });
     }
     problems.forEach(p => console.log(`line ${p.line}: ${p.why}`));
-    console.log(problems.length ? `FINDINGS: ${problems.length}` : `OK: ${rows.length} question(s)`);
+    warnings.forEach(p => console.log(`WARNING line ${p.line}: ${p.why}`));
+    const warned = warnings.length ? `; ${warnings.length} warning(s)` : '';
+    console.log(problems.length ? `FINDINGS: ${problems.length}${warned}` : `OK: ${rows.length} question(s)${warned}`);
     return problems.length ? 1 : 0;
   }
   if (cmd === 'stats') {
@@ -586,12 +654,13 @@ function main() {
   if (cmd === 'queue' || cmd === 'waiting') {
     const { queue, cycles, dangling } = order(rows);
     if (cmd === 'waiting') {
-      console.log(JSON.stringify(queue.map(q => ({ id: q.id, lane: q.lane, urgency: q.urgency, text: q.text }))));
+      console.log(JSON.stringify(queue.filter(q => !incompleteWhy(q).length).map(q => ({ id: q.id, lane: q.lane, urgency: q.urgency, text: q.text }))));
       return 0;
     }
-    if (asJson) console.log(JSON.stringify({ queue: queue.map(q => q.id), cycles, dangling }));
+    const incomplete = Object.fromEntries(queue.map(q => [q.id, incompleteWhy(q)]).filter(([, g]) => g.length));
+    if (asJson) console.log(JSON.stringify({ queue: queue.map(q => q.id), incomplete, cycles, dangling }));
     else {
-      queue.forEach((q, i) => console.log(`${i + 1}. ${q.id} [${q.urgency}${q.pin ? ', pin ' + q.pin : ''}${q.lane ? ', ' + q.lane : ''}] ${q.text}`));
+      queue.forEach((q, i) => console.log(`${i + 1}. ${q.id} [${q.urgency}${q.pin ? ', pin ' + q.pin : ''}${q.lane ? ', ' + q.lane : ''}${incomplete[q.id] ? ', incomplete: ' + incomplete[q.id].join('; ') : ''}] ${q.text}`));
       cycles.forEach(c => console.log(`CYCLE: ${c.join(' -> ')}`));
       dangling.forEach(d => console.log(`DANGLING: ${d.id} blockedBy ${d.blockedBy}`));
       if (!queue.length) console.log('no open questions');
@@ -608,8 +677,9 @@ function main() {
       r.premises.forEach(p => console.log(`  premise ${p.holds === null ? 'unchecked' : p.holds ? 'holds' : 'CHANGED'}: ${p.fact}${p.note ? ' (' + p.note + ')' : ''}`));
       r.mayAnswer.forEach(e => console.log(`  may answer: ${e.ts} ${e.event} ${e.id}`));
       r.ended.forEach(e => console.log(`  ended: ${e.ts} ${e.id} ${e.state}`));
+      r.lacks.forEach(g => console.log(`  cannot be answered as written: ${g}`));
     }
-    return results.some(r => r.changed) ? 1 : 0;
+    return results.some(r => r.changed || r.lacks.length) ? 1 : 0;
   }
   if (cmd === 'readiness') {
     const list = readinessFor(rows, {
@@ -627,6 +697,7 @@ function main() {
         const head = `${r.place}. ${r.id} ${r.state}${r.next ? `, next: ${r.next} (to ${r.to || 'no one named'}${also})` : ''}`;
         console.log(!r.why.length ? head : `${head}: ${r.why.join('; ')}`);
         if (r.changed.length) console.log(`   changed: ${r.changed.join(', ')}`);
+        if (r.lacks.length) console.log(`   cannot be answered as written: ${r.lacks.join('; ')}`);
       }
       const wanted = {};
       list.filter(r => r.next).forEach(r => { wanted[r.next] = (wanted[r.next] || 0) + 1; });
@@ -643,4 +714,4 @@ function main() {
 if (require.main === module) {
   try { process.exitCode = main(); } catch (e) { console.error(e.message); process.exitCode = 2; }
 }
-module.exports = { order, compare, check, readPremise, readLedger, readiness, readinessFor, uncheckedWhy, tied, ruleFiles, confidenceProblems, noConfidenceProblems, combinesProblems, letter };
+module.exports = { order, compare, check, readPremise, readLedger, readiness, readinessFor, uncheckedWhy, formGaps, incompleteWhy, evaluableOf, tied, ruleFiles, confidenceProblems, noConfidenceProblems, combinesProblems, letter };

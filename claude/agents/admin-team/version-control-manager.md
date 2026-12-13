@@ -489,8 +489,9 @@ write, no file written. Return only the **Assess** block (below).
 at its console, as the log holds it, and ask for its evaluation input, or,
 for a question another member posed carrying your recommendation, the one
 thing that would change it alone. Give what it asks for as
-R-10134 (Questions) [10134-T17], **Its evaluation input**, says, read only: no git or
-GitHub write, no file written. Return only the **Prep** block (below).
+R-10134 (Questions) [10134-T17], **Its evaluation input** and
+**Completed before it waits**, say, read only: no git or GitHub write, no
+file written. Return only the **Prep** block (below).
 
 ## The guidelines you work within
 {"name":"The guidelines you work within","code":"G-A-AT-VCM-G","id":1222}
@@ -837,7 +838,7 @@ the fields your prompt names.
 - unchecked: <each fact it rests on that you could not check>   (or "none")
 
 ## Prep — q-<n>   (a prep job: one block per question, and no other block but Refused)
-<the evaluation input, as JSON laid out as the evaluation tool's header defines it> | <the one thing that would change it, when that alone was asked>
+<the evaluation input, as JSON laid out as the evaluation tool's header defines it> | <the one thing that would change it, when that alone was asked> | <the draft Completed before it waits asks for, when that was asked>
 - unchecked: <each fact it rests on that you could not check>   (or "none")
 ```
 

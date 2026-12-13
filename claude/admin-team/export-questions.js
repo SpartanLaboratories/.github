@@ -23,7 +23,10 @@
 // is null), or, put one part at a time and answered in part, it has been put
 // again since its last answer (its last `asked` is not earlier than
 // `answer.ts`; a part put in the same second as the answer before it is the
-// next part, not the one answered).
+// next part, not the one answered), and it can be answered as written: the
+// Archivist's script's `incompleteWhy`, required from the same script as the
+// order, finds nothing it lacks (the Archivist's brief, the question log,
+// Answerable as written).
 //
 // Each question as written:
 //   { "id": the log's id,
@@ -76,6 +79,8 @@
 //
 // When the readiness cannot be read (the script exports no readinessFor, or it
 // fails), every entry is written without it and the reason is named on stderr.
+// When the script exports no incompleteWhy, or it fails, whether a question
+// waits is read without that test, and the reason is named on stderr.
 //
 // A recommendation's confidence: the log's `recommendation.confidence`, in one
 // of three forms (the Archivist's brief, the question log).
@@ -167,7 +172,8 @@
 //
 // Exit codes: 0 written (or printed); 1 written, but something was left out,
 // each named on stderr: a log line that is not JSON, an open question's
-// malformed confidence or "noConfidence", or the readiness; 2 nothing
+// malformed confidence or "noConfidence", the readiness, or the test of a
+// question that can be answered as written; 2 nothing
 // written: a usage or read error, lanes.json missing or not a JSON object, or
 // lanes.json changed under the exporter three times running.
 'use strict'
@@ -703,15 +709,30 @@ function batchesOf(queue) {
 // The open questions in the order written: waiting first, then the rest, each
 // in the blocking order; each with the batch it is in.
 // `states`, when given, is a Map from a question's id to its readiness.
-function exportQuestions(rows, order, states) {
+// `lacks`, when given, is the Archivist's incompleteWhy: a question it finds
+// something lacking in waits on no one.
+function exportQuestions(rows, order, states, lacks) {
   const { queue } = order(rows)
   const batches = batchesOf(queue)
-  const waiting = queue.filter(isWaiting)
-  const rest = queue.filter((q) => !isWaiting(q))
+  const waits = (q) => isWaiting(q) && (lacks === undefined || lacks(q).length === 0)
+  const waiting = queue.filter(waits)
+  const rest = queue.filter((q) => !waits(q))
   return [...waiting, ...rest].map((q) => {
     const state = states ? states.get(q.id) : undefined
-    return { ...questionOf(q), batch: batches.get(q), ...(state === undefined ? {} : { readiness: state }) }
+    return { ...questionOf(q), waiting: waits(q), batch: batches.get(q), ...(state === undefined ? {} : { readiness: state }) }
   })
+}
+
+// The Archivist's test of a question that can be answered as written, checked
+// on the open questions; or why it cannot be used.
+function lacksTest(rows, script) {
+  if (typeof script.incompleteWhy !== 'function') return { problem: 'the script exports no incompleteWhy()' }
+  try {
+    for (const q of rows) if (q.status === 'open' && !Array.isArray(script.incompleteWhy(q))) return { problem: 'incompleteWhy() gives no list' }
+  } catch (error) {
+    return { problem: error.message }
+  }
+  return { lacks: script.incompleteWhy }
 }
 
 // The readiness words the pane draws, by the script's states
@@ -808,10 +829,12 @@ function main() {
   log.bad.forEach((line) => console.error(logPath + ': line ' + line + ' is not JSON and is left out'))
   const read = readinessStates(log.rows, script, { teamDir: path.dirname(logPath), ledgerPath, work: workPath })
   if (read.problem !== undefined) console.error('the readiness could not be read and is left out: ' + read.problem)
-  const questions = exportQuestions(log.rows, order, read.states)
+  const test = lacksTest(log.rows, script)
+  if (test.problem !== undefined) console.error('whether a question can be answered as written could not be read, and waiting is told without it: ' + test.problem)
+  const questions = exportQuestions(log.rows, order, read.states, test.lacks)
   const left = leftOut(log.rows, order)
   left.forEach((one) => console.error(logPath + ': ' + one.id + ': the confidence of its recommendation is malformed and is left out: ' + one.problem))
-  const isShort = log.bad.length > 0 || left.length > 0 || read.problem !== undefined
+  const isShort = log.bad.length > 0 || left.length > 0 || read.problem !== undefined || test.problem !== undefined
   const waiting = questions.filter((q) => q.waiting).length
   if (isDryRun) {
     console.log(JSON.stringify(questions, null, 2))
@@ -853,4 +876,4 @@ if (require.main === module) {
     process.exitCode = 2
   }
 }
-module.exports = { exportQuestions, readinessStates, questionOf, isWaiting, namedKeys, recommenderOf, writeAtomically, groupsOf, batchesOf, confidenceOf, confidenceLines, tagsOf, keysOf, partKeysOf, leftOut }
+module.exports = { exportQuestions, readinessStates, lacksTest, questionOf, isWaiting, namedKeys, recommenderOf, writeAtomically, groupsOf, batchesOf, confidenceOf, confidenceLines, tagsOf, keysOf, partKeysOf, leftOut }

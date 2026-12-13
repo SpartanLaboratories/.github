@@ -17,7 +17,8 @@ description: >-
   to do with a question put off), recheck (form the batches of the open questions
   that changed or were never checked when a recheck starts, or check one
   batch of them, or the questions the team's window names, against the
-  current state, change in place each one whose basis has changed, report
+  current state, change in place each one whose basis has changed, complete
+  in place each one that cannot be answered as written, report
   for filing as predicted
   issues those that fit there better, and order them), log-predicted (add an issue the
   team expects), log-encounter (count an encounter of an issue), prep
@@ -232,8 +233,13 @@ A line:
   joins options of its own part.
 - `recommendation.by` is the member or agent that made the recommendation,
   as the job names it, or `null` when the job names none; you do not work it
-  out. A question with no recommendation has `recommendation` `null`. A line
-  logged without `recommendation.by` is left as it is.
+  out. On a question with options, a recommendation names one of them, or
+  records that none was given: `option` `null`, `why` saying so as the
+  record shows it, and `by` who gave none. On a question with no options, a
+  recommendation is a proposal: `option` `null`, its text in `why`, and `by`
+  who gives it. `recommendation` `null` is a recommendation not yet given, or
+  not yet recorded as none. A closed line logged without `recommendation.by`
+  is left as it is; an open one is completed (**Answerable as written**).
 - `recommendation.confidence` is the confidence the recommendation was put
   with, as Jev evaluated it (R-10134 (Questions) [10134-T11],
   **A recommendation's confidence**): `by` the model that answered, as the
@@ -304,12 +310,17 @@ A line:
 - `answer` is `{ts, words, option, ledger}`: the user's words exactly, the
   option chosen when there is one, and the ledger event that records it.
 - `checked` is `{ts, result, note}` from the last recheck, `result` one of
-  `holds`, `changed`, `answered-elsewhere` or `moot`.
-- `changed` is the time a recheck last changed the question in place
-  (R-10156 (recheck) [10156-T5]), or `null`; a line without it reads as
-  `null`. A question waits on the user's answer when it has been put and not
-  answered, and put again since it last changed: its last `asked` is later
-  than `changed`.
+  `holds`, `changed`, `answered-elsewhere`, `moot` or `incomplete` (it
+  cannot be answered as written and its record holds nothing that completes
+  it: it waits on its poser's draft, **Answerable as written**).
+- `byDesign`, a key only some lines have, marks an entry that is by design
+  not of the shape **Answerable as written** asks for, with the reason.
+- `changed` is the time a recheck last changed the question in place, a
+  completion included, save one that adds only the record that no
+  recommendation was given (R-10156 (recheck) [10156-T5]), or `null`; a line
+  without it reads as `null`. A question waits on the user's answer when it
+  has been put and not answered, and put again since it last changed: its
+  last `asked` is later than `changed`.
 
 **Blocking order.** The open questions go in this order, the first rule that
 separates two deciding:
@@ -331,6 +342,36 @@ anything up (their `blocks` empty) and they have the same `pin` and
 `urgency`: only their age, rule 6, separates them. One that holds up a
 step keeps its turn and ties with none.
 
+**Answerable as written.** An open question can be answered as written when
+the first line of its `text` reads as the question in short (the questions
+pane shows that line as its title) and it has, with options, a
+recommendation of one of them that names who gives it
+(`recommendation.by`), or the record that none was given; with no options,
+a proposal, with its text and who gives it. One that cannot is completed
+before it waits on the user, in place and under its own id, by a recheck
+(R-10156 (recheck) [10156-T11], step 5):
+
+- from its record, where the record holds what it lacks (the ledger, the
+  report or the conversation that put it, an archived session, its own
+  `note`): changing no meaning, and inventing no option and no
+  recommendation. A question with options whose record shows that its poser
+  gave no recommendation is complete once you record that;
+- otherwise from a draft of what it lacks by the member that posed it, its
+  `by`, which the team asks for and gives you
+  (R-10134 (Questions) [10134-T31], **Completed before it waits**).
+
+Until then it is not put. `questions.js waiting`, from which `state.json`'s
+`waitingOnUser` is built, leaves it out; `questions.js queue` marks it
+`incomplete`, with what it lacks; the questions pane's exporter
+(`~/.claude/admin-team/export-questions.js`) shows it as not waiting on the
+user. `questions.js check` names what each open question lacks, and
+`questions.js validate` warns of each, save the first line, which only you
+judge: a last check that found the question `incomplete` stands for what it
+found. An entry that is by design not of this shape, such as the rule
+rework's list's entry or the browser checks the user pinned last, carries
+`byDesign` with the reason and is left as it is: you set it only when the
+team's prompt says so.
+
 **Readiness.** Each open question has a readiness, derived each time it is
 read and never written into the log, so it cannot go stale:
 
@@ -351,16 +392,21 @@ read and never written into the log, so it cannot go stale:
    fingerprints, every context item it sent still hashes the same, as the
    evaluation tool's header says.
 
-A question with no recommendation has nothing to evaluate: Valid is its
-last state. A question drops back as soon as what it rests on changes: a
-premise, an answer or an ended request to Unchecked; a recheck that changes
-it in place to Valid, its input to be written again; its context, its input
-or a rule it cites to Context-Prepped.
+A question with no recommendation, or with options and the record that none
+was given, has nothing to evaluate: Valid is its last state. A question
+drops back as soon as what it rests on changes: a premise, an answer or an
+ended request to Unchecked; a recheck that changes it in place to Valid, its
+input to be written again; its context, its input or a rule it cites to
+Context-Prepped.
 `node ~/.claude/admin-team/archivist/questions.js readiness` prints the
 open questions in blocking order with their readiness and, in the first ten
 places, what the team's window wants next (R-10134 (Questions) [10134-T23],
 **The window**); it reads the log, the ledger, the inputs and the rule
-registers, and writes nothing.
+registers, and writes nothing. Of a question that cannot be answered as
+written (**Answerable as written**) it wants its completion before anything
+but a recheck, `complete`: from you, and once its last check reads
+`incomplete`, from its poser; such a question is never the one it names to
+be put meanwhile.
 
 **The rule rework's list.** The rule rework keeps its questions in its own
 ordered list, `~/.claude/admin-team/proposals/structure-scheme-2026-11-11-ask-order.md`,
@@ -615,7 +661,12 @@ readings, from the evaluation the prompt carries, go into that part's
 entry of `recommendation.confidence.parts`, laid out as an entry there is.
 A question that only restates an open one is not logged twice: report the
 open one's id. A permission prompt is logged closed, as
-R-10147 (The questions) [10147-T5] says. Reply with the ids and the queue, head first.
+R-10147 (The questions) [10147-T5] says. A question that cannot be answered
+as written, one an archive recovered among them, is logged as it was put all
+the same, and completed by a recheck (R-10147 (The questions) [10147-T12],
+**Answerable as written**): what the prompt carries of what its record
+holds of what it lacks, and where, goes in its `note`, and you report what
+it lacks. Reply with the ids and the queue, head first.
 
 ### close-question
 {"name":"close-question","code":"G-A-AT-ARC-M-6","id":10155}
@@ -679,9 +730,10 @@ batches stand as formed until the recheck ends. A batch's questions are ready
 to be put as soon as its job reports (R-10134 (Questions) [10134-T8]).
 
 **A window's recheck.** Outside a start, the team queues a recheck of the
-Unchecked questions in the first ten places as one job whose prompt names
-them (R-10134 (Questions) [10134-T24], **The window**). It forms no batches: each
-question it names is rechecked as below.
+Unchecked questions in the first ten places, and of those there it wants
+completed, as one job whose prompt names them, with any draft of a poser's
+it gives you (R-10134 (Questions) [10134-T24], **The window**). It forms no
+batches: each question it names is rechecked as below.
 
 For each open question the prompt names:
 
@@ -724,7 +776,25 @@ For each open question the prompt names:
    `note` the entry to be logged and your reason; a later **close-question**
    job writes the entry's id there once the **log-predicted** job reports it
    (**An id**). The team tells the user afterwards.
-5. **The queue.** `questions.js queue`, head first.
+5. **Answerable as written?** `questions.js check` names what the question
+   lacks (R-10147 (The questions) [10147-T13], **Answerable as written**); judge its
+   first line yourself. One the steps before closed, or that carries
+   `byDesign`, is passed. One whose record holds what it lacks, a draft of
+   its poser's that the prompt gives you among it: complete it in place from
+   that record, changing no meaning, as step 2 changes a question:
+   `checked.result: changed`, `checked.note` naming what it added and where
+   from, `changed` the time, and `note` a line more with the time, what it
+   added and where from. A completion that adds only the record that its
+   poser gave no recommendation leaves the question as it stands, as step
+   2's last sentence has it: `checked.result: holds`, `checked.note` and
+   `note` as above, and `changed` as it was, so that one put and not yet
+   answered goes on waiting on the user. What a poser's draft gives is
+   recorded as the draft gives it, `recommendation.by` that member; a draft
+   that finds the question moot withdraws it, as step 3 does. One whose
+   record does not hold it: `checked.result: incomplete`, what it lacks in
+   `checked.note`, and report it with the member that posed it, for that
+   member's draft.
+6. **The queue.** `questions.js queue`, head first.
 
 The rule rework's list is read for its head only
 (R-10147 (The questions) [10147-T6]).
@@ -795,6 +865,9 @@ The scripts are in `~/.claude/admin-team/archivist/`.
 4. **What the ledger lacks.** Each question the session put to the user that
    no ledger event answers, and each idea the user voiced that no hook holds:
    report each, a question with what R-10154 (log-question) [10154-T2] needs
+   (and, for one that cannot be answered as written, what the session's
+   record holds of what it lacks, and where, or that it holds none:
+   R-10147 (The questions) [10147-T14], **Answerable as written**)
    and an idea with what R-10150 (log-hook) [10150-T6] needs, with its words
    and where it stands in `conversation.md`, for the jobs that log them
    (R-1280 (How you are invoked) [1280-T5]), and put none to the user. When
@@ -865,7 +938,8 @@ Read only. The team gives you a question you posed at its console, as the
 log holds it, and asks for its evaluation input, or, for a question another
 member posed carrying your recommendation, the one thing that would change
 it alone. Give what it asks for as R-10134 (Questions) [10134-T25],
-**Its evaluation input**, says. Write nothing, your records included.
+**Its evaluation input** and **Completed before it waits**, say. Write
+nothing, your records included.
 
 ## Hard boundaries
 {"name":"Hard boundaries","code":"G-A-AT-ARC-B","id":1283}
@@ -951,9 +1025,11 @@ block, its `json:` line the ids your job wrote (`{"hooks": [...], "questions":
   and statuses, each recheck result with its reason, each withdrawal with its
   fact or reasoning, each question to file as a predicted issue with your
   reason, each question changed with what changed and each recommendation
-  you added, for a recheck its batch and the questions of it ready to be
-  put, or the batches it formed and the questions it left out, and the
-  queue, head first.
+  you added, each question completed with what it added and where from, and
+  each found incomplete with what it lacks and the member that posed it, for
+  a recheck its batch and the questions of it ready to be put, or the
+  batches it formed and the questions it left out, and the queue, head
+  first.
 - **Predicted issues** (R-10157 (log-predicted) [10157-T3],
   R-10158 (log-encounter) [10158-T1], R-10159 (log-resolution) [10159-T1]):
   each entry's id with its count, and that `predicted-issues.md` changed, for
@@ -968,7 +1044,8 @@ block, its `json:` line the ids your job wrote (`{"hooks": [...], "questions":
   Control entry left standing, and the wraps done and those left due;
   for sweep the orphans removed and left.
 - **Prep** (**prep**): the input, laid out as the evaluation tool's header
-  defines it, or the line that would change it, with each fact you could not
+  defines it, the line that would change it, or the draft
+  **Completed before it waits** asks for, with each fact you could not
   check.
 - **For other lanes**: each write a job needs to another of your records
   (R-1280 (How you are invoked) [1280-T6]), with the facts its mode needs and

@@ -23,7 +23,8 @@ function run(args) {
 function q(id, over) {
   return Object.assign({
     id, ts: '2026-11-13T00:00:00Z', by: 'coordinator', lane: null, ledgerId: null,
-    about: { kind: 'other', ref: null }, text: `question ${id}`, options: [], recommendation: null,
+    about: { kind: 'other', ref: null }, text: `question ${id}`, options: [{ key: 'a', text: 'yes' }, { key: 'b', text: 'no' }],
+    recommendation: { option: 'a', why: 'w', by: 'coordinator' },
     blocks: [], blockedBy: [], urgency: 'optional', pin: null, premises: [],
     asked: ['2026-11-13T00:00:00Z'], putOff: [], status: 'open', answer: null, checked: null, note: null,
   }, over);
@@ -330,6 +331,52 @@ ok(r.code === 1 && /FINDINGS: 5/.test(r.out) && /line 4: addedRecommendations is
   && !/line [123]:/.test(r.out),
   'validate: addedRecommendations is absent, or a list of {option, why, by}');
 
+// --- answerable as written: the form of an open question ---------------------------
+const incompleteCheck = { ts: '2026-11-14T00:00:00Z', result: 'incomplete', note: 'its first line is a heading' };
+const log12 = write('form.jsonl', [
+  q('q-1', {}),                                                                                     // complete
+  q('q-2', { options: [], recommendation: null }),                                                  // recovered with nothing
+  q('q-3', { recommendation: { option: 'a', why: 'w', by: null } }),                                // names no one
+  q('q-4', { recommendation: { option: null, why: 'none: its poser gave none', by: 'presenter' } }), // none given, recorded
+  q('q-5', { recommendation: null }),                                                               // none, not recorded
+  q('q-6', { options: [], recommendation: { option: null, why: 'do it', by: 'presenter' } }),       // a proposal
+  q('q-7', { options: [], recommendation: { option: null, why: 'do it', by: null } }),              // a proposal naming no one
+  q('q-8', { options: [], recommendation: null, byDesign: 'a list kept elsewhere' }),               // by design
+  q('q-9', { options: [], recommendation: null, status: 'answered' }),                              // closed: not tested
+  q('q-10', { text: '  ' }),                                                                        // no question
+  q('q-11', { checked: incompleteCheck }),                                                          // its last check found it incomplete
+  q('q-12', { recommendation: { option: null, why: '', by: 'presenter' } }),                        // neither
+]);
+r = run(['validate', '--log', log12]);
+ok(r.code === 0 && /OK: 12 question\(s\); 7 warning\(s\)/.test(r.out), 'validate: an open question that cannot be answered as written is a warning, not a finding');
+ok(/WARNING line 2: q-2 cannot be answered as written: no options, and no proposal/.test(r.out)
+  && /q-5 cannot be answered as written: no recommendation, and no record that none was given/.test(r.out)
+  && /q-12 cannot be answered as written: no recommendation, and no record/.test(r.out), 'validate: no options and no proposal, or no recommendation and no record of none, are named');
+ok(/q-3 cannot be answered as written: a recommendation that names no one/.test(r.out) && /q-7 cannot be answered as written: a proposal that names no one/.test(r.out),
+  'validate: a recommendation or a proposal that names no one is named');
+ok(/q-10 cannot be answered as written: no question/.test(r.out) && /q-11 cannot be answered as written: its last check found it incomplete: its first line is a heading/.test(r.out),
+  'validate: a blank text, and a last check that found the question incomplete, are named');
+ok(!/q-1 /.test(r.out) && !/q-4 /.test(r.out) && !/q-6 /.test(r.out) && !/q-8 /.test(r.out) && !/q-9 /.test(r.out),
+  'validate: a complete question, the record that none was given, a named proposal, byDesign and a closed question pass');
+r = run(['validate', '--log', write('form-bad.jsonl', [q('q-1', { byDesign: ' ' })])]);
+ok(r.code === 1 && /line 1: byDesign gives no reason/.test(r.out), 'validate: byDesign with no reason is a finding');
+r = run(['waiting', '--log', log12]);
+ok(JSON.parse(r.out).map(w => w.id).sort().join() === 'q-1,q-4,q-6,q-8', 'waiting: leaves out the open questions that cannot be answered as written');
+r = run(['queue', '--log', log12, '--json']);
+ok(JSON.parse(r.out).queue.length === 11 && Object.keys(JSON.parse(r.out).incomplete).sort().join() === 'q-10,q-11,q-12,q-2,q-3,q-5,q-7',
+  'queue: keeps every open question and names the incomplete ones');
+r = run(['queue', '--log', log12]);
+ok(/q-2 \[optional, incomplete: no options, and no proposal\]/.test(r.out), 'queue: marks an incomplete question in its line');
+r = run(['check', '--log', log12, '--ledger', ledger, '--json', '--id', 'q-3']);
+ok(r.code === 1 && JSON.parse(r.out)[0].lacks.length === 1, 'check: names what a question lacks, exit 1');
+r = run(['check', '--log', log12, '--ledger', ledger, '--id', 'q-4']);
+ok(r.code === 0 && !/cannot be answered/.test(r.out), 'check: a complete question lacks nothing, exit 0');
+const { evaluableOf } = require(script);
+const rows12 = fs.readFileSync(log12, 'utf8').trim().split('\n').map(l => JSON.parse(l));
+const row = id => rows12.find(x => x.id === id);
+ok(evaluableOf(row('q-1')) && evaluableOf(row('q-6')) && !evaluableOf(row('q-4')) && !evaluableOf(row('q-5')),
+  'evaluable: a recommended option and a proposal are; the record that none was given and no recommendation are not');
+
 // --- readiness: the four states and what the window wants ------------------------
 const evaluateJs = path.resolve(process.argv.includes('--evaluate') ? process.argv[process.argv.indexOf('--evaluate') + 1]
   : path.join(__dirname, '..', '..', 'confidence', 'evaluate.js'));
@@ -339,6 +386,7 @@ else {
   const ctx = path.join(dir, 'ctx.txt').replace(/\\/g, '/'); fs.writeFileSync(ctx, 'one\ntwo\nthree\n');
   const holds = { ts: '2026-11-14T00:00:00Z', result: 'holds', note: null };
   const rec = { option: 'a', why: 'w', by: 'direction-manager' };
+  const none = { option: null, why: 'none: its poser gave none', by: 'presenter' };
   const at = n => `2026-11-13T00:${String(n).padStart(2, '0')}:00Z`;
   const input = (id, context = [ctx]) => ({ id, text: `question ${id}`, recommender: 'Direction-manager',
     options: [{ key: 'a', text: 'Yes' }, { key: 'b', text: 'No' }], recommended: 'a', changes: { text: 't', fact: null }, facts: [], context });
@@ -361,7 +409,7 @@ else {
     q('q-4', { ts: at(4), recommendation: rec, checked: holds }),
     q('q-9', { ts: at(5), recommendation: rec, checked: holds }),
     q('q-5', { ts: at(6), recommendation: rec, checked: { ...holds, result: 'changed' } }),
-    q('q-6', { ts: at(7), checked: holds }),
+    q('q-6', { ts: at(7), recommendation: none, checked: holds }),
     q('q-7', { ts: at(8), recommendation: rec, checked: holds,
       premises: [{ fact: 'ctx says absent', source: 'ctx', check: { type: 'file-contains', path: ctx, text: 'absent' }, as: true }] }),
     q('q-8', { ts: at(9), recommendation: rec, checked: holds }),
@@ -380,7 +428,7 @@ else {
   ok(is('q-4', 'evaluated', null) && of('q-4').evaluation[0] === 'q-4/confidence', 'readiness: a fresh evaluation is evaluated');
   ok(is('q-9', 'context-prepped', 'fix') && of('q-9').changed[0] === `${ctx}:1-2` && of('q-9').to === 'coordinator', 'readiness: a stale evaluation with a line reference changed, to fix, by its poser');
   ok(is('q-5', 'valid', 'prep'), 'readiness: a last check that changed it in place, nothing moved since, valid');
-  ok(is('q-6', 'valid', null) && /no recommendation/.test(of('q-6').why[0]), 'readiness: no recommendation, valid is its last state');
+  ok(is('q-6', 'valid', null) && /no recommendation/.test(of('q-6').why[0]), 'readiness: the record that no recommendation was given, valid is its last state');
   ok(is('q-7', 'unchecked', 'recheck') && /premise reads otherwise/.test(of('q-7').why[0]), 'readiness: a premise reading otherwise drops it to unchecked');
   ok(is('q-8', 'context-prepped', null) && of('q-8').wants === 'context-prepped', 'readiness: places six to ten want no evaluation');
   ok(is('q-10', 'unchecked', 'recheck') && /may answer it/.test(of('q-10').why[0]), 'readiness: an event since the check that may answer it drops it to unchecked');
@@ -391,7 +439,7 @@ ok(of('q-1').meanwhile === 'q-4', 'readiness: the head not ready, the first read
   r = run(['readiness', '--log', logR, '--ledger', ledgerR, '--work', work, '--evaluate', evaluateJs]);
   ok(/^4\. q-4 evaluated$/m.test(r.out) && /window: 3 to recheck, 2 to prep, 1 to evaluate, 1 to fix/.test(r.out)
   && /head not ready: meanwhile q-4/.test(r.out), 'readiness: the text form');
-  const calm = write('readiness-calm.jsonl', [q('q-4', { recommendation: rec, checked: holds }), q('q-6', { checked: holds })]);
+  const calm = write('readiness-calm.jsonl', [q('q-4', { recommendation: rec, checked: holds }), q('q-6', { recommendation: none, checked: holds })]);
   r = run(['readiness', '--log', calm, '--ledger', ledgerR, '--work', work, '--evaluate', evaluateJs]);
   ok(r.code === 0 && /window: as it wants/.test(r.out), 'readiness: exit 0 when the window is as it wants');
 
@@ -445,6 +493,31 @@ ok(of('q-1').meanwhile === 'q-4', 'readiness: the head not ready, the first read
   ok(ofRule('q-30').next === 'fix' && ofRule('q-30').ruleLines[0] === `${ruleFile}:2-3` && /names rule text by line/.test(ofRule('q-30').why.join(' ')),
     'readiness: an input naming a rule file by line, to fix');
   ok(ofRule('q-31').next === 'evaluate' && !ofRule('q-31').ruleLines.length && ofRule('q-32').next === 'evaluate', 'readiness: a line in another file, or a rule file by its heading, is not flagged');
+
+  // A question that cannot be answered as written: completed first, by the Archivist, then by its poser.
+  const logF = write('readiness-complete.jsonl', [
+    q('q-40', { ts: at(1), recommendation: null, checked: holds }),
+    q('q-41', { ts: at(2), recommendation: null, by: 'presenter', checked: { ...holds, result: 'incomplete', note: 'its poser gave nothing' } }),
+    q('q-42', { ts: at(3), recommendation: none, checked: holds }),
+    q('q-43', { ts: at(4), recommendation: null }),
+  ]);
+  r = run(['readiness', '--log', logF, '--ledger', ledgerR, '--work', work, '--evaluate', evaluateJs, '--json']);
+  const gotF = JSON.parse(r.out); const ofF = id => gotF.find(x => x.id === id);
+  ok(ofF('q-40').next === 'complete' && ofF('q-40').to === 'archivist' && /no recommendation, and no record/.test(ofF('q-40').lacks[0]),
+    'readiness: one that cannot be answered as written, to complete, by the Archivist first');
+  ok(ofF('q-41').next === 'complete' && ofF('q-41').to === 'presenter', 'readiness: once its last check reads incomplete, to complete, by its poser');
+  ok(ofF('q-43').next === 'recheck', 'readiness: never checked, to recheck first, which completes it');
+  ok(ofF('q-42').next === null && !ofF('q-42').lacks.length && ofF('q-40').meanwhile === 'q-42', 'readiness: the record that none was given is complete, and may be put meanwhile');
+  r = run(['readiness', '--log', logF, '--ledger', ledgerR, '--work', work, '--evaluate', evaluateJs]);
+  ok(/^1\. q-40 valid, next: complete \(to archivist\)/m.test(r.out) && /cannot be answered as written: no recommendation/.test(r.out), 'readiness: the text form of complete');
+  // Past the first ten nothing is wanted, but an incomplete question is never put meanwhile.
+  const fillers = Array.from({ length: 10 }, (_, k) => q(`q-${81 + k}`, { ts: at(11 + k) }));
+  const logM = write('readiness-meanwhile.jsonl', [q('q-80', { ts: at(10) }), ...fillers,
+    q('q-91', { ts: at(30), recommendation: none, checked: { ...holds, result: 'incomplete', note: 'its first line is a heading' } }),
+    q('q-92', { ts: at(31), recommendation: none, checked: holds })]);
+  r = run(['readiness', '--log', logM, '--ledger', ledgerR, '--work', work, '--evaluate', evaluateJs, '--json']);
+  const gotM = JSON.parse(r.out);
+  ok(gotM[0].meanwhile === 'q-92' && gotM.find(x => x.id === 'q-91').next === null, 'readiness: an incomplete question past the first ten is never the meanwhile question');
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

@@ -139,7 +139,7 @@ The permission system raises the denial.
 ## An encountered issue is not in this tracker
 
 ```json
-{"id":"p9","count":59,"last":"2026-12-13"}
+{"id":"p9","count":60,"last":"2026-12-13"}
 ```
 
 - **Proposed resolution:** add it as a new entry with count 1, then prompt the
@@ -392,6 +392,9 @@ The permission system raises the denial.
     presenter with no worktree of the board's repository allocated, so the refresh names none, a case no entry
     holds; added as "An org work board's landing hands its refresh back before any worktree is allocated, and the
     refresh names none".
+  - 2026-12-13, by 07:42Z: a hand-queued board fill's work order, and a routed post-merge job's, came through
+    with their placeholders unfilled, a case no entry holds; added as "A board fill or post-merge job queued by
+    hand gets a work order with its placeholders unfilled". Counted with its three encounters that day.
 
 ## A count changes in this mirrored file
 
@@ -1397,18 +1400,20 @@ The dashboards skill's template verification (`verify/verify-templates.js`) writ
 ## A read-and-copy into a scratch tree, to run the rule checker over it, is refused as destructive
 
 ```json
-{"id":"p75","count":1,"last":"2026-11-17"}
+{"id":"p75","count":2,"last":"2026-12-13"}
 ```
 
 A member wants the rule checker run over a whole set of rule files that live in more than one place (the global direction documents, a staged package's files, the organization repository) before anything is placed, and runs a helper script that reads them and copies them into a scratch tree of its own to check them there. The session's auto mode classifier refuses the script's run as "[Destructive or Unwanted Actions]" before it runs, though it would write only in the scratch tree. It is not the entry "The direction manager's after-edit write pass of the rule checker is refused as destructive", which is about that write pass run from the standing checkout, nor "A mirror-sync's rule check in a scratch clone leaves another repository's files "not checked", and still passes", which is about what such a check leaves unread, nor "An action a standing allow line covers is refused by the auto mode classifier when sent inside a compound command". Not checked: what in the call drew the refusal (the copying of the global direction documents, the size of the copy, or the script being one the classifier could not read beforehand).
 
-- **Proposed resolution:** none decided. As practised on the encounter: the member stops at the refusal, tries no other route, and leaves the whole-set check to the rebuild's own rule check, which reads the same files where they are. Options, the Archivist's first reading, for the user to decide:
+- **Resolution (decided by the user at the console, 2026-12-13, "B", for the mirror-sync's rule check):** a standing permission rule in the team's settings allows the copy of the rule files into a scratch folder for the mirror-sync's rule check, and the publishing is then run again. As directed for its placing (the same day, a direction apply queued at about 07:57Z and not yet reported done when this was recorded): one standing auto-mode allow line in the team's settings file, covering only the Version Control Manager, on a mirror-sync, copying `CLAUDE.md`, `rule-index.md`, `admin-team/rule-files.json` and the folders that register lists from the global folder into a folder in its session scratchpad, so the mirror rule check can read them; no write under the global folder, no other source files, no publishing and no edit of settings, the scans and the rule check still applying. Option a, allowing the one copy and running the step again unchanged with a rule only on a second refusal, and option c, leaving the publishing stopped, were not chosen. Whether the line, once placed, stops the refusal is not yet known. As the team's ledger records the decision and the apply's brief, read by the Archivist.
+- **Proposed resolution, for a member's own helper script (the first encounter's case, which the resolution above does not settle):** none decided. As practised on the encounter: the member stops at the refusal, tries no other route, and leaves the whole-set check to the rebuild's own rule check, which reads the same files where they are. Options, the Archivist's first reading, for the user to decide:
   - a) A whole-set rule check runs only through the checker itself, pointed at the files where they are (its override variables), never through a copy into a scratch tree.
   - b) The rebuild's own check is the one whole-set check, and a member checks only the files it changes before then.
   - c) Both. Recommended: c), once it is checked that the checker can read a staged package's files in place.
 - **Predicted:** the admin team, on meeting it, 2026-11-17.
 - **Encounters:**
   - 2026-11-17, about 06:1xZ: in a Presenter job in its skills lane, for a landing package of the rule rework, a `node` run of a helper script in the member's helper folder, which would have copied the global direction documents, the package's files and a clone of the organization repository into a scratch tree to run the rule checker over the set, was refused by the classifier as "[Destructive or Unwanted Actions]". Nothing ran; not retried; the rebuild's own check is to cover it. As the team reported it, not re-read by the Archivist.
+  - 2026-12-13, between 07:47Z and 07:48Z: in a mirror-sync job of the Version Control Manager in the mirror lane, for a direction apply's 12 changed files, a Bash call writing and running a copy script in the session's scratchpad, which would have copied `CLAUDE.md`, `rule-index.md`, `admin-team/rule-files.json` and the folders the register lists from the global folder into a temporary folder there, the copy the mirror's rule check reads, was refused by the classifier as "[Destructive or Unwanted Actions]". Nothing of it ran; not retried by another route; the rule check did not run, and nothing was committed or pushed. The 12 files stand copied into a fresh scratch clone of the mirror, uncommitted; the job was recorded `needs-user`, waiting on the user's permission for the copy, and its report says every mirror-sync in the lane needs the same copy. The same issue as the first encounter, a copy of the global direction documents into a scratch tree for the rule checker refused as destructive, though here in the mirror-sync's own step (the executor's brief, as the entry "A mirror-sync executor's rule check fails on a copy of the rule sources that holds only the files the register lists" quotes it), not a helper of a member's own. Read by the Archivist in the job's report and the ledger; what in the call drew the refusal is not checked.
 
 ## An archive job's shell write of its summary's working file is refused by the auto mode classifier as destructive
 
@@ -2083,3 +2088,18 @@ After a landing, the org work board's `docs:` landing runs as a job of the versi
 - **Predicted:** the admin team, on meeting it, 2026-12-13.
 - **Encounters:**
   - 2026-12-13, by 06:55Z: after the landing of SpartanLaboratories/SpartanLabsBuildFramework#4 (`Resolve issue 1/4/75`), its org-work-board job handed the refresh back at 06:53:30Z, a second after it started, with no worktree of OrganizationPage allocated (the repository's checkout list holding only its main checkout, as the Triage Officer read it), and the presenter's refresh `dashboards-refresh-mxlhocn2` was queued ahead naming none, likely to be rejected as the one of 2026-12-07 was. Its outcome not yet in the ledger when this was logged. As the team's ledger and the hand-back's full report (`handback-…-mxlhmapw`) give it, read by the Archivist; the checkout list not re-read by the Archivist.
+
+## A board fill or post-merge job queued by hand gets a work order with its placeholders unfilled
+
+```json
+{"id":"p114","count":3,"last":"2026-12-13"}
+```
+
+The desk builds a board fill's work order from its template `desk/prompts/fill.md` in two ways. A fill it serves from its own fill records goes through `buildFillPrompt`, which fills `{{BOARD}}`, `{{BRANCH}}`, `{{FOLDER}}` and `{{EVENTS}}` from the fill and its requests. A job the Coordinator queues by hand with the action `fill` goes through `order()`, which picks the same template by its action (`templateFor`, `prompts/<action>.md`) but fills only the keys of its own table: that table has no `BOARD`, `BRANCH` or `EVENTS`, so they reach the member as written, and `FOLDER`, `WORKTREE` and `MAIN` read `?` when the request carries no `folder`, `worktree` or `repo`. A `post-merge` job queued by hand, with no `parent`, gets `?` for the landing (`{{PARENT}}`, its result `(none)`), the main checkout and its `replyFor` in the same way: the template expects a part of a landing. The member then works from the Coordinator's brief in the ledger instead. Read by the Archivist in `desk/desk.js` (`buildFillPrompt`, `templateFor`, `order`), in `desk/prompts/fill.md` and `desk/prompts/post-merge.md`, and in the three jobs' work orders and request lines; how each member worked around it is as the Coordinator gives it, not read in their reports by the Archivist. Related to, but not the same as, the idea hook on the board-fill lanes serving only the desk's own fill records, which is why such fills are queued by hand in the presenter's lane.
+
+- **Proposed resolution:** none decided. Either the desk fills a hand-queued `fill` job's order from its request (a `board` and `branch` key, the events named) or refuses a `fill` request that lacks them, and builds a `post-merge` order with no parent from the request's own facts or refuses it; or the Coordinator's hand-queued fills and post-merge jobs use the default template, their brief carrying the board, the branch and the events. Until then the Coordinator's brief for such a job names the board, the worktree and branch, the folder and the landing, and the member works from it.
+- **Predicted:** the admin team, on meeting it, 2026-12-13.
+- **Encounters:**
+  - 2026-12-13, 06:37Z to 06:41Z: the presenter's fill `admin-team/presenter-SpartanLaboratories-SpartanLabsBuildFramework/fill-mxlh1pq4`, queued by the Coordinator for request `Resolve issue 1/4/73` (its request carrying `github` and `worktree`, no `board`, `branch` or `folder`): its order read `{{BOARD}}`, folder `?`, branch `{{BRANCH}}`, main checkout `?`, and `{{EVENTS}}`. The job ended `done` at 06:41:18Z. Read by the Archivist in its work order and its ledger lines.
+  - 2026-12-13, 06:52Z to 06:53Z: the version-control manager's `admin-team/SpartanLaboratories-SpartanLabsBuildFramework/post-merge-mxlhkxfz`, queued with no parent for request `Resolve issue 1/4/75` (its request carrying `github` alone): its order read the landing `?`, the main checkout `?` and `replyFor` `?`. The job raised `landed` and `reseed` and ended `done` at 06:53:53Z. Read by the Archivist in its work order and its ledger lines.
+  - 2026-12-13, 07:39Z to 07:42Z: the presenter's fill `admin-team/presenter-SpartanLaboratories-GeneralTools/fill-mxlj8vbp`, queued for the user's decision `console/q-831/answer` (its request carrying `github` and `issue`): its order read `{{BOARD}}`, folder `?`, worktree `?`, branch `{{BRANCH}}`, main checkout `?`, and `{{EVENTS}}`. The job ended `done` at 07:42:18Z. Read by the Archivist in its work order and its ledger lines.
