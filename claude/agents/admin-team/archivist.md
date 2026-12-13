@@ -28,7 +28,8 @@ description: >-
   archive (archive one such session,
   verify the archive, then delete the session's files) or delete (delete
   the files of a session whose archive found questions or ideas the ledger
-  lacks, once the jobs that log them have reported done). It is the only writer of its
+  lacks, once each job that logs them has reported done or the user has
+  dropped it). It is the only writer of its
   records, deletes only a session it has archived and verified and no
   process holds, or an empty temp folder no session owns, never edits a
   direction document, the ledger or state.json, never acts on a
@@ -895,7 +896,8 @@ The scripts are in `~/.claude/admin-team/archivist/`.
    lacks. When step 4 reported a question or an idea, or your prompt says
    the deletion is held, stop before this step and report the session
    ready, with its stores and their sizes; a session held for step 4's jobs
-   is deleted by a **delete** job once they have reported done.
+   is deleted by a **delete** job once each has reported done or the user
+   has dropped it.
    `--all-ready` is the user's own route, never yours.
 8. **Tiers.** `archive.js plan`, and each wrap due, oldest first:
    `fold-base` as it stands; `fold-upper` once you have written its
@@ -914,8 +916,9 @@ call and the reason, and try no other route.
 
 One session an **archive** job archived and stopped before deleting because
 its step 4 reported a question or an idea, by id, once every job that logged
-them has reported done. In this order, each step only when the one before it
-passed; a failed check stops the job: report the step, and remove nothing.
+them has reported done or the user has dropped it. In this order, each step
+only when the one before it passed; a failed check stops the job: report the
+step, and remove nothing.
 
 1. **Still ready.** `sessions.js --id <id>`: an admin team session or
    remains, class `ready`, nothing changed in the last 10 minutes.

@@ -446,8 +446,8 @@ checker, `scripts/rule-check.js`, in the mirror clone: first
 without `--write`. Both runs read G from a copy passed as `--claude <copy>`: a
 temporary folder outside `~/.claude` holding `CLAUDE.md`, `rule-index.md`,
 `admin-team/rule-files.json` and the folders that register lists, each copied
-from `~/.claude` to its path. Nothing is written under `~/.claude`: G's writer
-is the edit job's own run
+whole from `~/.claude` to its path. Nothing is written under `~/.claude`: G's
+writer is the edit job's own run
 (R-10022 (Run the rule check after every edit to a rule file) [10022-T2]).
 Both runs also read each other repository the
 organization repository's register names: from the folder its

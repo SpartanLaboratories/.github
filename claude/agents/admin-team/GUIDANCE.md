@@ -2019,7 +2019,8 @@ no group names (R-1240 (Request groups) [1240-T4]).
 - **At every start** queue a **sweep** in `archive-sessions`, then an
   **archive** job for each session it reports older, oldest first, and a
   **delete** job for each session it reports ready whose deletion waits on
-  jobs that have all reported done (**What the ledger lacks**). They run
+  jobs that have each reported done or been dropped by the user (**What the
+  ledger lacks**). They run
   in the background: startup and the `up` file never wait on them. Give each
   job the running session's id, read from the team's live record in
   `~/.claude/sessions/` (R-1249 (Finding the team) [1249-T1]),
@@ -2052,7 +2053,8 @@ no group names (R-1240 (Request groups) [1240-T4]).
   reports, and send the viability questions it gives you (R-10133 (Hooks) [10133-T3]). The session's files wait for
   those jobs: the archive job stops before its deletion
   (R-10161 (archive) [10161-T3], step 7), and once every one of them has
-  reported done, queue a **delete** job in `archive-sessions` for the session,
+  reported done or been dropped by the user, queue a **delete** job in
+  `archive-sessions` for the session,
   with the facts an archive job is given.
 - **Ledger.** Append `session-archived` (the session, its base folder, its
   scratchpad copy, and the jobs its deletion waits on, when it waits),
