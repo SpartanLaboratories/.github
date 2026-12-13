@@ -227,7 +227,9 @@ these kinds, alone or mixed:
 - a `CHANGELOG.md` where both sides only added entries: merge it yourself,
   version sections newest first and, under one heading, the base's entries
   first, then the branch's, group by group. Both sides adding a section for
-  the same version is not this case: it goes back to the run.
+  the same version (in a repository whose modules carry their own versions,
+  the same module's same version) is not this case: it goes back to the
+  run.
 
 A merge with no conflict goes on, whatever files the base and the branch both
 changed, code included. When those files include the work-board or state-board

@@ -210,6 +210,8 @@ still ships exactly the code its tag and CHANGELOG describe. In order:
 8. **GitHub release**, one per tag: `gh release create <tag> --verify-tag
    --title "<tag>" --notes-file <file>`. The notes open with the version's
    CHANGELOG section: the body of `CHANGELOG.md`'s `## [<version>] - <date>`
+   section, or, for a tag `<artifactId>-<version>` in a repo whose modules
+   carry their own versions, its `## [<artifactId> <version>] - <date>`
    section, as it stands on the default branch at the merge commit (its
    `### Added` / `### Changed` / `### Fixed` / … entries, copied as they are),
    read with `git show <merge>:CHANGELOG.md`. When the candidate collapsed

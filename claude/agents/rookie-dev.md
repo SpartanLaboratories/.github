@@ -122,9 +122,17 @@ grade.
   R-135 (READMEs and CHANGELOGs) [135-T3] calls for; a change that needs no README
   change gets none, and you say so. When the landing bumped a version, the
   entry's version is the one the caller gives you (the one the landing's
-  version bump moved to) and its date is today's. Write the entry in the
-  sub-heading that fits, in the project's own terms for a consumer reading
-  the release. At **grade 1**, update the README only: no CHANGELOG entry.
+  version bump moved to) and its date is today's. In a repository whose
+  modules carry their own versions, each module version the caller gives
+  you gets its own section, `## [<artifactId> <version>] - <date>`, even
+  when it is the only one, the sections in the alphabetical order of their
+  artifactIds, and an entry that touches several of those modules is
+  repeated under each; a module that publishes nothing (it applies no
+  publishing plugin) gets no section, and an entry that touches only such
+  modules goes under the sections of the published modules given. Leave the
+  sections already landed as they are. Write the entry in the sub-heading
+  that fits, in the project's own terms for a consumer reading the release.
+  At **grade 1**, update the README only: no CHANGELOG entry.
 
 ## How to work
 {"name":"How to work","code":"G-A-RD-W","id":1151}

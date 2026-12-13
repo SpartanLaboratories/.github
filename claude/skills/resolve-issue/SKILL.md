@@ -607,8 +607,11 @@ boards (task 6):
    Changelog layout (`### Added` / `### Changed` / `### Fixed` / `### Removed`
    / `### Deprecated` / `### Security`) — under `## [X.Y.Z] - <date>` when
    `prepare-landing` bumped a version (pass `rookie-dev` the entries of its
-   `done` reply's `result.versions`), else under `## [Unreleased]`, or, for a
-   unit landing into its tracking issue's branch, under
+   `done` reply's `result.versions`), in a repository whose modules carry
+   their own versions under one `## [<artifactId> <version>] - <date>`
+   section per published module the bump moved, else under
+   `## [Unreleased]`, or, for a unit landing into its tracking issue's
+   branch, under
    `## [Unmerged: #<tracking issue>]` (R-135 (READMEs and CHANGELOGs) [135-T6]) — creating
    `CHANGELOG.md` if the repository has none. **Grade 1** updates the README
    only, no CHANGELOG entry.

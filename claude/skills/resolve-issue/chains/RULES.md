@@ -95,7 +95,9 @@ sub-issues yet is not planned: work it as an ordinary issue, at its grade.
     the units landed into the branch having bumped nothing; README and
     CHANGELOG for the release, the units' entries under
     `## [Unmerged: #<n>]` renamed to that version's heading,
-    `## [X.Y.Z] - <date>` (R-135 (READMEs and CHANGELOGs) [135-T7]); and
+    `## [X.Y.Z] - <date>`, or, in a repository whose modules carry their own
+    versions, filed under the sections of the module versions the bump sets
+    (R-135 (READMEs and CHANGELOGs) [135-T7]); and
     `state-boards`, the systems drawn as released, each task reported on the
     tracking board with `document`;
   - step 7: a `land` into the default branch whose pull request says `Closes`

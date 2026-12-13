@@ -17,10 +17,17 @@ refactor that leaves the project's external shape as it was needs no README chan
 Every repository keeps a `CHANGELOG.md` in the Keep a Changelog layout, and a repository without
 one gets one. A change that lands adds its entry (Added, Changed, Fixed, Removed, …) in the same
 change: under `## [X.Y.Z] - <date>` when the landing bumps a version, which is known by then, and
-otherwise under `## [Unreleased]`. A change that lands into a tracking issue's branch rather than
-the default branch adds its entry under `## [Unmerged: #<tracking issue>]`, and the landing that
+otherwise under `## [Unreleased]`. In a repository whose modules carry their own versions, each
+module version the bump moves gets a section of its own, `## [<artifactId> <version>] - <date>`,
+also when the bump moves one module only: a landing's sections stand in the alphabetical order of
+their artifactIds, and an entry that touches several of those modules is repeated under each. A
+moved module that publishes nothing gets no section of its own: an entry that touches only such
+modules goes under the sections of the published modules the landing moved. Sections already
+landed keep their headings. A change that lands into a tracking issue's branch rather than the
+default branch adds its entry under `## [Unmerged: #<tracking issue>]`, and the landing that
 merges that branch into the default branch renames the heading to `## [X.Y.Z] - <date>`, the
-version its bump sets. A comment- or doc-only change adds no entry. In
-`SpartanLaboratories/.github`, only a change to the organization's own scripts, under `scripts/`,
-adds an entry; its other changes, those to its copy of the Claude Code configuration under
-`claude/` included, add none.
+version its bump sets, or, in a repository whose modules carry their own versions, files its
+entries under the sections of the module versions its bump sets. A comment- or doc-only change
+adds no entry. In `SpartanLaboratories/.github`, only a change to the organization's own scripts,
+under `scripts/`, adds an entry; its other changes, those to its copy of the Claude Code
+configuration under `claude/` included, add none.
