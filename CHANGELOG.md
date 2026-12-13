@@ -22,6 +22,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   every request, plan-board event, reply status, `result` field and report word the skill
   names exists in the admin team protocol, the team's documents or the agent briefs, and warns
   about a report word a spawned agent sends that the skill never names.
+- The `documentation-reviewer` agent runs on Haiku and reviews every file in two passes, the
+  first at medium effort and the second at extra high, and reports every finding with the pass
+  that found it and the effort delta between the passes. A `resolve-issue` run sends both
+  documentation reviews' deltas to the admin team as one `log-hook`.
 
 ### Fixed
 
