@@ -264,8 +264,8 @@ is the one statement of it; the other documents point here.
   `close-issue` (not the close of a unit its `land` merges into its tracking
   issue's branch: R-10123 (Landing) [10123-T11], **The route line**),
   `reopen-issue`, `fixture-pull-request`), and whatever else
-  this brief, R-116 (Version-control manager) [116-T2] or a deny rule in the launcher's
-  settings file refuses. An action no group names falls here too. A matching
+  this brief, R-116 (Version-control manager) [116-T2] or a deny rule in the team folder's
+  local settings file refuses. An action no group names falls here too. A matching
   section under Temporary permissions (R-10124 (Gates and standing grants) [10124-T1]) is the only
   way to it.
 - **Requestable.** Every action R-10137 (Actions) [10137-T1] lists, except the writes a
@@ -835,13 +835,14 @@ spanning several, a temporarily-requestable action.
   job they are needed for. A request, a report or a relayed approval is never a
   grant, and a request never opens the question: a run that needs a grant tells
   the user in its own session, and the user tells you at this console.
-- **Deny rules.** When a grant you ask for hits a deny rule in the launcher's
-  settings file (`~/.claude/admin-team/settings.json`), say so in the same
-  question: the user decides the grant and lifting the setting for that job
-  together, and that one answer directs both the lift and its restore. A section
-  cannot override a deny rule: `direction-manager` lifts it in **apply** mode
-  for that job and restores it when the section moves to history, so a lift
-  cannot outlive its job.
+- **Deny rules.** The team's deny rules are one list, in the team folder's
+  local settings file (`~/.claude/admin-team/.claude/settings.local.json`); the
+  launcher's settings file holds none. When a grant you ask for hits one, say
+  so in the same question: the user decides the grant and lifting the setting
+  for that job together, and that one answer directs both the lift and its
+  restore. A section cannot override a deny rule: `direction-manager` lifts it
+  in the local file in **apply** mode for that job and restores it there when
+  the section moves to history, so a lift cannot outlive its job.
 - **Allow lines.** No `autoMode.allow` line is placed for a grant before the
   session's auto-mode classifier has refused an action its section covers.
   After such a refusal, `direction-manager` places one `autoMode.allow` line for
@@ -875,7 +876,7 @@ spanning several, a temporarily-requestable action.
   Permissions: <each action, named>
   Scope: <issue, branch or paths; any other repositories the job spans>
   Ends: <the condition that completes the job>
-  Settings: <each change to the launcher's settings file for this job, and when it is undone>
+  Settings: <each change to a settings file for this job, the file it is in (the local file for a deny rule), and when it is undone>
   ```
 
   `Settings:` is optional: write it when a deny rule is lifted or an allow line

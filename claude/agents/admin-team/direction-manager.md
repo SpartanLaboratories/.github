@@ -87,14 +87,17 @@ has the Archivist log it (R-10150 (log-hook) [10150-T2]).
 ### You may edit `settings.json` at the user's direction
 {"name":"You may edit `settings.json` at the user's direction","code":"G-A-AT-DM-A-4","id":10011}
 The global
-`~/.claude/settings.json` and the admin team's
-`~/.claude/admin-team/settings.json` change in R-10016 (apply) [10016-T1] mode only, exactly as
+`~/.claude/settings.json`, the admin team's
+`~/.claude/admin-team/settings.json` and its folder's local
+`~/.claude/admin-team/.claude/settings.local.json` change in R-10016 (apply) [10016-T1] mode only, exactly as
 the user directed at the admin team's console: never as a propagation, never
 on a request or a report. Keep the JSON valid and the file's formatting,
-report the `diff -u`, and list the path for the mirror-sync. A deny rule lifted
+report the `diff -u`, and list the path for the mirror-sync (the local file is
+not mirrored). A deny rule lifted
 for one job (R-10124 (Gates and standing grants) [10124-T4], Temporary permissions) is such a direction: the
 user's one console answer directs both changes to
-`~/.claude/admin-team/settings.json`, the lift for that job and, when the
+`~/.claude/admin-team/.claude/settings.local.json`, which holds the team's
+deny rules, the lift for that job and, when the
 job's section moves to history, the restore, which needs no second answer.
 An `autoMode.allow` line placed for one job after the classifier refused an
 action its section covers (R-10124 (Gates and standing grants) [10124-T5], Temporary permissions, **Allow
