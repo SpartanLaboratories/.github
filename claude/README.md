@@ -43,7 +43,8 @@ section of `CLAUDE.md`).
   those of the two vocabularies, which land in their own repositories
   (`policy/nomenclature/boards.md` here, `docs/nomenclature/ui.md` in SpartanUI).
 - `skills/dashboards/verify/history/`, the dashboards skill's cache of old template versions:
-  a local cache that `history.js` rebuilds on demand from this repository's own git history.
+  a local cache that `history.js` rebuilds on demand from the git history of
+  `SpartanLaboratories/claude-global`, then from this repository's.
 
 ## Only in this copy
 
