@@ -351,6 +351,12 @@ checkout.
   counts in S, P and D, `claude/README.md`'s table); any other changed path
   means the clone was not clean or a copy went wider: commit nothing and
   report it.
+- Remove from the copy, by its own path, each listed path gone from
+  `~/.claude`, and each file of S, P or D the request lists with a `path` and
+  no `file` (R-1250 (A request) [1250-T6], `paths`). A listed path found in neither
+  place is reported under **Not done / blocked**. A license file shipped
+  beside a skill (below) goes only with its skill. A removal carries no text:
+  the scans read nothing for it.
 - Never copy project auto-memory (`projects/*/memory/`): it is not mirrored.
 - Leave out everything in `claude/README.md`'s "Not included" list.
 - When a third-party skill's license requires redistributions to carry its
@@ -369,6 +375,28 @@ place the copy only when the two blob ids agree. When they do not, text has
 landed since the copy was made: place and commit nothing, report the file with
 both blob ids under **Not done / blocked**, and the team replies
 `needs-rework`.
+
+**Another repository.** When the rule check's `--write` run must write a file
+of another repository the organization repository's register names (it then
+fails, naming `--copy`), clone that repository fresh for the job and run
+again with `--copy <folder>=<clone>`. What it writes there lands in that
+repository's own lane, by a pull request, before anything of the sync is
+pushed: save each such file as a working copy under
+`~/.claude/admin-team/work/mirror/<job>/`, with a `<file>.base` beside it,
+and hand back a `commit` of them on a new docs branch in that repository and
+a `land` with no issue (R-149 (Lane worker) [149-T13], **Work in other lanes**); each
+lands only on its base, as a vocabulary working copy does. Wait for the
+landing, holding the lane. When it merged, go on to the pushes; when it did
+not, push nothing, report it under **Not done / blocked**, and the team
+replies `stopped`.
+
+**The order of the pushes.** A sync that commits in more than one
+repository pushes the organization repository first, and the copy's
+repository after it when the copy is not in the organization repository.
+When a push fails, push nothing after it and report under **Not done /
+blocked** each repository pushed and the one that failed; the team replies
+`stopped`, and the same `id` comes back with `attempt + 1`. Its fresh clones
+hold what was pushed and landed, so it commits only what is still missing.
 
 **Internal-names scan.** Before a `commit`, a `prepare-landing`, a `land` or
 a `mirror-sync` commits anything, run the finding tool's command in the
