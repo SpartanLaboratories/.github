@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Verify the dashboard templates once, so boards made from them need not be (GUIDANCE.md §8).
-//   node verify/verify-templates.js [--root <repo>] [--out <dir>] [--history-repo <clone of SpartanLaboratories/.github>] [--browser] [--keep]
+//   node verify/verify-templates.js [--root <repo>] [--out <dir>] [--history-repo <clone of SpartanLaboratories/claude-global or SpartanLaboratories/.github>] [--browser] [--keep]
 //   node verify/verify-templates.js --part <k>/<n> --parts <dir> [--root <repo>] [--history-repo <clone>] [--keep]   (each k from 1 to n)
 //   node verify/verify-templates.js --parts <dir> [--root <repo>]                                                      (then: the record)
 // Each run works in a private scratch of its own (verify/scratch.js): its output, its temp root and its stand-in for the team's state, removed
@@ -78,7 +78,7 @@
 // strip clickable, each step's snapshot frozen into wip.history by the fast path (each remediation loop and each qa pass apart), check.js on
 // it, a step with no snapshot reconstructed, a tracking board's unit through its mirror and its own steps, and their feature probe. And
 // verify/history/ as a local cache, kept out of the .github mirror (verify/cases-27.js): a recorded version missing from
-// it rebuilt on demand from the mirror's git history (system/scripts/history.js; the case groups read the old versions through it too, from a
+// it rebuilt on demand from the git history of claude-global or the mirror (system/scripts/history.js; the case groups read the old versions through it too, from a
 // local clone with --history-repo, else through gh api), and the splice's warning and two-way fallback when nothing matches. And
 // (verify/cases-28.js) the Timeline tile's figure the sum of its phases, an issue's title quoted verbatim and one naming
 // a sizing flagged (the issue-title flag, levelrefs.js titleDefect()) on every type, NO ROWS AT RESEARCH, each unit row's label glowing on its own while
@@ -124,7 +124,7 @@ const fs = require("fs"), path = require("path"), cp = require("child_process"),
 const CHILD = require(path.join(__dirname, "childexit.js")); CHILD.install(cp);
 const { recordFile, sha, norm } = require(path.join(__dirname, "..", "system", "scripts", "deviation.js"));
 const SKILL = path.resolve(__dirname, "..");
-const USAGE = "usage: node verify/verify-templates.js [--root <repo>] [--out <dir>] [--history-repo <clone of SpartanLaboratories/.github>] [--browser] [--keep] [--part <k>/<n>] [--parts <dir>]";
+const USAGE = "usage: node verify/verify-templates.js [--root <repo>] [--out <dir>] [--history-repo <clone of SpartanLaboratories/claude-global or SpartanLaboratories/.github>] [--browser] [--keep] [--part <k>/<n>] [--parts <dir>]";
 require(path.join(__dirname, "..", "system", "scripts", "cliargs.js")).strict(process.argv.slice(2), { usage: USAGE, valued: ["root", "out", "history-repo", "part", "parts"], flags: ["browser", "keep"], max: 0 });
 const args = process.argv.slice(2), opt = (n, d) => { const i = args.indexOf("--" + n); return i >= 0 ? args[i + 1] : d; };
 /* No browser unless asked for (GUIDANCE.md §8): DASHBOARDS_NO_BROWSER=1 reaches every script the checks and cases spawn, so
@@ -2204,7 +2204,7 @@ if (runs()) try { require("./cases-24.js")({ sk, out, targets, dumpDom, inner, c
 catch (e) { report("the finished steps' snapshots on the progress strip cases", [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); }
 
 /* The template history as a local cache (verify/cases-27.js): verify/history/ is a local cache, kept out of the .github mirror; a
-   recorded version missing from it is rebuilt on demand from the mirror's git history (history.js; a fixture clone, and gh api through a
+   recorded version missing from it is rebuilt on demand from the git history of claude-global or the mirror (history.js; a fixture clone, and gh api through a
    stand-in), a damaged copy rebuilt over, and a version nothing matches warned on, the splice two-way when none is left. */
 if (runs()) try { require("./cases-27.js")({ sk, out, targets, dumpDom, inner, chrome, checker, embedJs, checkJs, node, stub, withData, historyRepo, NEEDS_BROWSER, notRun }).forEach(([what, cases]) => report(what, cases)); }
 catch (e) { report("the template history's local cache cases", [["the cases run to the end", false, String(e.stack).split(/\r?\n/).slice(0, 3).join(" ")]]); }
@@ -2594,7 +2594,7 @@ if (PARTS) console.log(partsProblem ? `parts: ${partsProblem}` : `parts: all ${S
 /* the record's closing line counts the cases and renderings the parts did not run without a browser */
 if (PARTS && !partsProblem) fs.readdirSync(PARTS).filter(f => /^part-\d+of\d+\.json$/.test(f)).forEach(f => { const p = JSON.parse(fs.readFileSync(path.join(PARTS, f), "utf8")); notRunTotal += p.notRun || 0; domSkips += p.renderingsNotRun || 0; });
 const today = new Date().toISOString().slice(0, 10);
-const COMMENT ="Written by verify/verify-templates.js: each template's sha256 (line endings normalised to LF) at its last verification, when every check that needs no browser passed (its modes: \"--auto --no-browser\"; a run with --browser, made only when a person asks for it, lists the browser passes instead). check-board.js --auto and check.js --auto trust a template only while its hash matches. Each template's history lists every verified version, its text kept in verify/history/<file> for system/scripts/splice.js's three-way merge. verify/history/ is a local cache, kept out of the .github mirror: a version whose file is missing (or no longer hashes to its sha256) is rebuilt on demand by system/scripts/history.js from the mirror's git history (SpartanLaboratories/.github, claude/skills/dashboards/<template path>, and for a version still missing the path its cached copy once had there, claude/skills/dashboards/verify/history/<its file>; a local clone with --history-repo, else gh api), matched by this sha256 and written back; a version nothing matches is warned on, and with none left the splice is two-way.";
+const COMMENT ="Written by verify/verify-templates.js: each template's sha256 (line endings normalised to LF) at its last verification, when every check that needs no browser passed (its modes: \"--auto --no-browser\"; a run with --browser, made only when a person asks for it, lists the browser passes instead). check-board.js --auto and check.js --auto trust a template only while its hash matches. Each template's history lists every verified version, its text kept in verify/history/<file> for system/scripts/splice.js's three-way merge. verify/history/ is a local cache, kept out of the .github mirror: a version whose file is missing (or no longer hashes to its sha256) is rebuilt on demand by system/scripts/history.js from the git history of SpartanLaboratories/claude-global (skills/dashboards/<template path>), then of the mirror (SpartanLaboratories/.github, claude/skills/dashboards/<template path>, and for a version still missing the path its cached copy once had there, claude/skills/dashboards/verify/history/<its file>), from a local clone of either with --history-repo, else through gh api, matched by this sha256 and written back; a version nothing matches is warned on, and with none left the splice is two-way.";
 targets.forEach(t => {
   const tpl = fs.readFileSync(t.path, "utf8"), results = [];
   t.fixtures.forEach(fx => {

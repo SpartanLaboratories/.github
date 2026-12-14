@@ -5,11 +5,14 @@
 //   const { html, v, from } = H.verifiedVersion(template, { historyRepo });   // splice.js --verified: the recorded verified version
 //   const { template, key, v } = H.ofCached(file);   // splice.js --template <a file in verify/history/>: the template it is a version of
 // verify/history/ is a local cache: it is kept out of the .github mirror. A recorded version whose file is missing (or no longer hashes
-// to its recorded sha256) is rebuilt from the git history of the mirror, SpartanLaboratories/.github, at claude/skills/dashboards/<the
-// template's path>, and, for a version still missing, at the path its cached copy once had there, claude/skills/dashboards/verify/history/
-// <its file> (the mirror tracked those copies until they were removed from it): from a local clone when historyRepo names one (git log
-// --all --follow, git show), else through gh api (the commits that touched the path, then the file's raw content at each; a commit where
-// the path holds no file is skipped). Each candidate is hashed as verified.json is (LF-normalised sha256); the
+// to its recorded sha256) is rebuilt from the git history of the repositories that carry the skill (SOURCES), newest first:
+// SpartanLaboratories/claude-global at skills/dashboards/<the template's path>, then the mirror, SpartanLaboratories/.github, at
+// claude/skills/dashboards/<the template's path> and, for a version still missing, at the path its cached copy once had there,
+// claude/skills/dashboards/verify/history/<its file> (the mirror tracked those copies until they were removed from it). A repository not
+// made yet, or still empty, is read as one that holds no version: its reason is kept for a version still missing, and the next is read.
+// From a local clone when historyRepo names one (a clone of either repository; each path is read in it: git log --all --follow, git
+// show), else through gh api (the commits that touched the path, then the file's raw content at each; a commit where the path holds no
+// file is skipped). Each candidate is hashed as verified.json is (LF-normalised sha256); the
 // match is written into verify/history/ under its recorded file name and used. A version no candidate matches is returned in `missing`,
 // with the reason, for the caller to warn on; nothing is guessed. Only the skill's own templates are rebuilt: a repository's templates
 // keep their history committed beside their verified.json, and a missing file there is reported as missing.
@@ -17,7 +20,13 @@
 const fs = require("fs"), path = require("path"), cp = require("child_process");
 const dev = require("./deviation.js");
 
-const MIRROR = "SpartanLaboratories/.github", PREFIX = "claude/skills/dashboards/";
+/* the repositories whose git history holds the skill's template versions, newest first: where the skill sits in each, and whether its
+   verify/history/ copies were ever tracked there */
+const SOURCES = [
+  { slug: "SpartanLaboratories/claude-global", prefix: "skills/dashboards/", cache: false },
+  { slug: "SpartanLaboratories/.github", prefix: "claude/skills/dashboards/", cache: true },
+];
+const MIRROR = SOURCES[1].slug, PREFIX = SOURCES[1].prefix;
 const short = s => String(s || "").slice(0, 12);
 
 function recordOf(template) {
@@ -52,34 +61,42 @@ function candidatesGh(gh, slug, rel) {
   return { list: shas.map(sha => ({ ref: sha.slice(0, 7), read: () => { const c = gh(["api", "-H", "Accept: application/vnd.github.raw+json", `repos/${slug}/contents/${encodeURI(rel)}?ref=${sha}`]); return c && c.status === 0 ? c.stdout : null; } })) };
 }
 
-/* rebuild the wanted versions ({ sha256 → v }) of a skill template into dir; returns { rebuilt: [{ v, ref }], why: Map(sha256 → reason)
-   for each version still missing, source }. The template's own path is read first; a version still missing is then looked for at the path
-   its cached copy once had in the mirror, claude/skills/dashboards/verify/history/<its file>, which the mirror tracked until it was removed
-   from it (the copies stay in its git history); a commit where that path no longer holds a file is skipped. */
+/* rebuild the wanted versions ({ sha256 → v }) of a skill template into dir; returns { rebuilt: [{ v, ref, source }], why: Map(sha256 →
+   reason) for each version still missing, source }. Each repository of SOURCES is read in turn while a version is still wanted: the
+   template's own path first; then, where the repository tracked the cached copies, a version still missing is looked for at the path its
+   cached copy once had, <its prefix>verify/history/<its file>, which the mirror tracked until it was removed from it (the copies stay in
+   its git history); a commit where that path no longer holds a file is skipped. A repository whose commits cannot be listed (not made yet,
+   still empty, gh failing) is passed over, its reason kept for a version still missing. */
 function rebuild(key, wanted, dir, opts) {
-  const rel = PREFIX + key, slug = opts.mirror || MIRROR;
-  const source = opts.historyRepo ? `the local clone ${opts.historyRepo}` : `gh api ${slug}`;
-  const list = p => opts.historyRepo ? candidatesLocal(path.resolve(opts.historyRepo), p) : candidatesGh(opts.gh || ghDefault, slug, p);
+  const sources = SOURCES.map(s => s.slug === MIRROR && opts.mirror ? { ...s, slug: opts.mirror } : s);
+  const clone = opts.historyRepo ? path.resolve(opts.historyRepo) : null;
+  const from = s => clone ? `the local clone ${opts.historyRepo}` : `gh api ${s.slug}`;
+  const source = clone ? `the local clone ${opts.historyRepo}` : `gh api ${sources.map(s => s.slug).join(" and ")}`;
+  const list = (s, p) => clone ? candidatesLocal(clone, p) : candidatesGh(opts.gh || ghDefault, s.slug, p);
   const n = c => `${c.list.length} commit${c.list.length === 1 ? "" : "s"} read`;
-  const c = list(rel), why = new Map();
-  if (c.error) { wanted.forEach((v, h) => why.set(h, c.error)); return { rebuilt: [], why, source }; }
-  const rebuilt = [];
-  const take = cands => { for (const cand of cands) {
+  const rebuilt = [], said = new Map(), say = (h, t) => said.set(h, [...(said.get(h) || []), t]);
+  for (const s of sources) {
     if (!wanted.size) break;
-    const text = cand.read(); if (text == null) continue;
-    const html = dev.norm(text), h = dev.sha(html), v = wanted.get(h); if (!v) continue;
-    const f = path.join(dir, ...fileOf(key, v).split("/")), tmp = f + ".part";
-    fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(tmp, html); fs.renameSync(tmp, f);
-    wanted.delete(h); rebuilt.push({ v, ref: cand.ref, html });
-  } };
-  take(c.list);
-  for (const [h, v] of [...wanted]) {
-    if (!wanted.has(h)) continue;
-    const relC = PREFIX + "verify/history/" + fileOf(key, v), cc = list(relC);
-    if (!cc.error) take(cc.list);
-    why.set(h, `no version of ${rel} in ${source} (${n(c)}) hashes to it, nor its cached copy at ${relC} (${cc.error ? cc.error : n(cc)})`);
+    const take = cands => { for (const cand of cands) {
+      if (!wanted.size) break;
+      const text = cand.read(); if (text == null) continue;
+      const html = dev.norm(text), h = dev.sha(html), v = wanted.get(h); if (!v) continue;
+      const f = path.join(dir, ...fileOf(key, v).split("/")), tmp = f + ".part";
+      fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(tmp, html); fs.renameSync(tmp, f);
+      wanted.delete(h); rebuilt.push({ v, ref: cand.ref, source: from(s), html });
+    } };
+    const rel = s.prefix + key, c = list(s, rel);
+    if (c.error) { wanted.forEach((v, h) => say(h, c.error)); continue; }
+    take(c.list);
+    for (const [h, v] of [...wanted]) {
+      if (!wanted.has(h)) continue;
+      if (!s.cache) { say(h, `no version of ${rel} in ${from(s)} (${n(c)}) hashes to it`); continue; }
+      const relC = s.prefix + "verify/history/" + fileOf(key, v), cc = list(s, relC);
+      if (!cc.error) take(cc.list);
+      say(h, `no version of ${rel} in ${from(s)} (${n(c)}) hashes to it, nor its cached copy at ${relC} (${cc.error ? cc.error : n(cc)})`);
+    }
   }
-  [...why.keys()].filter(h => !wanted.has(h)).forEach(h => why.delete(h));
+  const why = new Map([...said].filter(([h]) => wanted.has(h)).map(([h, t]) => [h, t.join("; ")]));
   return { rebuilt, why, source };
 }
 
@@ -99,7 +116,7 @@ function load(template, opts = {}) {
     key: R.key, recorded: hist.length,
     versions: hist.filter(v => got.has(v.sha256)).map(v => ({ ...v, html: got.get(v.sha256) })),
     missing: hist.filter(v => !got.has(v.sha256)).map(v => ({ v, why: why.get(v.sha256) })),
-    rebuilt: rebuilt.map(x => ({ v: x.v, ref: x.ref })), source,
+    rebuilt: rebuilt.map(x => ({ v: x.v, ref: x.ref, source: x.source })), source,
   };
 }
 /* the text of the one recorded version `pick` selects (a predicate on its record entry), rebuilt if it must be; null when none is */
@@ -141,4 +158,4 @@ function ofCached(file) {
 /* a one-line account of a version, for warnings */
 const label = v => `${short(v.sha256)}${v.note ? ` (${v.note})` : ""}`;
 
-module.exports = { load, readVersion, verifiedVersion, ofCached, label, MIRROR, PREFIX };
+module.exports = { load, readVersion, verifiedVersion, ofCached, label, SOURCES, MIRROR, PREFIX };

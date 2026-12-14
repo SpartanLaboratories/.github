@@ -1,9 +1,9 @@
 {
-  "$comment": "Written by verify/verify-templates.js: each template's sha256 (line endings normalised to LF) at its last verification, when every check that needs no browser passed (its modes: \"--auto --no-browser\"; a run with --browser, made only when a person asks for it, lists the browser passes instead). check-board.js --auto and check.js --auto trust a template only while its hash matches. Each template's history lists every verified version, its text kept in verify/history/<file> for system/scripts/splice.js's three-way merge. verify/history/ is a local cache, kept out of the .github mirror: a version whose file is missing (or no longer hashes to its sha256) is rebuilt on demand by system/scripts/history.js from the mirror's git history (SpartanLaboratories/.github, claude/skills/dashboards/<template path>; a local clone with --history-repo, else gh api), matched by this sha256 and written back; a version nothing matches is warned on, and with none left the splice is two-way.",
+  "$comment": "Written by verify/verify-templates.js: each template's sha256 (line endings normalised to LF) at its last verification, when every check that needs no browser passed (its modes: \"--auto --no-browser\"; a run with --browser, made only when a person asks for it, lists the browser passes instead). check-board.js --auto and check.js --auto trust a template only while its hash matches. Each template's history lists every verified version, its text kept in verify/history/<file> for system/scripts/splice.js's three-way merge. verify/history/ is a local cache, kept out of the .github mirror: a version whose file is missing (or no longer hashes to its sha256) is rebuilt on demand by system/scripts/history.js from the git history of SpartanLaboratories/claude-global (skills/dashboards/<template path>), then of the mirror (SpartanLaboratories/.github, claude/skills/dashboards/<template path>, and for a version still missing the path its cached copy once had there, claude/skills/dashboards/verify/history/<its file>), from a local clone of either with --history-repo, else through gh api, matched by this sha256 and written back; a version nothing matches is warned on, and with none left the splice is two-way.",
   "templates": {
     "templates/work/dashboard.html": {
       "sha256": "30d378c8e8e345860b1541507d61459177b497f872869f7e96c22d758de01d1b",
-      "verified": "2026-12-13",
+      "verified": "2026-12-14",
       "fixtures": [
         "plan",
         "tracking",
@@ -531,7 +531,7 @@
     },
     "templates/work/board.html": {
       "sha256": "18a5940c5387e9e324f40fca76ffe8398b286862fb2fe9ba33371d48eb78d7fc",
-      "verified": "2026-12-13",
+      "verified": "2026-12-14",
       "fixtures": [
         "work-board",
         "work-board-live",
@@ -833,7 +833,7 @@
     },
     "templates/state/system.html": {
       "sha256": "3732942a353cd130d9c8913f1e44a8f20bd51604e39fdd80685ad3015e6024f9",
-      "verified": "2026-12-13",
+      "verified": "2026-12-14",
       "fixtures": [
         "placeholder"
       ],
@@ -1053,7 +1053,7 @@
     },
     "templates/state/supersystem.html": {
       "sha256": "db9e53353132e6f6c268c37d142e7329d530e1bcb6572e6a36706ecedcd9607d",
-      "verified": "2026-12-13",
+      "verified": "2026-12-14",
       "fixtures": [
         "placeholder"
       ],
@@ -1319,7 +1319,7 @@
     },
     "templates/work/org-board.html": {
       "sha256": "06022cc01dd6fb725055115421b121892cc818f1f11e6ddc12a2835736d90aa2",
-      "verified": "2026-12-13",
+      "verified": "2026-12-14",
       "fixtures": [
         "org-work-board",
         "placeholder"

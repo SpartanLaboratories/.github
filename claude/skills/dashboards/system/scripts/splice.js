@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Bring a board onto its current template, keeping what the board owns (GUIDANCE.md §11, "Re-rendering"; system/RULES.md §8).
-//   node splice.js <board.html> [--template <template.html>] [--verified] [--history-repo <clone of SpartanLaboratories/.github>] [--dry-run] [--json]
+//   node splice.js <board.html> [--template <template.html>] [--verified] [--history-repo <clone of SpartanLaboratories/claude-global or SpartanLaboratories/.github>] [--dry-run] [--json]
 // A state board — a system, supersystem or repository state board — is its template's CSS, script before MODEL and renderer around what the board
 // fills in (the header, the MODEL, the panels, the Guarantees, the Context, its data blocks). The splice carries the current template's
 // three parts onto the board and leaves the rest as it is:
@@ -29,7 +29,7 @@
 // An issue board or the repository work board is its template plus its data: the splice copies the template over the board and embeds the board's
 // data block; one that declares a divergence is merged three ways as above, the board outside its data block as one part.
 // The recorded versions are read through history.js: verify/history/ is a local cache, kept out of the .github mirror, and a version whose
-// file is missing is rebuilt from the mirror's git history (a local clone with --history-repo, else gh api), matched by its recorded hash
+// file is missing is rebuilt from the git history of claude-global or the mirror (a local clone with --history-repo, else gh api), matched by its recorded hash
 // and written back into verify/history/. A version nothing matches is warned on; with none left to read, the splice is two-way (the board
 // against the current template alone, as above with no recorded base).
 // The template it splices onto is the current one (the board's, or --template's), or with --verified its recorded verified version: the text
@@ -96,7 +96,7 @@ const filledNames = tplPre => new Set(splitL(tplPre).filter(l => constName(l) &&
 const comparable = (kind, text, filled) => kind === "pre" ? splitL(text).filter(l => !filled.has(constName(l))).join("\n") : kind === "renderer" ? splitL(text).filter(l => !/^const DEFAULT_INSPECT=/.test(l)).join("\n") : text;
 
 /* the template versions verify/verify-templates.js recorded (verified.json history), oldest first, read from verify/history/ or rebuilt
-   from the mirror's git history (history.js) */
+   from the git history of claude-global or the mirror (history.js) */
 const H = require("./history.js");
 
 /* The older names on a state board's own parts (GUIDANCE.md §12; no internal names, §4), outside its data blocks: each
@@ -134,7 +134,7 @@ function migrateNames(h, report) {
 }
 
 function main() {
-  require("./cliargs.js").strict(args, { usage: "usage: node splice.js <board.html> [--template <template.html>] [--verified] [--history-repo <clone of SpartanLaboratories/.github>] [--dry-run] [--json]", valued: ["template", "history-repo"], flags: ["verified", "dry-run", "json"], min: 1, max: 1 });
+  require("./cliargs.js").strict(args, { usage: "usage: node splice.js <board.html> [--template <template.html>] [--verified] [--history-repo <clone of SpartanLaboratories/claude-global or SpartanLaboratories/.github>] [--dry-run] [--json]", valued: ["template", "history-repo"], flags: ["verified", "dry-run", "json"], min: 1, max: 1 });
   pageArg = args.find((a, i) => !a.startsWith("--") && args[i - 1] !== "--template" && args[i - 1] !== "--history-repo");
   const page = path.resolve(pageArg), report = { page: path.relative(process.cwd(), page).split(path.sep).join("/"), kind: null, template: null, onto: null, parts: [], filled: [], chips: [], state: null, conflicts: [], history: null, warnings: [], wrote: false };
   if (!fs.existsSync(page)) { console.error(`no such board: ${pageArg}`); process.exit(2); }
@@ -155,7 +155,7 @@ function main() {
   }
   if (!report.onto) report.onto = "the current template";
   const HL = H.load(template, { historyRepo: opt("history-repo") }), hist = HL.versions;
-  report.history = { recorded: HL.recorded, read: hist.length, rebuilt: HL.rebuilt.map(x => ({ sha256: x.v.sha256, file: x.v.file, from: `${HL.source} @ ${x.ref}` })), missing: HL.missing.map(x => ({ sha256: x.v.sha256, note: x.v.note || null, why: x.why })) };
+  report.history = { recorded: HL.recorded, read: hist.length, rebuilt: HL.rebuilt.map(x => ({ sha256: x.v.sha256, file: x.v.file, from: `${x.source || HL.source} @ ${x.ref}` })), missing: HL.missing.map(x => ({ sha256: x.v.sha256, note: x.v.note || null, why: x.why })) };
   HL.missing.forEach(x => report.warnings.push(`recorded version ${H.label(x.v)} could not be read or rebuilt: ${x.why}`));
   if (HL.recorded && !hist.length) report.warnings.push(`none of the ${HL.recorded} recorded versions could be read or rebuilt: a two-way splice (the board against the current template alone; an undeclared difference is undone, a declared one left)`);
   const tpl = ontoText != null ? ontoText : norm(fs.readFileSync(template, "utf8")), declared = /<meta name="template-divergence"/.test(h);
@@ -265,7 +265,7 @@ function main() {
   if (args.includes("--json")) console.log(JSON.stringify(report));
   else {
     console.log(`splice: ${report.page} (${kind}) onto ${path.relative(process.cwd(), template).split(path.sep).join("/")}${report.onto === "the current template" ? "" : ` as ${report.onto}`}${hist.length ? `, ${hist.length} recorded version${hist.length === 1 ? "" : "s"}` : ", no recorded versions"}`);
-    HL.rebuilt.forEach(x => console.log(`  history: ${H.label(x.v)} rebuilt from ${HL.source} @ ${x.ref} into verify/history/${x.v.file || ""}`));
+    HL.rebuilt.forEach(x => console.log(`  history: ${H.label(x.v)} rebuilt from ${x.source || HL.source} @ ${x.ref} into verify/history/${x.v.file || ""}`));
     report.warnings.forEach(w => console.log(`  WARNING: ${w}`));
     report.parts.forEach(p => console.log(`  ${p.part}: ${p.how}`));
     (report.renamed || []).forEach(r => console.log(`  renamed ${r}`));
