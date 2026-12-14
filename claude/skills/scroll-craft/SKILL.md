@@ -182,7 +182,7 @@ Builds and the fingerprint registry live in one directory, and **it is resolved,
 never assumed**:
 
 ```bash
-node <skill>/scripts/workspace.mjs --ensure     # prints it, creates it, seeds the registry
+node --preserve-symlinks-main <skill>/scripts/workspace.mjs --ensure     # prints it, creates it, seeds the registry
 ```
 
 Resolution order, first hit wins:
@@ -269,7 +269,7 @@ the interview is the seed. The engine stays untouched.
 
 **Run the fingerprint gate.** Read your registry at
 `<workspace>/FINGERPRINTS.md` (see **The workspace** in Bootstrap; run
-`node <skill>/scripts/workspace.mjs` to print the path). The planned build must differ
+`node --preserve-symlinks-main <skill>/scripts/workspace.mjs` to print the path). The planned build must differ
 from **every** existing row on at least 4 of 6 dimensions: grammar, nav
 treatment, hero device, act-sequence shape, close pattern, signature move. Four
 against each row individually. If it fails, change the plan, not the log.

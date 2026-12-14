@@ -15,6 +15,10 @@ under the MIT License, the author's, in `LICENSE`.
 - `scripts/serve.mjs`: a malformed URL is answered with 400 instead of stopping the server.
 - `SKILL.md`: a note before the title, on asking first and on who "Nate" is, for the sessions that
   use the skill here.
+- `SKILL.md`, `references/uniqueness.md` and `scripts/doctor.mjs`: each line that runs
+  `scripts/workspace.mjs` runs it with `node --preserve-symlinks-main`, so it still runs when the
+  skill is reached through a junction or symlink, where its check for being the main module
+  otherwise fails silently.
 
 `LICENSE` and this file are added. Every other file is as downloaded. The sha256 of each file as
 downloaded:
@@ -32,11 +36,11 @@ e5ae5a4f2924fc1b13177bf0b0ac10f04e686edd916dc33755ed1420a6a478f5  references/dev
 d540e207ab66012b744367596aee600a5dcab2deef8255f80dc859e1118061a1  references/hero-depth.md
 f33c581024f466ab98612ae291aa46ccbc326875f8fa0918a3f45455a2c60e80  references/taste.md
 4be3e8d772cf063ea5d1e695d6c39443920b2ff0e8491656013bebb87d098096  references/template.html
-0fd65a43624da868ca2027946bd4ce152605d6ea856eeae93b35721714c8b20e  references/uniqueness.md
+0fd65a43624da868ca2027946bd4ce152605d6ea856eeae93b35721714c8b20e  references/uniqueness.md (changed)
 de645d648f738f3e19452083eadcc649cb8477058b6ad79ab4fa29198406150a  references/verify.md
 451fead8f90604423b113cd0b0d3bfb6be1f7ca7a7b5ab9e2688ea3da762af4c  references/worldflight.md
 dea3e4cc20c7245f87638a6d88eb2e3fc22a69dabc9f75f001dd97a3121077bd  references/worlds.md
-2505440d745e7091cee90e9b30b2b32a4b11f294d0535fc644ab966bad79d112  scripts/doctor.mjs
+2505440d745e7091cee90e9b30b2b32a4b11f294d0535fc644ab966bad79d112  scripts/doctor.mjs (changed)
 01eedead388130fdce1052f4ed2e99a7420d4fffcde8621587c840b40a325d79  scripts/encode.sh
 6d4a1d4cfb3ed6400cd9a453064b2949d72581f03ba56abe2038be4c78ebc136  scripts/kie.mjs
 afe8593d3ccdc75f5153dc7143030f4a96f3381afc3949bd85093994bed1fc90  scripts/serve.mjs (changed)

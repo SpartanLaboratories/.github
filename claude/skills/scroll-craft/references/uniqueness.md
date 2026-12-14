@@ -400,7 +400,7 @@ the filmic default in §2, one level down.
 ## 4. The fingerprint gate
 
 The registry lives at `<workspace>/FINGERPRINTS.md`, where `<workspace>` is
-whatever `node <skill>/scripts/workspace.mjs` prints. It is per-user and it
+whatever `node --preserve-symlinks-main <skill>/scripts/workspace.mjs` prints. It is per-user and it
 starts empty: the gate is about not repeating **yourself**, so your first build
 has nothing to clear and every build after it does.
 

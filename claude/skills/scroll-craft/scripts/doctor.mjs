@@ -145,7 +145,7 @@ try {
   add("required", "workspace", true, `${ws.workspace}\n      via ${ws.via}`, "");
   add("optional", "  └ registry", fs.existsSync(ws.fingerprints),
     fs.existsSync(ws.fingerprints) ? "present" : "not created yet",
-    "Run `node scripts/workspace.mjs --ensure` to create it.");
+    "Run `node --preserve-symlinks-main scripts/workspace.mjs --ensure` to create it.");
 } catch (e) {
   add("required", "workspace", false, e.message, "Fix or delete the offending .scrollcraft.json.");
 }
