@@ -15,6 +15,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- The rule checker reads G's repository, `claude-global`, by the address G's register gives
+  (`"url"`, which that register now needs) in place of a copy under `claude/` here: a full
+  address into `claude-global` is a link into G, and a link into `claude/` is no longer one.
+  With no `--claude`, the checker and the fetch script read G from `~/.claude` alone.
+- The rule checker's `--renumber` walks into a folder reached through a link or a junction.
 - The rule checker no longer reads the register's list of files not yet converted
   (`"notConverted"`): every registered file is read whole, and a register that still holds the
   key is refused.

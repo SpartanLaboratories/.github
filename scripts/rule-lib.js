@@ -980,19 +980,14 @@ function parseGithubAddress(url) {
   return m ? { owner: m[1].toLowerCase(), repo: m[2].replace(/\.git$/i, '').toLowerCase() } : null;
 }
 
-/** Where G's public copy sits in the organization repository, R-1008 (Pointers). */
-const G_COPY = 'claude/';
-
 /**
  * The file a full GitHub address points at, when it is a file or folder of a repository the
  * registers give an address for, R-1008 (Pointers): `https://github.com/<owner>/<repo>/blob|tree/<ref>/<path>`,
- * its anchor and query left off, `<ref>` one segment. An address may carry a `prefix`: a path
- * under it is read in that address's `base` with the prefix taken off, so a path under `claude/`
- * in the organization repository is read in G, its public copy's source. The longest prefix that
- * fits is taken.
+ * its anchor and query left off, `<ref>` one segment. G's repository, `claude-global`, is one of
+ * them: its register gives its address, so a full address into it is read in G.
  * @param {string} href the link's target as written
- * @param {Array<{owner:string, repo:string, base:string, prefix?:string}>} addresses each
- *   repository's address and the folder its checkout is read from
+ * @param {Array<{owner:string, repo:string, base:string}>} addresses each repository's address
+ *   and the folder its checkout is read from
  * @returns {string|null} the absolute path in that checkout, or null
  */
 function githubTarget(href, addresses) {
@@ -1000,39 +995,13 @@ function githubTarget(href, addresses) {
   if (!m || !m[3]) return null;
   let rel;
   try { rel = decodeURI(m[3]); } catch (e) { return null; }
-  const fits = addresses.filter(x => x.owner === m[1].toLowerCase() && x.repo === m[2].toLowerCase() && rel.startsWith(x.prefix || ''));
-  if (!fits.length) return null;
-  const a = fits.reduce((best, x) => ((x.prefix || '').length > (best.prefix || '').length ? x : best));
-  const rest = rel.slice((a.prefix || '').length);
-  return rest ? path.join(a.base, rest) : null;
+  const a = addresses.find(x => x.owner === m[1].toLowerCase() && x.repo === m[2].toLowerCase());
+  return a ? path.join(a.base, rel) : null;
 }
 
-/**
- * The file of G a path in the organization repository's checkout stands for, when it lies in G's
- * public copy, under `claude/`, R-1008 (Pointers): the path with the copy's folder taken off, read
- * in G, wherever G is read from. So a relative link that resolves into the copy is a link into G,
- * as a full address into it is.
- * @param {string} abs the absolute path a relative link resolves to
- * @param {{checkout:string, base:string}|null} gCopy the organization repository's checkout and
- *   the folder G is read from
- * @returns {string|null} the absolute path in G, or null when the path is outside the copy or is
- *   the copy itself
- */
-function gCopyTarget(abs, gCopy) {
-  if (!gCopy) return null;
-  const rel = toPosix(path.relative(path.resolve(gCopy.checkout), path.resolve(abs)));
-  if (!rel.startsWith(G_COPY)) return null;
-  const rest = rel.slice(G_COPY.length);
-  return rest ? path.join(gCopy.base, rest) : null;
-}
-
-/** G's place: `--claude <path>` when given, else ~/.claude, else the `claude/` copy in the checkout. */
-function claudeRoot(given, policiesPath) {
-  if (given) return path.resolve(given);
-  const home = path.join(os.homedir(), '.claude');
-  if (fs.existsSync(home)) return home;
-  if (policiesPath && fs.existsSync(path.join(policiesPath, 'claude'))) return path.join(policiesPath, 'claude');
-  return home;
+/** G's place: `--claude <path>` when given, else ~/.claude. */
+function claudeRoot(given) {
+  return given ? path.resolve(given) : path.join(os.homedir(), '.claude');
 }
 
 // ------------------------------------------------------------------------- the file layer
@@ -1103,8 +1072,10 @@ function checkRegisterShape(reg, where, letters) {
       for (const m of ['pointerMark', 'quoteMark']) if (e[m] !== undefined && !(Number.isInteger(e[m]) && e[m] >= 0)) f.push(`${where}: listed ${p}'s ${m} needs a whole number (Structure.md, Pointer rules)`);
     }
   }
-  // the organization repository's register gives the repository's own address, R-1008 (Pointers)
+  // each register gives its own repository's address, the organization repository's and G's
+  // `claude-global`, R-1008 (Pointers)
   if (letters.includes('S') && !parseGithubAddress(reg.url)) f.push(`${where}: "url" needs the organization repository's address, https://github.com/<owner>/<repo>/blob/<branch>/ (Structure.md, Pointers)`);
+  if (letters.includes('G') && !parseGithubAddress(reg.url)) f.push(`${where}: "url" needs the address of G's repository, https://github.com/<owner>/<repo>/blob/<branch>/ (Structure.md, Pointers)`);
   // the quote pointer files, and the rule files that hold a quote pointer: R-1123 (Quote pointers)
   const paths = (v) => Array.isArray(v) && v.every(x => typeof x === 'string' && x.length > 0);
   if (reg.ruleFilesWithQuotes !== undefined && !paths(reg.ruleFilesWithQuotes)) f.push(`${where}: "ruleFilesWithQuotes" needs a list of paths (Structure.md, Quote pointers)`);
@@ -1347,12 +1318,6 @@ function buildSystem(o) {
     if (reg.notConverted !== undefined) findings.push(`${place.registerPath}: "notConverted" is no longer read: every registered file is read whole, its sections carrying their lines (Structure.md, Sections); take the key out`);
   }
   for (const k of Object.keys(copies)) if (!usedCopies.has(k)) findings.push(`--copy ${k}=${copies[k]}: no register gives a repository the folder name ${k} (Structure.md, The checker)`);
-  // G's public copy, under `claude/` in the organization repository: a full address into it, or a
-  // relative link that resolves into it, is read as a link into G, R-1008 (Pointers)
-  const spdPlace = places.find(p => p.key === 'SPD');
-  const gPlace = places.find(p => p.key === 'G');
-  if (spdPlace && gPlace && spdPlace.register.url) addresses.push({ ...parseGithubAddress(spdPlace.register.url), base: gPlace.base, prefix: G_COPY });
-  const gCopy = spdPlace && gPlace ? { checkout: spdPlace.base, base: gPlace.base } : null;
 
   // segments: unique among siblings; C reserved at a root's second level: R-1007 (`code`)
   for (const root of Object.values(roots)) {
@@ -1466,7 +1431,7 @@ function buildSystem(o) {
     lineRecords.push({ id: it.id, splinterMark: j ? j.splinterMark : undefined, pointerMark: mark('pointerMark'), quoteMark: mark('quoteMark'), where: it.where, it });
   }
   findings.push(...dupStrings);
-  return { places, roots, fileEntries, folders, listed, items, all, lineRecords, findings, notes, notChecked, byAbs, files, where, addresses, gCopy, quoteFiles, quoteNotChecked };
+  return { places, roots, fileEntries, folders, listed, items, all, lineRecords, findings, notes, notChecked, byAbs, files, where, addresses, quoteFiles, quoteNotChecked };
 }
 
 function nearest(folders, rel) {
@@ -1686,7 +1651,7 @@ module.exports = {
   MARKS, QUOTE_OPEN, QUOTE_CLOSE, parseQuotePart, isFileHolder, fullAddress, quoteBlock, quoteOf, quoteSource,
   quoteSourceOutside, quoteParts, isRetiredEntry,
   readVariable, readStoredUserValue, POLICIES_VARIABLE, overrideVariable, siblingCheckout, claudeRoot,
-  INDEX_NAMES, indexFileOf, countsForLastStep, coreFileOf, parseGithubAddress, githubTarget, G_COPY, gCopyTarget,
+  INDEX_NAMES, indexFileOf, countsForLastStep, coreFileOf, parseGithubAddress, githubTarget,
   Files, checkRegisterShape, buildSystem, describe, toPosix,
   printItem, printFile, locate, readOldTable, renderOldTable, TABLE_HEADING,
 };

@@ -29,5 +29,7 @@ merges that branch into the default branch renames the heading to `## [X.Y.Z] - 
 version its bump sets, or, in a repository whose modules carry their own versions, files its
 entries under the sections of the module versions its bump sets. A comment- or doc-only change
 adds no entry. In `SpartanLaboratories/.github`, only a change to the organization's own scripts,
-under `scripts/`, adds an entry; its other changes, those to its copy of the Claude Code
-configuration under `claude/` included, add none.
+under `scripts/`, adds an entry. `SpartanLaboratories/claude-global`, the Claude Code
+configuration, has no version: only a change to what a session does, such as a rule, a step, an
+agent, a skill or a setting, adds an entry, under a heading dated with the day it lands,
+`## <date>`, and a change to wording or formatting adds none.

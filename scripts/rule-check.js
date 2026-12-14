@@ -25,8 +25,7 @@
 //                                           to be committed, not from its checkout; <folder> is
 //                                           the folder name the register gives it; repeatable
 //   node rule-check.js --claude <path>      read G from there (by default the Claude
-//                                           Code configuration in the home folder, else the
-//                                           checkout's claude/ copy)
+//                                           Code configuration in the home folder)
 //   node rule-check.js --pointers-at <id>   list every pointer at an id with its own id, and the
 //                                           ids retired on its list with what replaced them;
 //                                           check nothing
@@ -204,7 +203,6 @@ function check(ctx) {
   // ---- pointers: R-1008 (Pointers)
   const allPointers = [];
   const listable = []; // the pointers that stand on lists, in reading order
-  const spdPlace = sys.places.find(p => p.key === 'SPD');
   // a retired id to the id in use that replaced it, through any chain; null when none did
   const follow = (id) => {
     let k = L.idKey(id);
@@ -228,7 +226,7 @@ function check(ctx) {
     if (ABSOLUTE.test(ptr.href || '') || (entry.repo || null) !== (e.repo || null)) {
       // a folder at its repository's root, `.`, is reached at the repository's address itself
       const folderPath = toFolder && path.posix.normalize(target.folder.rel) !== '.' ? `${target.folder.rel}/` : '';
-      href = `${entry.repo ? entry.repoUrl : spdPlace.register.url}${toFolder ? folderPath : entry.rel}`;
+      href = `${entry.repo ? entry.repoUrl : entry.place.register.url}${toFolder ? folderPath : entry.rel}`;
     } else {
       href = `${L.toPosix(path.relative(path.dirname(e.abs), abs))}${toFolder ? '/' : ''}` || path.basename(abs);
       if (anchor && path.resolve(path.dirname(e.abs), href) === path.resolve(e.abs)) href = '';
@@ -506,8 +504,8 @@ function check(ctx) {
   // differs is out of date, and --write generates it again: R-1123 (Quote pointers)
   const homeOf = (entry) => {
     if (entry.repo) return entry.repoUrl ? { base: entry.repoUrl, rel: entry.rel } : { error: `${entry.repo}, its target's repository, has no "url" in its register entry` };
-    if (!spdPlace) return { error: 'the organization repository\'s register was not read' };
-    return entry.root.letter === 'G' ? { base: spdPlace.register.url, rel: `${L.G_COPY}${entry.rel}` } : { base: spdPlace.register.url, rel: entry.rel };
+    // a target of S, P or D is at the organization repository's address, one of G at G's own
+    return { base: entry.place.register.url, rel: entry.rel };
   };
   const quoteFrom = (target) => {
     const src = L.quoteSource(target);
@@ -580,35 +578,26 @@ function check(ctx) {
     for (const ln of L.findLinks(e.read)) {
       if (ln.href.startsWith('/')) continue;
       if (/^[a-z][a-z0-9+.-]*:/i.test(ln.href)) {
-        // a full GitHub address of a file in a repository the registers give an address for; an
-        // address under `claude/` in the organization repository is G's public copy, read in G
+        // a full GitHub address of a file in a repository the registers give an address for, G's
+        // `claude-global` among them
         const abs = L.githubTarget(ln.href, sys.addresses);
         const target = abs && systemFile(abs);
         if (!target) continue;
-        const byAddress = target.root === 'G' ? 'by the full address of its public copy' : 'by its full address';
         // nothing in S, P or D points into G, in any form
-        if (target.root === 'G' && e.root.letter !== 'G') findings.push(`${sys.where(e)}:${ln.line}: a link into G, ${byAddress}, to ${target.what}; nothing in S, P or D points into G: remove the link or name the file in code formatting (Structure.md, Pointers)`);
-        else findings.push(`${sys.where(e)}:${ln.line}: a by-file link, ${byAddress}, to ${target.entry && target.entry.repo ? `${target.entry.repo}:` : ''}${target.what}, which is inside the rule system; point at it by id (Structure.md, Pointers)`);
+        if (target.root === 'G' && e.root.letter !== 'G') findings.push(`${sys.where(e)}:${ln.line}: a link into G, by its full address, to ${target.what}; nothing in S, P or D points into G: remove the link or name the file in code formatting (Structure.md, Pointers)`);
+        else findings.push(`${sys.where(e)}:${ln.line}: a by-file link, by its full address, to ${target.entry && target.entry.repo ? `${target.entry.repo}:` : ''}${target.what}, which is inside the rule system; point at it by id (Structure.md, Pointers)`);
         continue;
       }
       const hash = ln.href.indexOf('#');
       const filePart = hash === -1 ? ln.href : ln.href.slice(0, hash);
       let target;
-      let viaCopy = false;
       try {
         if (!filePart) target = { what: `${e.rel} (this file)`, root: e.root.letter };
-        else {
-          const abs = path.resolve(path.dirname(e.abs), decodeURI(filePart));
-          // a relative link into G's public copy, under `claude/` in the organization repository,
-          // is read in G, wherever G is read from
-          const inG = L.gCopyTarget(abs, sys.gCopy);
-          viaCopy = !!inG;
-          target = systemFile(inG || abs);
-        }
+        else target = systemFile(path.resolve(path.dirname(e.abs), decodeURI(filePart)));
       } catch (err) { target = null; }
       if (!target) continue;
       // nothing in S, P or D points into G, in any form
-      if (target.root === 'G' && e.root.letter !== 'G') findings.push(`${sys.where(e)}:${ln.line}: a link into G, ${viaCopy ? 'by a relative link into its public copy' : 'by a relative link'}, to ${target.what}; nothing in S, P or D points into G: remove the link or name the file in code formatting (Structure.md, Pointers)`);
+      if (target.root === 'G' && e.root.letter !== 'G') findings.push(`${sys.where(e)}:${ln.line}: a link into G, by a relative link, to ${target.what}; nothing in S, P or D points into G: remove the link or name the file in code formatting (Structure.md, Pointers)`);
       else findings.push(`${sys.where(e)}:${ln.line}: a by-file link to ${target.what}, which is inside the rule system; point at it by id (Structure.md, Pointers)`);
     }
     for (const q of L.findQuoted(e.read)) {
@@ -1138,14 +1127,23 @@ function renumber(ctx, planPath) {
   return 0;
 }
 
+// The Markdown files under a folder. A link or a junction to a folder is walked as the folder it
+// leads to, as G's folders in ~/.claude are junctions into the checkout of `claude-global`; a
+// folder reached twice is walked once.
 function walkMarkdown(dir) {
   const out = [];
   const skip = new Set(['.git', 'node_modules']);
+  const seen = new Set();
   const go = (d) => {
+    const real = fs.realpathSync(d).toLowerCase();
+    if (seen.has(real)) return;
+    seen.add(real);
     for (const n of fs.readdirSync(d, { withFileTypes: true })) {
       if (skip.has(n.name)) continue;
       const p = path.join(d, n.name);
-      if (n.isDirectory()) go(p);
+      let folder = n.isDirectory();
+      if (n.isSymbolicLink()) { try { folder = fs.statSync(p).isDirectory(); } catch (e) { continue; } }
+      if (folder) go(p);
       else if (n.name.endsWith('.md')) out.push(p);
     }
   };
@@ -1173,7 +1171,7 @@ function main(argv, deps = {}) {
     console.log('FAIL: no checkout of the organization repository to check');
     return 1;
   }
-  const claude = L.claudeRoot(args.claude, policies);
+  const claude = L.claudeRoot(args.claude);
   const ctx = { files: new L.Files(), policies, claude, standing, policiesGiven: !!args.policies, copies: args.copies, write: args.write, deferPolicies: args.deferPolicies, env: deps.env, readStored: deps.readStored, preFindings };
   if (args.pointersAt) return listPointersAt(ctx, args.pointersAt);
   if (args.renumber) return renumber(ctx, path.resolve(args.renumber));
