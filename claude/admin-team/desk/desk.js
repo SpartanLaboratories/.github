@@ -19,9 +19,10 @@
 // waits on is printed to send at once, alone; every other line is held for the requester's status report, which the
 // Triage Officer sends when the requester's minute ends, a line marked sent only once it is found, as printed, in a
 // message its sender's transcript holds. Every write to the ledger, lanes.json and state.json it makes
-// is under one lock, so the Coordinator, the lane workers and the Triage Officer never write over each other. The
-// ledger stays the truth: the queues, the workers, the fills and the held reply lines are read from it at every call;
-// the desk's cursor file is a cache that can be lost.
+// is under one lock, so the Coordinator, the lane workers and the Triage Officer never write over each other; a lock
+// whose call ended without letting it go is cleared by the next call. The ledger stays the truth: the queues, the
+// workers, the fills and the held reply lines are read from it at every call; the desk's cursor file is a cache that
+// can be lost. A started, done or handback run again after a call that ended before it finished writes nothing twice.
 //
 // The Coordinator's commands:
 //   node desk.js turn                         the turn's first call: restart check, intake, held fills, lanes to start
@@ -48,7 +49,8 @@
 //                                                 outcome, settles the parts that wait on it, queues by its recipe a
 //                                                 follow-up not yet queued and for the Triage Officer one its json
 //                                                 line's followUp names, prints its reply (REPLY, to send at once, or
-//                                                 HELD for the requester's status report)
+//                                                 HELD for the requester's status report); a job recorded already
+//                                                 prints RECORDED-EARLIER and the replies recorded with it
 //   node desk.js handback <job> --token <t> --member <m> --action <a> [--lane l] [--github g] [--issue n] [--priority]
 //                        [--brief - | --brief-file f]
 //                                                 hands a job in another member's scope back to the Triage Officer
@@ -175,6 +177,24 @@ process.on('exit', () => { if (lockHeld) try { fs.unlinkSync(LOCK); } catch (e) 
 // The lock: one writer at a time across the Coordinator, the lane workers and the Triage Officer
 // ---------------------------------------------------------------------------------------------------------------
 const sleepMs = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+// A lock its holder left: one whose process no longer runs (a crash Node cannot handle, exit 139, ends a call without
+// its exit handler), one with no pid a minute after it was made, or any after ten minutes (a pid Windows has given to
+// another process). Returns the lock's text when it is one, null when it is a live holder's or gone.
+const running = pid => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
+function leftLock(file) {
+  let text, age; try { text = fs.readFileSync(file, 'utf8'); age = Date.now() - fs.statSync(file).mtimeMs; } catch (e) { return null; }
+  let pid = null; try { pid = JSON.parse(text).pid; } catch (e) { /* not written yet */ }
+  return (pid ? !running(pid) : age > 60000) || age > 600000 ? text : null;
+}
+// A left lock is cleared under a second lock, desk.lock.break, and only while it is still the same lock, so two callers
+// that find it left at once never clear a lock one of them has just taken.
+function clearLeft(text) {
+  const brk = LOCK + '.break';
+  try { const fd = fs.openSync(brk, 'wx'); fs.writeSync(fd, JSON.stringify({ pid: process.pid, at: nowIso() })); fs.closeSync(fd); }
+  catch (e) { if (e.code !== 'EEXIST') throw e; const b = leftLock(brk); if (b != null) clearIf(brk, b); return; }
+  try { clearIf(LOCK, text); } finally { try { fs.unlinkSync(brk); } catch (e) { /* gone */ } }
+}
+const clearIf = (file, text) => { try { if (fs.readFileSync(file, 'utf8') === text) fs.unlinkSync(file); } catch (e) { /* gone */ } };
 function withLock(fn) {
   if (DRY || lockHeld) return fn();   // a dry run, or the lock already ours (a nested call)
   const until = Date.now() + 30000;
@@ -182,10 +202,10 @@ function withLock(fn) {
     try { const fd = fs.openSync(LOCK, 'wx'); fs.writeSync(fd, JSON.stringify({ pid: process.pid, at: nowIso() })); fs.closeSync(fd); break; }
     catch (e) {
       if (e.code !== 'EEXIST') throw e;
-      let age = 0; try { age = Date.now() - fs.statSync(LOCK).mtimeMs; } catch (e2) { continue; }
-      if (age > 60000) { try { fs.unlinkSync(LOCK); } catch (e3) { /* another took it */ } continue; }   // a holder that died
+      const left = leftLock(LOCK);
+      if (left != null) clearLeft(left);
       if (Date.now() > until) die('the desk lock is held (' + LOCK + '); nothing written', 4);
-      sleepMs(100);
+      sleepMs(left != null ? 10 : 100);
     }
   }
   lockHeld = true;
@@ -1142,13 +1162,20 @@ const truthy = v => Array.isArray(v) ? v.length > 0 : !!v;
 // A recipe part's condition: one path or several, each read from the job's json line, or, under `request.`, from its request.
 const meets = (when, data, r) => [].concat(when).every(p => truthy(String(p).startsWith('request.') ? at({ request: r.request }, p) : at(data, p)));
 
+// Whether the reports index holds this block of the job already: indexed by a call a crash cut off before it recorded
+// the job (p104).
+function indexed(job, status) {
+  let text = ''; try { text = fs.readFileSync(REPORTS_INDEX, 'utf8'); } catch (e) { return false; }
+  const key = JSON.stringify(job);
+  return text.split('\n').some(l => { if (!l.includes(key)) return false; try { const o = JSON.parse(l); return o.job === job && o.status === status; } catch (e) { return false; } });
+}
 // One job's outcome, under the lock: the full report filed, the block indexed, the ledger written, the parts of compound
 // work that wait on it settled (R-10177), the reply printed.
 function recordOutcome(job, lines, full, data, agent, member, token, context) {
   const out = path.join(REPORTS, safe(job) + '.md');
   if (!DRY) { fs.mkdirSync(REPORTS, { recursive: true }); fs.writeFileSync(out, (full || lines.join('\n')) + '\n'); }
   const idx = { ts: nowIso(), job, agent, member, status: lines.slice(0, CONFIG.statusLines).join('\n'), data, full: full ? out : null };
-  if (DRY) say('(dry) would index ' + JSON.stringify(idx).slice(0, 300)); else fs.appendFileSync(REPORTS_INDEX, JSON.stringify(idx) + '\n');
+  if (DRY) say('(dry) would index ' + JSON.stringify(idx).slice(0, 300)); else if (!indexed(job, idx.status)) fs.appendFileSync(REPORTS_INDEX, JSON.stringify(idx) + '\n');
   const D = derive(readLedger());
   // a fill, found by its job: the board's latest, or one a later fill of its board follows
   const fill = D.fillJobs[job] || D.fillJobs[String(job).replace(/#\d+$/, '')] || null;
@@ -1518,17 +1545,20 @@ function waitDependency(job, token) {
 }
 // The job the lane's worker took is started (a fill is recorded started by next).
 function startedByWorker(job, token) {
+  let again = false;
   withLock(() => {
     const D = derive(readLedger());
     const w = D.workers[token]; if (!w || w.state !== 'claimed') die('token ' + token + ' holds no lane');
     const id = job.replace(/#\d+$/, ''); const r = D.req[id]; if (!r || r.lane !== w.lane) die('no job ' + job + ' in ' + w.lane);
+    // the retry of a call a crash cut off after it wrote (p104): the job is started already, by this worker
+    if (r.state === 'started' && r.token === token) { again = true; return; }
     emit({ type: 'state', id, attempt: r.attempt, state: 'started', lane: r.lane, agent: w.agent || null, token });
-    // its Started line, for the requester's status report (R-1251)
+    // its Started line, for the requester's status report (R-1251), written in the same append as the state line
     if (r.replyTo) queueReply(r.replyTo, r.from, reply(r.request || { id: r.id, attempt: r.attempt }, 'progress', { lane: r.lane, position: 0 }, null));
+    settleReplies();
     flush();
   });
-  settleReplies();
-  say('started ' + job + (heldCount ? ': its Started line is held for the status report' : ''));
+  say('started ' + job + (again ? ': recorded already, by an earlier call; nothing written again' : heldCount ? ': its Started line is held for the status report' : ''));
 }
 // The lanes with ready work and no worker, but the given one: what a worker's START-NEEDED line names.
 function lanesWanting(D, but) {
@@ -1539,6 +1569,20 @@ function lanesWanting(D, but) {
     if (!D.live.some(w => w.lane === lane)) out.push(`${lane} (${memberOf(lane, r)})`);
   }
   return out;
+}
+// A job this worker's done recorded already: the retry of a call a crash cut off after it wrote (p104). Returns when it
+// was recorded and the replies recorded with it to send at once, or null.
+function recordedEarlier(job, token, blk) {
+  const L = readLedger(), id = job.replace(/#\d+$/, '');
+  let i = L.length - 1;
+  for (; i >= 0; i--) { const j = L[i]; if (j.token === token && ((j.type === 'state' && j.id === id && j.reportFile) || (j.event === 'fill-ended' && (j.job === job || j.job === id)))) break; }
+  if (i < 0) return null;
+  const D = derive(L), fill = D.fillJobs[job] || D.fillJobs[id];
+  const ids = new Set([id, blk && blk.replyFor].concat(fill ? fill.requests : []));
+  const by = Date.parse(L[i].ts) + 120000;
+  const replies = L.slice(i + 1).filter(j => j.event === 'reply-sent' && j.by === 'desk' && j.line && ids.has(j.line.id) && Date.parse(j.ts) <= by)
+    .map(j => ({ to: j.to, name: j.name, text: renderOne(j.line) }));
+  return { at: L[i].ts, replies };
 }
 // A job's end, by its worker: the full report and its block given on standard input (R-149, Each job), filed, recorded,
 // the follow-ups queued, the reply printed or held.
@@ -1556,16 +1600,24 @@ function done(job, token) {
   if (fr && fr.classing === jr.id && !fr.placed && fr.state === 'received' && (!blk || !blk.reply || blk.reply === 'done'))
     die(`${fr.id} still waits in ${fr.lane} for its placing: place it (desk.js place), or reply to it (desk.js reply), or record this job needs-user with what goes to the Coordinator`);
   const ctx = contextOf(w);
-  let out;
+  let out, again = null;
   withLock(() => {
+    again = recordedEarlier(job, token, blk);
+    if (again) return;
     out = recordOutcome(job, lines, full, blk, w.agent || null, w.member || null, token, ctx);
     // what is the Coordinator's is left for its next desk call, not printed to the worker
     for (const x of forYou.splice(0)) emit({ event: 'for-coordinator', from: job, text: x });
+    // the outcome and its replies in one append, so a crash leaves all of it or none (p104)
+    settleReplies();
     flush();
   });
-  settleReplies();
-  say('filed ' + out + (ctx != null ? ' · your context ' + ctx + ' tokens' : ''));
-  printOut();
+  if (again) {
+    say(`RECORDED-EARLIER ${job}: an earlier call recorded it at ${again.at} and ended before it finished; nothing written again` + (again.replies.length ? '. Its replies follow: send each one the earlier call did not print' : ''));
+    again.replies.forEach((r, i) => { say(`REPLY ${i + 1} → ${r.to} (${r.name})`); say(r.text); });
+  } else {
+    say('filed ' + out + (ctx != null ? ' · your context ' + ctx + ' tokens' : ''));
+    printOut();
+  }
   // a lane of your own needs no message: your end brings the Coordinator's turn
   const need = lanesWanting(derive(readLedger()), w.lane);
   if (need.length) say('START-NEEDED ' + need.join(', ') + ' — send the Coordinator this line');
@@ -1575,19 +1627,24 @@ function done(job, token) {
 function handback(job, token) {
   if (!job || !token || !opts.member || !opts.action) die('handback <job> --token <t> --member <m> --action <a> [--lane l] [--github g] [--issue n] [--priority] [--brief - | --brief-file f]');
   const brief = opts.brief === '-' ? fs.readFileSync(0, 'utf8') : opts['brief-file'] ? fs.readFileSync(opts['brief-file'], 'utf8') : (typeof opts.brief === 'string' ? opts.brief : null);
-  let res;
+  let res, again = false;
   withLock(() => {
-    const D = derive(readLedger());
+    const L = readLedger(), D = derive(L);
     const w = D.workers[token]; if (!w || w.state !== 'claimed') die('token ' + token + ' holds no lane');
     const id = job.replace(/#\d+$/, ''); const r = D.req[id]; if (!r || r.lane !== w.lane || r.state !== 'started') die('no started job ' + job + ' in ' + w.lane);
     if (opts.member === w.member) die('the job is your own member\'s: no hand-back');
+    // the retry of a call a crash cut off after it wrote (p104): the same hand-back of this job queued already
+    const lane = opts.lane && opts.lane !== true ? opts.lane : null;
+    const prior = L.find(j => j.type === 'request' && j.parent === id && j.request && j.request.action === 'handback' && (j.brief || null) === (brief || null)
+      && j.request.wants && j.request.wants.member === opts.member && j.request.wants.action === opts.action && (j.request.wants.lane || null) === lane);
+    if (prior) { res = { id: prior.id }; again = true; return; }
     const q = r.request || {};
     res = enqueueOne({ id: 'admin-team/unique/handback-' + safe(id).slice(-48) + '-' + Date.now().toString(36), lane: CONFIG.unroutedTo, action: 'handback', member: memberOf(CONFIG.unroutedTo, null), parent: id, brief,
       request: { github: opts.github || q.github || null, issue: opts.issue ? Number(opts.issue) : (q.issue == null ? null : q.issue), for: id, priority: opts.priority ? true : null,
         wants: { member: opts.member, action: opts.action, lane: opts.lane && opts.lane !== true ? opts.lane : null } } }, D);
     flush();
   });
-  say('HANDED BACK ' + res.id + ' to the Triage Officer: wait for it with desk.js wait \'' + res.id + '\'');
+  say('HANDED BACK ' + res.id + (again ? ' (queued already, by an earlier call; nothing written again)' : '') + ' to the Triage Officer: wait for it with desk.js wait \'' + res.id + '\'');
   if (needed.size) say('START-NEEDED ' + [...needed].join(', ') + ' — send the Coordinator this line');
 }
 // A job a worker waits for: a hand-back, with every job the Triage Officer routed it to, or another job. Polls the
