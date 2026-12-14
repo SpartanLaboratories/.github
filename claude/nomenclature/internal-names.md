@@ -6,8 +6,9 @@ R-1122 (What the commit scan reads) [1122-T6] says, every committed document and
 architecture, `consequences.md`, `final-implementation.md`, every board, and the board-event fact
 texts that land on one) and the comments in source code among it, and what a board hands out of
 its repository (its published copy). The list does not reach
-the mirror's copies of the direction documents, the files under `claude/` in
-`SpartanLaboratories/.github`: the briefs, skills and rules there name the pipeline by design. Committed
+the public copies of the direction documents, the files of `SpartanLaboratories/claude-global` and
+those under `claude/` in `SpartanLaboratories/.github`: the briefs, skills and rules there name the
+pipeline by design. Committed
 content describes the work in the project's own terms; the process lives in the briefs and in the
 reports.
 

@@ -28,18 +28,21 @@ characters within one name and `**` for any number of folders.
 | `SpartanLaboratories/.github` | `claude/**` | not read |
 | `SpartanLaboratories/.github` | `policy/**` | whole |
 | `SpartanLaboratories/.github` | `design/**` | whole |
+| `SpartanLaboratories/claude-global` | `**` | not read |
 | any | `docs/**` | whole |
 | any | `**/*.md` | whole |
 | any | `.github/ISSUE_TEMPLATE/**` | whole |
 
 Everything under `docs/` is read, the generated board files among it; every Markdown file, a
 `README.md` at any depth, a `CHANGELOG.md` and the community health files among them; and the
-issue templates. In `SpartanLaboratories/.github` no file under `claude/` is read, whatever its
-kind: neither a document nor a code file's comments. Those files are the mirror's copies of the
-direction documents, which the internal-names list does not reach, as R-126 (Internal names — what
-committed content never names) [126-T4] says. Every file of its Policy and Design folders
-is read, and every Markdown file outside `claude/`: `Structure.md`, `POLICY.md`, `DESIGN.md`,
-`scripts/INDEX.md`, `rule-index.md` and `profile/README.md` among them.
+issue templates. No file of `SpartanLaboratories/claude-global` is read, and in
+`SpartanLaboratories/.github` no file under `claude/`, whatever its kind: neither a document nor a
+code file's comments. Those files are the public copies of the direction documents, which the
+internal-names list does not reach, as R-126 (Internal names — what
+committed content never names) [126-T4] says. Every file of the Policy and Design folders of
+`SpartanLaboratories/.github` is read, and every Markdown file of it outside `claude/`:
+`Structure.md`, `POLICY.md`, `DESIGN.md`, `scripts/INDEX.md`, `rule-index.md` and
+`profile/README.md` among them.
 
 ### The comments in source code
 {"name":"The comments in source code","code":"G-N-FI-R-2","id":10050}

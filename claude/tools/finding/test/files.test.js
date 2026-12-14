@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Tests for files.js: each rule of what the commit scan reads with a file it reads and one it does not,
-// in an ordinary repository and in the organization repository; each comment form with its lines kept;
-// a string and an identifier in code not read; a binary file and a file of no kind skipped; a term
-// wrapped across two lines found.
+// in an ordinary repository, the organization repository and the configuration repository; each
+// comment form with its lines kept; a string and an identifier in code not read; a binary file and a
+// file of no kind skipped; a term wrapped across two lines found.
 //   node files.test.js --dir <an empty scratch folder>
 // It writes only under --dir.
 "use strict";
@@ -19,7 +19,7 @@ const M = require(path.join(__dirname, "..", "match.js"));
 let pass = 0, fail = 0;
 function ok(cond, name, detail) { if (cond) { pass++; console.log(`ok   ${name}`); } else { fail++; console.log(`FAIL ${name}${detail ? `: ${detail}` : ""}`); } }
 const LIVE = load({ fresh: true });
-const ORG = "SpartanLaboratories/.github", PLAIN = "SomeOwner/some-repo";
+const ORG = "SpartanLaboratories/.github", GLOBAL = "SpartanLaboratories/claude-global", PLAIN = "SomeOwner/some-repo";
 const kind = (p, r) => F.kindOf(p, r || PLAIN, LIVE);
 const isText = (p, r) => kind(p, r) === "text";
 const form = (p, r) => { const k = kind(p, r); return k && k.comments || null; };
@@ -39,6 +39,10 @@ ok(form("claude/skills/a/b.js") === "c" && form("claude/admin-team/launch.cmd") 
   "a claude/ folder of another repository, or one below the organization repository's root: read by its kind");
 ok(form("scripts/rule-check.js", ORG) === "c" && form("x/claude/y.js", ORG) === "c" && form(".github/workflows/ci.yml", ORG) === "hash" && skipped("claudex/y.js", ORG) === false,
   "the organization repository outside claude/: code files' comments read as before");
+["README.md", "CHANGELOG.md", "CLAUDE.md", "agents/x.md", "docs/a.md", "skills/a/b.js", "hooks/h.py", "admin-team/launch.cmd", ".github/ISSUE_TEMPLATE/b.yml", ".gitignore", "SKILLS/X/Y.JS"]
+  .forEach(p => ok(/^not read \(\*\*\)$/.test((kind(p, GLOBAL) || {}).skip || ""), `the configuration repository: ${p} not read, whatever its kind`, JSON.stringify(kind(p, GLOBAL))));
+ok(isText("README.md", "spartanlaboratories/CLAUDE-GLOBAL") === false && isText("README.md", "SomeOwner/claude-global") && form("skills/a/b.js", "SomeOwner/claude-global") === "c",
+  "the configuration repository's row named by owner and name, in any case: a repository of that name under another owner read as any");
 ok(isText("policy/build/rules.json", ORG) && isText("design/x/y.txt", ORG), "every file of the Policy and Design folders read whole in the organization repository");
 ok(skipped("policy/build/rules.json", PLAIN) && skipped("design/x/y.txt", PLAIN), "a policy or design folder of another repository: by its kind");
 ok(isText("Structure.md", ORG) && isText("scripts/INDEX.md", ORG) && isText("profile/README.md", ORG) && isText("rule-index.md", ORG), "the organization repository's Markdown outside claude/ read whole");

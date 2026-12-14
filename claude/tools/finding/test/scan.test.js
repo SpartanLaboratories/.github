@@ -115,6 +115,8 @@ two(["--root", path.join(dir, "nofolder"), "--repo", "a/b", "x.md"], "a root tha
   ok(c.code === 1 && /skipped claude\/skills\/a\.js: not read/.test(c.err) && /read 1 file,/.test(c.err) && /^scripts\/b\.js:1:/.test(c.out) && !/claude/.test(c.out), "the organization repository: a code file under claude/ not read, one outside it read for its comments", JSON.stringify(c));
   const o = run(["--root", g, "--repo", "SomeOwner/some-repo", "claude/skills/a.js"]);
   ok(o.code === 1 && /^claude\/skills\/a\.js:1:/.test(o.out), "another repository: a code file under its claude/ read for its comments", JSON.stringify(o));
+  const k = run(["--root", g, "--repo", "SpartanLaboratories/claude-global", "README.md", "scripts/b.js"]);
+  ok(k.code === 0 && k.out === "" && /skipped README\.md: not read/.test(k.err) && /skipped scripts\/b\.js: not read/.test(k.err), "the configuration repository: no file read, a document nor a code file, and no find", JSON.stringify(k));
 }
 
 /* ---- the lists: unreadable, and a wording from the list's column ------------------------------------ */
