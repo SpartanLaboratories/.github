@@ -2140,3 +2140,16 @@ A mirror-sync's executor runs its rule check, its scans, the commit and the push
 - **Predicted:** the admin team, on meeting it, 2026-12-13.
 - **Encounters:**
   - 2026-12-13, about 10:18Z: a mirror-sync of two dashboards-skill scripts (mirror commit 0334c1f, on `main`, pushed, the standing checkout pulled). The `--write` run of the rule check exited 1 (3 findings) and the read-only run exited 1 (9 findings), and the script went on to commit and push. The executor reported it as its own error. All nine findings are in the copy of the global rule sources, from another job's unfinished edit of the dashboards skill's `GUIDANCE.md`, not in the two committed files, which carry none of them; the secret scan and the internal-names scan, of the files and of the commit message, were clean. The executor did not revert and recommended keeping the commit; keeping or reverting it was put to the user. As the job's full report and the team's ledger give it, read by the Archivist; the commit itself and the cause of `set -e` not stopping not read.
+
+## A requester's reply address goes stale while its session lives, and the replies lane sends to it again and again
+
+```json
+{"id":"p117","count":1,"last":"2026-12-13"}
+```
+
+A requester session's reply address, the one the desk prints its status lines to, stops reaching it after an app restart, while the session itself is alive and listed: a send to it fails with no inbox (`ENOINBOX`). The desk keeps the line held and prints it again, unsent, to the same address at each later `replies` run, and starts a further replies worker for it, so each run spends a worker on a send that cannot succeed until the requester sends a new message that gives a new address. Nothing is lost: the line stays held until then.
+
+- **Proposed resolution:** none decided. After a send fails with no inbox, the desk holds that requester's lines, starting no further worker, until a message from the requester gives a new address.
+- **Predicted:** the admin team, on meeting it, 2026-12-13.
+- **Encounters:**
+  - 2026-12-13, about 23:59Z: after the app restart, the replies lane sent the same status line to the requester's dead address three times, in three `send-replies` jobs (23:57Z to about 23:59Z), each failing with no inbox registered, and the desk then named yet another replies worker. Nothing was lost; the line stays held until the requester sends a new message. As the Coordinator gives it in this job's brief and the three jobs' full reports give it, read by the Archivist; the requester's listing and the desk's naming of a further worker not re-checked by the Archivist.
