@@ -22,8 +22,7 @@ Each trigger has three parts:
 A response is Do only where it changes no rule's meaning: every reader of the page is required to
 do after it what they were required to do before, or a decision already made and recorded names the
 change. Where a trigger has a part of each, its response is split in two, one under each permission;
-a case the Do part does not plainly cover is asked. A finding the checker reports
-([R-1010 (The checker)](../Structure.md#the-checker "1010-T4")) is the checker's and raises no trigger.
+a case the Do part does not plainly cover is asked.
 
 ## 1. Single source
 <!-- {"name":"1. Single source","code":"S-E-SS","id":1347} -->
