@@ -26,6 +26,9 @@ and takes a commit type that moves none, the one that fits its content (e.g. `bu
 A breaking change is always a major release, save one to an Experimental seam
 ([R-10028 (Experimental)](stability-tiers.md#experimental "10028-T1")).
 
+When a published library takes a new version of a dependency, what that version does to the
+library's own public surface decides how far the library's version moves.
+
 ## Lettered versions in dependency graphs
 <!-- {"name":"Lettered versions in dependency graphs","code":"P-P-V-LV","id":1072} -->
 
