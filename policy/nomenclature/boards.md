@@ -177,7 +177,7 @@ A plan document view shows a plan as a document, in one of two forms, each a sub
 
 ```jsonl
 {"term":"annotated plan","not":["commented plan","noted plan","as-built plan"]}
-{"term":"redline","not":["Diff","Change view","Comparison"]}
+{"term":"redline","not":["Diff","Change view","Comparison"],"allow":["**Diffs**","Diff check"]}
 {"term":"struck","not":["Removed"]}
 ```
 
