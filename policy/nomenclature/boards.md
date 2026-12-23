@@ -16,7 +16,7 @@ the boards use the interface elements named in
 | **Work boards** (`docs/plans/`) | how the work is going | the **issue board**, the **tracking board** (a tracking issue's issue board), the **repository work board**, the **org work board** (one board for the organization, in `OrganizationPage`) |
 
 ```jsonl
-{"term":"board","not":["Page"],"allow":["GitHub Pages","Pages site","Pages workflow","Pages deploy","Pages source","Pages permission"]}
+{"term":"board","not":["Page"],"allow":["GitHub Pages","Pages site","Pages workflow","Pages deploy","Pages source","Pages permission","Pages setting","Pages artifact","Pages scope","Pages and OIDC","Pages action","Pages environment","Pages API","Pages endpoint","Pages enablement","Enable Pages","enable Pages","Enabling Pages","enabling Pages"]}
 ```
 
 What each board shows:
@@ -37,7 +37,7 @@ keep their spelling: `plan-board`, an issue or a tracking board (its `<meta name
 and `plan.json`'s `schema: "plan-board/1"`), `work-board`,
 and `org-work-board` (its `<meta name="dashboard">` and its `board.json`'s `schema: "org-work-board/1"`).
 
-"Page" is retired: it never names a board (GitHub Pages is something else, and so are its site, workflow, deploy, source and permission).
+"Page" is retired: it never names a board (GitHub Pages is something else, and so are its site, workflow, deploy, source, permission, setting, artifact, scope, action, environment, API and endpoint, and enabling it).
 
 A work board's **data view** is its data file shown on the board, read-only, as the file holds it, the fields kept as data only left
 out: an issue or a tracking board's `plan.json`, a repository or the org work board's `board.json`. It stands in the board's Source
