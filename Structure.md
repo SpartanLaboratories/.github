@@ -26,8 +26,9 @@ it. Every other page points at the home, as [R-1008 (Pointers)](#pointers "1008-
 restates it, in whole or in part. A page built on another's terms states only what it adds to them,
 its specific uses and its deviations. A copy a script generates from the home, or a check holds
 equal to it, is no second home, and neither is a JSON term line, the machine-readable form of the
-prose fact it stands for. Where one is found stated twice, the better statement stays as the home
-and the other becomes a pointer.
+prose fact it stands for. Where one is found stated twice, the copy that stands in its home stays,
+taking the other's wording where that is better, and the other becomes a pointer; where the home is
+not plain, the Administrator decides which stays.
 
 ## Files and folders
 <!-- {"name":"Files and folders","code":"S-C-FF","id":1001} -->

@@ -34,10 +34,11 @@ These triggers enforce [R-1000 (Single source)](../Structure.md#single-source "1
 
 - **Condition.** A rule, a definition or a fact is stated in two places, in whole or in part, and
   the two say the same.
-- **Response, Do.** Where one of the two stands in its home by the triggers under 3, the other
-  becomes a pointer at it and keeps only what it adds.
+- **Response, Do.** Where one of the two stands in its home by the triggers under 3, the two are
+  settled as [R-1000 (Single source)](../Structure.md#single-source "1000-T8") says, and the one made a
+  pointer keeps only what it adds.
 - **Response, Ask.** Where neither of the two, or both, could be the home, which one stays is
-  asked; the other then becomes a pointer at it.
+  asked, as that rule says.
 - **Permission.** Do where the home is plain; Ask otherwise.
 
 ### 1.2 Drift
