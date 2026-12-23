@@ -14,8 +14,7 @@ S, P and D are the pages of this repository, and each change to them is committe
 `main` after the checks. G changes in
 `~/.claude`.
 
-Nothing on the pages of S, P and D points into G: this page names G and `CLAUDE.md` in code
-formatting only.
+How these pages name G is in [R-1008 (Pointers)](#pointers "1008-T11").
 `POLICY.md` states what a Policy rule is, and `DESIGN.md` what a Design principle is; this page
 holds the test that places a new rule in one or the other.
 
@@ -23,13 +22,12 @@ holds the test that places a new rule in one or the other.
 <!-- {"name":"Single source","code":"S-C-SS","id":1000,"pointerMark":1} -->
 
 Every rule, definition and fact a page of the four roots states has one home, where its owner reads
-it. Every other page points at the home and never restates it, in whole or in part: inside the rule
-system by an id pointer, as [R-1008 (Pointers)](#pointers "1008-T1") says; a document outside the system by
-its file and section. A page built on another's terms states only what it adds to them, its specific
-uses and its deviations. A copy a script generates from the home, or a check holds equal to it, is
-no second home, and neither is a JSON term line, the machine-readable form of the prose fact it
-stands for. Where one is found stated twice, the better statement stays as the home and the other
-becomes a pointer.
+it. Every other page points at the home, as [R-1008 (Pointers)](#pointers "1008-T1") says, and never
+restates it, in whole or in part. A page built on another's terms states only what it adds to them,
+its specific uses and its deviations. A copy a script generates from the home, or a check holds
+equal to it, is no second home, and neither is a JSON term line, the machine-readable form of the
+prose fact it stands for. Where one is found stated twice, the better statement stays as the home
+and the other becomes a pointer.
 
 ## Files and folders
 <!-- {"name":"Files and folders","code":"S-C-FF","id":1001} -->
@@ -336,8 +334,7 @@ checked", and S-I, when it lists that file's items, is then neither checked nor 
   those pending changes in a copy of this repository about to be committed, and its commit here
   carries them.
 
-It reads two registers: G's, in `~/.claude`, and `rule-files.json` at this repository's root for
-S, P and D.
+It reads the two registers of [R-1004 (`id`)](#id "1004-T4").
 
 ## The fetch script
 <!-- {"name":"The fetch script","code":"S-C-FS","id":1011} -->
