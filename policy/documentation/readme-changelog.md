@@ -25,14 +25,16 @@ moved module that publishes nothing gets no section of its own: an entry that to
 modules goes under the sections of the published modules the landing moved. A repository with a
 second version line, that of a module versioned apart from the version the other modules share,
 keeps that line's CHANGELOG in the line's module, in the same Keep a Changelog layout, and the
-root `CHANGELOG.md` names each of that line's releases in one line with a link to its section.
-Sections already landed keep their headings. A change that lands into a tracking issue's branch
-rather than the default branch adds its entry under `## [Unmerged: #<tracking issue>]`, and the
-landing that merges that branch into the default branch renames the heading to
-`## [X.Y.Z] - <date>`, the version its bump sets, or, in a repository whose modules carry their
-own versions, files its entries under the sections of the module versions its bump sets. A
-comment- or doc-only change adds no entry. In `SpartanLaboratories/.github`, only a change to the
-organization's own scripts, under `scripts/`, adds an entry. `SpartanLaboratories/claude-global`,
-the Claude Code configuration, has no version: only a change to what a session does, such as a
-rule, a step, an agent, a skill or a setting, adds an entry, under a heading dated with the day
-it lands, `## <date>`, and a change to wording or formatting adds none.
+root `CHANGELOG.md` names each of that line's releases in one line with a link to its section: in
+the section of the shared version when the two are released together, and under a heading of its
+own, `## [<artifactId> <version>] - <date>`, when that line is released alone. Sections already
+landed keep their headings. A change that lands into a tracking issue's branch rather than the
+default branch adds its entry under `## [Unmerged: #<tracking issue>]`, and the landing that
+merges that branch into the default branch renames the heading to `## [X.Y.Z] - <date>`, the
+version its bump sets, or, in a repository whose modules carry their own versions, files its
+entries under the sections of the module versions its bump sets. A comment- or doc-only change
+adds no entry. In `SpartanLaboratories/.github`, only a change to the organization's own scripts,
+under `scripts/`, adds an entry. `SpartanLaboratories/claude-global`, the Claude Code
+configuration, has no version: only a change to what a session does, such as a rule, a step, an
+agent, a skill or a setting, adds an entry, under a heading dated with the day it lands,
+`## <date>`, and a change to wording or formatting adds none.
