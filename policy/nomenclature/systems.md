@@ -72,7 +72,7 @@ organization's standard system of that type. A standard system below 1.0 counts 
 | **augmented** | the repository uses the standard system with code of its own added; each addition has an augmentation class (Augmentation classes, below) |
 | **declined** | the repository declines to use the standard system, whether or not it builds its own system instead, and gives its justification |
 | **unstandardized** | no standard system of the type exists |
-| **intended** | the repository has not adopted a standard system below 1.0 |
+| **intended** | the repository has not adopted a standard system below 1.0 and has not declined it |
 | **delinquent** | the repository has not adopted a standard system at 1.0 or above and gives no reason for declining it; the board works it out, and it is never recorded by hand |
 
 ```jsonl
