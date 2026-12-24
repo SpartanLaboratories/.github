@@ -166,6 +166,7 @@ name in the data is an identifier and keeps its spelling; its words are the Badg
 | Mark | When it stands | Its words on the version Badge |
 |------|----------------|--------------------------------|
 | **rides** (`release.rides: "<version>"`) | the change lands into a version already set and not yet released on the branch it lands into, and is released with it | "rides <version>, unreleased" (on a unit Card the same) |
+| **first** (`release.first: "<version>"`) | the change made an artifact's first release, at that version; it replaces `release.unreleased` once the landing's release has been made | "first release, <version>", in place of "no version moves" (on a unit Card the same) |
 
 ## Plan document views
 <!-- {"name":"Plan document views","code":"P-N-B-PD","id":1138} -->
