@@ -190,7 +190,7 @@ no letter: its code is its file's code with its id, e.g. `G-1041-P1`.
 
 The four main files put their own sections under one reserved segment, C for Core, at their
 root's second level: `S-C-…`, `P-C-…`, `D-C-…`, `G-C-…`. No folder, file or level takes C there. A
-folder's index file puts its sections beside the folder's other files, sharing their letters.
+folder's core file puts its sections beside the folder's other files, sharing their letters.
 
 A script or a generated index has no line of its own: its register lists it with its code and a
 3-digit id. This repository's three scripts sit in its scripts folder, `scripts/` (S-S), whose
@@ -201,7 +201,7 @@ read the rule files through (S-S-L).
 <!-- {"name":"Pointers","code":"S-C-PO","id":1008} -->
 
 A pointer reads `R-<id> (Name)` whatever its target, with the target's name in full: a rule's or a
-section's heading, a file's `#` title, for a folder the `#` title of its index file, and for a
+section's heading, a file's `#` title, for a folder the `#` title of its core file, and for a
 script or a generated index its file name, e.g. `R-100 (rule-check.js)`. Inside the rule system an
 item is reached only by an id pointer; a document outside the system is named by its file and
 section. Text in code spans and fenced blocks is not read as a pointer.
@@ -340,7 +340,7 @@ It reads the two registers of [R-1004 (`id`)](#id "1004-T4").
 <!-- {"name":"The fetch script","code":"S-C-FS","id":1011} -->
 
 The fetch script takes a pointer and prints what it points at: a rule or a section as its heading
-and text without the JSON lines; a file whole, with the JSON lines stripped; a folder as its index
+and text without the JSON lines; a file whole, with the JSON lines stripped; a folder as its core
 file. It reads all four roots, S, P and D from this repository's checkout and G from `~/.claude`,
 so a reader sees only what it was pointed at.
 
