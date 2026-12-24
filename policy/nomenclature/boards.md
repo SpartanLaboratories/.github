@@ -124,10 +124,12 @@ defines it.
 | **Pill** | a verdict Pill, the verdict on an option weighed or on a quality review; an as-built Pill, a Row's as-built state; the research-state Pill, the state of a Row's research, in the head of its Considered Cell; the blocked Pill, "⊘ blocked by #n" on the unit up next while a blocker has not landed, in the waiting colour (yellow), drawn by the templates from the unit's blockers alone |
 | **Tag** | a header fact with its label (the branch, the systems, a system board's visibility); "UP NEXT" on the unit up next; "⊟ archived" on a system no longer developed; the kind Tag, an idea's kind (fix, improvement, feature, exploration or future, shown in capitals), on the Ideas Card and on an idea Card |
 | **DualStatePill** | the dependency DualStatePill: the build state on the status scale and the locality on a neutral ramp |
+| **PartitionBar** | the footprint PartitionBar, on an issue board's "How it was built" sub-Tab: the change's lines by folder, each folder as wide as the lines changed under it, its own folders in a line under it |
 | **Ring** | the research Ring, the research scale on a Considered Cell; the up-next Ring, a still outer Ring on the unit up next; whatever is being worked on, while its run waits on the user |
 | **Arrow** | the charging Arrow, the connector into a Verdict Cell; the connectors of a tracking board's units chain |
 | **Switch** | the theme Switch (☀ light, ☾ night) and the inspector Switch, in the header, drawn in the neutrals (never the accent or a status colour) |
 | **Button** | the inspector's Hide Button, hiding the inspector as the inspector Switch does; the option Button, an option in a Considered Cell, opening it in the inspector; the "back to now" Button, returning the step Panel from a finished step to the current one |
+| **ToggleButton** | the kind ToggleButtons, above the footprint PartitionBar, one per kind of file the change holds (code, tests, ABI dumps, build files, documents, generated boards): lit while the PartitionBar counts that kind, not lit while it leaves it out; the filter ToggleButtons, the counts at the head of the API & seams Tab on a system or a supersystem board, one lit at a time: lit while the table shows only the Rows it counts, not lit otherwise |
 
 ```jsonl
 {"term":"sub-Tab","not":["subtab","sub-tab","SubTab"]}
