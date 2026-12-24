@@ -29,10 +29,6 @@
 //   node rule-check.js --pointers-at <id>   list every pointer at an id with its own id, and the
 //                                           ids retired on its list with what replaced them;
 //                                           check nothing
-//   node rule-check.js --renumber <plan>    the one-time renumbering: give G's items
-//                                           their tiered ids, rewrite the pointers at old ids and
-//                                           write the old-to-new table into G's index; with
-//                                           --write it writes, else it prints what it would do
 //   node rule-check.js --defer-policies     with --write and no --policies copy: write G and
 //                                           report what S, P and D need as pending instead of as
 //                                           findings; the commit that carries G's edit into its
@@ -51,7 +47,7 @@ const path = require('path');
 const L = require('./rule-lib');
 
 function parseArgs(argv) {
-  const a = { write: false, policies: null, claude: null, copies: {}, pointersAt: null, renumber: null, deferPolicies: false, help: false, bad: [] };
+  const a = { write: false, policies: null, claude: null, copies: {}, pointersAt: null, deferPolicies: false, help: false, bad: [] };
   for (let i = 0; i < argv.length; i++) {
     const v = argv[i];
     if (v === '--write') a.write = true;
@@ -65,11 +61,10 @@ function parseArgs(argv) {
     }
     else if (v === '--claude') a.claude = argv[++i];
     else if (v === '--pointers-at') a.pointersAt = argv[++i];
-    else if (v === '--renumber') a.renumber = argv[++i];
     else if (v === '--help' || v === '-h') a.help = true;
     else a.bad.push(v);
   }
-  for (const k of ['policies', 'claude', 'pointersAt', 'renumber']) if (a[k] === undefined) a.bad.push(`--${k} needs a value`);
+  for (const k of ['policies', 'claude', 'pointersAt']) if (a[k] === undefined) a.bad.push(`--${k} needs a value`);
   return a;
 }
 
@@ -670,8 +665,7 @@ function check(ctx) {
     const indexAbs = path.resolve(path.dirname(place.registerPath), place.register.index);
     if (anyUnchecked && place.key === 'SPD') { notes.push(`not checked: ${indexAbs}, the index of S, P and D, while a checkout is missing`); continue; }
     const current = files.exists(indexAbs) ? files.read(indexAbs) : null;
-    const table = place.key === 'G' ? (ctx.oldTableText !== undefined ? ctx.oldTableText : L.readOldTable(current).text) : null;
-    const want = renderIndex(sys, place, indexAbs, table);
+    const want = renderIndex(sys, place, indexAbs);
     // Line endings are not compared: a checkout may write the index with CRLF.
     const lf = (t) => t.replace(/\r\n/g, '\n');
     if (current === null || lf(current) !== lf(want)) changes.push({ abs: indexAbs, place, kind: 'index', what: `${indexAbs}: out of date`, text: want });
@@ -823,10 +817,9 @@ function setQuoteList(text, repo, list) {
 
 /**
  * The text of a place's index: every item with an id, file by file in the register's order, each
- * with its link, its code and its name; for G, the old-to-new table carried at its end: R-1009
- * (The indexes).
+ * with its link, its code and its name: R-1009 (The indexes).
  */
-function renderIndex(sys, place, indexAbs, table) {
+function renderIndex(sys, place, indexAbs) {
   const dir = path.dirname(indexAbs);
   const isG = place.key === 'G';
   const out = [
@@ -880,7 +873,6 @@ function renderIndex(sys, place, indexAbs, table) {
     walk(root, 1);
     out.push('');
   }
-  if (isG && table) out.push(table, '');
   return `${out.join('\n').replace(/\n+$/, '')}\n`;
 }
 
@@ -917,247 +909,13 @@ function listPointersAt(ctx, id) {
   return target ? 0 : 1;
 }
 
-// --------------------------------------------------------------- the renumbering, run once
-
-/**
- * The one-time renumbering. G's register is already in the new form and G's files carry the old
- * ids; the plan names the old register, the files that moved, and the old file whose ids now
- * live in S. Ids are given in the order items enter, R-1004 (`id`): G's main file 4; then G's folders,
- * files and listed items in the register's order, each tier counting up from the record's mark;
- * then each file's sections and rules in reading order. Pointer rules keep their part: `28-3`
- * becomes `<new 28>-P3`. Every pointer `R-<old>` in G's Markdown files is rewritten with its new
- * id and its target's name, the old index excepted; a pointer or pointer rule already at an id of
- * S, P or D keeps it. The plan's `moved` gives, for the old-to-new table, the item that now
- * carries the subject of an old id whose item left its file. The retired list is reset: every
- * old id has its row in the old-to-new table, R-1009 (The indexes), so the list starts empty.
- */
-function renumber(ctx, planPath) {
-  const files = ctx.files;
-  const plan = JSON.parse(fs.readFileSync(planPath, 'utf8'));
-  const old = JSON.parse(fs.readFileSync(path.resolve(path.dirname(planPath), plan.oldRegister), 'utf8'));
-  const findings = [];
-  const sys = L.buildSystem({ policies: ctx.policies, claude: ctx.claude, standing: ctx.standing, files, env: ctx.env });
-  const gPlace = sys.places.find(p => p.key === 'G');
-  const spd = sys.places.find(p => p.key === 'SPD');
-  if (!gPlace || !spd) { console.log(sys.findings.join('\n')); console.log('FAIL: both registers are needed'); return 1; }
-  const G = sys.roots.G;
-  const gEntries = sys.fileEntries.filter(e => e.root === G);
-  const unreadable = gEntries.filter(e => !e.read || !e.title);
-  for (const e of unreadable) findings.push(`${e.rel}: needs a # title before the renumbering (Structure.md, Files and folders)`);
-
-  // the record's marks before G takes its ids: the ids S, P and D use, and both lists' marks
-  const mark = {};
-  for (let t = 1; t <= 5; t++) mark[t] = Math.max(spd.register.ids.marks[t] || 0, gPlace.register.ids.marks[t] || 0);
-  for (const it of sys.items.values()) {
-    if (it.entry.root.letter === 'G') continue;
-    const p = L.parseId(it.id);
-    if (p && p.kind === 'tiered') mark[p.tier] = Math.max(mark[p.tier], p.n);
-  }
-  // each tier counts from its first number (10, 100, 1000, 10000) when nothing holds it yet: R-1004 (`id`)
-  const next = (t) => { mark[t] = Math.max(mark[t], L.TIER_START[t] - 1) + 1; return mark[t]; };
-  const oldMap = new Map(); // old id key -> new id
-  const oldName = new Map(); // old id key -> heading today
-  const edits = new Map(); // abs -> { entry, set: Map(itemLine -> id), insert: Map(itemLine -> id) }
-  const editOf = (e) => { const k = path.resolve(e.abs); if (!edits.has(k)) edits.set(k, { entry: e, set: new Map() }); return edits.get(k); };
-  const title = (e, id) => { editOf(e).set.set(e.title.line, id); };
-
-  if (G.main.title) title(G.main, L.MAIN_FILES['CLAUDE.md'].id);
-  for (const f of G.folders) if (f.core && f.core.title) title(f.core, next(2));
-  const files3 = gEntries.filter(e => e.role === 'file');
-  for (const e of files3) if (e.title) title(e, next(3));
-  const listedIds = [];
-  for (const l of sys.listed.filter(x => x.root === G)) {
-    if (l.id === null || l.id === undefined) { l.newId = next(3); listedIds.push(l); }
-  }
-  const order = [G.main, ...G.folders.map(f => f.core).filter(Boolean), ...files3];
-  const deferred = [];
-  for (const e of order) {
-    if (!e.read) continue;
-    const its = e.read.items;
-    for (let k = 0; k < its.length; k++) {
-      const it = its[k];
-      if (it.level === 1) continue;
-      if (it.level === 2) {
-        const children = [];
-        for (let m = k + 1; m < its.length && its[m].level > 2; m++) if (its[m].level === 3) children.push(its[m]);
-        if (it.json && typeof it.json.id === 'string') { deferred.push({ e, it }); continue; }
-        if (!it.json && !children.some(c => c.json)) { findings.push(`${e.rel}:${it.line}: a ## section with no JSON line and no rules; give it a line before the renumbering`); continue; }
-        const id = next(4);
-        if (it.json) { oldMap.set(L.idKey(it.json.id), id); oldName.set(L.idKey(it.json.id), it.heading); }
-        editOf(e).set.set(it.line, id);
-      } else if (it.level === 3 && it.json) {
-        if (typeof it.json.id === 'string') { deferred.push({ e, it }); continue; }
-        const id = next(5);
-        oldMap.set(L.idKey(it.json.id), id);
-        oldName.set(L.idKey(it.json.id), it.heading);
-        editOf(e).set.set(it.line, id);
-      }
-    }
-  }
-  // old ids that now live in S (Structure-Policy.md to Structure.md)
-  for (const [oldPath, to] of Object.entries(plan.toS || {})) {
-    const src = path.join(ctx.claude, oldPath);
-    if (!fs.existsSync(src)) { findings.push(`${oldPath}: the old file is needed to map its ids into S`); continue; }
-    const read = L.readFile(fs.readFileSync(src, 'utf8'), L.FORM.visible);
-    const sEntry = sys.fileEntries.find(x => x.root.letter === 'S' && x.rel === to.file);
-    for (const it of read.items) {
-      if (!it.json || it.level === 1) continue;
-      const heading = (to.headings || {})[it.heading] || it.heading;
-      const target = sEntry && sEntry.read && sEntry.read.items.find(x => x.heading === heading && x.json);
-      if (!target) { findings.push(`${oldPath}:${it.line}: old R-${it.json.id} (${it.heading}) has no section "${heading}" in ${to.file}`); continue; }
-      oldMap.set(L.idKey(it.json.id), target.json.id);
-      oldName.set(L.idKey(it.json.id), it.heading);
-    }
-  }
-  // an item of S, P or D, which a file of G may already point at by its id before the renumbering
-  const spdItem = (key) => { const x = sys.items.get(L.idKey(key)); return x && x.entry.root.letter !== 'G' ? x : null; };
-  for (const { e, it } of deferred) {
-    const p = L.parseId(it.json.id);
-    const t = p && oldMap.get(p.parent);
-    if (!t && p && spdItem(p.parent)) continue; // already at its target in S, P or D: it keeps its id
-    if (!t) { findings.push(`${e.rel}:${it.line}: old ${it.json.id} is at R-${p ? p.parent : '?'}, which has no new id`); continue; }
-    const id = `${t}-P${p.part}`;
-    oldMap.set(L.idKey(it.json.id), id);
-    oldName.set(L.idKey(it.json.id), it.heading);
-    editOf(e).set.set(it.line, id);
-  }
-  for (const r of old.retiredIds || []) if (!oldMap.has(L.idKey(r))) oldMap.set(L.idKey(r), null);
-
-  // write the lines: a line under each title and section that lacks one, the new id on each
-  for (const { entry: e, set } of edits.values()) {
-    const lines = e.read.lines.slice();
-    const byLine = new Map(e.read.items.map(i => [i.line, i]));
-    const at = [...set.keys()].sort((a, b) => b - a);
-    for (const line of at) {
-      const it = byLine.get(line);
-      const j = { name: it.heading, code: it.json ? it.json.code : '', id: set.get(line) };
-      if (it.json) lines[it.jsonLine - 1] = L.formatJsonLine(j, L.FORM.visible);
-      else lines.splice(line, 0, L.formatJsonLine(j, L.FORM.visible));
-    }
-    files.write(e.abs, lines.join(e.read.eol));
-  }
-  // the listed items' ids into G's register
-  if (listedIds.length) {
-    let text = files.read(gPlace.registerPath);
-    for (const l of listedIds) {
-      const re = new RegExp(`("${l.rel.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}"\\s*:\\s*\\{[^}]*"id"\\s*:\\s*)null`);
-      text = text.replace(re, `$1${l.newId}`);
-    }
-    files.write(gPlace.registerPath, text);
-  }
-  // the retired list is reset: the old ids live in the old-to-new table
-  {
-    const text = files.read(gPlace.registerPath);
-    files.write(gPlace.registerPath, text.replace(/("retired"\s*:\s*)\[[^\]]*\]/, '$1[]'));
-  }
-
-  // rewrite the pointers at old ids in G's Markdown files
-  const oldIndex = path.resolve(ctx.claude, old.index);
-  const leaving = new Set(Object.keys(plan.toS || {}).map(k => path.resolve(ctx.claude, k)));
-  const mdFiles = walkMarkdown(ctx.claude).filter(p => path.resolve(p) !== oldIndex && !leaving.has(path.resolve(p)));
-  const pending = [];
-  for (const abs of mdFiles) {
-    const text = files.read(abs);
-    const read = L.readFile(text, L.FORM.visible);
-    const ptrs = L.findPointers(read, false);
-    if (!ptrs.length) continue;
-    pending.push({ abs, read, ptrs });
-  }
-  // the new names come from the files as rewritten
-  const nameOf = (newId) => {
-    const s2 = L.buildSystem({ policies: ctx.policies, claude: ctx.claude, standing: ctx.standing, files, env: ctx.env });
-    return (s2.items.get(L.idKey(newId)) || {}).heading;
-  };
-  const sys2 = L.buildSystem({ policies: ctx.policies, claude: ctx.claude, standing: ctx.standing, files, env: ctx.env });
-  // old ids whose item left its file, each to the item that now carries its subject, named in the
-  // plan by its file and heading, for the old-to-new table
-  for (const [oldId, to] of Object.entries(plan.moved || {})) {
-    const t = [...sys2.items.values()].find(x => x.entry && x.entry.root.letter === to.root && x.entry.rel === to.file && x.heading === to.heading);
-    if (!t) { findings.push(`plan: old R-${oldId} moves to "${to.heading}" in ${to.root} ${to.file}, which was not found`); continue; }
-    oldMap.set(L.idKey(oldId), t.id);
-    oldName.set(L.idKey(oldId), to.was || '');
-  }
-  let rewritten = 0;
-  for (const { abs, read, ptrs } of pending) {
-    let raw = read.lines.join('\n');
-    let changed = false;
-    for (const p of [...ptrs].reverse()) {
-      // a pointer already at an id of S, P or D stays, unless the id is also an old one and the
-      // pointer carries the old item's name: old ids come first, the name tells the two apart
-      const kept = spdItem(p.id);
-      if (kept && (!oldMap.has(p.id) || (p.name !== null && p.name === kept.heading && p.name !== oldName.get(p.id)))) continue;
-      if (!oldMap.has(p.id)) { findings.push(`${L.toPosix(path.relative(ctx.claude, abs))}:${p.line}: pointer R-${p.id} has no new id`); continue; }
-      const nu = oldMap.get(p.id);
-      if (nu === null) { findings.push(`${L.toPosix(path.relative(ctx.claude, abs))}:${p.line}: pointer R-${p.id} is at an id retired before the renumbering`); continue; }
-      const t = sys2.items.get(L.idKey(nu));
-      const name = t ? t.heading : nameOf(nu);
-      raw = `${raw.slice(0, p.start)}R-${nu} (${name})${raw.slice(p.end)}`;
-      changed = true;
-      rewritten += 1;
-    }
-    if (changed) files.write(abs, raw.split('\n').join(read.eol));
-  }
-
-  // the old-to-new table, carried in G's index: R-1009 (The indexes)
-  const sortKey = (k) => { const p = L.parseId(k); return p && p.kind === 'tiered' ? [p.n, ''] : [L.baseId(k), k]; };
-  const keys = [...oldMap.keys()].sort((a, b) => { const x = sortKey(a), y = sortKey(b); return x[0] - y[0] || (x[1] < y[1] ? -1 : x[1] > y[1] ? 1 : 0); });
-  const tableFor = (s) => L.renderOldTable(keys.map(k => {
-    const nu = oldMap.get(k);
-    if (nu === null) return { old: k, now: 'none', code: '', heading: 'retired before the renumbering' };
-    const t = s.items.get(L.idKey(nu));
-    return { old: k, now: String(nu), code: t ? t.expectedCode : '', heading: oldName.get(k) || '' };
-  }));
-  const first = check({ ...ctx, write: true, oldTableText: '', preFindings: [] });
-  const table = tableFor(first.sys);
-  // the first pass put its corrections in the overlay; the second writes the index with the table
-  const r = check({ ...ctx, write: true, oldTableText: table, preFindings: findings });
-  console.log(table);
-  console.log('');
-  console.log(`renumbering: ${oldMap.size} old id(s), ${rewritten} pointer(s) rewritten, ${files.changed().length} file(s) changed`);
-  for (const p of files.changed()) console.log(`  ${p}`);
-  for (const n of r.notes) console.log(n);
-  for (const p of r.pending) console.log(`pending: ${p}`);
-  if (r.findings.length || r.stop) {
-    for (const f of r.findings) console.log(f);
-    console.log(`FAIL: ${r.findings.length} finding(s); nothing written`);
-    return 1;
-  }
-  if (ctx.write) { files.flush(); console.log('written'); }
-  else console.log('dry run: nothing written; run on a copy with --write to see the diffs');
-  return 0;
-}
-
-// The Markdown files under a folder. A link or a junction to a folder is walked as the folder it
-// leads to, as G's folders in ~/.claude are junctions into the checkout of `claude-global`; a
-// folder reached twice is walked once.
-function walkMarkdown(dir) {
-  const out = [];
-  const skip = new Set(['.git', 'node_modules']);
-  const seen = new Set();
-  const go = (d) => {
-    const real = fs.realpathSync(d).toLowerCase();
-    if (seen.has(real)) return;
-    seen.add(real);
-    for (const n of fs.readdirSync(d, { withFileTypes: true })) {
-      if (skip.has(n.name)) continue;
-      const p = path.join(d, n.name);
-      let folder = n.isDirectory();
-      if (n.isSymbolicLink()) { try { folder = fs.statSync(p).isDirectory(); } catch (e) { continue; } }
-      if (folder) go(p);
-      else if (n.name.endsWith('.md')) out.push(p);
-    }
-  };
-  go(dir);
-  return out.sort();
-}
-
 // ----------------------------------------------------------------------------------- main
 
 function main(argv, deps = {}) {
   const args = parseArgs(argv);
   if (args.help || args.bad.length) {
     if (args.bad.length) console.log(`unknown or incomplete argument(s): ${args.bad.join(' ')}`);
-    console.log('usage: node rule-check.js [--write] [--policies <path>] [--copy <folder>=<path>]... [--claude <path>] [--defer-policies] [--pointers-at <id>] [--renumber <plan.json>]');
+    console.log('usage: node rule-check.js [--write] [--policies <path>] [--copy <folder>=<path>]... [--claude <path>] [--defer-policies] [--pointers-at <id>]');
     return args.help ? 0 : 1;
   }
   const preFindings = [];
@@ -1174,7 +932,6 @@ function main(argv, deps = {}) {
   const claude = L.claudeRoot(args.claude);
   const ctx = { files: new L.Files(), policies, claude, standing, policiesGiven: !!args.policies, copies: args.copies, write: args.write, deferPolicies: args.deferPolicies, env: deps.env, readStored: deps.readStored, preFindings };
   if (args.pointersAt) return listPointersAt(ctx, args.pointersAt);
-  if (args.renumber) return renumber(ctx, path.resolve(args.renumber));
   const r = check(ctx);
   for (const n of r.notes) console.log(n);
   if (r.findings.length || r.stop) {

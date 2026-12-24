@@ -14,8 +14,6 @@
 //                                          ignored
 //   node rule-fetch.js <pointer> --follow  for a pointer rule, print its target instead
 //   node rule-fetch.js --where <id>        the root, the file and the heading, not the text
-//   node rule-fetch.js --old <id>          an id of the numbering before the tiers: its new id,
-//                                          from the old-to-new table in G's index
 //   node rule-fetch.js --list              the whole id record from both places, each retired
 //                                          id with its replacement
 //   --policies <path>, --claude <path>     as the checker takes them
@@ -29,21 +27,20 @@ const path = require('path');
 const L = require('./rule-lib');
 
 function parseArgs(argv) {
-  const a = { pointer: null, follow: false, where: null, old: null, list: false, policies: null, claude: null, keepFrontMatter: false, bad: [] };
+  const a = { pointer: null, follow: false, where: null, list: false, policies: null, claude: null, keepFrontMatter: false, bad: [] };
   for (let i = 0; i < argv.length; i++) {
     const v = argv[i];
     if (v === '--follow') a.follow = true;
     else if (v === '--list') a.list = true;
     else if (v === '--keep-front-matter') a.keepFrontMatter = true;
     else if (v === '--where') a.where = argv[++i];
-    else if (v === '--old') a.old = argv[++i];
     else if (v === '--policies') a.policies = argv[++i];
     else if (v === '--claude') a.claude = argv[++i];
     else if (v.startsWith('--')) a.bad.push(v);
     else if (a.pointer === null) a.pointer = v;
     else if (/^\(/.test(v) || /\)$/.test(v) || a.pointer) { /* the name after a pointer, ignored */ }
   }
-  for (const k of ['where', 'old', 'policies', 'claude']) if (a[k] === undefined) a.bad.push(`--${k} needs a value`);
+  for (const k of ['where', 'policies', 'claude']) if (a[k] === undefined) a.bad.push(`--${k} needs a value`);
   return a;
 }
 
@@ -56,9 +53,9 @@ function pointerId(text) {
 function main(argv, deps = {}) {
   const out = deps.out || ((s) => process.stdout.write(`${s}\n`));
   const a = parseArgs(argv);
-  const asked = [a.pointer, a.where, a.old, a.list ? 'list' : null].filter(x => x !== null);
+  const asked = [a.pointer, a.where, a.list ? 'list' : null].filter(x => x !== null);
   if (a.bad.length || asked.length !== 1) {
-    out(`usage: node rule-fetch.js <pointer> [--follow] | --where <id> | --old <id> | --list  [--policies <path>] [--claude <path>]${a.bad.length ? `\nunknown or incomplete argument(s): ${a.bad.join(' ')}` : ''}`);
+    out(`usage: node rule-fetch.js <pointer> [--follow] | --where <id> | --list  [--policies <path>] [--claude <path>]${a.bad.length ? `\nunknown or incomplete argument(s): ${a.bad.join(' ')}` : ''}`);
     return 1;
   }
   const v = L.readVariable(L.POLICIES_VARIABLE, { env: deps.env, readStored: deps.readStored });
@@ -87,19 +84,6 @@ function main(argv, deps = {}) {
     if (!retired.size) out('  none');
     for (const [id, by] of retired) out(`  R-${id}: ${by === null ? 'nothing replaced it' : `replaced by ${nameOf(by)}`}`);
     for (const n of sys.notChecked) out(`not read: ${n.repo}:${n.entry.rel}; ${missing()}`);
-    return 0;
-  }
-
-  if (a.old !== null) {
-    const gPlace = sys.places.find(p => p.key === 'G');
-    const indexAbs = path.resolve(path.dirname(gPlace.registerPath), gPlace.register.index);
-    const table = L.readOldTable(fs.existsSync(indexAbs) ? fs.readFileSync(indexAbs, 'utf8') : null);
-    const key = String(a.old).replace(/^R-/, '');
-    const row = table.rows.find(r => r.old === key);
-    if (!row) { out(`old R-${key}: not in the old-to-new table${table.text === null ? ' (G\'s index holds no table)' : ''}`); return 1; }
-    if (row.now === 'none') { out(`old R-${key}: retired before the renumbering; nothing took its place`); return 0; }
-    const it = sys.items.get(row.now);
-    out(`old R-${key} is now ${nameOf(row.now)}${it ? `: ${L.describe(it)}` : ''}`);
     return 0;
   }
 

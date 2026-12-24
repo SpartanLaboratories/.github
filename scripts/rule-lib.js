@@ -1604,42 +1604,6 @@ function locate(id, where, retired) {
   return null;
 }
 
-// ------------------------------------------------------------- the old-to-new table: R-1009 (The indexes)
-
-const TABLE_HEADING = '## The old-to-new table';
-const TABLE_HEAD = ['| Old id | New id | New code | Heading at the renumbering |', '|--------|--------|----------|----------------------------|'];
-
-/**
- * Reads the old-to-new table from G's index, R-1009 (The indexes): the rows `| <old> | <new> | <code> | <heading> |`
- * under TABLE_HEADING. The table is written once, by the renumbering, and carried from one
- * generated index to the next as its rows, so nothing else in the file is carried with it.
- * @returns {{rows:Array<{old:string, now:string, code:string, heading:string}>, text:(string|null)}}
- *   text is the table rendered again from its rows, null when the index holds none
- */
-function readOldTable(indexText) {
-  if (!indexText) return { rows: [], text: null };
-  const lines = indexText.split(/\r?\n/);
-  const at = lines.indexOf(TABLE_HEADING);
-  if (at === -1) return { rows: [], text: null };
-  const rows = [];
-  for (let i = at + 1; i < lines.length; i++) {
-    const l = lines[i];
-    if (/^#{1,6} /.test(l)) break;
-    const m = /^\|([^|]*)\|([^|]*)\|([^|]*)\|(.*)\|\s*$/.exec(l);
-    if (!m) continue;
-    const cells = [m[1], m[2], m[3], m[4]].map(s => s.trim());
-    if (/^-+$/.test(cells[0]) || cells[0] === 'Old id') continue;
-    rows.push({ old: cells[0].replace(/^R-/, ''), now: cells[1].replace(/^R-/, ''), code: cells[2], heading: cells[3] });
-  }
-  return { rows, text: renderOldTable(rows) };
-}
-
-/** The old-to-new table as G's index carries it. */
-function renderOldTable(rows) {
-  return [TABLE_HEADING, '', 'Each id of the numbering before the tiers, and the id that took its place.', '',
-    ...TABLE_HEAD, ...rows.map(r => `| ${r.old} | ${r.now} | ${r.code || ''} | ${r.heading || ''} |`)].join('\n');
-}
-
 module.exports = {
   TIER_START, TIER_END, TIER_OF, TIER_WORD, FORM, LINE_KEYS,
   parseId, idKey, baseId, readJsonLine, formatJsonLine, codeSpans, readFile, classifySections, titleTier,
@@ -1653,5 +1617,5 @@ module.exports = {
   readVariable, readStoredUserValue, POLICIES_VARIABLE, overrideVariable, siblingCheckout, claudeRoot,
   INDEX_NAMES, indexFileOf, countsForLastStep, coreFileOf, parseGithubAddress, githubTarget,
   Files, checkRegisterShape, buildSystem, describe, toPosix,
-  printItem, printFile, locate, readOldTable, renderOldTable, TABLE_HEADING,
+  printItem, printFile, locate,
 };

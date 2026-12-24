@@ -19,7 +19,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   (`"url"`, which that register now needs) in place of a copy under `claude/` here: a full
   address into `claude-global` is a link into G, and a link into `claude/` is no longer one.
   With no `--claude`, the checker and the fetch script read G from `~/.claude` alone.
-- The rule checker's `--renumber` walks into a folder reached through a link or a junction.
 - The rule checker no longer reads the register's list of files not yet converted
   (`"notConverted"`): every registered file is read whole, and a register that still holds the
   key is refused.
@@ -27,6 +26,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   another target, on its target's list (`{ "by": <its new id> }`, or `{ "by": null }`), where
   it took the id off the list; a retired id is never given again, and `--pointers-at` lists the
   ids retired on a list with what replaced them.
+
+### Removed
+
+- The rule checker's `--renumber` and the fetch script's `--old`, with the table from the ids
+  before the tiers to the ids that took their place, which the checker carried at the end of G's
+  index. The table can be read in `claude-global` at commit `c86539b`, in `rule-index.md`, and
+  the two options here at commit `18c9f1e`.
 
 ### Fixed
 
