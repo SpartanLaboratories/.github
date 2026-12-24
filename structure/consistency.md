@@ -47,13 +47,15 @@ These triggers enforce [R-1000 (Single source)](../Structure.md#single-source "1
 - **Condition.** A rule is stated in two places that once said the same and now differ: one
   requires what the other does not, or says it in a way that changes what is required.
 - **Response.** One of two:
-  - **1.2.1 Align, then point.** The older or less correct of the two is brought into line with the
-    other, and then becomes a pointer at it.
+  - **1.2.1 Align, then point.** The two are settled as
+    [R-1000 (Single source)](../Structure.md#single-source "1000-T9") says of a rule stated twice; where the
+    one that stays is the older or less correct, it is first brought into line with the other.
   - **1.2.2 Point, and state the difference.** One of the two becomes a pointer at the other,
     followed by what it adds or where it deviates, each with its reason, as
     [R-1000 (Single source)](../Structure.md#single-source "1000-T7") allows.
-- **Permission.** Do for 1.2.1 where a decision already made and recorded says which of the two is
-  right; Ask otherwise, and always for 1.2.2, which decides that the two places differ.
+- **Permission.** Do for 1.2.1 where the home is plain and a decision already made and recorded says
+  which of the two is right; Ask otherwise, and always for 1.2.2, which decides that the two places
+  differ.
 
 ## 2. Nomenclature compliance
 <!-- {"name":"2. Nomenclature compliance","code":"S-E-NC","id":1348} -->
