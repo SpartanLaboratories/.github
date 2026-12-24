@@ -761,9 +761,9 @@ function findQuoted(read) {
 /**
  * The name a pointer must carry for its target, R-1008 (Pointers): one form, `R-<id> (Name)`, for
  * every target; a rule or a section is named by its heading, a file by its `#` title, a folder by
- * the `#` title of its index file, a script or a generated index by its file name.
+ * the `#` title of its core file, a script or a generated index by its file name.
  * @param {{kind:string, heading?:string, read?:object, indexRead?:object, fileName?:string}} target
- * @returns {string|null} null when the file or index file has no `#` title (itself a finding)
+ * @returns {string|null} null when the file or core file has no `#` title (itself a finding)
  */
 function expectedName(target) {
   if (target.kind === 'listed') return target.fileName;
@@ -775,7 +775,7 @@ function expectedName(target) {
 
 /**
  * Checks a public-page link against the place of its target, R-1008 (Pointers): the path must lead to
- * the file that holds the target (for a folder, the folder or its index file), and the anchor
+ * the file that holds the target (for a folder, the folder or its core file), and the anchor
  * must be the target heading's, derived as GitHub derives it; a file, a folder or a listed item
  * takes no anchor. Paths are compared as written, case and all, since GitHub's are.
  * @param {string} fromFile absolute path of the page holding the pointer

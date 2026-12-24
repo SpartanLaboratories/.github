@@ -145,7 +145,7 @@ function check(ctx) {
       const want = L.MAIN_FILES[path.basename(it.entry.rel)];
       if (!want || j.id !== want.id) findings.push(`${it.where}: the main file ${it.entry.rel} carries id ${want ? want.id : '?'} (Structure.md, \`id\`), the line says ${JSON.stringify(j.id)}`);
     } else if (it.kind === 'folder' || it.kind === 'file') {
-      if (!p || p.kind !== 'tiered' || p.tier !== it.tier) findings.push(`${it.where}: the title line of ${it.kind === 'folder' ? `the index file of folder ${it.folder.rel}` : 'a file'} takes a ${it.tier}-digit id (Structure.md, \`id\`), the line says ${JSON.stringify(j.id)}`);
+      if (!p || p.kind !== 'tiered' || p.tier !== it.tier) findings.push(`${it.where}: the title line of ${it.kind === 'folder' ? `the core file of folder ${it.folder.rel}` : 'a file'} takes a ${it.tier}-digit id (Structure.md, \`id\`), the line says ${JSON.stringify(j.id)}`);
     }
     if (it.expectedCode !== undefined && j.code !== it.expectedCode) {
       changes.push({ entry: it.entry, kind: 'code', what: `${it.where}: stale code "${j.code}", the place gives "${it.expectedCode}"`, it, set: { code: it.expectedCode } });

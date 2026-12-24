@@ -5,7 +5,7 @@
 // Takes a pointer and prints what it points at, across the four roots (S, P and D in the
 // organization repository's checkout, G in the Claude Code configuration): a rule or a section
 // as its heading and text without the JSON lines; a file whole, the JSON lines stripped; a
-// folder as its index file. It is also the search across the id record. Both are stated in
+// folder as its core file. It is also the search across the id record. Both are stated in
 // Structure.md, R-1011 (The fetch script). It reads the files as the checker does, through the
 // same core (rule-lib.js).
 //
