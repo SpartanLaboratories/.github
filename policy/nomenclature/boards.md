@@ -52,7 +52,7 @@ Tab.
 ## Companions of the boards
 <!-- {"name":"Companions of the boards","code":"P-N-B-CB","id":1118} -->
 
-Beside the boards stand their companions, which are not boards: none is held to a board's template or checks, and no committed board links one. The Whiteboards stand as last written: nothing writes or refreshes them, and they are kept only on their pages.
+Beside the boards stand their companions, which are not boards: none is held to a board's template or checks, and no committed board links one. The Whiteboards, the ideas files and the published copies stand as last written: nothing writes or refreshes them, and each is kept where it stands, a Whiteboard or a published copy on its page and an ideas file in its repository.
 
 | Companion | What it is |
 |-----------|------------|
@@ -60,8 +60,8 @@ Beside the boards stand their companions, which are not boards: none is held to 
 | **supersystem Whiteboard** | the same beside a supersystem board: its systems as sections and how they interact |
 | **repository Whiteboard** | the same for a repository: its supersystems and systems as sections and how they interact |
 | **org Whiteboard** | one for the organization, drawn from the org work board, with a free area for the ideas that span repositories |
-| **ideas file** | a repository's committed ideas, `docs/plans/ideas.json`, and the organization's, `docs/plans/org-work-board/ideas.json`: each idea's kind, its text and the parts it concerns |
-| **published copy** | a committed board also published as a private claude.ai page: still that board, the page only where the copy is read |
+| **ideas file** | a repository's committed ideas as last written, `docs/plans/ideas.json`, and the organization's, `docs/plans/org-work-board/ideas.json`: each idea's kind, its text and the parts it concerns |
+| **published copy** | a committed board also published as a private claude.ai page, as it stood when last published: still that board, the page only where the copy is read |
 
 Together they are "the Whiteboards" ("Whiteboard" capitalised, the product's name), "the ideas files" and "the published copies". A Whiteboard is never called a board, and a board never a Whiteboard.
 
@@ -115,14 +115,14 @@ defines it.
 
 | Term | Its purpose on the boards |
 |------|---------------------------|
-| **Panel** | the Guarantees Panel (headed "Guarantees"), the Context Panel (headed "Context"), the WIP Panel (the Panel that holds the WIP strip), the step Panel, a system Panel on the Systems Tab (its own Card the heading; a subsystem's inside its supersystem's), the org work board's repository Panel and organization Panel (a sub-organization's repository Panels inside its organization Panel) and its Ideas Panel (headed "Ideas", after the organization Panels on its Repositories Tab: the organization's ideas file, one idea Card per idea), the inspector: the side Panel that shows the selected item, a Hide Button right of its heading |
-| **Card** | a guarantee Card, one guarantee a consumer can rely on; a Consequences Card, one consequence of the change as it now stands; an As built Card, one Row as built: its state, its statements and every change from the verdict; a unit Card, a tracking board's unit in progress, with its own run; the Ideas Card, in an issue or a tracking board's Context, the ideas of the repository's ideas file that name its issue; an idea Card, one idea of the organization's ideas file, on the org work board's Ideas Panel |
+| **Panel** | the Guarantees Panel (headed "Guarantees"), the Context Panel (headed "Context"), the WIP Panel (the Panel that holds the WIP strip), the step Panel, a system Panel on the Systems Tab (its own Card the heading; a subsystem's inside its supersystem's), the org work board's repository Panel and organization Panel (a sub-organization's repository Panels inside its organization Panel) and, on an org work board generated while it read the organization's ideas file, its Ideas Panel (headed "Ideas", after the organization Panels on its Repositories Tab: that ideas file, one idea Card per idea), the inspector: the side Panel that shows the selected item, a Hide Button right of its heading |
+| **Card** | a guarantee Card, one guarantee a consumer can rely on; a Consequences Card, one consequence of the change as it now stands; an As built Card, one Row as built: its state, its statements and every change from the verdict; a unit Card, a tracking board's unit in progress, with its own run; on a board generated while it read an ideas file, the Ideas Card, in an issue or a tracking board's Context, the ideas of the repository's ideas file that name its issue; on such a board too, an idea Card, one idea of the organization's ideas file, on the org work board's Ideas Panel |
 | **Cell** | a Gap, Considered, Verdict or As built Cell; a step Cell |
 | **Orbit** | the party Orbits of the Who feels it sub-Tab, on an issue or a tracking board: round the change, one party Orbit per kind of downstream party, the systems innermost, then the published artifacts, then the repositories, consumers and operators |
 | **Tab** | each of a board's views: a state board's six core Tabs, its optional ones, its **API & seams** Tab (its public surface and its seams, on a board whose data holds a surface) and a supersystem or repository state board's Systems Tab; a system or a supersystem board's **Reach** Tab (who uses the system, Orbit by Orbit, near to far); a work board's Tabs, among them the repository and the org work board's **Run record** Tab (the landed runs and their lanes; on the org work board, the lanes and the landing calendar) and **Blocking** Tab (the open issues, ranked by what waits on each), and a tracking board's **Run record** Tab (its units' runs); a work board's **Source Tab**, what the board is made from, read-only: its data view, and on an issue board first its plan; a **sub-Tab**, a Tab nested in a Tab, its set a tablist of its own: on an issue or a tracking board, the As built Tab's three sub-Tabs, "Final state", "Who feels it" and "Consequences", in that order, and the Tests Tab's five, "By Row" (the Rows against the test sets) first; on an issue board, a fourth sub-Tab of As built, "How it was built" (the Rows against the implementation stages, and the change's lines by folder), last; on an issue board, the Source Tab's four, "Plan" (the plan as it stands), "Annotated plan", "Redline" and "Data" (its data view), in that order |
 | **Tile** | the KPI Tiles, an issue board's counts, each with the Bar of what it counts; the Timeline Tile, the time the run took, step visit by step visit; the repository work board's Runs Tile, every run by its state, and its Landed Tile, the runs that have landed |
 | **Pill** | a verdict Pill, the verdict on an option weighed or on a quality review; an as-built Pill, a Row's as-built state; the research-state Pill, the state of a Row's research, in the head of its Considered Cell; the blocked Pill, "⊘ blocked by #n" on the unit up next while a blocker has not landed, in the waiting colour (yellow), drawn by the templates from the unit's blockers alone |
-| **Tag** | a header fact with its label (the branch, the systems, a system board's visibility); "UP NEXT" on the unit up next; "⊟ archived" on a system no longer developed; the kind Tag, an idea's kind (fix, improvement, feature, exploration or future, shown in capitals), on the Ideas Card and on an idea Card |
+| **Tag** | a header fact with its label (the branch, the systems, a system board's visibility); "UP NEXT" on the unit up next; "⊟ archived" on a system no longer developed; the kind Tag, an idea's kind (fix, improvement, feature, exploration or future, shown in capitals), on the Ideas Card and on an idea Card where a board has them |
 | **DualStatePill** | the dependency DualStatePill: the build state on the status scale and the locality on a neutral ramp |
 | **PartitionBar** | the footprint PartitionBar, on an issue board's "How it was built" sub-Tab: the change's lines by folder, each folder as wide as the lines changed under it, its own folders in a line under it |
 | **Ring** | the research Ring, the research scale on a Considered Cell; the up-next Ring, a still outer Ring on the unit up next; whatever is being worked on, while its run waits on the user |
@@ -149,11 +149,11 @@ defines it.
 | **Row** | an issue board's design point, a tracking board's unit |
 | **Disclosure** | a stage of the step Panel (an implementation stage, a plan stage, or a tracking board's architecture stage), a stage's substage that has substages of its own, a remediation's stage, a stage of the Document step, a finished step's visit, a finished Implementation view, a folder line of a step's file list |
 | **CodeBlock** | an option's signature, beneath its name |
-| **ShareBar** | the Tiles' Bars, but the Quality Reviews Tile's (a SlotBar) and the Timeline Tile's (a Timeline) |
-| **SlotBar** | the Quality Reviews Tile's Bar: one slot per review allowed, filled in order by each review's result |
+| **ShareBar** | the Tiles' Bars, but the Quality Reviews Tile's (a SlotBar) and the Timeline Tile's (a Timeline); in the table of landed runs, each run's As built Cell, its Rows by as-built state; on an issue board's Consequences sub-Tab, the line that gives an ABI dump before and after the change; on its Final state sub-Tab, the built statements by state |
+| **SlotBar** | the Quality Reviews Tile's Bar, one slot per review allowed, and in the table of landed runs one for each run, one slot per review up to the most any run shown has: filled in order by each review's result, under each filled slot that review's findings (how many, then how many of each severity and kind), under an empty one "not used"; a review still recorded as running on a board that has landed or was cancelled is drawn "–", "no verdict recorded" |
 | **StepBar** | the WIP strip of an issue board (its progress strip) and of a tracking board, its chevrons labelled with the step names; the research indicator (planning, research, verification) and the plan step's StepBar (plan writing, plan accepted) in the step Panel, their chevrons labelled with those names; a tracking board's own chain on the phase's Card, one chevron per unit labelled with the unit's name, and in the header's chain Chip under its sentence, one chevron per unit labelled with the unit's issue number; a tracking issue's chain on the state boards' roadmap and on the repository work board's Rows, one chevron per unit labelled with the unit's name, on a line of its own like the WIP strip |
 | **Timeline** | the Timeline Tile's Bar: one part per timed step visit |
-| **Legend** | one per Tab or per Tile, and one per repository Panel and one for the Ideas Panel on the org work board; an issue board's Timeline Tile carries two, its kinds of work (one entry per family, with its steps' shades) and its step visits (one entry per visit, with its times) |
+| **Legend** | one per Tab or per Tile, and one per repository Panel and one for the Ideas Panel where the org work board has one; an issue board's Timeline Tile carries two, its kinds of work (one entry per family, with its steps' shades) and its step visits (one entry per visit, with its times) |
 | **FillPulse** | the live indicator's dot while the view is live and changing |
 | **FullPulse** | whatever is being worked on, but not while its run waits on the user (the Ring row) |
 
@@ -171,10 +171,11 @@ name in the data is an identifier and keeps its spelling; its words are the Badg
 ## Plan document views
 <!-- {"name":"Plan document views","code":"P-N-B-PD","id":1138} -->
 
-A plan document view shows a plan as a document, in one of two forms, each a sub-Tab of an issue board's Source Tab:
+A plan document view shows a plan as a document, in one of three forms, each a sub-Tab of an issue board's Source Tab:
 
 | View | What it is |
 |------|------------|
+| **plan** | the plan as it stands, with no notes and no marks |
 | **annotated plan** | the plan as a document, with notes in a margin saying what became of each part |
 | **redline** | the current plan marked against the version it replaced: its **inserted** text, the new wording, and its **struck** text, the wording it replaced, still shown, crossed out |
 
