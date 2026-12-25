@@ -40,7 +40,14 @@ offers three tools here, each with one job:
 | --- | --- | --- |
 | **Tracking issue + sub-issues** | Structure: what the work is and how it breaks down | One tracking issue per initiative (label `type: tracking`, template *Tracking issue*). Each stage is a sub-issue of it. A stage that grows its own stages becomes a tracking issue in turn. |
 | **Milestones** | When: which release ships it | Set a milestone on a sub-issue once it is scheduled for a release. Tracking issues can span releases and carry none. |
-| **A roadmap Project** | Status: one board across every initiative | One Project per product roadmap, not one per system. Its fields group items, with one saved view per initiative. |
+| **A roadmap Project** | Status: one board across every initiative | One Project per product roadmap or roadmap across repositories, not one per system. Its fields group items, with one saved view per initiative. |
+
+A **roadmap across repositories** orders work that waits on work in another repository. It is a
+tracking issue in the repository it starts from, and its units are issues or tracking issues in any
+of the organizations' repositories. They keep the parents they have there: the roadmap is *blocked
+by* each of them, none is its sub-issue, and its Project holds them all. A unit that needs another
+is *blocked by* it; one that is only to come after another gets no link, and the roadmap's
+architecture document gives that order.
 
 **Rules**
 
@@ -72,7 +79,9 @@ phases. Leave `Phase` empty on work outside the roadmap, such as bug fixes.
 
 Enable the Project's built-in workflows: *auto-add* for new issues in the repository, *item
 closed → Done*, and *PR merged → Done*. A Project may include issues from other repositories
-when an initiative depends on them.
+when an initiative depends on them; one of a roadmap across repositories holds all its units, each
+added as it is filed in place of *auto-add*. A Project states nothing its issues and their links do
+not: where they differ, the issues are right.
 
 ## Branching model
 <!-- {"name":"Branching model","code":"P-H-BM","id":1064} -->
