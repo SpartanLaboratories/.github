@@ -9,3 +9,10 @@ Claude Code configuration its work runs under is the repository
 - [Design Manifesto](DESIGN.md): what the organization's code aims to be.
 - [Structure](Structure.md): how these pages are written and pointed at.
 - [Contributing](CONTRIBUTING.md): issues, branches, commits, pull requests and merges.
+
+## Shared workflows
+
+- [Library release](.github/workflows/library-release.yml): the release of a library, which each
+  repository that publishes one calls from its own release workflow, by a full commit of this
+  repository. It only rehearses a release so far: it builds and tests one commit and checks the
+  files that would go to Maven Central, unsigned, and publishes nothing.
