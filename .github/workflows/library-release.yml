@@ -2,10 +2,10 @@ name: Library release
 
 # What a library's release needs apart from its publish, called by the release workflow of each repository that publishes one:
 #   - A rehearsal, the default: it builds and tests one commit, makes the files that would go to Maven Central, unsigned, and
-#     checks them. It holds no secret, writes to no repository and publishes nothing.
+#     checks them (library-rehearse.yml). It holds no secret, writes to no repository and publishes nothing.
 #   - With `releases`, once the commit is published: each tag and its GitHub release, and nothing else.
-# The publish itself is library-publish.yml, here in this repository, for every library: it rehearses through this workflow and
-# holds the one copy of the secrets. What each job found is in the run's summary.
+# The publish itself is library-publish.yml, here in this repository, for every library: it rehearses in the same way
+# (library-rehearse.yml) and holds the one copy of the secrets. What each job found is in the run's summary.
 #
 # A repository calls it by a full commit of this one:
 #   jobs:
@@ -39,188 +39,22 @@ on:
         description: 'The tags to make on the commit, each with its release notes, in place of a rehearsal: [{"tag": "1.2.0", "notes": "..."}]'
         type: string
         default: ""
-      repository:
-        description: The library's repository, as owner/name. Empty, the one that calls. For library-publish.yml.
-        type: string
-        default: ""
-      publish:
-        description: Whether a publish follows, for library-publish.yml. What a rehearsal warns of then stops it, and the files are kept.
-        type: boolean
-        default: false
 
 permissions:
   contents: read
 
 jobs:
   rehearse:
-    name: Rehearse the release
+    name: Rehearse
     if: inputs.releases == ''
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
     permissions:
       contents: read
-    # Every input reaches a script through these variables, never inside its text.
-    env:
-      COMMIT: ${{ inputs.commit }}
-      COORDINATES: ${{ inputs.coordinates }}
-      MODULES: ${{ inputs.modules }}
-      PUBLISH: ${{ inputs.publish }}
-      REPOSITORY: ${{ inputs.repository || github.repository }}
-      EVENT: ${{ github.event_name }}
-    steps:
-      - name: Check the inputs
-        run: |
-          set -euo pipefail
-          die() { echo "::error::$1"; exit 1; }
-          [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || die "commit is not a full commit SHA"
-          [[ -n "$COORDINATES" || "$EVENT" == pull_request ]] || die "coordinates is empty"
-          read -ra coordinates <<< "$COORDINATES"
-          for c in "${coordinates[@]}"; do
-            [[ "$c" =~ ^[A-Za-z0-9_.-]+:[A-Za-z0-9_.-]+:[A-Za-z0-9_.-]+$ ]] || die "coordinates holds an entry that is not group:artifactId:version"
-            [[ "$c" != *-SNAPSHOT ]] || die "a SNAPSHOT version is never released"
-          done
-          read -ra modules <<< "$MODULES"
-          for m in "${modules[@]}"; do
-            [[ "$m" =~ ^(:[A-Za-z0-9_][A-Za-z0-9_.-]*)+$ ]] || die "modules holds an entry that is not a Gradle project path"
-          done
-          [[ "$REPOSITORY" =~ ^(SpartanLaboratories|SpartanLabsGaming)/[A-Za-z0-9_.-]+$ ]] || die "repository is not one of the organization's"
-
-      # actions/checkout v7.0.1
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          repository: ${{ inputs.repository || github.repository }}
-          ref: ${{ inputs.commit }}
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Check that the commit is on the default branch
-        if: github.event_name != 'pull_request'
-        run: |
-          set -euo pipefail
-          branch="$(git ls-remote --symref origin HEAD | sed -n 's|^ref: refs/heads/\(.*\)\tHEAD$|\1|p')"
-          [[ -n "$branch" ]] || { echo "::error::the default branch could not be read"; exit 1; }
-          git merge-base --is-ancestor "$COMMIT" "refs/remotes/origin/$branch" \
-            || { echo "::error::the commit is not on the default branch"; exit 1; }
-
-      # actions/setup-java v6.3.0
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
-        with:
-          distribution: temurin
-          java-version: ${{ inputs.java-version }}
-
-      # gradle/actions v5.0.2. It checks the wrapper's jar. No cache: a release is built from nothing another run left behind.
-      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c
-        with:
-          cache-disabled: true
-
-      - name: Build, test and make the files, unsigned
-        run: |
-          set -euo pipefail
-          # The build signs what it publishes, and there is no key here: every signing task is switched off for this run.
-          cat > "$RUNNER_TEMP/unsigned.init.gradle" <<'GRADLE'
-          allprojects { tasks.withType(org.gradle.plugins.signing.Sign).configureEach { enabled = false } }
-          GRADLE
-          read -ra modules <<< "$MODULES"
-          [[ ${#modules[@]} -gt 0 ]] || modules=("")
-          tasks=()
-          for m in "${modules[@]}"; do tasks+=("$m:build" "$m:publishToMavenLocal"); done
-          # Through sh: a wrapper committed on Windows can lack its executable bit.
-          sh ./gradlew "${tasks[@]}" --init-script "$RUNNER_TEMP/unsigned.init.gradle" "-Dmaven.repo.local=$RUNNER_TEMP/m2" --stacktrace
-
-      - name: Check the files
-        run: |
-          set -euo pipefail
-          cat > "$RUNNER_TEMP/check_files.py" <<'PYTHON'
-          import json, os, pathlib, sys, time, urllib.error, urllib.request
-          import xml.etree.ElementTree as ET
-
-          root = pathlib.Path(os.environ["RUNNER_TEMP"], "m2")
-          expected = set(os.environ["COORDINATES"].split())
-          publish = os.environ["PUBLISH"] == "true"
-          errors, warnings, rows, made = [], [], [], set()
-          stops = errors if publish else warnings   # what a rehearsal only warns of stops a publish
-
-          def belongs(name):
-              """Whether the build made this one for an expected one: a platform's part of it, or a Gradle plugin's marker."""
-              group, artifact, version = name.split(":")
-              for e in expected:
-                  g, a, v = e.split(":")
-                  if (g, v) == (group, version) and artifact.startswith(a + "-"):
-                      return True
-              return artifact == group + ".gradle.plugin"
-
-          def on_central(group, artifact, version):
-              url = f"https://repo1.maven.org/maven2/{group.replace('.', '/')}/{artifact}/{version}/{artifact}-{version}.pom"
-              for wait in (5, 20, 0):
-                  try:
-                      with urllib.request.urlopen(urllib.request.Request(url, method="HEAD"), timeout=30):
-                          return "yes"
-                  except urllib.error.HTTPError as e:
-                      if e.code == 404:
-                          return "no"
-                  except OSError:
-                      pass
-                  time.sleep(wait)
-              return "unknown"
-
-          for pom in sorted(root.rglob("*.pom")):
-              version, artifact = pom.parent.name, pom.parent.parent.name
-              group = ".".join(pom.parent.parent.parent.relative_to(root).parts)
-              name = f"{group}:{artifact}:{version}"
-              made.add(name)
-              xml = ET.parse(pom).getroot()
-              ns = xml.tag[: xml.tag.index("}") + 1] if xml.tag.startswith("{") else ""
-              # What Maven Central asks of every POM, and of every one that is not a POM alone.
-              for path in ("name", "description", "url", "licenses/license/name", "developers/developer/name", "scm/url"):
-                  if not (xml.findtext("/".join(ns + p for p in path.split("/"))) or "").strip():
-                      errors.append(f"{name}: its POM has no {path}")
-              base, files = f"{artifact}-{version}", {f.name for f in pom.parent.iterdir()}
-              packaging = xml.findtext(ns + "packaging") or "jar"
-              if packaging == "jar":
-                  for suffix in (".jar", "-sources.jar", "-javadoc.jar"):
-                      if base + suffix not in files:
-                          errors.append(f"{name}: no {base + suffix}")
-              if version.endswith("-SNAPSHOT"):
-                  stops.append(f"{name}: a SNAPSHOT version is never released")
-              there = on_central(group, artifact, version)
-              if there == "yes":
-                  stops.append(f"{name} is on Maven Central already: it cannot be published again")
-              elif there == "unknown":
-                  stops.append(f"{name}: Maven Central did not say whether it has this version")
-              if expected and name not in expected and not belongs(name):
-                  stops.append(f"{name} was not expected, and the build made it")
-              java = "-"
-              module = pom.with_suffix(".module")
-              if module.is_file():
-                  found = {v.get("attributes", {}).get("org.gradle.jvm.version") for v in json.loads(module.read_text("utf-8")).get("variants", [])} - {None}
-                  java = ", ".join(str(j) for j in sorted(found)) or "-"
-              rows.append(f"| `{name}` | {'yes' if name in expected else 'not named' if expected else '-'} | {java} | {there} |")
-
-          if not made:
-              errors.append("the build made nothing to publish")
-          errors += [f"{c} was expected, and the build did not make it" for c in sorted(expected - made)]
-          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
-              out.write("## Rehearsal: nothing is signed, published, tagged or released by this job\n\n")
-              out.write(f"`{os.environ['REPOSITORY']}`, commit `{os.environ['COMMIT']}`\n\n| Made | Expected | Java it needs | On Maven Central |\n|---|---|---|---|\n")
-              out.write("\n".join(rows) + "\n\n" + "".join(f"- Error: {e}\n" for e in errors) + "".join(f"- Warning: {w}\n" for w in warnings))
-          for row in rows:
-              print(row)
-          for e in errors:
-              print(f"::error::{e}")
-          for w in warnings:
-              print(f"::warning::{w}")
-          sys.exit(1 if errors else 0)
-          PYTHON
-          python3 -I "$RUNNER_TEMP/check_files.py"
-
-      # actions/upload-artifact v7.0.2
-      - if: inputs.publish
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: unsigned-files
-          path: ${{ runner.temp }}/m2
-          if-no-files-found: error
-          retention-days: 7
+    uses: ./.github/workflows/library-rehearse.yml
+    with:
+      commit: ${{ inputs.commit }}
+      coordinates: ${{ inputs.coordinates }}
+      modules: ${{ inputs.modules }}
+      java-version: ${{ inputs.java-version }}
 
   release:
     name: Tag and release

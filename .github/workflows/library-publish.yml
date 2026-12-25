@@ -1,7 +1,7 @@
 name: Publish a library
 
 # Publishes one library of the organization, or of its games organization, to Maven Central. Publishing cannot be undone. It
-# rehearses the release first (library-release.yml), then signs and uploads the very files that made. The job that holds the
+# rehearses the release first (library-rehearse.yml), then signs and uploads the very files that made. The job that holds the
 # secrets runs no code of the library or of its build. How a publish ended is in the annotation "Publish outcome".
 #
 # The secrets stand here alone, for every library, in this repository's environment `maven-central`, which only `main` may use:
@@ -79,7 +79,7 @@ jobs:
     needs: check
     permissions:
       contents: read
-    uses: ./.github/workflows/library-release.yml
+    uses: ./.github/workflows/library-rehearse.yml
     with:
       repository: ${{ inputs.repository }}
       commit: ${{ inputs.commit }}
