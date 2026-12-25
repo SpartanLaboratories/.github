@@ -12,6 +12,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   file or id (`"levels"`), a folder of another repository (a repository's `"folders"`), and a
   file of a third repository in that folder, as `Structure.md` states them under Files and
   folders.
+- The rule checker and the fetch script also read an item's JSON line in a `jsonl` code block of
+  its own under the heading, on every page of the four roots.
 
 ### Changed
 

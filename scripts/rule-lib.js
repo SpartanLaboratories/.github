@@ -2,7 +2,7 @@
 // The reading core the checker (rule-check.js) and the fetch script (rule-fetch.js) share, so the
 // two cannot read a file differently. What it reads is stated in Structure.md: the files, folders
 // and their core files in R-1001 (Files and folders), the kinds of section in R-1002 (Sections),
-// the JSON line and its two forms in R-1003 (A rule), the tiers and the id record in R-1004 (`id`),
+// the JSON line and its forms in R-1003 (A rule), the tiers and the id record in R-1004 (`id`),
 // splinters and pointer rules in R-1005 (Splinters) and R-1006 (Pointer rules), the codes in
 // R-1007 (`code`), the pointers, their own ids and lists, and the by-file references in R-1008
 // (Pointers), the quote pointers, their quotes and the files that hold them in R-1123 (Quote
@@ -70,8 +70,11 @@ function baseId(id) {
 
 // ------------------------------------------------------------- files: R-1001 (Files and folders), R-1002 (Sections), R-1003 (A rule)
 
-/** The two forms of a JSON line, R-1003 (A rule): visible text in G, an HTML comment in S, P and D. */
-const FORM = { visible: 'visible', comment: 'comment' };
+/**
+ * The forms of a JSON line, R-1003 (A rule): visible text in G, an HTML comment in S, P and D, and, in
+ * all four, fenced: visible text alone in a jsonl code block.
+ */
+const FORM = { fenced: 'fenced', visible: 'visible', comment: 'comment' };
 
 const HEADING = /^(#{1,6})[ \t]+(.+?)(?:[ \t]+#+)?[ \t]*$/;
 const FENCE = /^ {0,3}(`{3,}|~{3,})/;
@@ -79,6 +82,9 @@ const FENCE = /^ {0,3}(`{3,}|~{3,})/;
 // out of order is reported as such rather than missed.
 const VISIBLE_LINE = /^\{.*"name"\s*:.*\}$/;
 const COMMENT_LINE = /^<!--\s*\{.*"name"\s*:.*\}\s*-->$/;
+/** The code block of the fenced form: its first line and its last, the JSON line between them. */
+const BLOCK_OPEN = '```jsonl';
+const BLOCK_CLOSE = '```';
 /** The keys of a JSON line, in their order; the last three absent when the count is zero: R-1003 (A rule). */
 const LINE_KEYS = ['name', 'code', 'id', 'splinterMark', 'pointerMark', 'quoteMark'];
 /** The per-parent marks of a JSON line: R-1005 (Splinters), R-1006 (Pointer rules). */
@@ -88,7 +94,7 @@ const QUOTE_OPEN = '<!-- quote -->';
 const QUOTE_CLOSE = '<!-- end quote -->';
 
 /**
- * Reads a line as a JSON line in either form. A line of neither shape is not a JSON line.
+ * Reads one line as a JSON line, visible or in a comment. A line of neither shape is not a JSON line.
  * @returns {{value:object|null, error:string|null, form:'visible'|'comment', wrongForm:string|null}|null}
  */
 function readJsonLine(line, form) {
@@ -101,6 +107,29 @@ function readJsonLine(line, form) {
   try { value = JSON.parse(body); } catch (e) { error = 'the JSON line does not parse'; }
   const wrongForm = (isComment && form === FORM.visible) || (isVisible && form === FORM.comment);
   return { value, error, form: isComment ? FORM.comment : FORM.visible, wrongForm: wrongForm ? (isComment ? 'comment' : 'visible') : null };
+}
+
+/**
+ * Reads the JSON line under a heading, from the line after it, in any form: the fenced form is a
+ * code block that holds the JSON line alone.
+ * @returns {object|null} readJsonLine's result, with at, start and end: the 0-based indexes of the
+ *   JSON line itself, of the first line and of the last line it takes; open: the block is not closed
+ */
+function readUnderHeading(lines, i, form) {
+  if (lines[i] === undefined) return null;
+  if (lines[i].trimEnd() !== BLOCK_OPEN) {
+    const j = readJsonLine(lines[i], form);
+    return j && { ...j, at: i, start: i, end: i, open: false };
+  }
+  const j = lines[i + 1] === undefined || !VISIBLE_LINE.test(lines[i + 1].trim()) ? null : readJsonLine(lines[i + 1], FORM.fenced);
+  if (!j) return null;
+  const closed = lines[i + 2] !== undefined && lines[i + 2].trimEnd() === BLOCK_CLOSE;
+  return { ...j, form: FORM.fenced, at: i + 1, start: i, end: closed ? i + 2 : i + 1, open: !closed };
+}
+
+/** Whether a line in a jsonl code block is an item's JSON line: name, code and id together. */
+function isNameLine(line) {
+  try { const v = JSON.parse(line); return !!v && typeof v === 'object' && ['name', 'code', 'id'].every(k => k in v); } catch (e) { return false; }
 }
 
 /** Writes a JSON line in a form, keys in their order, marks only when above zero: R-1003 (A rule). */
@@ -134,15 +163,17 @@ function codeSpans(line) {
 
 /**
  * Reads a Markdown rule file into its items. Front matter and fenced blocks are skipped. Every
- * `#`, `##` and `###` heading becomes an item, with the JSON line that follows it if any; every
- * heading, however deep, gets its GitHub anchor, R-1008 (Pointers). `masked` is the text with front matter,
- * fences, JSON lines and code spans blanked to spaces, offsets kept, for the pointer scan.
+ * `#`, `##` and `###` heading becomes an item, with the JSON line that follows it, in any form, if
+ * any; every heading, however deep, gets its GitHub anchor, R-1008 (Pointers). `masked` is the text
+ * with front matter, fences, JSON lines and code spans blanked to spaces, offsets kept, for the
+ * pointer scan.
  * @param {string} text the file's contents
  * @param {'visible'|'comment'} form the JSON-line form of the file's place, R-1003 (A rule)
  * @returns {{items:object[], findings:string[], lines:string[], masked:string[], eol:string,
  *   frontMatterEnd:number, anchors:Map<number,string>}} items carry level, heading, line (1-based),
- *   json (the parsed line or null), jsonLine (1-based or null), bodyStart and bodyEnd (0-based
- *   line indexes, exclusive end), anchor; findings carry their 1-based line as `line N: ...`
+ *   json (the parsed line or null), jsonLine (1-based or null), jsonStart and jsonEnd (1-based, the
+ *   first and last line the JSON line takes, its code block's fences included), bodyStart and
+ *   bodyEnd (0-based line indexes, exclusive end), anchor; findings carry their 1-based line as `line N: ...`
  */
 function readFile(text, form) {
   const eol = /\r\n/.test(text) ? '\r\n' : '\n';
@@ -163,6 +194,7 @@ function readFile(text, form) {
     }
   }
   let fence = null;
+  let jsonl = false; // the open fence is a jsonl block's
   // a quote, between its marker lines, is not read: it holds no item, pointer, link or JSON line
   // and ends no body; its headings count for the anchors only, as GitHub renders them: R-1123
   // (Quote pointers)
@@ -185,30 +217,34 @@ function readFile(text, form) {
     const f = FENCE.exec(l);
     if (f) {
       const marker = f[1];
-      if (!fence) fence = marker;
+      if (!fence) { fence = marker; jsonl = l.trimEnd() === BLOCK_OPEN; }
       else if (marker[0] === fence[0] && marker.length >= fence.length && /^ {0,3}[`~]+\s*$/.test(l)) fence = null;
       masked[i] = blank(l);
       continue;
     }
-    if (fence) { masked[i] = blank(l); continue; }
+    if (fence) {
+      if (jsonl && isNameLine(l)) findings.push(`line ${i + 1}: a JSON line in a code block not directly under a heading`);
+      masked[i] = blank(l);
+      continue;
+    }
     const h = HEADING.exec(l);
     if (h) {
       const anchor = slugger(h[2]);
       anchors.set(i + 1, anchor);
       if (h[1].length <= 3) {
         const item = { level: h[1].length, heading: h[2], line: i + 1, json: null, jsonLine: null, anchor };
-        const next = lines[i + 1];
-        if (next !== undefined) {
-          const j = readJsonLine(next, form);
-          if (j) {
-            item.jsonLine = i + 2;
-            item.jsonForm = j.form;
-            if (j.error) findings.push(`line ${i + 2}: ${j.error}`);
-            if (j.wrongForm) findings.push(`line ${i + 2}: a ${j.wrongForm} JSON line where this place takes the other form (Structure.md, A rule)`);
-            item.json = j.value;
-            masked[i + 1] = blank(next);
-            i += 1;
-          }
+        const j = readUnderHeading(lines, i + 1, form);
+        if (j) {
+          item.jsonLine = j.at + 1;
+          item.jsonForm = j.form;
+          item.jsonStart = j.start + 1;
+          item.jsonEnd = j.end + 1;
+          if (j.error) findings.push(`line ${j.at + 1}: ${j.error}`);
+          if (j.wrongForm) findings.push(`line ${j.at + 1}: a ${j.wrongForm} JSON line where this place takes the other form (Structure.md, A rule)`);
+          if (j.open) { findings.push(`line ${j.at + 1}: the code block under a heading holds its JSON line alone`); fence = BLOCK_CLOSE; jsonl = false; }
+          item.json = j.value;
+          for (let k = j.start; k <= j.end; k++) masked[k] = blank(lines[k]);
+          i = j.end;
         }
         items.push(item);
       }
@@ -225,7 +261,7 @@ function readFile(text, form) {
   if (quote) findings.push(`line ${quote.open + 1}: ${QUOTE_OPEN} with no ${QUOTE_CLOSE} after it (Structure.md, Quote pointers)`);
   for (let k = 0; k < items.length; k++) {
     const it = items[k];
-    it.bodyStart = (it.jsonLine || it.line); // 0-based index of the first body line
+    it.bodyStart = (it.jsonEnd || it.line); // 0-based index of the first body line
     let end = lines.length;
     for (let m = k + 1; m < items.length; m++) {
       if (items[m].level <= it.level) { end = items[m].line - 1; break; }
@@ -1455,7 +1491,9 @@ function describe(it) {
 
 /** 0-based indexes of the JSON lines under headings; a JSON-like line in a fenced example is not one. */
 function jsonLineIndexes(read) {
-  return new Set(read.items.filter(it => it.jsonLine).map(it => it.jsonLine - 1));
+  const out = new Set();
+  for (const it of read.items) if (it.jsonLine) for (let i = it.jsonStart - 1; i < it.jsonEnd; i++) out.add(i);
+  return out;
 }
 
 /** A rule or a section: its heading and text, without the JSON lines, R-1011 (The fetch script). */
