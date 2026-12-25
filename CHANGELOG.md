@@ -10,9 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - The shared workflow `library-release.yml`, which a repository's own release workflow calls. It
   rehearses a release: it builds and tests one commit of the default branch and checks the files
-  that would go to Maven Central, unsigned. Asked to publish, by a start by hand on the default
-  branch, it then signs and publishes those same files, in a job that runs no code of the library,
-  and makes each tag and its GitHub release.
+  that would go to Maven Central, unsigned. After a publish it makes each tag and its GitHub release.
+- The workflow `library-publish.yml`, which publishes one library of the organization, or of its
+  games organization, to Maven Central. It rehearses the release, then signs and publishes those same
+  files, in a job that runs no code of the library. The secrets stand once, in this repository.
 - The rule checker reads a level the register declares under a root, a segment with no folder,
   file or id (`"levels"`), a folder of another repository (a repository's `"folders"`), and a
   file of a third repository in that folder, as `Structure.md` states them under Files and

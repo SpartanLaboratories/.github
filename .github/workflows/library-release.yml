@@ -1,26 +1,19 @@
 name: Library release
 
-# The release of a library, called by the release workflow of each repository that publishes one. It has two uses:
+# What a library's release needs apart from its publish, called by the release workflow of each repository that publishes one:
 #   - A rehearsal, the default: it builds and tests one commit, makes the files that would go to Maven Central, unsigned, and
 #     checks them. It holds no secret, writes to no repository and publishes nothing.
-#   - With `publish`: the rehearsal first, then those same files are signed and published, then each tag and its GitHub release
-#     are made. Publishing cannot be undone. Only a start by hand on the default branch does it.
-# The job that holds the secrets runs no code of the library or of its build: it signs and uploads the files the rehearsal made.
-# What each job found is in the run's summary; how a publish ended is also in an annotation titled "Publish outcome".
+#   - With `releases`, once the commit is published: each tag and its GitHub release, and nothing else.
+# The publish itself is library-publish.yml, here in this repository, for every library: it rehearses through this workflow and
+# holds the one copy of the secrets. What each job found is in the run's summary.
 #
-# A repository calls it by a full commit of this one, and passes the secrets by name. They stand in that repository's environment
-# `maven-central`, which only its default branch may use:
+# A repository calls it by a full commit of this one:
 #   jobs:
 #     release:
 #       permissions:
-#         contents: write        # for the tags and the releases; the other jobs take less
+#         contents: write        # for the tags and the releases; the rehearsal takes less
 #       uses: SpartanLaboratories/.github/.github/workflows/library-release.yml@<commit>
-#       with: { commit: ..., coordinates: ..., modules: ..., java-version: ..., publish: ..., key: ..., releases: ... }
-#       secrets:
-#         MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
-#         MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
-#         SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
-#         SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+#       with: { commit: ..., coordinates: ..., modules: ..., java-version: ..., releases: ... }
 on:
   workflow_call:
     inputs:
@@ -42,27 +35,18 @@ on:
         description: The JDK that runs the build.
         type: string
         default: "21"
+      releases:
+        description: 'The tags to make on the commit, each with its release notes, in place of a rehearsal: [{"tag": "1.2.0", "notes": "..."}]'
+        type: string
+        default: ""
+      repository:
+        description: The library's repository, as owner/name. Empty, the one that calls. For library-publish.yml.
+        type: string
+        default: ""
       publish:
-        description: Publish what the rehearsal made. Publishing cannot be undone.
+        description: Whether a publish follows, for library-publish.yml. What a rehearsal warns of then stops it, and the files are kept.
         type: boolean
         default: false
-      key:
-        description: With publish, the name the maintainers' records give this publish. It is shown in the run's summary.
-        type: string
-        default: ""
-      releases:
-        description: 'With publish, the tags to make on the commit, each with its release notes: [{"tag": "1.2.0", "notes": "..."}]'
-        type: string
-        default: ""
-    secrets:
-      MAVEN_CENTRAL_USERNAME:
-        description: The name of a Central Portal user token
-      MAVEN_CENTRAL_PASSWORD:
-        description: The password of that token
-      SIGNING_KEY:
-        description: The private signing key, as gpg --export-secret-keys --armor prints it
-      SIGNING_KEY_PASSWORD:
-        description: The password of that key, where it has one
 
 permissions:
   contents: read
@@ -70,6 +54,7 @@ permissions:
 jobs:
   rehearse:
     name: Rehearse the release
+    if: inputs.releases == ''
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
@@ -80,11 +65,8 @@ jobs:
       COORDINATES: ${{ inputs.coordinates }}
       MODULES: ${{ inputs.modules }}
       PUBLISH: ${{ inputs.publish }}
-      KEY: ${{ inputs.key }}
-      RELEASES: ${{ inputs.releases }}
+      REPOSITORY: ${{ inputs.repository || github.repository }}
       EVENT: ${{ github.event_name }}
-      REF: ${{ github.ref }}
-      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
     steps:
       - name: Check the inputs
         run: |
@@ -101,15 +83,12 @@ jobs:
           for m in "${modules[@]}"; do
             [[ "$m" =~ ^(:[A-Za-z0-9_][A-Za-z0-9_.-]*)+$ ]] || die "modules holds an entry that is not a Gradle project path"
           done
-          [[ "$PUBLISH" == true ]] || exit 0
-          [[ "$EVENT" == workflow_dispatch && "$REF" == "refs/heads/$DEFAULT_BRANCH" ]] || die "only a start by hand on the default branch publishes"
-          [[ "$KEY" =~ ^[A-Za-z0-9_./@-]+$ ]] || die "publish needs the key of its record"
-          jq -e 'type == "array" and length > 0 and all(.[]; (keys == ["notes", "tag"]) and (.notes | type == "string" and length > 0) and (.tag | type == "string" and test("^[A-Za-z0-9][A-Za-z0-9_.-]*$"))) and (map(.tag) | unique | length) == length' \
-            <<< "$RELEASES" > /dev/null || die "releases is not a list of tags with their notes"
+          [[ "$REPOSITORY" =~ ^(SpartanLaboratories|SpartanLabsGaming)/[A-Za-z0-9_.-]+$ ]] || die "repository is not one of the organization's"
 
       # actions/checkout v7.0.1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          repository: ${{ inputs.repository || github.repository }}
           ref: ${{ inputs.commit }}
           fetch-depth: 0
           persist-credentials: false
@@ -118,17 +97,10 @@ jobs:
         if: github.event_name != 'pull_request'
         run: |
           set -euo pipefail
-          git merge-base --is-ancestor "$COMMIT" "refs/remotes/origin/$DEFAULT_BRANCH" \
+          branch="$(git ls-remote --symref origin HEAD | sed -n 's|^ref: refs/heads/\(.*\)\tHEAD$|\1|p')"
+          [[ -n "$branch" ]] || { echo "::error::the default branch could not be read"; exit 1; }
+          git merge-base --is-ancestor "$COMMIT" "refs/remotes/origin/$branch" \
             || { echo "::error::the commit is not on the default branch"; exit 1; }
-
-      - name: Check that no tag stands elsewhere
-        if: inputs.publish
-        run: |
-          set -euo pipefail
-          while read -r tag; do
-            at="$(git rev-parse --quiet --verify "refs/tags/$tag^{commit}" || true)"
-            [[ -z "$at" || "$at" == "$COMMIT" ]] || { echo "::error::the tag $tag stands at another commit"; exit 1; }
-          done < <(jq -r '.[].tag' <<< "$RELEASES")
 
       # actions/setup-java v6.3.0
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
@@ -229,9 +201,7 @@ jobs:
           errors += [f"{c} was expected, and the build did not make it" for c in sorted(expected - made)]
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
               out.write("## Rehearsal: nothing is signed, published, tagged or released by this job\n\n")
-              if publish:
-                  out.write(f"For the publish `{os.environ['KEY']}`\n\n")
-              out.write(f"Commit `{os.environ['COMMIT']}`\n\n| Made | Expected | Java it needs | On Maven Central |\n|---|---|---|---|\n")
+              out.write(f"`{os.environ['REPOSITORY']}`, commit `{os.environ['COMMIT']}`\n\n| Made | Expected | Java it needs | On Maven Central |\n|---|---|---|---|\n")
               out.write("\n".join(rows) + "\n\n" + "".join(f"- Error: {e}\n" for e in errors) + "".join(f"- Warning: {w}\n" for w in warnings))
           for row in rows:
               print(row)
@@ -252,149 +222,9 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  publish:
-    name: Publish to Maven Central
-    needs: rehearse
-    if: inputs.publish && github.event_name == 'workflow_dispatch' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-    environment: maven-central
-    permissions:
-      contents: read
-    steps:
-      # A publish is never run again: what became of the first try is settled first, and a new run is started.
-      - name: Refuse a second try
-        if: github.run_attempt != 1
-        run: |
-          echo "::error title=Publish outcome::nothing-published by this attempt: a publish is not run again, start a new run"
-          exit 1
-
-      # actions/download-artifact v8.0.2
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        with:
-          name: unsigned-files
-          path: ${{ runner.temp }}/m2
-
-      - name: Sign and publish
-        env:
-          COORDINATES: ${{ inputs.coordinates }}
-          KEY: ${{ inputs.key }}
-          MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
-          MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
-          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
-          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
-        run: |
-          set -euo pipefail
-          cat > "$RUNNER_TEMP/publish.py" <<'PYTHON'
-          import base64, hashlib, json, os, pathlib, re, subprocess, sys, time, urllib.error, urllib.parse, urllib.request, uuid, zipfile
-
-          PORTAL = "https://central.sonatype.com/api/v1/publisher"
-          POLL, LIMIT = 10, 3600
-          temp = pathlib.Path(os.environ["RUNNER_TEMP"])
-          root = temp / "m2"
-
-          def end(outcome, text):
-              """The run's last word: published, nothing-published, or unknown, when Central may have it all the same."""
-              text = " ".join(str(text).split())[:1500]
-              print(f"::{'notice' if outcome == 'published' else 'error'} title=Publish outcome::{outcome}: {text}")
-              with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
-                  out.write(f"## Publish `{os.environ['KEY']}`: {outcome}\n\n{text}\n")
-              sys.exit(0 if outcome == "published" else 1)
-
-          missing = [n for n in ("MAVEN_CENTRAL_USERNAME", "MAVEN_CENTRAL_PASSWORD", "SIGNING_KEY") if not os.environ[n].strip()]
-          if missing:
-              end("nothing-published", f"the environment maven-central does not have {', '.join(missing)}")
-          token = base64.b64encode(f"{os.environ['MAVEN_CENTRAL_USERNAME'].strip()}:{os.environ['MAVEN_CENTRAL_PASSWORD'].strip()}".encode()).decode()
-          print(f"::add-mask::{token}")
-
-          def call(method, path, query, body=None, kind=None):
-              request = urllib.request.Request(f"{PORTAL}/{path}?{urllib.parse.urlencode(query)}", data=body, method=method)
-              request.add_header("Authorization", f"Bearer {token}")
-              if kind:
-                  request.add_header("Content-Type", kind)
-              with urllib.request.urlopen(request, timeout=300) as answer:
-                  return answer.read().decode("utf-8")
-
-          # Central's own word, which it gives before its public files show a version.
-          try:
-              for c in os.environ["COORDINATES"].split():
-                  group, artifact, version = c.split(":")
-                  if json.loads(call("GET", "published", {"namespace": group, "name": artifact, "version": version}))["published"]:
-                      end("nothing-published", f"{c} is published already")
-          except urllib.error.HTTPError as e:
-              end("nothing-published", f"Central refused the question before the upload, with status {e.code}" + (": the user token is not valid" if e.code in (401, 403) else ""))
-          except (OSError, ValueError, KeyError) as e:
-              end("nothing-published", f"Central could not be asked before the upload: {type(e).__name__}")
-
-          # The key, with or without its first and last lines, its checksum and its line breaks.
-          home = temp / "gnupg"
-          home.mkdir(mode=0o700)
-          text = os.environ["SIGNING_KEY"].replace("\\n", "\n")
-          lines = [l.strip() for l in text.splitlines()]
-          lines = [l for l in lines if l and not l.startswith(("-----", "=")) and not re.match(r"[A-Za-z]+: ", l)]
-          password = os.environ["SIGNING_KEY_PASSWORD"]
-
-          def gpg(*args, data=b""):
-              return subprocess.run(["gpg", "--homedir", str(home), "--batch", "--no-tty", *args], input=data, capture_output=True)
-
-          try:
-              key = base64.b64decode("".join(lines), validate=True)
-          except ValueError:
-              end("nothing-published", "SIGNING_KEY is not an exported private key")
-          if gpg("--import", data=key).returncode:
-              end("nothing-published", "gpg does not take SIGNING_KEY as a private key")
-          fingerprints = [l.split(":")[9] for l in gpg("--list-secret-keys", "--with-colons").stdout.decode().splitlines() if l.startswith("fpr:")]
-          if not fingerprints:
-              end("nothing-published", "SIGNING_KEY holds no private key")
-
-          files = sorted(f for f in root.rglob("*") if f.is_file() and not f.name.startswith("maven-metadata"))
-          bundle = temp / "bundle.zip"
-          with zipfile.ZipFile(bundle, "w", zipfile.ZIP_DEFLATED) as out:
-              for f in files:
-                  name, data = f.relative_to(root).as_posix(), f.read_bytes()
-                  # The first key alone, as the exclamation mark says: Central does not look for a subkey's signature.
-                  signed = gpg("--pinentry-mode", "loopback", "--passphrase-fd", "0", "--local-user", fingerprints[0] + "!", "--armor", "--detach-sign", "--output", "-", str(f), data=password.encode() + b"\n")
-                  if signed.returncode or not signed.stdout:
-                      end("nothing-published", "gpg could not sign: SIGNING_KEY_PASSWORD may be wrong, or the key expired")
-                  out.writestr(name, data)
-                  out.writestr(name + ".asc", signed.stdout)
-                  out.writestr(name + ".md5", hashlib.md5(data).hexdigest())
-                  out.writestr(name + ".sha1", hashlib.sha1(data).hexdigest())
-          print(f"signed {len(files)} files")
-
-          border = uuid.uuid4().hex
-          body = (f'--{border}\r\nContent-Disposition: form-data; name="bundle"; filename="bundle.zip"\r\nContent-Type: application/octet-stream\r\n\r\n').encode() + bundle.read_bytes() + f"\r\n--{border}--\r\n".encode()
-          try:
-              deployment = call("POST", "upload", {"name": os.environ["COORDINATES"].split()[0], "publishingType": "AUTOMATIC"}, body, f"multipart/form-data; boundary={border}").strip()
-          except urllib.error.HTTPError as e:
-              said = e.read().decode("utf-8", "replace")
-              end("nothing-published" if e.code < 500 else "unknown", f"the upload was answered with status {e.code}: {said}")
-          except OSError as e:
-              end("unknown", f"the upload was cut off: {type(e).__name__}")
-          print(f"deployment {deployment}", flush=True)
-
-          state, until = "none yet", time.monotonic() + LIMIT
-          while time.monotonic() < until:
-              time.sleep(POLL)
-              try:
-                  status = json.loads(call("POST", "status", {"id": deployment}))
-              except (OSError, ValueError) as e:   # asked again until the limit
-                  print(f"the state could not be read: {type(e).__name__}", flush=True)
-                  continue
-              if status.get("deploymentState") != state:
-                  state = status.get("deploymentState")
-                  print(f"state {state}", flush=True)
-              if state == "FAILED":
-                  end("nothing-published", f"deployment {deployment} failed Central's validation: {json.dumps(status.get('errors'))}")
-              if state in ("PUBLISHING", "PUBLISHED"):
-                  end("published", f"deployment {deployment} is valid and {state.lower()}. Central shows its files 10 to 30 minutes later.")
-          end("unknown", f"deployment {deployment} was not settled in an hour; its last state was {state}")
-          PYTHON
-          python3 -I "$RUNNER_TEMP/publish.py"
-
   release:
     name: Tag and release
-    needs: publish
+    if: inputs.releases != '' && github.event_name == 'workflow_dispatch' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -407,8 +237,15 @@ jobs:
           GH_REPO: ${{ github.repository }}
           COMMIT: ${{ inputs.commit }}
           RELEASES: ${{ inputs.releases }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           set -euo pipefail
+          die() { echo "::error::$1"; exit 1; }
+          [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || die "commit is not a full commit SHA"
+          jq -e 'type == "array" and length > 0 and all(.[]; (keys == ["notes", "tag"]) and (.notes | type == "string" and length > 0) and (.tag | type == "string" and test("^[A-Za-z0-9][A-Za-z0-9_.-]*$"))) and (map(.tag) | unique | length) == length' \
+            <<< "$RELEASES" > /dev/null || die "releases is not a list of tags with their notes"
+          behind="$(gh api "repos/$GH_REPO/compare/$DEFAULT_BRANCH...$COMMIT" --jq .status)"
+          [[ "$behind" == behind || "$behind" == identical ]] || die "the commit is not on the default branch"
           # The tagger is the author of the commit released.
           tagger="$(gh api "repos/$GH_REPO/commits/$COMMIT" --jq '.commit.author | {name, email}')"
           count="$(jq length <<< "$RELEASES")"
@@ -421,7 +258,7 @@ jobs:
               gh api "repos/$GH_REPO/git/refs" -f ref="refs/tags/$tag" -f sha="$object" > /dev/null
             fi
             at="$(gh api "repos/$GH_REPO/commits/tags/$tag" --jq .sha)"
-            [[ "$at" == "$COMMIT" ]] || { echo "::error::the tag $tag stands at another commit"; exit 1; }
+            [[ "$at" == "$COMMIT" ]] || die "the tag $tag stands at another commit"
             gh release view "$tag" > /dev/null 2>&1 || gh release create "$tag" --verify-tag --title "$tag" --notes-file "$RUNNER_TEMP/notes.md"
             echo "- [$tag](${GITHUB_SERVER_URL}/${GH_REPO}/releases/tag/$tag)" | tee -a "$GITHUB_STEP_SUMMARY"
           done

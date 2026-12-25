@@ -1,0 +1,226 @@
+name: Publish a library
+
+# Publishes one library of the organization, or of its games organization, to Maven Central. Publishing cannot be undone. It
+# rehearses the release first (library-release.yml), then signs and uploads the very files that made. The job that holds the
+# secrets runs no code of the library or of its build. How a publish ended is in the annotation "Publish outcome".
+#
+# The secrets stand here alone, for every library, in this repository's environment `maven-central`, which only `main` may use:
+#   MAVEN_CENTRAL_USERNAME, MAVEN_CENTRAL_PASSWORD    a Central Portal user token
+#   SIGNING_KEY                                       the private signing key, as gpg --export-secret-keys --armor prints it
+#   SIGNING_KEY_PASSWORD                              its password, where it has one
+# The tags and the GitHub releases come after it, by the library's own release workflow.
+run-name: Publish ${{ inputs.coordinates }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      repository:
+        description: The library's repository, as owner/name
+        type: string
+        required: true
+      commit:
+        description: The full SHA of the commit to publish, on that repository's default branch
+        type: string
+        required: true
+      coordinates:
+        description: What the publish holds, as group:artifactId:version, separated by spaces
+        type: string
+        required: true
+      modules:
+        description: The Gradle paths of the modules, such as ":core :net". Empty, the root project
+        type: string
+      java-version:
+        description: The JDK that runs the build, as the library's own release workflow has it
+        type: string
+        required: true
+      key:
+        description: The name of this publish in the maintainers' records
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+# One publish at a time for a library.
+concurrency:
+  group: publish-${{ inputs.repository }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check the request
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    env:
+      REPOSITORY: ${{ inputs.repository }}
+      COORDINATES: ${{ inputs.coordinates }}
+      KEY: ${{ inputs.key }}
+      REF: ${{ github.ref }}
+    steps:
+      - name: Check the request
+        run: |
+          set -euo pipefail
+          die() { echo "::error::$1"; exit 1; }
+          [[ "$REF" == refs/heads/main ]] || die "only main publishes"
+          [[ "$REPOSITORY" =~ ^(SpartanLaboratories|SpartanLabsGaming)/[A-Za-z0-9_.-]+$ ]] || die "repository is not one of the organization's"
+          [[ "$KEY" =~ ^[A-Za-z0-9_./@-]+$ ]] || die "key is not the name of a publish"
+          owner="${REPOSITORY%%/*}"
+          read -ra coordinates <<< "$COORDINATES"
+          [[ ${#coordinates[@]} -gt 0 ]] || die "coordinates is empty"
+          for c in "${coordinates[@]}"; do
+            [[ "$c" == "io.github.${owner,,}":* ]] || die "coordinates holds a group that is not the repository owner's"
+          done
+
+  rehearse:
+    name: Rehearse
+    needs: check
+    permissions:
+      contents: read
+    uses: ./.github/workflows/library-release.yml
+    with:
+      repository: ${{ inputs.repository }}
+      commit: ${{ inputs.commit }}
+      coordinates: ${{ inputs.coordinates }}
+      modules: ${{ inputs.modules }}
+      java-version: ${{ inputs.java-version }}
+      publish: true
+
+  publish:
+    name: Publish to Maven Central
+    needs: rehearse
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment: maven-central
+    permissions:
+      contents: read
+    steps:
+      # A publish is never run again: what became of the first try is settled first, and a new run is started.
+      - name: Refuse a second try
+        if: github.run_attempt != 1
+        run: |
+          echo "::error title=Publish outcome::nothing-published by this attempt: a publish is not run again, start a new run"
+          exit 1
+
+      # actions/download-artifact v8.0.2
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: unsigned-files
+          path: ${{ runner.temp }}/m2
+
+      - name: Sign and publish
+        env:
+          COORDINATES: ${{ inputs.coordinates }}
+          KEY: ${{ inputs.key }}
+          MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/publish.py" <<'PYTHON'
+          import base64, hashlib, json, os, pathlib, re, subprocess, sys, time, urllib.error, urllib.parse, urllib.request, uuid, zipfile
+
+          PORTAL = "https://central.sonatype.com/api/v1/publisher"
+          POLL, LIMIT = 10, 3600
+          temp = pathlib.Path(os.environ["RUNNER_TEMP"])
+          root = temp / "m2"
+
+          def end(outcome, text):
+              """The run's last word: published, nothing-published, or unknown, when Central may have it all the same."""
+              text = " ".join(str(text).split())[:1500]
+              print(f"::{'notice' if outcome == 'published' else 'error'} title=Publish outcome::{outcome}: {text}")
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
+                  out.write(f"## Publish `{os.environ['KEY']}`: {outcome}\n\n{text}\n")
+              sys.exit(0 if outcome == "published" else 1)
+
+          missing = [n for n in ("MAVEN_CENTRAL_USERNAME", "MAVEN_CENTRAL_PASSWORD", "SIGNING_KEY") if not os.environ[n].strip()]
+          if missing:
+              end("nothing-published", f"the environment maven-central does not have {', '.join(missing)}")
+          token = base64.b64encode(f"{os.environ['MAVEN_CENTRAL_USERNAME'].strip()}:{os.environ['MAVEN_CENTRAL_PASSWORD'].strip()}".encode()).decode()
+          print(f"::add-mask::{token}")
+
+          def call(method, path, query, body=None, kind=None):
+              request = urllib.request.Request(f"{PORTAL}/{path}?{urllib.parse.urlencode(query)}", data=body, method=method)
+              request.add_header("Authorization", f"Bearer {token}")
+              if kind:
+                  request.add_header("Content-Type", kind)
+              with urllib.request.urlopen(request, timeout=300) as answer:
+                  return answer.read().decode("utf-8")
+
+          # Central's own word, which it gives before its public files show a version.
+          try:
+              for c in os.environ["COORDINATES"].split():
+                  group, artifact, version = c.split(":")
+                  if json.loads(call("GET", "published", {"namespace": group, "name": artifact, "version": version}))["published"]:
+                      end("nothing-published", f"{c} is published already")
+          except urllib.error.HTTPError as e:
+              end("nothing-published", f"Central refused the question before the upload, with status {e.code}" + (": the user token is not valid" if e.code in (401, 403) else ""))
+          except (OSError, ValueError, KeyError) as e:
+              end("nothing-published", f"Central could not be asked before the upload: {type(e).__name__}")
+
+          # The key, with or without its first and last lines, its checksum and its line breaks.
+          home = temp / "gnupg"
+          home.mkdir(mode=0o700)
+          text = os.environ["SIGNING_KEY"].replace("\\n", "\n")
+          lines = [l.strip() for l in text.splitlines()]
+          lines = [l for l in lines if l and not l.startswith(("-----", "=")) and not re.match(r"[A-Za-z]+: ", l)]
+          password = os.environ["SIGNING_KEY_PASSWORD"]
+
+          def gpg(*args, data=b""):
+              return subprocess.run(["gpg", "--homedir", str(home), "--batch", "--no-tty", *args], input=data, capture_output=True)
+
+          try:
+              key = base64.b64decode("".join(lines), validate=True)
+          except ValueError:
+              end("nothing-published", "SIGNING_KEY is not an exported private key")
+          if gpg("--import", data=key).returncode:
+              end("nothing-published", "gpg does not take SIGNING_KEY as a private key")
+          fingerprints = [l.split(":")[9] for l in gpg("--list-secret-keys", "--with-colons").stdout.decode().splitlines() if l.startswith("fpr:")]
+          if not fingerprints:
+              end("nothing-published", "SIGNING_KEY holds no private key")
+
+          files = sorted(f for f in root.rglob("*") if f.is_file() and not f.name.startswith("maven-metadata"))
+          bundle = temp / "bundle.zip"
+          with zipfile.ZipFile(bundle, "w", zipfile.ZIP_DEFLATED) as out:
+              for f in files:
+                  name, data = f.relative_to(root).as_posix(), f.read_bytes()
+                  # The first key alone, as the exclamation mark says: Central does not look for a subkey's signature.
+                  signed = gpg("--pinentry-mode", "loopback", "--passphrase-fd", "0", "--local-user", fingerprints[0] + "!", "--armor", "--detach-sign", "--output", "-", str(f), data=password.encode() + b"\n")
+                  if signed.returncode or not signed.stdout:
+                      end("nothing-published", "gpg could not sign: SIGNING_KEY_PASSWORD may be wrong, or the key expired")
+                  out.writestr(name, data)
+                  out.writestr(name + ".asc", signed.stdout)
+                  out.writestr(name + ".md5", hashlib.md5(data).hexdigest())
+                  out.writestr(name + ".sha1", hashlib.sha1(data).hexdigest())
+          print(f"signed {len(files)} files")
+
+          border = uuid.uuid4().hex
+          body = (f'--{border}\r\nContent-Disposition: form-data; name="bundle"; filename="bundle.zip"\r\nContent-Type: application/octet-stream\r\n\r\n').encode() + bundle.read_bytes() + f"\r\n--{border}--\r\n".encode()
+          try:
+              deployment = call("POST", "upload", {"name": os.environ["COORDINATES"].split()[0], "publishingType": "AUTOMATIC"}, body, f"multipart/form-data; boundary={border}").strip()
+          except urllib.error.HTTPError as e:
+              said = e.read().decode("utf-8", "replace")
+              end("nothing-published" if e.code < 500 else "unknown", f"the upload was answered with status {e.code}: {said}")
+          except OSError as e:
+              end("unknown", f"the upload was cut off: {type(e).__name__}")
+          print(f"deployment {deployment}", flush=True)
+
+          state, until = "none yet", time.monotonic() + LIMIT
+          while time.monotonic() < until:
+              time.sleep(POLL)
+              try:
+                  status = json.loads(call("POST", "status", {"id": deployment}))
+              except (OSError, ValueError) as e:   # asked again until the limit
+                  print(f"the state could not be read: {type(e).__name__}", flush=True)
+                  continue
+              if status.get("deploymentState") != state:
+                  state = status.get("deploymentState")
+                  print(f"state {state}", flush=True)
+              if state == "FAILED":
+                  end("nothing-published", f"deployment {deployment} failed Central's validation: {json.dumps(status.get('errors'))}")
+              if state in ("PUBLISHING", "PUBLISHED"):
+                  end("published", f"deployment {deployment} is valid and {state.lower()}. Central shows its files 10 to 30 minutes later.")
+          end("unknown", f"deployment {deployment} was not settled in an hour; its last state was {state}")
+          PYTHON
+          python3 -I "$RUNNER_TEMP/publish.py"
