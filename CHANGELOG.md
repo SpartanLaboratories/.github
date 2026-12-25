@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The shared workflow `library-release.yml`, which a repository's own release workflow calls. It
+  only rehearses a release: it builds and tests one commit of the default branch and checks the
+  files that would go to Maven Central, unsigned. It holds no secret and publishes nothing.
 - The rule checker reads a level the register declares under a root, a segment with no folder,
   file or id (`"levels"`), a folder of another repository (a repository's `"folders"`), and a
   file of a third repository in that folder, as `Structure.md` states them under Files and
