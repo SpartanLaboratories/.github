@@ -6,8 +6,10 @@ name: Publish a library
 #
 # The secrets stand here alone, for every library, in this repository's environment `maven-central`, which only `main` may use:
 #   MAVEN_CENTRAL_USERNAME, MAVEN_CENTRAL_PASSWORD    a Central Portal user token
-#   SIGNING_KEY                                       the private signing key, as gpg --export-secret-keys --armor prints it
+#   SIGNING_KEY                                       the private signing key, as gpg --export-secret-keys --armor prints it, or a
+#                                                     secret key ring file (secring.gpg) in base64
 #   SIGNING_KEY_PASSWORD                              its password, where it has one
+#   SIGNING_KEY_ID                                    which key signs; needed only where SIGNING_KEY holds several
 # The tags and the GitHub releases come after it, by the library's own release workflow.
 run-name: Publish ${{ inputs.coordinates }}
 
@@ -116,6 +118,7 @@ jobs:
           MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
           SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+          SIGNING_KEY_ID: ${{ secrets.SIGNING_KEY_ID }}
         run: |
           set -euo pipefail
           cat > "$RUNNER_TEMP/publish.py" <<'PYTHON'
@@ -176,17 +179,33 @@ jobs:
               end("nothing-published", "SIGNING_KEY is not an exported private key")
           if gpg("--import", data=key).returncode:
               end("nothing-published", "gpg does not take SIGNING_KEY as a private key")
-          fingerprints = [l.split(":")[9] for l in gpg("--list-secret-keys", "--with-colons").stdout.decode().splitlines() if l.startswith("fpr:")]
-          if not fingerprints:
+          keys, signer = [], None   # each key's own fingerprint; the one that signs
+          wanted = re.sub(r"^0X", "", os.environ["SIGNING_KEY_ID"].strip().upper())
+          for line in gpg("--list-secret-keys", "--with-colons").stdout.decode().splitlines():
+              kind = line.split(":")[0]
+              if kind in ("sec", "ssb"):
+                  last = kind
+              elif kind == "fpr":
+                  fingerprint = line.split(":")[9]
+                  if last == "sec":
+                      keys.append(fingerprint)
+                  if wanted and fingerprint.endswith(wanted):
+                      signer = fingerprint
+          if not keys:
               end("nothing-published", "SIGNING_KEY holds no private key")
+          if wanted and not signer:
+              end("nothing-published", "SIGNING_KEY does not hold the key SIGNING_KEY_ID names")
+          if not wanted and len(keys) > 1:
+              end("nothing-published", f"SIGNING_KEY holds {len(keys)} keys: SIGNING_KEY_ID must say which one signs")
+          signer = signer or keys[0]
 
           files = sorted(f for f in root.rglob("*") if f.is_file() and not f.name.startswith("maven-metadata"))
           bundle = temp / "bundle.zip"
           with zipfile.ZipFile(bundle, "w", zipfile.ZIP_DEFLATED) as out:
               for f in files:
                   name, data = f.relative_to(root).as_posix(), f.read_bytes()
-                  # The first key alone, as the exclamation mark says: Central does not look for a subkey's signature.
-                  signed = gpg("--pinentry-mode", "loopback", "--passphrase-fd", "0", "--local-user", fingerprints[0] + "!", "--armor", "--detach-sign", "--output", "-", str(f), data=password.encode() + b"\n")
+                  # That key alone, as the exclamation mark says: gpg would otherwise choose a subkey by itself.
+                  signed = gpg("--pinentry-mode", "loopback", "--passphrase-fd", "0", "--local-user", signer + "!", "--armor", "--detach-sign", "--output", "-", str(f), data=password.encode() + b"\n")
                   if signed.returncode or not signed.stdout:
                       end("nothing-published", "gpg could not sign: SIGNING_KEY_PASSWORD may be wrong, or the key expired")
                   out.writestr(name, data)
