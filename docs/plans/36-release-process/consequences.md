@@ -10,8 +10,8 @@ The build is recorded in [`final-implementation.md`](final-implementation.md).
 - **Published artifacts:** none changes, and no version moves.
 - **Libraries:** every rehearsal and publish runs the new check from the merge on, with no change to a library's own
   workflows, since each calls the workflow from `main`.
-- **This repository:** its first tests, under `src/test/python/`. The README and the CHANGELOG are unchanged
-  ([`plan.md`](plan.md#fix)).
+- **This repository:** its first tests, under `src/test/python/`. The README gains only its pointer to
+  the boards under `docs/`, and the CHANGELOG is unchanged ([`plan.md`](plan.md#fix)).
 
 ## 2. Neighbouring issues
 
