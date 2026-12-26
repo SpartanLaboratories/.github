@@ -7,12 +7,13 @@ name: Library release
 # The publish itself is library-publish.yml, here in this repository, for every library: it rehearses in the same way
 # (library-rehearse.yml) and holds the one copy of the secrets. What each job found is in the run's summary.
 #
-# A repository calls it by a full commit of this one:
+# A repository calls it from `main`, so that a change here reaches every library with no change of its own. GitHub lets a workflow
+# make no tag at a commit whose workflow files differ from the default branch's, so a library's own workflow files change rarely.
 #   jobs:
 #     release:
 #       permissions:
 #         contents: write        # for the tags and the releases; the rehearsal takes less
-#       uses: SpartanLaboratories/.github/.github/workflows/library-release.yml@<commit>
+#       uses: SpartanLaboratories/.github/.github/workflows/library-release.yml@main
 #       with: { commit: ..., coordinates: ..., modules: ..., java-version: ..., releases: ... }
 on:
   workflow_call:
@@ -82,14 +83,19 @@ jobs:
           [[ "$behind" == behind || "$behind" == identical ]] || die "the commit is not on the default branch"
           # The tagger is the author of the commit released.
           tagger="$(gh api "repos/$GH_REPO/commits/$COMMIT" --jq '.commit.author | {name, email}')"
+          workflows() { gh api "repos/$GH_REPO/contents/.github?ref=$1" --jq '.[] | select(.name == "workflows") | .sha'; }
+          refused() {
+            [[ "$(workflows "$COMMIT")" == "$(workflows "$DEFAULT_BRANCH")" ]] || die "GitHub refused the tag $1. The workflow files have changed since this commit, and GitHub lets no workflow tag such a commit: push the tag from a computer, then start this again for its release"
+            die "GitHub refused the tag $1"
+          }
           count="$(jq length <<< "$RELEASES")"
           for ((i = 0; i < count; i++)); do
             tag="$(jq -r ".[$i].tag" <<< "$RELEASES")"
             jq -r ".[$i].notes" <<< "$RELEASES" > "$RUNNER_TEMP/notes.md"
             if ! gh api "repos/$GH_REPO/git/ref/tags/$tag" > /dev/null 2>&1; then
               object="$(jq -n --arg tag "$tag" --arg commit "$COMMIT" --argjson tagger "$tagger" \
-                '{tag: $tag, message: $tag, object: $commit, type: "commit", tagger: ($tagger + {date: (now | todate)})}' | gh api "repos/$GH_REPO/git/tags" --input - --jq .sha)"
-              gh api "repos/$GH_REPO/git/refs" -f ref="refs/tags/$tag" -f sha="$object" > /dev/null
+                '{tag: $tag, message: $tag, object: $commit, type: "commit", tagger: ($tagger + {date: (now | todate)})}' | gh api "repos/$GH_REPO/git/tags" --input - --jq .sha)" || refused "$tag"
+              gh api "repos/$GH_REPO/git/refs" -f ref="refs/tags/$tag" -f sha="$object" > /dev/null || refused "$tag"
             fi
             at="$(gh api "repos/$GH_REPO/commits/refs/tags/$tag" --jq .sha)"
             [[ "$at" == "$COMMIT" ]] || die "the tag $tag stands at another commit"

@@ -13,8 +13,8 @@ Claude Code configuration its work runs under is the repository
 ## Shared workflows
 
 - [Library release](.github/workflows/library-release.yml): the release of a library, which each
-  repository that publishes one calls from its own release workflow, by a full commit of this
-  repository. It rehearses a release: it builds and tests one commit and checks the files that
+  repository that publishes one calls from its own release workflow, from this repository's
+  `main`. It rehearses a release: it builds and tests one commit and checks the files that
   would go to Maven Central. After a publish it makes the tags and GitHub releases.
 - [Publish a library](.github/workflows/library-publish.yml): publishes one library, of this
   organization or of SpartanLabsGaming, to Maven Central. It runs here alone, and only here do the
