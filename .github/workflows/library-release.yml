@@ -91,8 +91,10 @@ jobs:
                 '{tag: $tag, message: $tag, object: $commit, type: "commit", tagger: ($tagger + {date: (now | todate)})}' | gh api "repos/$GH_REPO/git/tags" --input - --jq .sha)"
               gh api "repos/$GH_REPO/git/refs" -f ref="refs/tags/$tag" -f sha="$object" > /dev/null
             fi
-            at="$(gh api "repos/$GH_REPO/commits/tags/$tag" --jq .sha)"
+            at="$(gh api "repos/$GH_REPO/commits/refs/tags/$tag" --jq .sha)"
             [[ "$at" == "$COMMIT" ]] || die "the tag $tag stands at another commit"
-            gh release view "$tag" > /dev/null 2>&1 || gh release create "$tag" --verify-tag --title "$tag" --notes-file "$RUNNER_TEMP/notes.md"
+            if ! gh api "repos/$GH_REPO/releases/tags/$tag" > /dev/null 2>&1; then
+              jq -n --arg tag "$tag" --rawfile notes "$RUNNER_TEMP/notes.md" '{tag_name: $tag, name: $tag, body: $notes}' | gh api "repos/$GH_REPO/releases" --input - > /dev/null
+            fi
             echo "- [$tag](${GITHUB_SERVER_URL}/${GH_REPO}/releases/tag/$tag)" | tee -a "$GITHUB_STEP_SUMMARY"
           done
