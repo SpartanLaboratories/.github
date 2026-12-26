@@ -116,13 +116,13 @@ jobs:
         run: |
           set -euo pipefail
           cat > "$RUNNER_TEMP/check_files.py" <<'PYTHON'
-          import json, os, pathlib, sys, time, urllib.error, urllib.request
+          import json, os, pathlib, sys, time, urllib.error, urllib.request, zipfile
           import xml.etree.ElementTree as ET
 
           root = pathlib.Path(os.environ["RUNNER_TEMP"], "m2")
           expected = set(os.environ["COORDINATES"].split())
           publish = os.environ["PUBLISH"] == "true"
-          errors, warnings, rows, made = [], [], [], set()
+          errors, warnings, rows, markers_due, made = [], [], [], [], set()
           stops = errors if publish else warnings   # what a rehearsal only warns of stops a publish
 
           def belongs(name):
@@ -133,6 +133,12 @@ jobs:
                   if (g, v) == (group, version) and artifact.startswith(a + "-"):
                       return True
               return artifact == group + ".gradle.plugin"
+
+          def plugin_ids(jar):
+              """The plugin ids a jar's descriptors, META-INF/gradle-plugins/<id>.properties, name."""
+              prefix, suffix = "META-INF/gradle-plugins/", ".properties"
+              with zipfile.ZipFile(jar) as entries:
+                  return {n[len(prefix):-len(suffix)] for n in entries.namelist() if n.startswith(prefix) and n.endswith(suffix)}
 
           def on_central(group, artifact, version):
               url = f"https://repo1.maven.org/maven2/{group.replace('.', '/')}/{artifact}/{version}/{artifact}-{version}.pom"
@@ -161,10 +167,19 @@ jobs:
                       errors.append(f"{name}: its POM has no {path}")
               base, files = f"{artifact}-{version}", {f.name for f in pom.parent.iterdir()}
               packaging = xml.findtext(ns + "packaging") or "jar"
-              if packaging == "jar":
-                  for suffix in (".jar", "-sources.jar", "-javadoc.jar"):
-                      if base + suffix not in files:
-                          errors.append(f"{name}: no {base + suffix}")
+              module = pom.with_suffix(".module")
+              metadata = json.loads(module.read_text("utf-8")) if module.is_file() else {}
+              # What stands beside a POM: a library's or a Gradle plugin's jars, a version catalog's file. A marker and a platform are a POM alone.
+              for suffix in {"jar": (".jar", "-sources.jar", "-javadoc.jar"), "toml": (".toml",)}.get(packaging, ()):
+                  if base + suffix not in files:
+                      errors.append(f"{name}: no {base + suffix}")
+              # The plugins a module declares: Gradle writes their descriptors into its jar and not into its sources jar, and publishes a marker
+              # for each. A descriptor written by hand is in both jars and has none. A platform's part of a multiplatform library, whose .module
+              # names its root, declares no plugin, and its sources jar holds no resources. While a jar is missing, that alone is reported.
+              part = "url" in metadata.get("component", {})
+              if packaging == "jar" and not part and {f"{base}.jar", f"{base}-sources.jar"} <= files:
+                  for plugin in sorted(plugin_ids(pom.parent / f"{base}.jar") - plugin_ids(pom.parent / f"{base}-sources.jar")):
+                      markers_due.append((name, plugin, f"{plugin}:{plugin}.gradle.plugin:{version}"))
               if version.endswith("-SNAPSHOT"):
                   stops.append(f"{name}: a SNAPSHOT version is never released")
               there = on_central(group, artifact, version)
@@ -174,13 +189,12 @@ jobs:
                   stops.append(f"{name}: Maven Central did not say whether it has this version")
               if expected and name not in expected and not belongs(name):
                   stops.append(f"{name} was not expected, and the build made it")
-              java = "-"
-              module = pom.with_suffix(".module")
-              if module.is_file():
-                  found = {v.get("attributes", {}).get("org.gradle.jvm.version") for v in json.loads(module.read_text("utf-8")).get("variants", [])} - {None}
-                  java = ", ".join(str(j) for j in sorted(found)) or "-"
+              found = {v.get("attributes", {}).get("org.gradle.jvm.version") for v in metadata.get("variants", [])} - {None}
+              java = ", ".join(str(j) for j in sorted(found)) or "-"
               rows.append(f"| `{name}` | {'yes' if name in expected else 'not named' if expected else '-'} | {java} | {there} |")
 
+          # A build applies a plugin by its id through its marker, which Gradle publishes at the module's version.
+          errors += [f"{name}: no marker {marker} of its plugin {plugin}" for name, plugin, marker in markers_due if marker not in made]
           if not made:
               errors.append("the build made nothing to publish")
           errors += [f"{c} was expected, and the build did not make it" for c in sorted(expected - made)]
