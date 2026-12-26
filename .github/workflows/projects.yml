@@ -1,0 +1,217 @@
+name: Update a Project
+
+# Adds, updates and removes items of an organization's GitHub Projects, which no workflow's own token can reach. It reads back what it
+# set. It creates, closes and deletes no Project, and changes no Project's fields, views or access.
+#
+# The Projects can be private and this repository's logs are public, so a run prints no title, issue, field or value: it names an item
+# by its place in the request, and the request is read from the event's file, never from a variable, which the log would show.
+#
+# The tokens stand in this repository's environment `projects`, which only `main` may use. Each is a fine-grained personal access token
+# of one organization, with the organization permission Projects (read and write) and nothing else:
+#   PROJECTS_TOKEN_SPARTANLABORATORIES, PROJECTS_TOKEN_SPARTANLABSGAMING
+run-name: Update a Project of ${{ inputs.owner }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      owner:
+        description: The organization whose Projects these are
+        type: choice
+        options: [SpartanLaboratories, SpartanLabsGaming]
+        required: true
+      request:
+        description: >-
+          {"project": 3, "items": [{"op": "add | update | remove", "issue": "owner/repo#1", "fields": {"Status": "Todo"}, "when":
+          {"Status": "Blocked"}}]}. With no "project", every open Project that holds the issue (not for "add"). "when" changes an item
+          only while it has those values. Empty, the token is tried and nothing changes.
+        type: string
+
+permissions: {}
+
+jobs:
+  update:
+    name: Update the items
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: projects
+    steps:
+      - name: Update the items
+        env:
+          OWNER: ${{ inputs.owner }}
+          REF: ${{ github.ref }}
+          PROJECTS_TOKEN_SPARTANLABORATORIES: ${{ secrets.PROJECTS_TOKEN_SPARTANLABORATORIES }}
+          PROJECTS_TOKEN_SPARTANLABSGAMING: ${{ secrets.PROJECTS_TOKEN_SPARTANLABSGAMING }}
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/projects.py" <<'PYTHON'
+          import json, os, re, sys, time, urllib.error, urllib.request
+
+          API = "https://api.github.com"
+          OWNER = os.environ["OWNER"]
+
+
+          class Stop(Exception):
+              """An end whose words are safe to print: they hold nothing of the request or of a Project."""
+
+
+          def say(kind, text):
+              print(f"::{kind} title=Projects outcome::{text}")
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
+                  out.write(f"- {text}\n")
+
+
+          def call(method, url, body=None):
+              request = urllib.request.Request(url if url.startswith("https:") or url.startswith("http:") else API + url,
+                                               data=None if body is None else json.dumps(body).encode(), method=method)
+              for name, value in (("Authorization", f"Bearer {TOKEN}"), ("Accept", "application/vnd.github+json"),
+                                  ("X-GitHub-Api-Version", "2022-11-28"), ("Content-Type", "application/json")):
+                  request.add_header(name, value)
+              try:
+                  with urllib.request.urlopen(request, timeout=60) as answer:
+                      text = answer.read()
+                      return (json.loads(text) if text else None), answer.headers.get("Link") or ""
+              except urllib.error.HTTPError as e:
+                  if e.code == 401:
+                      raise Stop("the token is not valid, or has expired")
+                  raise Stop(f"GitHub answered {e.code}" + (": the token may lack the Projects permission" if e.code in (403, 404) else ""))
+              except OSError as e:
+                  raise Stop(f"GitHub could not be reached ({type(e).__name__})")
+
+
+          def pages(url):
+              while url:
+                  page, link = call("GET", url)
+                  yield from page
+                  following = re.search(r'<([^>]+)>; rel="next"', link)
+                  url = following.group(1) if following else None
+
+
+          def project(number):
+              """A Project's path and its fields by name."""
+              path = f"/orgs/{OWNER}/projectsV2/{number}"
+              return path, {f["name"]: f for f in pages(f"{path}/fields?per_page=100")}
+
+
+          def raw(value):
+              return value["raw"] if isinstance(value, dict) and "raw" in value else value
+
+
+          def given(field, value):
+              """The value as GitHub takes it, or None and False where the Project has no such option or kind of field."""
+              if value is None:
+                  return None, True
+              if field["data_type"] == "single_select":
+                  ids = [o["id"] for o in field.get("options", []) if raw(o["name"]) == value]
+                  return (ids[0], True) if ids else (None, False)
+              return value, field["data_type"] in ("text", "number", "date")
+
+
+          def held(item, name):
+              """An item's value of a field: an option's name, or the plain value."""
+              value = next((f.get("value") for f in item.get("fields", []) if f["name"] == name), None)
+              return raw(value.get("name", value)) if isinstance(value, dict) else value
+
+
+          def find(path, fields, names, issue):
+              ids = ",".join(str(fields[n]["id"]) for n in names if n in fields)
+              url = f"https://github.com/{issue[0]}/{issue[1]}/issues/{issue[2]}".lower()
+              for item in pages(f"{path}/items?per_page=100" + (f"&fields={ids}" if ids else "")):
+                  if ((item.get("content") or {}).get("html_url") or "").lower() == url:
+                      return item, ids
+              return None, ids
+
+
+          def change(number, entry, issue):
+              """Does one entry in one Project. Returns what to say of it, or None where the Project does not hold the issue."""
+              path, fields = project(number)
+              wanted, when = entry.get("fields") or {}, entry.get("when") or {}
+              item, ids = find(path, fields, [*wanted, *when], issue)
+              if entry["op"] == "remove":
+                  if item is None:
+                      return None
+                  call("DELETE", f"{path}/items/{item['id']}")
+                  if find(path, fields, [], issue)[0] is not None:
+                      raise Stop("the item is still there")
+                  return "removed"
+              if item is None:
+                  if entry["op"] != "add":
+                      return None
+                  item = call("POST", f"{path}/items", {"type": "Issue", "owner": issue[0], "repo": issue[1], "number": issue[2]})[0]
+                  item = item.get("value", item)
+              elif any(held(item, n) != v for n, v in when.items()):
+                  return "left as it is, by its condition"
+              values, left = [], 0
+              for name, value in wanted.items():
+                  value, known = given(fields[name], value) if name in fields else (None, False)
+                  if known:
+                      values.append((name, {"id": fields[name]["id"], "value": value}))
+                  else:
+                      left += 1
+              if values:
+                  call("PATCH", f"{path}/items/{item['id']}", {"fields": [v for _, v in values]})
+                  for wait in (0, 2, 5):
+                      time.sleep(wait)
+                      now = call("GET", f"{path}/items/{item['id']}?fields={ids}")[0]
+                      if all(held(now, n) == wanted[n] for n, _ in values):
+                          break
+                  else:
+                      raise Stop("a value read back is not the one set")
+              return "done" + (f", {left} value(s) left out: the Project has no such field or option" if left else "")
+
+
+          def checked(text):
+              try:
+                  request = json.loads(text)
+                  number, items = request.get("project"), request["items"]
+                  assert set(request) <= {"project", "items"} and (number is None or type(number) is int) and isinstance(items, list) and items
+                  issues = []
+                  for e in items:
+                      assert set(e) <= {"op", "issue", "fields", "when"} and e["op"] in ("add", "update", "remove")
+                      assert all(isinstance(e.get(k) or {}, dict) for k in ("fields", "when"))
+                      assert e["op"] != "add" or number is not None
+                      assert e["op"] != "update" or e.get("fields")
+                      owner, repo, n = re.fullmatch(r"([\w-]+)/([\w.-]+)#(\d+)", e["issue"]).groups()
+                      issues.append((owner, repo, int(n)))
+                  return number, list(zip(items, issues))
+              except Exception:
+                  raise Stop("the request is not of the form this workflow describes; nothing was changed")
+
+
+          def main():
+              global TOKEN
+              if os.environ["REF"] != "refs/heads/main":
+                  raise Stop("only main updates a Project")
+              name = f"PROJECTS_TOKEN_{OWNER.upper()}"
+              TOKEN = os.environ[name].strip()
+              if not TOKEN:
+                  raise Stop(f"the environment projects does not have {name}")
+              with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as event:
+                  text = (json.load(event).get("inputs") or {}).get("request") or ""
+              if not text.strip():
+                  next(pages(f"/orgs/{OWNER}/projectsV2?per_page=1"), None)
+                  say("notice", "the token works; nothing was changed")
+                  return 0
+              number, items = checked(text)
+              numbers = [number] if number is not None else [p["number"] for p in pages(f"/orgs/{OWNER}/projectsV2?per_page=100") if p.get("state") != "closed" and not p.get("closed_at")]
+              failed = 0
+              for place, (entry, issue) in enumerate(items, 1):
+                  try:
+                      said = [s for s in (change(n, entry, issue) for n in numbers) if s]
+                      if not said and number is not None and entry["op"] == "update":
+                          raise Stop("the Project does not hold the issue")
+                      say("notice", f"item {place} of {len(items)}: " + ("; ".join(said) or "on no Project, nothing to do"))
+                  except Stop as e:
+                      failed += 1
+                      say("error", f"item {place} of {len(items)}: {e}")
+              return 1 if failed else 0
+
+
+          try:
+              sys.exit(main())
+          except Stop as e:
+              say("error", str(e))
+          except Exception as e:   # its message could hold a value
+              say("error", f"the run broke off ({type(e).__name__}, line {e.__traceback__.tb_lineno})")
+          sys.exit(1)
+          PYTHON
+          python3 -I "$RUNNER_TEMP/projects.py"
