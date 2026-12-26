@@ -174,8 +174,9 @@ jobs:
                   if base + suffix not in files:
                       errors.append(f"{name}: no {base + suffix}")
               # The plugins a module declares: Gradle writes their descriptors into its jar and not into its sources jar, and publishes a marker
-              # for each. A descriptor written by hand is in both jars and has none. A platform's part of a multiplatform library, whose .module
-              # names its root, declares no plugin, and its sources jar holds no resources. While a jar is missing, that alone is reported.
+              # for each. A descriptor written by hand is in both jars, and no marker is published for it. A platform's part of a multiplatform
+              # library, whose .module names its root, declares no plugin, and its sources jar holds no resources. While the jar or the sources
+              # jar is missing, no marker is asked for.
               part = "url" in metadata.get("component", {})
               if packaging == "jar" and not part and {f"{base}.jar", f"{base}-sources.jar"} <= files:
                   for plugin in sorted(plugin_ids(pom.parent / f"{base}.jar") - plugin_ids(pom.parent / f"{base}-sources.jar")):

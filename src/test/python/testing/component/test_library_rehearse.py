@@ -22,6 +22,7 @@ GROUP, VERSION = "io.github.example", "1.2.3"
 FIRST, SECOND, BY_HAND = f"{GROUP}.first", f"{GROUP}.second", f"{GROUP}.byhand"
 
 # Every element that the check asks of a POM.
+# language=xml
 POM = (
     "<project><packaging>{packaging}</packaging><name>n</name><description>d</description><url>u</url>"
     "<licenses><license><name>l</name></license></licenses>"
@@ -76,7 +77,7 @@ class LibraryRehearseCheckTest(unittest.TestCase):
         return folder
 
     def write_module(self, folder, artifact, variants=(), **component):
-        """Writes the Gradle module metadata of an artifact, with its variants and what else is given added to its component."""
+        """Writes an artifact's Gradle module metadata, with its variants; any other keyword adds a field to its component or replaces a default."""
         metadata = {"component": {"group": GROUP, "module": artifact, "version": VERSION, **component}, "variants": list(variants)}
         (folder / f"{artifact}-{VERSION}.module").write_text(json.dumps(metadata), "utf-8")
 

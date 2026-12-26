@@ -20,6 +20,7 @@ GROUP, VERSION = "io.github.example", "1.2.3"
 PLUGIN = f"{GROUP}.first"
 
 # Every element that the check asks of a POM.
+# language=xml
 POM = (
     "<project><packaging>{packaging}</packaging><name>n</name><description>d</description><url>u</url>"
     "<licenses><license><name>l</name></license></licenses>"
