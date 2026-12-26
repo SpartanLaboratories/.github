@@ -135,7 +135,7 @@ jobs:
               return artifact == group + ".gradle.plugin"
 
           def plugin_ids(jar):
-              """The plugin ids a jar's descriptors, META-INF/gradle-plugins/<id>.properties, name."""
+              """Reads a jar and returns the plugin ids that its descriptors, META-INF/gradle-plugins/<id>.properties, name. A file that is no zip raises."""
               prefix, suffix = "META-INF/gradle-plugins/", ".properties"
               with zipfile.ZipFile(jar) as entries:
                   return {n[len(prefix):-len(suffix)] for n in entries.namelist() if n.startswith(prefix) and n.endswith(suffix)}
@@ -161,7 +161,7 @@ jobs:
               made.add(name)
               xml = ET.parse(pom).getroot()
               ns = xml.tag[: xml.tag.index("}") + 1] if xml.tag.startswith("{") else ""
-              # What Maven Central asks of every POM, and of every one that is not a POM alone.
+              # What Maven Central asks of every POM.
               for path in ("name", "description", "url", "licenses/license/name", "developers/developer/name", "scm/url"):
                   if not (xml.findtext("/".join(ns + p for p in path.split("/"))) or "").strip():
                       errors.append(f"{name}: its POM has no {path}")
@@ -180,6 +180,7 @@ jobs:
               part = "url" in metadata.get("component", {})
               if packaging == "jar" and not part and {f"{base}.jar", f"{base}-sources.jar"} <= files:
                   for plugin in sorted(plugin_ids(pom.parent / f"{base}.jar") - plugin_ids(pom.parent / f"{base}-sources.jar")):
+                      # A marker's group is the plugin's id, and its artifact that id with .gradle.plugin after it.
                       markers_due.append((name, plugin, f"{plugin}:{plugin}.gradle.plugin:{version}"))
               if version.endswith("-SNAPSHOT"):
                   stops.append(f"{name}: a SNAPSHOT version is never released")
@@ -194,7 +195,8 @@ jobs:
               java = ", ".join(str(j) for j in sorted(found)) or "-"
               rows.append(f"| `{name}` | {'yes' if name in expected else 'not named' if expected else '-'} | {java} | {there} |")
 
-          # A build applies a plugin by its id through its marker, which Gradle publishes at the module's version.
+          # A build applies a plugin by its id through its marker, which Gradle publishes at the module's version. Checked once every POM is read,
+          # as a marker's can come after its module's.
           errors += [f"{name}: no marker {marker} of its plugin {plugin}" for name, plugin, marker in markers_due if marker not in made]
           if not made:
               errors.append("the build made nothing to publish")

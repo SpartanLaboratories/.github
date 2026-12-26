@@ -42,6 +42,7 @@ def write_jar(path, plugins=()):
     with zipfile.ZipFile(path, "w") as jar:
         jar.writestr("META-INF/MANIFEST.MF", "Manifest-Version: 1.0\n")
         for plugin in plugins:
+            # language=properties
             jar.writestr(f"META-INF/gradle-plugins/{plugin}.properties", "implementation-class=example.Plugin\n")
 
 

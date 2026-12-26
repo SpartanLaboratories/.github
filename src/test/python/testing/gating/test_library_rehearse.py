@@ -98,6 +98,7 @@ class LibraryRehearseScriptTest(unittest.TestCase):
             with zipfile.ZipFile(plugin / f"plugin-{VERSION}{suffix}", "w") as jar:
                 jar.writestr("META-INF/MANIFEST.MF", "Manifest-Version: 1.0\n")
                 if suffix == ".jar":
+                    # language=properties
                     jar.writestr(f"META-INF/gradle-plugins/{PLUGIN}.properties", "implementation-class=example.Plugin\n")
         self.assertEqual(
             (1, [
