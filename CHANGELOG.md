@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The workflow `projects.yml`, which adds, updates and removes items of the GitHub Projects of the
+  organization and of its games organization, and reads back what it set. It prints nothing of a
+  Project.
 - The shared workflow `library-release.yml`, which a repository's own release workflow calls. It
   rehearses a release: it builds and tests one commit of the default branch and checks the files
   that would go to Maven Central, unsigned. After a publish it makes each tag and its GitHub release.

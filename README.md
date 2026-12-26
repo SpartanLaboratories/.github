@@ -19,3 +19,6 @@ Claude Code configuration its work runs under is the repository
 - [Publish a library](.github/workflows/library-publish.yml): publishes one library, of this
   organization or of SpartanLabsGaming, to Maven Central. It runs here alone, and only here do the
   secrets stand, in the environment `maven-central`; a library's repository needs none.
+- [Update a Project](.github/workflows/projects.yml): adds, updates and removes items of the
+  organizations' GitHub Projects. It prints nothing of a Project, and its tokens stand in this
+  repository's environment `projects`.
