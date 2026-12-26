@@ -9,6 +9,8 @@ Claude Code configuration its work runs under is the repository
 - [Design Manifesto](DESIGN.md): what the organization's code aims to be.
 - [Structure](Structure.md): how these pages are written and pointed at.
 - [Contributing](CONTRIBUTING.md): issues, branches, commits, pull requests and merges.
+- [State boards](docs/dashboards/index.html): the repository's registered systems as built.
+- [Work boards](docs/plans/index.html): how each issue's planning and development is going.
 
 ## Shared workflows
 
