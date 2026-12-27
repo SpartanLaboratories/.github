@@ -24,3 +24,8 @@ Claude Code configuration its work runs under is the repository
 - [Update a Project](.github/workflows/projects.yml): adds, updates and removes items of the
   organizations' GitHub Projects. It prints nothing of a Project, and its tokens stand in this
   repository's environment `projects`.
+- [Post footer cleanup](.github/workflows/post-footer-cleanup.yml): removes the footer that Claude
+  Code puts at the end of the issues and pull requests it posts, from their descriptions alone. Each
+  repository that wants it calls it from a workflow of its own, with that repository's own token;
+  the file gives that workflow whole. This repository's is
+  [`post-footer.yml`](.github/workflows/post-footer.yml).

@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- The shared workflow `post-footer-cleanup.yml`, which removes the footer that Claude Code puts at
+  the end of what it posts from the descriptions of issues and pull requests, when one is opened or
+  edited. A run by hand lists the existing ones that have it or, when told to, cleans them. This
+  repository calls it from `post-footer.yml`; no other one does yet.
 - The workflow `projects.yml`, which adds, updates and removes items of the GitHub Projects of the
   organization and of its games organization, and reads back what it set. It prints nothing of a
   Project.

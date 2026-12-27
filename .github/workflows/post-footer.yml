@@ -1,0 +1,28 @@
+name: Post footer
+
+# Calls post-footer-cleanup.yml, which says what it does, for this repository's own issues and pull requests. It calls the file beside
+# it, so a pull request that changes that file is cleaned by its own version; every other repository calls the one on `main`.
+run-name: Post footer of ${{ github.event.issue.number || github.event.pull_request.number || 'the existing posts' }}
+
+on:
+  issues:
+    types: [opened, edited]
+  pull_request:
+    types: [opened, edited]
+  workflow_dispatch:
+    inputs:
+      remove:
+        description: Remove the footer from the existing issues and pull requests, open and closed. Off, they are only listed.
+        type: boolean
+        default: false
+
+permissions: {}
+
+jobs:
+  clean:
+    permissions:
+      issues: write
+      pull-requests: write
+    uses: ./.github/workflows/post-footer-cleanup.yml
+    with:
+      remove: ${{ inputs.remove || false }}
