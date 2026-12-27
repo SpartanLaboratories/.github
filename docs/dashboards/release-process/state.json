@@ -1,0 +1,8 @@
+{
+  "slug": "release-process",
+  "version": null,
+  "asIs": {"ref": "fix/issue-36-release-process", "sha": "315b5f5", "date": "2026-12-26T15:42:56Z"},
+  "lastAmended": {"issue": 36, "title": "The release process recognises a module the publishing plugin publishes", "sha": "315b5f5"},
+  "written": {"sha": "315b5f5"},
+  "consumers": {"computed": {"sha": "315b5f5", "from": "git and the sibling checkouts"}, "checkedAt": "2026-12-26T16:10:17Z", "inside": [], "artifact": null, "org": [{"repo": "WebTools", "sha": "8116494", "found": []}, {"repo": "KotlinBottools", "sha": "f4b27b0", "found": []}, {"repo": "SpartanGraphics", "sha": "e8b11c3", "found": []}, {"repo": "SpartanUI", "sha": "a461d4e", "found": []}, {"repo": "GeneralTools", "sha": "45bca42", "found": []}, {"repo": "SpartanLabsBuildFramework", "sha": "cb54f18", "found": []}, {"repo": "MagicBot", "sha": "9cdcc59", "found": []}, {"repo": "OrganizationPage", "sha": "c0cc5dc", "found": []}, {"repo": ".dashboards", "sha": "2447dda", "found": []}, {"repo": "MyGameTools", "sha": "85cdfcb", "found": []}, {"repo": "MyGameServer", "sha": "ac3135e", "found": []}, {"repo": "MyGameClient", "sha": "02974ac", "found": []}, {"repo": "RivenFell", "sha": "b414068", "found": []}], "outside": [{"kind": "person", "name": "Maintainer", "rel": "Starts"}, {"kind": "softwareSystem", "name": "Library repositories", "rel": "Call, from main"}, {"kind": "person", "name": "Maintainer", "rel": "Starts a publish in"}], "scanned": {"read": 13, "noCheckout": 1, "noCheckoutPublic": [".scripts"]}}
+}

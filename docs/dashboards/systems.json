@@ -1,0 +1,8 @@
+{
+  "repo": "SpartanLaboratories/.github",
+  "updated": "2026-12-26",
+  "systems": [
+    {"slug":"github","name":".github","kind":"repo","parent":null,"status":"built","function":"The organization's shared ground: its community health files, its policies, its design manifesto and the structure they are written in, and the workflows that release its libraries.","paths":["."],"version":null,"asIs":{"ref":"fix/issue-36-release-process","sha":"315b5f5","date":"2026-12-26T15:42:56Z"},"lastAmended":{"issue":36,"sha":"315b5f5"},"board":"index.html","dsl":"workspace.dsl"},
+    {"slug":"release-process","name":"release-process","kind":"system","parent":"github","status":"built","function":"Takes a library from a commit to Maven Central and to its tag and GitHub release, in three workflows: one rehearses a release, one publishes the files a rehearsal made, and one, called by each library's own release workflow, rehearses and makes the tags and releases.","paths":[".github/workflows/library-rehearse.yml",".github/workflows/library-publish.yml",".github/workflows/library-release.yml"],"version":null,"asIs":{"ref":"fix/issue-36-release-process","sha":"315b5f5","date":"2026-12-26T15:42:56Z"},"lastAmended":{"issue":36,"sha":"315b5f5"},"board":"release-process/index.html","dsl":"release-process/workspace.dsl"}
+  ]
+}

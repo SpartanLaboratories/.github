@@ -1,0 +1,654 @@
+{
+  "schema": "state-board/2",
+  "kind": "repository",
+  "slug": "github",
+  "header": {
+    "trail": ".github",
+    "name": ".github",
+    "function": "The organization's shared ground: its community health files, its policies, its design manifesto and the structure they are written in, and the workflows that release its libraries.",
+    "chips": [{"from": "systems"}, {"from": "asis"}, {"from": "written"}, {"from": "model"}]
+  },
+  "sides": {"consumer": "a maintainer or a library's repository", "external": "outside the repository"},
+  "tabs": [
+    {
+      "id": "systems",
+      "label": "Systems",
+      "title": "Systems",
+      "lede": "Each system keeps its colour on every tab of this board; a built card opens the system's own board."
+    },
+    {
+      "id": "structure",
+      "label": "Structure",
+      "title": "How the systems compose and depend on each other",
+      "lede": "Click a system for its role, its dependencies both ways and its place in the C4 model.",
+      "alt": "How the systems compose and depend on each other",
+      "map": {
+        "height": 190,
+        "lanes": [{"id": "built", "text": "BUILT", "at": {"x": 40, "y": 34}, "align": "start"}],
+        "notes": [
+          {
+            "id": "unregistered",
+            "at": {"x": 40, "y": 160},
+            "lines": ["The rule scripts, scripts/rule-check.js, rule-fetch.js and rule-lib.js, are in the repository and are not yet registered as a system."]
+          }
+        ],
+        "nodes": [
+          {
+            "id": "process",
+            "sys": "release-process",
+            "x": 40,
+            "y": 52,
+            "w": 420,
+            "h": 70,
+            "t": "release-process",
+            "s": ["three workflows: rehearse, publish, release", "called by libraries' repositories from main"],
+            "d": {
+              "role": "Rehearses a library's release, publishes it to Maven Central and makes its tags and GitHub releases. It is called or started from outside the repository's other files, and depends on none of them.",
+              "files": [".github/workflows/library-rehearse.yml", ".github/workflows/library-publish.yml", ".github/workflows/library-release.yml"]
+            }
+          }
+        ],
+        "deps": []
+      }
+    },
+    {
+      "id": "c4",
+      "label": "C4 model",
+      "lede": "The context the repository sits in, the systems as containers, and any flow that crosses them.",
+      "elements": {"process": "org.process"}
+    },
+    {
+      "id": "threads",
+      "label": "Threads",
+      "title": "What each system runs",
+      "lede": "One column per system that starts a job. Click one for details.",
+      "groups": [{"id": "release-process", "title": "release-process", "sub": "built", "system": "release-process", "threads": ["a rehearsal", "a publish", "a release"]}],
+      "threads": [
+        {
+          "name": "a rehearsal",
+          "sys": "release-process",
+          "kind": "job",
+          "created": "by a library's release workflow, on a pull request or by hand, and by every publish",
+          "runs": "The build and tests of one commit, then the check of the files it made; 60 minutes at most.",
+          "note": "It holds no secret.",
+          "short": "one job on a fresh Ubuntu machine",
+          "shown": "a rehearsal {kind|job}"
+        },
+        {
+          "name": "a publish",
+          "sys": "release-process",
+          "kind": "job",
+          "created": "by hand, in this repository, from main",
+          "runs": "A check of the request, a rehearsal, then the signing and the upload to Maven Central.",
+          "note": "One at a time for each library.",
+          "short": "three jobs, one after another",
+          "shown": "a publish {kind|jobs}"
+        },
+        {
+          "name": "a release",
+          "sys": "release-process",
+          "kind": "job",
+          "created": "by a library's release workflow, by hand, when releases are named",
+          "runs": "Each tag at the published commit and its GitHub release; 10 minutes at most.",
+          "note": "It makes only what is missing.",
+          "short": "one job on a fresh Ubuntu machine",
+          "shown": "a release {kind|job}"
+        }
+      ]
+    },
+    {
+      "id": "datagrams",
+      "label": "Decision path",
+      "title": "Which workflow does a maintainer start?",
+      "lede": "Pick what is wanted; the path lights up and ends at where it runs.",
+      "alt": "Decision path",
+      "flows": [
+        {
+          "id": "start",
+          "label": "one step of a release",
+          "kicker": "DECISION PATH",
+          "runsOn": "GitHub Actions",
+          "foot": "a rehearsal, then the publish, then the tags",
+          "controls": [
+            {
+              "id": "want",
+              "label": "Wanted",
+              "def": "rehearse",
+              "options": [["rehearse", "to rehearse a release"], ["publish", "to publish it"], ["tags", "to tag and release it"]]
+            }
+          ],
+          "nodes": {
+            "IN": {"c": 0, "r": 0, "k": "p", "t": ["a commit", "of a library"]},
+            "pub": {"c": 1, "r": 0, "k": "d", "t": ["to be", "published?"]},
+            "done": {"c": 2, "r": 0, "k": "d", "t": ["published", "already?"]},
+            "P": {"c": 1, "r": 2, "k": "t", "sys": "release-process", "t": ["library-publish,", "started here"]},
+            "T": {"c": 2, "r": 2, "k": "t", "sys": "release-process", "t": ["the library's own,", "with releases"]},
+            "R": {"c": 3, "r": 0, "k": "t", "sys": "release-process", "t": ["the library's own,", "no releases"]}
+          },
+          "edges": [["IN", "pub"], ["pub", "P", "yes"], ["pub", "done", "no"], ["done", "T", "yes"], ["done", "R", "no"]],
+          "paths": [
+            {
+              "id": "rehearse",
+              "when": {"want": "rehearse"},
+              "path": ["IN", "pub", "done", "R"],
+              "outcome": "The library's own release workflow, started without releases, calls library-release.yml, which rehearses the commit and publishes nothing.",
+              "irrelevant": []
+            },
+            {
+              "id": "publish",
+              "when": {"want": "publish"},
+              "path": ["IN", "pub", "P"],
+              "outcome": "library-publish.yml, started in this repository from main: it rehearses the commit again, then signs and publishes the files that made.",
+              "irrelevant": []
+            },
+            {
+              "id": "tags",
+              "when": {"want": "tags"},
+              "path": ["IN", "pub", "done", "T"],
+              "outcome": "The library's own release workflow, started with the tags and their notes, calls library-release.yml, which makes each tag and its GitHub release.",
+              "irrelevant": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reliable",
+      "label": "Sequence",
+      "title": "A release of a library",
+      "lede": "Step through it, or click any message.",
+      "alt": "Sequence diagram",
+      "sequence": {
+        "kicker": "SEQUENCE",
+        "lifelines": [
+          {"id": "maintainer", "n": "maintainer", "side": "consumer"},
+          {"id": "library", "n": "library's workflow", "side": "consumer"},
+          {"id": "process", "n": "release-process", "sys": "release-process"},
+          {"id": "central", "n": "Maven Central", "side": "external"},
+          {"id": "github", "n": "GitHub", "side": "external"}
+        ],
+        "steps": [
+          {"id": "start", "from": "maintainer", "to": "library", "label": "start, no releases", "n": "With the commit and the coordinates of the release."},
+          {"id": "rehearse", "from": "library", "to": "process", "label": "rehearse", "n": "library-release.yml, called from main, builds, tests and checks."},
+          {
+            "id": "findings",
+            "from": "process",
+            "to": "maintainer",
+            "label": "what it found",
+            "n": "In the run's summary; nothing is signed or published.",
+            "ret": true
+          },
+          {"id": "publish", "from": "maintainer", "to": "process", "label": "start a publish", "n": "library-publish.yml, by hand, from main."},
+          {"id": "bundle", "from": "process", "to": "central", "label": "one signed bundle", "n": "The files its own rehearsal made and checked."},
+          {"id": "state", "from": "central", "to": "process", "label": "its state", "n": "Asked until it is settled, for an hour at most.", "ret": true},
+          {"id": "outcome", "from": "process", "to": "maintainer", "label": "publish outcome", "n": "published, nothing-published or unknown.", "ret": true},
+          {"id": "start-tags", "from": "maintainer", "to": "library", "label": "start, with releases", "n": "Each tag with its notes."},
+          {
+            "id": "release",
+            "from": "library",
+            "to": "process",
+            "label": "tag and release",
+            "n": "library-release.yml again, now with write access to the library's repository."
+          },
+          {"id": "tags", "from": "process", "to": "github", "label": "tags and releases", "n": "At the published commit; only what is missing."}
+        ],
+        "phases": [
+          {"id": "p1", "label": "REHEARSE", "from": "start", "to": "findings"},
+          {"id": "p2", "label": "PUBLISH", "from": "publish", "to": "outcome"},
+          {"id": "p3", "label": "RELEASE", "from": "start-tags", "to": "tags"}
+        ]
+      }
+    },
+    {
+      "id": "lifecycles",
+      "label": "Lifecycles",
+      "title": "Lifecycles across systems",
+      "lede": "A library's release from its commit to its tags, and how each system's version moves.",
+      "cards": [
+        {
+          "id": "commit-to-release",
+          "title": "A commit to a release",
+          "sub": "the path a library takes through release-process",
+          "body": [
+            {
+              "id": "steps",
+              "kind": "steps",
+              "items": [
+                {"id": "commit", "text": "a commit on the default branch", "phase": "start"},
+                {"id": "rehearsal", "text": "rehearsal", "phase": "run"},
+                {"id": "publish", "text": "publish", "phase": "run"},
+                {"id": "tag", "text": "tag", "phase": "stop"},
+                {"id": "release", "text": "GitHub release", "phase": "stop"}
+              ]
+            },
+            {
+              "id": "never-again",
+              "kind": "note",
+              "text": "**A publish cannot be undone**: it is never run again, and its tags come only after it.",
+              "phase": "stop"
+            }
+          ]
+        },
+        {
+          "id": "version-lines",
+          "title": "Version lines",
+          "sub": "one per system",
+          "phase": "stop",
+          "body": [
+            {
+              "id": "table",
+              "kind": "table",
+              "use": "facts",
+              "columns": [{"id": "system", "text": "System"}, {"id": "version", "text": "Version"}, {"id": "moves-by", "text": "Moves by"}],
+              "rows": [
+                {
+                  "id": "release-process",
+                  "cells": [
+                    "{swatch system=release-process|}release-process",
+                    "none",
+                    "no version line: libraries call it from `main`, so a change takes effect when it lands"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "legend": [
+        {"id": "start", "mark": {"phase": "start"}, "text": "the commit"},
+        {"id": "run", "mark": {"phase": "run"}, "text": "rehearsed and published"},
+        {"id": "stop", "mark": {"phase": "stop"}, "text": "released"}
+      ]
+    }
+  ],
+  "guarantees": [
+    {
+      "id": "failure-model",
+      "title": "Failure model",
+      "body": [
+        {
+          "id": "table",
+          "kind": "table",
+          "use": "systems",
+          "rows": [
+            {
+              "id": "release-process",
+              "system": "release-process",
+              "cells": [
+                {"text": "release-process", "head": true},
+                "an error fails its job; a publish ends as `published`, `nothing-published` or `unknown`, and only the first is a success"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "extension-points",
+      "title": "Extension points",
+      "body": [
+        {
+          "id": "table",
+          "kind": "table",
+          "use": "systems",
+          "rows": [
+            {
+              "id": "release-process",
+              "system": "release-process",
+              "cells": [
+                {"text": "release-process", "head": true},
+                "a library joins by calling `library-release.yml` from its own release workflow; the inputs are the whole surface, with no stability tier"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "test-sets",
+      "title": "Test sets",
+      "body": [
+        {
+          "id": "table",
+          "kind": "table",
+          "use": "systems",
+          "rows": [
+            {
+              "id": "release-process",
+              "system": "release-process",
+              "cells": [
+                {"text": "release-process", "head": true},
+                "gating 1 class, component 1 class; no other set has one. {gap|No workflow of the repository runs them: they are run by hand}"
+              ]
+            }
+          ]
+        }
+      ],
+      "sub": "2 classes · 10 cases"
+    },
+    {
+      "id": "compatibility-versioning",
+      "title": "Compatibility & versioning",
+      "body": [
+        {
+          "id": "table",
+          "kind": "table",
+          "use": "systems",
+          "rows": [
+            {
+              "id": "release-process",
+              "system": "release-process",
+              "cells": [{"text": "release-process", "head": true}, "no version: called from `main`, so a change reaches every library when it lands"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thread-safety",
+      "title": "Thread safety",
+      "body": [
+        {
+          "id": "table",
+          "kind": "table",
+          "use": "systems",
+          "rows": [
+            {
+              "id": "release-process",
+              "system": "release-process",
+              "cells": [{"text": "release-process", "head": true}, "one publish at a time for each library; rehearsals run side by side"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "resources-to-close",
+      "title": "Resources to close",
+      "body": [
+        {
+          "id": "table",
+          "kind": "table",
+          "use": "systems",
+          "rows": [
+            {
+              "id": "release-process",
+              "system": "release-process",
+              "cells": [{"text": "release-process", "head": true}, "nothing to close: each job's machine is thrown away, the signing key with it"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "on-your-classpath",
+      "title": "On your classpath",
+      "body": [
+        {
+          "id": "table",
+          "kind": "table",
+          "use": "systems",
+          "rows": [
+            {
+              "id": "release-process",
+              "system": "release-process",
+              "cells": [{"text": "release-process", "head": true}, "nothing: it is called, never depended on; a caller needs no secret"]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "context": [
+    {
+      "id": "roadmap",
+      "title": "Roadmap",
+      "sub": "3 items · 3 issues · 2026-12-26",
+      "body": [
+        {
+          "id": "roadmap",
+          "kind": "roadmap",
+          "rows": [
+            {
+              "id": "spartanlabsbuildframework-65",
+              "issue": 65,
+              "repo": "SpartanLaboratories/SpartanLabsBuildFramework",
+              "title": "Roadmap after 1.0.0",
+              "note": "roadmap of the build framework · two of its issues are this repository's",
+              "badges": [{"id": "open", "text": "open"}],
+              "holds": [
+                {
+                  "id": "issues",
+                  "kind": "issues",
+                  "rows": [
+                    {
+                      "id": "github-36",
+                      "issue": 36,
+                      "repo": "SpartanLaboratories/.github",
+                      "title": "The release process recognises a module the publishing plugin publishes",
+                      "board": true,
+                      "badges": [{"id": "release-process", "text": "release-process", "system": "release-process"}, {"id": "open", "text": "open"}]
+                    },
+                    {
+                      "id": "github-37",
+                      "issue": 37,
+                      "repo": "SpartanLaboratories/.github",
+                      "title": "R-30 says how Gradle plugin and task code logs",
+                      "board": true,
+                      "badges": [{"id": "open", "text": "open"}]
+                    }
+                  ]
+                },
+                {"id": "other-issues", "kind": "text", "text": "Its other issues belong to other repositories.", "role": "more"}
+              ]
+            },
+            {
+              "id": "spartangraphics-22",
+              "issue": 22,
+              "repo": "SpartanLaboratories/SpartanGraphics",
+              "title": "Roadmap: split the game client into SpartanGraphics, SpartanUI and MyGameClient",
+              "note": "roadmap across repositories · one of its issues is this repository's",
+              "badges": [{"id": "open", "text": "open"}],
+              "holds": [
+                {
+                  "id": "issues",
+                  "kind": "issues",
+                  "rows": [
+                    {
+                      "id": "spartangraphics-22-github-36",
+                      "issue": 36,
+                      "repo": "SpartanLaboratories/.github",
+                      "title": "The release process recognises a module the publishing plugin publishes",
+                      "board": true,
+                      "badges": [{"id": "release-process", "text": "release-process", "system": "release-process"}, {"id": "open", "text": "open"}]
+                    }
+                  ]
+                },
+                {"id": "other-issues", "kind": "text", "text": "Its other issues belong to other repositories.", "role": "more"}
+              ]
+            },
+            {
+              "id": "kotlinbottools-94",
+              "issue": 94,
+              "repo": "SpartanLaboratories/KotlinBottools",
+              "title": "Roadmap: bottools and MagicBot",
+              "note": "roadmap across repositories · two of its issues are this repository's",
+              "badges": [{"id": "open", "text": "open"}],
+              "holds": [
+                {
+                  "id": "issues",
+                  "kind": "issues",
+                  "rows": [
+                    {
+                      "id": "kotlinbottools-94-github-36",
+                      "issue": 36,
+                      "repo": "SpartanLaboratories/.github",
+                      "title": "The release process recognises a module the publishing plugin publishes",
+                      "board": true,
+                      "badges": [{"id": "release-process", "text": "release-process", "system": "release-process"}, {"id": "open", "text": "open"}]
+                    },
+                    {
+                      "id": "github-47",
+                      "issue": 47,
+                      "repo": "SpartanLaboratories/.github",
+                      "title": "Automatic snapshots of a library's default branch",
+                      "board": true,
+                      "badges": [{"id": "release-process", "text": "release-process", "system": "release-process"}, {"id": "open", "text": "open"}]
+                    }
+                  ]
+                },
+                {"id": "other-issues", "kind": "text", "text": "Its other issues belong to other repositories.", "role": "more"}
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unscheduled-issues",
+      "title": "Unscheduled issues",
+      "sub": "13 open · 2026-12-26",
+      "body": [
+        {
+          "id": "issues",
+          "kind": "issues",
+          "rows": [
+            {
+              "id": "github-45",
+              "issue": 45,
+              "repo": "SpartanLaboratories/.github",
+              "title": "boards.md names the org work board's data by its older schema, org-work-board/1",
+              "board": true,
+              "badges": [{"id": "open", "text": "open"}]
+            },
+            {
+              "id": "github-43",
+              "issue": 43,
+              "repo": "SpartanLaboratories/.github",
+              "title": "The Commenting page leaves the group of some imports open",
+              "board": true,
+              "badges": [{"id": "open", "text": "open"}]
+            },
+            {
+              "id": "github-34",
+              "issue": 34,
+              "repo": "SpartanLaboratories/.github",
+              "title": "R-137 import groups: the Spartan Laboratories prefix does not match the organization's packages",
+              "board": true,
+              "badges": [{"id": "open", "text": "open"}]
+            },
+            {
+              "id": "github-32",
+              "issue": 32,
+              "repo": "SpartanLaboratories/.github",
+              "title": "The Dokka page does not say whether an unpublished module may stay out of the root aggregate",
+              "board": true,
+              "badges": [{"id": "open", "text": "open"}]
+            },
+            {
+              "id": "github-31",
+              "issue": 31,
+              "repo": "SpartanLaboratories/.github",
+              "title": "Component tests: say whether a test's own temporary directory and a restored system property count as simulated",
+              "board": true,
+              "badges": [{"id": "open", "text": "open"}]
+            },
+            {
+              "id": "github-19",
+              "issue": 19,
+              "repo": "SpartanLaboratories/.github",
+              "title": "rule-check --write: a quote of a file the same run rewrites is left stale until a second run",
+              "board": true,
+              "badges": [{"id": "open", "text": "open"}]
+            },
+            {
+              "id": "github-18",
+              "issue": 18,
+              "repo": "SpartanLaboratories/.github",
+              "title": "rule-check: the retired parts of a retired tiered id are reported as orphans",
+              "board": true,
+              "badges": [{"id": "open", "text": "open"}]
+            },
+            {
+              "id": "github-17",
+              "issue": 17,
+              "repo": "SpartanLaboratories/.github",
+              "title": "Structure and rule-check.js: let a third-party skill's SKILL.md hold pointers that stand on their targets' lists",
+              "board": true,
+              "badges": [{"id": "open", "text": "open"}]
+            },
+            {
+              "id": "github-16",
+              "issue": 16,
+              "repo": "SpartanLaboratories/.github",
+              "title": "rule-check.js: check that the list of installed third-party skills is complete",
+              "board": true,
+              "badges": [{"id": "open", "text": "open"}]
+            },
+            {
+              "id": "github-15",
+              "issue": 15,
+              "repo": "SpartanLaboratories/.github",
+              "title": "rule-check: a retired id whose replacement is a pointer rule or a splinter is reported as naming neither an id in use nor a retired one",
+              "board": true,
+              "badges": [{"id": "bug", "text": "bug", "kind": "bug"}, {"id": "open", "text": "open"}]
+            },
+            {
+              "id": "github-14",
+              "issue": 14,
+              "repo": "SpartanLaboratories/.github",
+              "title": "rule-check: a quoted heading that wraps onto the next line is not found",
+              "board": true,
+              "badges": [{"id": "open", "text": "open"}]
+            },
+            {
+              "id": "github-13",
+              "issue": 13,
+              "repo": "SpartanLaboratories/.github",
+              "title": "rule-check: a quoted section reference is matched by a file's base name, so files that share a name are confused",
+              "board": true,
+              "badges": [{"id": "open", "text": "open"}]
+            },
+            {
+              "id": "github-6",
+              "issue": 6,
+              "repo": "SpartanLaboratories/.github",
+              "title": "documentation/dokka.md: a broken KDoc link only fails the build with failOnWarning, which the standard does not ask for",
+              "board": true,
+              "badges": [{"id": "open", "text": "open"}]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "plans-documents",
+      "title": "Plans and documents",
+      "body": [
+        {
+          "id": "documents",
+          "kind": "documents",
+          "items": [
+            {
+              "id": "readme",
+              "text": "[README](https://github.com/SpartanLaboratories/.github/blob/main/README.md) — what the repository holds, and its shared workflows"
+            },
+            {
+              "id": "structure",
+              "text": "[Structure](https://github.com/SpartanLaboratories/.github/blob/main/Structure.md) — how the policy pages are written and pointed at"
+            },
+            {"id": "registry", "text": "`systems.json` — the registry this board is built from"},
+            {
+              "id": "plan-36",
+              "text": "[#36](https://github.com/SpartanLaboratories/.github/issues/36) [The release process recognises a module the publishing plugin publishes](board:36) — the issue board of the release process's marker and catalog checks"
+            },
+            {"id": "system-boards", "text": "System boards: [release-process](at:docs/dashboards/release-process)"},
+            {"id": "work-board", "text": "[Repository work board](work-board:) — every planning and development run in the repository"}
+          ]
+        }
+      ]
+    }
+  ],
+  "footer": "Corresponds to `docs/dashboards/systems.json` and `workspace.dsl`. Code is authoritative on any conflict.",
+  "links": {"workBoard": "at:docs/plans", "boards": {"36": "at:docs/plans/36-release-process"}}
+}

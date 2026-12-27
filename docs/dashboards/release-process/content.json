@@ -1,0 +1,1102 @@
+{
+  "schema": "state-board/2",
+  "kind": "system",
+  "slug": "release-process",
+  "header": {
+    "trail": "[.github](at:docs/dashboards) › release-process",
+    "name": "release-process",
+    "function": "Takes a library of the organization, or of its games organization, from a commit to Maven Central and to its tag and GitHub release, in three workflows. One rehearses a release: it builds and tests the commit and checks the files that would be published. One signs and publishes the files a rehearsal made. One, called by each library's own release workflow, rehearses and, after the publish, makes the tags and the releases.",
+    "chips": [
+      {"from": "version"},
+      {"id": "platform", "label": "platform", "value": "**GitHub Actions · Python 3 · Temurin JDK**"},
+      {"id": "visibility", "label": "visibility", "value": "**not set**"},
+      {"from": "asis"},
+      {"from": "written"},
+      {"from": "model"}
+    ]
+  },
+  "figures": [
+    {"id": "source", "label": "Source", "value": "3 files", "note": "573 lines of workflow, two Python programs among them"},
+    {"id": "jobs", "label": "Jobs", "value": "4", "note": "on machines of their own: rehearse, check the request, publish, tag and release"},
+    {"id": "callers", "label": "Callers", "value": "4", "note": "public repositories, named under Extension points · 2026-12-26"},
+    {"id": "secrets", "label": "Secrets", "value": "5", "note": "in one environment of this repository; three are always needed"},
+    {"id": "tests", "label": "Test cases", "value": "10", "note": "in 2 classes, both of the rehearsal"},
+    {"id": "open-issues", "label": "Open issues", "value": "2", "note": "touching this system · 2026-12-26"}
+  ],
+  "sides": {"server": "publish", "client": "release", "wire": "rehearse", "consumer": "a maintainer or a library's repository", "external": "outside the system"},
+  "words": {"sends": "Hands on"},
+  "divergences": [
+    {
+      "id": "optional-tab-trust-boundaries",
+      "text": "Optional tab Trust boundaries: where input from outside enters the three workflows and what checks it. It only adds: the system holds the organization's publishing secrets, so what reaches them is worth a tab of its own."
+    }
+  ],
+  "tabs": [
+    {
+      "id": "structure",
+      "label": "Structure",
+      "title": "Component map",
+      "lede": "Nesting is ownership. Click a box for its role and files, and its place in the C4 model.",
+      "alt": "Component map of release-process",
+      "map": {
+        "h": 470,
+        "lanes": [
+          {"id": "release", "text": "CALLED BY A LIBRARY", "at": {"x": 30, "y": 36}, "align": "start"},
+          {"id": "rehearse", "text": "CALLED BY THE OTHER TWO", "at": {"x": 350, "y": 36}, "align": "start"},
+          {"id": "publish", "text": "STARTED BY HAND, HERE", "at": {"x": 670, "y": 36}, "align": "start"}
+        ],
+        "notes": [
+          {
+            "id": "one-file",
+            "at": {"x": 30, "y": 446},
+            "lines": [
+              "The rehearsal is a file of its own because GitHub starts no run in which a called workflow asks for more than its caller gives, and the publish gives no write access."
+            ]
+          }
+        ],
+        "nodes": [
+          {
+            "id": "release",
+            "side": "client",
+            "vis": "pub",
+            "container": true,
+            "x": 30,
+            "y": 52,
+            "w": 300,
+            "h": 280,
+            "t": "library-release.yml",
+            "s": "rehearses, or tags and releases",
+            "d": {
+              "role": "What a library's release needs apart from its publish. With no releases named it calls the rehearsal; with releases named, once the commit is published, it makes each tag and its GitHub release and nothing else. Libraries call it from main, so a change here reaches every library at once.",
+              "vis": "called workflow",
+              "files": [".github/workflows/library-release.yml"]
+            }
+          },
+          {
+            "id": "callRehearse",
+            "side": "client",
+            "vis": "int",
+            "x": 46,
+            "y": 112,
+            "w": 268,
+            "h": 44,
+            "t": "Rehearse",
+            "s": "runs when no releases are named",
+            "d": {
+              "role": "Calls the rehearsal for the calling repository, with the inputs it was given and read access only.",
+              "vis": "calling job",
+              "files": [".github/workflows/library-release.yml"]
+            }
+          },
+          {
+            "id": "tag",
+            "side": "client",
+            "vis": "int",
+            "x": 46,
+            "y": 170,
+            "w": 268,
+            "h": 64,
+            "t": "Tag and release",
+            "s": ["runs when releases are named, by hand,", "from the default branch · 10 minutes"],
+            "d": {
+              "role": "Checks the commit and the list of releases, then makes each annotated tag at the commit and its GitHub release. The tagger is the author of the commit. It makes only what is missing, so it can be run again after a failure, and it refuses a tag that stands at another commit.",
+              "vis": "job · contents: write",
+              "files": [".github/workflows/library-release.yml"],
+              "threads": ["Tag and release"]
+            }
+          },
+          {
+            "id": "rehearse",
+            "side": "wire",
+            "vis": "pub",
+            "container": true,
+            "x": 350,
+            "y": 52,
+            "w": 300,
+            "h": 370,
+            "t": "library-rehearse.yml",
+            "s": "one job · no secret · 60 minutes",
+            "d": {
+              "role": "Builds and tests one commit, makes the files that would go to Maven Central, unsigned, and checks them. It holds no secret, writes to no repository and publishes nothing. What it found is in the run's summary.",
+              "vis": "called workflow",
+              "files": [".github/workflows/library-rehearse.yml"],
+              "threads": ["Rehearse the release"]
+            }
+          },
+          {
+            "id": "inputs",
+            "side": "wire",
+            "vis": "int",
+            "x": 366,
+            "y": 112,
+            "w": 268,
+            "h": 64,
+            "t": "Inputs and commit",
+            "s": ["full SHA, coordinates, module paths,", "one of the two organizations"],
+            "d": {
+              "role": "Refuses an input that is not in its form, a SNAPSHOT version and a repository of another owner. Outside a pull request it refuses a commit that is not on the default branch, and coordinates that are empty.",
+              "vis": "steps",
+              "files": [".github/workflows/library-rehearse.yml"]
+            }
+          },
+          {
+            "id": "build",
+            "side": "wire",
+            "vis": "int",
+            "x": 366,
+            "y": 190,
+            "w": 268,
+            "h": 64,
+            "t": "Build and make the files",
+            "s": ["build and publishToMavenLocal of each", "module, unsigned, with no cache"],
+            "d": {
+              "role": "Checks the commit out with its whole history and no stored credentials, checks the Gradle wrapper's jar, then runs each module's build and its publish into a repository folder of the run. Every signing task is switched off: there is no key here.",
+              "vis": "steps",
+              "files": [".github/workflows/library-rehearse.yml"]
+            }
+          },
+          {
+            "id": "files",
+            "side": "wire",
+            "vis": "int",
+            "x": 366,
+            "y": 268,
+            "w": 268,
+            "h": 64,
+            "t": "check_files.py",
+            "s": ["POMs, jars, catalog files and plugin", "markers; asks Maven Central for each"],
+            "d": {
+              "role": "Reads what the build published. Each POM holds what Maven Central asks for. A module packaged as jar has its jar, sources jar and javadoc jar; a version catalog has its toml file; every Gradle plugin a module declares has its marker at the module's version. It writes one table row for each module made, and it fails the job on an error.",
+              "vis": "Python program in the workflow",
+              "files": [".github/workflows/library-rehearse.yml"]
+            }
+          },
+          {
+            "id": "unsigned",
+            "side": "wire",
+            "vis": "int",
+            "x": 366,
+            "y": 346,
+            "w": 268,
+            "h": 56,
+            "t": "unsigned-files",
+            "s": ["the checked files, kept 7 days", "only when a publish follows"],
+            "d": {
+              "role": "The files the check passed, handed to the publish job, so that what is signed and published is what was built and checked.",
+              "vis": "artifact of the run",
+              "files": [".github/workflows/library-rehearse.yml"]
+            }
+          },
+          {
+            "id": "publish",
+            "side": "server",
+            "vis": "pub",
+            "container": true,
+            "x": 670,
+            "y": 52,
+            "w": 300,
+            "h": 370,
+            "t": "library-publish.yml",
+            "s": "one publish at a time for a library",
+            "d": {
+              "role": "Publishes one library to Maven Central, which cannot be undone. It rehearses the release first, then signs and uploads the very files the rehearsal made. The job that holds the secrets runs no code of the library or of its build.",
+              "vis": "workflow started by hand",
+              "files": [".github/workflows/library-publish.yml"]
+            }
+          },
+          {
+            "id": "request",
+            "side": "server",
+            "vis": "int",
+            "x": 686,
+            "y": 112,
+            "w": 268,
+            "h": 64,
+            "t": "Check the request",
+            "s": ["from main; an owner's own group", "no permission · 5 minutes"],
+            "d": {
+              "role": "Refuses a run from another branch than main, a repository outside the two organizations and coordinates whose group is not the repository owner's.",
+              "vis": "job",
+              "files": [".github/workflows/library-publish.yml"],
+              "threads": ["Check the request"]
+            }
+          },
+          {
+            "id": "publishRehearse",
+            "side": "server",
+            "vis": "int",
+            "x": 686,
+            "y": 190,
+            "w": 268,
+            "h": 44,
+            "t": "Rehearse",
+            "s": "the rehearsal, with publish: true",
+            "d": {
+              "role": "Calls the rehearsal for the named library. With a publish to follow, what a rehearsal only warns of is an error, and the files are kept.",
+              "vis": "calling job",
+              "files": [".github/workflows/library-publish.yml"]
+            }
+          },
+          {
+            "id": "sign",
+            "side": "server",
+            "vis": "int",
+            "x": 686,
+            "y": 248,
+            "w": 268,
+            "h": 64,
+            "t": "Publish to Maven Central",
+            "s": ["environment maven-central", "90 minutes · refuses a second try"],
+            "d": {
+              "role": "Takes the unsigned files, and runs publish.py with the secrets. A publish is never run again: a second attempt of the same run ends before the files are fetched.",
+              "vis": "job",
+              "files": [".github/workflows/library-publish.yml"],
+              "threads": ["Publish to Maven Central"]
+            }
+          },
+          {
+            "id": "publishPy",
+            "side": "server",
+            "vis": "int",
+            "x": 686,
+            "y": 326,
+            "w": 268,
+            "h": 76,
+            "t": "publish.py",
+            "s": ["asks Central, signs each file, uploads", "one bundle, waits up to an hour"],
+            "d": {
+              "role": "Asks Maven Central whether a version is published already, imports the signing key, writes a signature and two checksums beside each file, uploads one bundle that Central publishes by itself once it is valid, and asks for its state every 10 seconds. It ends with one outcome: published, nothing-published or unknown.",
+              "vis": "Python program in the workflow",
+              "files": [".github/workflows/library-publish.yml"]
+            }
+          }
+        ]
+      },
+      "legend": [
+        {"id": "public-release", "mark": {"side": "client", "visibility": "public"}, "text": "a workflow others start or call · release"},
+        {"id": "internal-release", "mark": {"side": "client", "visibility": "internal"}, "text": "inside it · release"},
+        {"id": "public-rehearse", "mark": {"side": "wire", "visibility": "public"}, "text": "a workflow others start or call · rehearse"},
+        {"id": "internal-rehearse", "mark": {"side": "wire", "visibility": "internal"}, "text": "inside it · rehearse"},
+        {"id": "public-publish", "mark": {"side": "server", "visibility": "public"}, "text": "a workflow others start or call · publish"},
+        {"id": "internal-publish", "mark": {"side": "server", "visibility": "internal"}, "text": "inside it · publish"}
+      ]
+    },
+    {
+      "id": "c4",
+      "label": "C4 model",
+      "lede": "Nothing here is drawn by hand. Step down the ladder to zoom in; hover an element to see what it touches.",
+      "elements": {
+        "release": "org.process.release",
+        "callRehearse": "org.process.callRehearse",
+        "tag": "org.process.tag",
+        "rehearse": "org.process.rehearse",
+        "inputs": "org.process.inputs",
+        "build": "org.process.build",
+        "files": "org.process.files",
+        "unsigned": "org.process.unsigned",
+        "publish": "org.process.publish",
+        "request": "org.process.request",
+        "publishRehearse": "org.process.publishRehearse",
+        "sign": "org.process.sign",
+        "publishPy": "org.process.publishPy"
+      }
+    },
+    {
+      "id": "threads",
+      "label": "Threads",
+      "title": "What runs, and where",
+      "lede": "Each job runs on a fresh Ubuntu machine of its own; within a publish they follow one another.",
+      "groups": [
+        {"id": "rehearse", "title": "rehearse", "threads": ["Rehearse the release"]},
+        {"id": "publish", "title": "publish", "threads": ["Check the request", "Publish to Maven Central"]},
+        {"id": "release", "title": "release", "threads": ["Tag and release"]}
+      ],
+      "threads": [
+        {
+          "name": "Rehearse the release",
+          "side": "wire",
+          "kind": "job",
+          "daemon": false,
+          "created": "by the release workflow when it is given no releases, and by the publish workflow once its request is checked",
+          "runs": "The checks of the inputs and of the commit, the build and tests of the library, then check_files.py.",
+          "sends": ["unsigned-files, when a publish follows"],
+          "note": "The library's own code runs here, where no secret is.",
+          "start": {"kind": "cond", "word": "if called"},
+          "short": "builds, tests and checks the files",
+          "shown": "Rehearse the release {kind|job}"
+        },
+        {
+          "name": "Check the request",
+          "side": "server",
+          "kind": "job",
+          "daemon": false,
+          "created": "at once, when a publish is started by hand",
+          "runs": "The checks of the branch, the repository, the publish's name and the groups.",
+          "sends": [],
+          "note": "It has no permission at all.",
+          "start": {"kind": "eager", "word": "every publish"},
+          "short": "refuses a publish that is not in order",
+          "shown": "Check the request {kind|job}"
+        },
+        {
+          "name": "Publish to Maven Central",
+          "side": "server",
+          "kind": "job",
+          "daemon": false,
+          "created": "once the rehearsal has passed",
+          "runs": "publish.py, on the files the rehearsal made.",
+          "sends": ["one signed bundle, to Maven Central"],
+          "note": "The one job that is given the secrets. It checks no code out.",
+          "start": {"kind": "cond", "word": "if rehearsed"},
+          "short": "signs, uploads and waits for the outcome",
+          "shown": "Publish to Maven Central {kind|job}"
+        },
+        {
+          "name": "Tag and release",
+          "side": "client",
+          "kind": "job",
+          "daemon": false,
+          "created": "when releases are named, in a run started by hand on the default branch",
+          "runs": "One script that calls GitHub's API for each tag and each release.",
+          "sends": ["tags and releases, to the library's repository"],
+          "note": "The one job with write access, to the calling repository alone.",
+          "start": {"kind": "cond", "word": "if named"},
+          "short": "makes each missing tag and release",
+          "shown": "Tag and release {kind|job}"
+        }
+      ],
+      "legend": [
+        {"id": "rehearse", "mark": {"thread": "wire"}, "text": "rehearse"},
+        {"id": "publish", "mark": {"thread": "server"}, "text": "publish"},
+        {"id": "release", "mark": {"thread": "client"}, "text": "release"},
+        {"id": "every", "mark": {"start": "eager", "word": "every publish"}, "text": "runs in every publish"},
+        {"id": "cond", "mark": {"start": "cond", "word": "if …"}, "text": "only under the condition it names"}
+      ]
+    },
+    {
+      "id": "datagrams",
+      "label": "Decision path",
+      "title": "What a call does, and what a finding stops",
+      "lede": "Pick a question, then the facts; the path ends at what the run does.",
+      "alt": "Decision path",
+      "flows": [
+        {
+          "id": "marker",
+          "label": "is a plugin's marker asked for?",
+          "kicker": "DECISION PATH",
+          "runsOn": "check_files.py",
+          "foot": "for each module the build published",
+          "controls": [
+            {"id": "own", "label": "Module", "def": "y", "options": [["y", "a library or plugin module"], ["n", "a platform's part, a catalog or a POM alone"]]},
+            {"id": "jars", "label": "Jar and sources jar", "def": "y", "options": [["y", "both there"], ["n", "one missing"]]},
+            {"id": "desc", "label": "Plugin descriptor", "def": "y", "options": [["y", "in the jar alone"], ["n", "none, or in both jars"]]},
+            {"id": "made", "label": "Marker", "def": "y", "options": [["y", "made"], ["n", "not made"]]}
+          ],
+          "nodes": {
+            "IN": {"c": 0, "r": 0, "k": "p", "t": ["a module", "the build made"]},
+            "own": {"c": 1, "r": 0, "k": "d", "t": ["jars of", "its own?"]},
+            "ownX": {"c": 1, "r": 2, "k": "t", "lvl": "NOT ASKED", "status": "neutral", "t": ["no marker", "is asked for"]},
+            "jars": {"c": 2, "r": 0, "k": "d", "t": ["both jars", "there?"]},
+            "jarsX": {"c": 2, "r": 2, "k": "t", "lvl": "ERROR", "status": "critical", "t": ["the missing jar", "is reported"]},
+            "desc": {"c": 3, "r": 0, "k": "d", "t": ["declares", "a plugin?"]},
+            "descX": {"c": 3, "r": 2, "k": "t", "lvl": "NOT ASKED", "status": "neutral", "t": ["no marker", "is asked for"]},
+            "made": {"c": 4, "r": 0, "k": "d", "t": ["its marker", "made?"]},
+            "madeX": {"c": 4, "r": 2, "k": "t", "lvl": "ERROR", "status": "critical", "t": ["no marker", "of its plugin"]},
+            "OK": {"c": 5, "r": 0, "k": "t", "lvl": "PASS", "status": "good", "t": ["the plugin", "can be applied"]}
+          },
+          "edges": [
+            ["IN", "own"],
+            ["own", "ownX", "no"],
+            ["own", "jars", "yes"],
+            ["jars", "jarsX", "no"],
+            ["jars", "desc", "yes"],
+            ["desc", "descX", "no"],
+            ["desc", "made", "yes"],
+            ["made", "madeX", "no"],
+            ["made", "OK", "yes"]
+          ],
+          "paths": [
+            {
+              "id": "own-n",
+              "when": {"own": "n"},
+              "path": ["IN", "own", "ownX"],
+              "outcome": "A platform's part of a multiplatform library names its root in its metadata and declares no plugin. A version catalog is asked for its toml file, and a module that is a POM alone for its POM.",
+              "irrelevant": ["jars", "desc", "made"]
+            },
+            {
+              "id": "jars-n",
+              "when": {"own": "y", "jars": "n"},
+              "path": ["IN", "own", "jars", "jarsX"],
+              "outcome": "Without both jars a descriptor written by hand cannot be told from a declared plugin, so the missing jar alone is reported. A missing javadoc jar is reported too, and does not hold the marker check back.",
+              "irrelevant": ["desc", "made"]
+            },
+            {
+              "id": "desc-n",
+              "when": {"own": "y", "jars": "y", "desc": "n"},
+              "path": ["IN", "own", "jars", "desc", "descX"],
+              "outcome": "Gradle writes the descriptor of a declared plugin into the jar and not into the sources jar. One written by hand is in both, and Gradle publishes no marker for it.",
+              "irrelevant": ["made"]
+            },
+            {
+              "id": "made-n",
+              "when": {"own": "y", "jars": "y", "desc": "y", "made": "n"},
+              "path": ["IN", "own", "jars", "desc", "made", "madeX"],
+              "outcome": "A build that names the plugin by its id could not find it, so the job fails, in a rehearsal as before a publish.",
+              "irrelevant": []
+            },
+            {
+              "id": "made-y",
+              "when": {"own": "y", "jars": "y", "desc": "y", "made": "y"},
+              "path": ["IN", "own", "jars", "desc", "made", "OK"],
+              "outcome": "The marker stands at the module's version, so the plugin can be applied by its id.",
+              "irrelevant": []
+            }
+          ]
+        },
+        {
+          "id": "finding",
+          "label": "does a finding stop the run?",
+          "kicker": "DECISION PATH",
+          "runsOn": "check_files.py",
+          "foot": "for each finding of the check",
+          "controls": [
+            {"id": "lack", "label": "Finding", "def": "n", "options": [["y", "something the release needs is missing"], ["n", "something it should not hold"]]},
+            {"id": "pub", "label": "Run", "def": "n", "options": [["y", "before a publish"], ["n", "a rehearsal"]]}
+          ],
+          "nodes": {
+            "IN": {"c": 0, "r": 0, "k": "p", "t": ["a finding", "of the check"]},
+            "lack": {"c": 1, "r": 0, "k": "d", "t": ["something", "missing?"]},
+            "lackX": {"c": 1, "r": 2, "k": "t", "lvl": "ERROR", "status": "critical", "t": ["the job", "fails"]},
+            "pub": {"c": 2, "r": 0, "k": "d", "t": ["does a publish", "follow?"]},
+            "pubX": {"c": 2, "r": 2, "k": "t", "lvl": "ERROR", "status": "critical", "t": ["the publish", "is stopped"]},
+            "WARN": {"c": 3, "r": 0, "k": "t", "lvl": "WARN", "status": "warning", "t": ["the rehearsal", "passes, warned"]}
+          },
+          "edges": [["IN", "lack"], ["lack", "lackX", "yes"], ["lack", "pub", "no"], ["pub", "pubX", "yes"], ["pub", "WARN", "no"]],
+          "paths": [
+            {
+              "id": "lack-y",
+              "when": {"lack": "y"},
+              "path": ["IN", "lack", "lackX"],
+              "outcome": "A POM field, a jar, a catalog's file, a plugin's marker or a module that was expected: each is an error, whether or not a publish follows.",
+              "irrelevant": ["pub"]
+            },
+            {
+              "id": "pub-y",
+              "when": {"lack": "n", "pub": "y"},
+              "path": ["IN", "lack", "pub", "pubX"],
+              "outcome": "A SNAPSHOT version, a version that is on Maven Central already or whose state Central did not give, or a module nobody expected: nothing is published.",
+              "irrelevant": []
+            },
+            {
+              "id": "pub-n",
+              "when": {"lack": "n", "pub": "n"},
+              "path": ["IN", "lack", "pub", "WARN"],
+              "outcome": "The same findings are warnings in the run's summary, and the rehearsal passes.",
+              "irrelevant": []
+            }
+          ]
+        },
+        {
+          "id": "call",
+          "label": "what does a library's call do?",
+          "kicker": "DECISION PATH",
+          "runsOn": "library-release.yml",
+          "foot": "each job's own condition, then the first checks",
+          "controls": [
+            {"id": "rel", "label": "Releases", "def": "n", "options": [["y", "named"], ["n", "none"]]},
+            {"id": "hand", "label": "Started", "def": "y", "options": [["y", "by hand, on the default branch"], ["n", "in any other way"]]},
+            {"id": "on", "label": "Commit", "def": "y", "options": [["y", "on the default branch"], ["n", "elsewhere"]]}
+          ],
+          "nodes": {
+            "IN": {"c": 0, "r": 0, "k": "p", "t": ["a library's", "workflow calls"]},
+            "rel": {"c": 1, "r": 0, "k": "d", "t": ["releases", "named?"]},
+            "relX": {"c": 1, "r": 2, "k": "t", "lvl": "REHEARSE", "status": "good", "t": ["the rehearsal", "runs"]},
+            "hand": {"c": 2, "r": 0, "k": "d", "t": ["by hand, on", "the default?"]},
+            "handX": {"c": 2, "r": 2, "k": "t", "lvl": "SKIP", "status": "neutral", "t": ["no job", "runs"]},
+            "on": {"c": 3, "r": 0, "k": "d", "t": ["the commit", "on it too?"]},
+            "onX": {"c": 3, "r": 2, "k": "t", "lvl": "ERROR", "status": "critical", "t": ["nothing", "is made"]},
+            "OK": {"c": 4, "r": 0, "k": "t", "lvl": "RELEASE", "status": "good", "t": ["each tag and", "its release"]}
+          },
+          "edges": [
+            ["IN", "rel"],
+            ["rel", "relX", "no"],
+            ["rel", "hand", "yes"],
+            ["hand", "handX", "no"],
+            ["hand", "on", "yes"],
+            ["on", "onX", "no"],
+            ["on", "OK", "yes"]
+          ],
+          "paths": [
+            {
+              "id": "rel-n",
+              "when": {"rel": "n"},
+              "path": ["IN", "rel", "relX"],
+              "outcome": "The default. Outside a pull request the rehearsal refuses a commit that is not on the default branch; on a pull request it takes any commit.",
+              "irrelevant": ["hand", "on"]
+            },
+            {
+              "id": "hand-n",
+              "when": {"rel": "y", "hand": "n"},
+              "path": ["IN", "rel", "hand", "handX"],
+              "outcome": "Neither job's condition holds: both are skipped, and nothing is rehearsed, tagged or released.",
+              "irrelevant": ["on"]
+            },
+            {
+              "id": "on-n",
+              "when": {"rel": "y", "hand": "y", "on": "n"},
+              "path": ["IN", "rel", "hand", "on", "onX"],
+              "outcome": "The commit is compared with the default branch before the first tag is made.",
+              "irrelevant": []
+            },
+            {
+              "id": "on-y",
+              "when": {"rel": "y", "hand": "y", "on": "y"},
+              "path": ["IN", "rel", "hand", "on", "OK"],
+              "outcome": "What is missing is made; a tag or release that stands already is left, provided the tag stands at this commit.",
+              "irrelevant": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reliable",
+      "label": "Sequence",
+      "title": "A release, from its rehearsal to its tags",
+      "lede": "Step through it, or click any message.",
+      "alt": "Sequence diagram",
+      "sequence": {
+        "kicker": "SEQUENCE",
+        "lifelines": [
+          {"id": "maintainer", "n": "maintainer", "side": "consumer"},
+          {"id": "library", "n": "library's workflow", "side": "consumer"},
+          {"id": "release", "n": "library-release", "side": "client"},
+          {"id": "rehearse", "n": "library-rehearse", "side": "wire"},
+          {"id": "publish", "n": "library-publish", "side": "server"},
+          {"id": "central", "n": "Maven Central", "side": "external"},
+          {"id": "github", "n": "GitHub", "side": "external"}
+        ],
+        "steps": [
+          {
+            "id": "start-rehearsal",
+            "from": "maintainer",
+            "to": "library",
+            "label": "start, no releases",
+            "n": "With the commit and the coordinates. A pull request that touches the library's release files starts one too."
+          },
+          {"id": "call", "from": "library", "to": "release", "label": "call from main", "n": "The library's workflow holds no release logic of its own."},
+          {"id": "rehearse", "from": "release", "to": "rehearse", "label": "rehearse", "n": "With read access only."},
+          {"id": "build", "from": "rehearse", "to": "rehearse", "label": "build, test, publish", "n": "Into a folder of the run, unsigned.", "self": true},
+          {
+            "id": "ask-files",
+            "from": "rehearse",
+            "to": "central",
+            "label": "which are there?",
+            "n": "Its public files are asked for each POM, up to three times."
+          },
+          {
+            "id": "findings",
+            "from": "rehearse",
+            "to": "maintainer",
+            "label": "table of modules",
+            "n": "In the run's summary: each module made, whether it was expected, the Java it needs and whether Maven Central has it, then the errors and warnings.",
+            "ret": true
+          },
+          {"id": "start-publish", "from": "maintainer", "to": "publish", "label": "start a publish", "n": "Here, from main, by hand."},
+          {
+            "id": "check-request",
+            "from": "publish",
+            "to": "publish",
+            "label": "check the request",
+            "n": "The branch, the repository and the groups.",
+            "self": true
+          },
+          {
+            "id": "rehearse-again",
+            "from": "publish",
+            "to": "rehearse",
+            "label": "publish: true",
+            "n": "The same rehearsal, whose warnings now stop the publish."
+          },
+          {"id": "unsigned", "from": "rehearse", "to": "publish", "label": "unsigned-files", "n": "The files it made and checked.", "ret": true},
+          {
+            "id": "published",
+            "from": "publish",
+            "to": "central",
+            "label": "published already?",
+            "n": "Asked through Central's publishing interface, before anything is signed."
+          },
+          {
+            "id": "sign",
+            "from": "publish",
+            "to": "publish",
+            "label": "sign each file",
+            "n": "With the key the environment holds; two checksums beside each signature.",
+            "self": true
+          },
+          {"id": "upload", "from": "publish", "to": "central", "label": "one bundle", "n": "Central publishes it by itself once it is valid."},
+          {"id": "state", "from": "central", "to": "publish", "label": "its state", "n": "Asked every 10 seconds, for an hour at most.", "ret": true},
+          {
+            "id": "outcome",
+            "from": "publish",
+            "to": "maintainer",
+            "label": "publish outcome",
+            "n": "One of three words in an annotation: published, nothing-published or unknown.",
+            "ret": true
+          },
+          {"id": "start-tags", "from": "maintainer", "to": "library", "label": "start, with releases", "n": "Each tag with its release notes."},
+          {"id": "call-tags", "from": "library", "to": "release", "label": "call from main", "n": "Now with write access to the library's repository."},
+          {
+            "id": "tags",
+            "from": "release",
+            "to": "github",
+            "label": "tags and releases",
+            "n": "Each annotated tag at the commit, then its release; only what is missing."
+          }
+        ],
+        "phases": [
+          {"id": "rehearsal", "label": "REHEARSE", "from": "start-rehearsal", "to": "findings"},
+          {"id": "publishing", "label": "PUBLISH", "from": "start-publish", "to": "outcome"},
+          {"id": "tagging", "label": "RELEASE", "from": "start-tags", "to": "tags"}
+        ]
+      }
+    },
+    {
+      "id": "lifecycles",
+      "label": "Lifecycles",
+      "title": "Lifecycles and invariants",
+      "lede": "A release from its rehearsal to its tags, and the rules the workflows keep.",
+      "cards": [
+        {
+          "id": "rehearsal",
+          "title": "Rehearsal",
+          "phase": "start",
+          "body": [
+            {
+              "id": "steps",
+              "kind": "steps",
+              "items": [
+                {"id": "the-inputs-are-checked", "text": "the inputs are checked"},
+                {"id": "the-commit-is-checked-out-and", "text": "the commit is checked out, and found on the default branch outside a pull request"},
+                {"id": "the-library-is-built-and-tested", "text": "the library is built and tested, and its files made, unsigned"},
+                {"id": "the-files-are-checked-against-maven", "text": "the files are checked against Maven Central's rules and the coordinates"},
+                {"id": "the-summary-lists-each-module-made", "text": "the summary lists each module made, the errors and the warnings"}
+              ]
+            }
+          ]
+        },
+        {
+          "id": "publish",
+          "title": "Publish",
+          "phase": "run",
+          "body": [
+            {
+              "id": "steps",
+              "kind": "steps",
+              "items": [
+                {"id": "the-request-is-checked", "text": "the request is checked"},
+                {"id": "a-rehearsal-makes-and-checks-the", "text": "a rehearsal makes and checks the files"},
+                {"id": "maven-central-is-asked-whether-a", "text": "Maven Central is asked whether a version is there"},
+                {"id": "each-file-is-signed-and-given", "text": "each file is signed and given its checksums"},
+                {"id": "one-bundle-is-uploaded-and-its", "text": "one bundle is uploaded, and its state read until it is settled"},
+                {"id": "the-outcome-is-written-as-an", "text": "the outcome is written as an annotation"}
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tags",
+          "title": "Tags and releases",
+          "phase": "stop",
+          "body": [
+            {
+              "id": "steps",
+              "kind": "steps",
+              "items": [
+                {"id": "the-commit-and-the-list-of", "text": "the commit and the list of releases are checked"},
+                {"id": "each-missing-tag-is-made-at", "text": "each missing tag is made at the commit"},
+                {"id": "each-missing-release-is-made-with", "text": "each missing release is made with its notes"},
+                {"id": "the-summary-links-each-release", "text": "the summary links each release"}
+              ]
+            }
+          ]
+        },
+        {
+          "id": "rules",
+          "title": "Rules",
+          "phase": "run",
+          "body": [
+            {
+              "id": "a-publish-cannot-be-undone-so",
+              "kind": "note",
+              "text": "**A publish cannot be undone, so it is never run again.** A second attempt of the same run is refused: what became of the first is settled, then a new run is started."
+            },
+            {
+              "id": "the-secrets-and-a-library-s",
+              "kind": "note",
+              "text": "**The secrets and a library's code never meet.** The library is built in the rehearsal, which has no secret; the job with the secrets only signs and uploads files."
+            },
+            {
+              "id": "what-is-published-is-what-was",
+              "kind": "note",
+              "text": "**What is published is what was checked.** The publish signs the very files its rehearsal made, never a second build."
+            },
+            {
+              "id": "unknown-is-an-outcome-when-maven",
+              "kind": "note",
+              "text": "**Unknown is an outcome.** When Maven Central may have the files all the same, the run ends as `unknown` and fails: nobody is told that nothing was published."
+            },
+            {
+              "id": "called-from-main-a-change-of",
+              "kind": "note",
+              "text": "**Called from `main`.** A change of these workflows reaches every library with no change of its own."
+            }
+          ]
+        }
+      ],
+      "legend": [
+        {"id": "start", "mark": {"phase": "start"}, "text": "start · before the publish"},
+        {"id": "run", "mark": {"phase": "run"}, "text": "run · the publish, and the rules of all three"},
+        {"id": "stop", "mark": {"phase": "stop"}, "text": "stop · after the publish"}
+      ]
+    },
+    {
+      "id": "trust",
+      "label": "Trust boundaries",
+      "title": "Trust boundaries: where input from outside enters, and what checks it",
+      "lede": "What reaches the workflows from outside, how far it is checked, and the known gaps.",
+      "body": [
+        {
+          "id": "table",
+          "kind": "table",
+          "use": "facts",
+          "wide": true,
+          "columns": [{"id": "entry", "text": "Entry"}, {"id": "input", "text": "Input from outside"}, {"id": "checks", "text": "What checks it"}],
+          "rows": [
+            {
+              "id": "inputs-of-a-rehearsal",
+              "cells": [
+                "Inputs of a rehearsal",
+                "the commit, coordinates, module paths and repository a caller gives",
+                "{check-ok|checked} each is held to its form before anything is checked out, and reaches a script only as an environment variable, never inside its text"
+              ]
+            },
+            {
+              "id": "inputs-of-a-publish",
+              "cells": [
+                "Inputs of a publish",
+                "the same, and the publish's name, typed by who starts it",
+                "{check-ok|checked} only `main` publishes, only a repository of the two organizations, and only under its owner's group"
+              ]
+            },
+            {
+              "id": "the-library-s-code",
+              "cells": [
+                "The library's code",
+                "its build, its plugins and their dependencies, which run in the rehearsal",
+                "{check-gap|checked · gap} it runs with a read-only token, no stored credentials, no secret and no cache, and the Gradle wrapper's jar is checked. Gap: the files it makes are checked for form, not for what they contain"
+              ]
+            },
+            {
+              "id": "files-handed-to-the-publish",
+              "cells": [
+                "Files handed to the publish",
+                "the artifact of the same run",
+                "{check-gap|checked · gap} the rehearsal passed them before they were kept. Gap: the publish job compares no checksum with the rehearsal's"
+              ]
+            },
+            {
+              "id": "inputs-of-a-release",
+              "cells": [
+                "Inputs of a release",
+                "the list of tags and notes a library's workflow gives",
+                "{check-ok|checked} it must be a list of tags in their form, each once and with notes, and the commit must be on the default branch"
+              ]
+            },
+            {
+              "id": "actions-of-others",
+              "cells": [
+                "Actions of others",
+                "`checkout`, `setup-java`, `setup-gradle`, and the two artifact actions",
+                "{check-ok|checked} each is pinned to the commit of its release"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "guarantees": [
+    {
+      "id": "failure-model",
+      "title": "Failure model",
+      "body": [
+        {
+          "id": "list",
+          "kind": "list",
+          "items": [
+            {
+              "id": "an-error-fails-its-job-and",
+              "text": "An error fails its job and says so in an annotation; the file check reports every finding of a run together"
+            },
+            {"id": "a-failed-rehearsal-stops-the-publish", "text": "A failed rehearsal stops the publish before the secrets are read"},
+            {
+              "id": "a-publish-ends-as-published-nothing",
+              "text": "A publish ends as `published`, `nothing-published` or `unknown`; only the first is a success"
+            },
+            {
+              "id": "maven-central-s-public-files-are",
+              "text": "Maven Central's public files are asked up to three times and a deployment's state until it is settled; an upload is never repeated"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "extension-points",
+      "title": "Extension points",
+      "body": [
+        {
+          "id": "list",
+          "kind": "list",
+          "items": [
+            {
+              "id": "a-library-joins-by-calling-library",
+              "text": "A library joins by calling `library-release.yml` from its own release workflow; nothing here names it"
+            },
+            {
+              "id": "four-public-repositories-call-it-spartanlabsbuildframework",
+              "text": "Four public repositories call it: SpartanLabsBuildFramework, WebTools, GeneralTools and MyGameTools. {gap|The Reach tab does not list them: it reads Gradle builds and the C4 model, not calls of a workflow}"
+            },
+            {"id": "its-publish-is-started-here-with", "text": "Its publish is started here with its repository, commit, coordinates and modules"},
+            {"id": "the-inputs-are-the-whole-surface", "text": "The inputs are the whole surface; they carry no stability tier"},
+            {"id": "a-module-packaged-as-anything-but", "text": "{gap|A module packaged as anything but jar, toml or a POM alone is checked for its POM only}"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "test-sets",
+      "title": "Test sets",
+      "sub": "2 classes · 10 cases",
+      "body": [
+        {
+          "id": "bars",
+          "kind": "bars",
+          "label": "Test classes per set",
+          "rows": [{"id": "gating", "name": "gating", "count": 1, "text": "1"}, {"id": "component", "name": "component", "count": 1, "text": "1"}]
+        },
+        {
+          "id": "cases",
+          "kind": "text",
+          "text": "Python's own `unittest`, over the program inside `library-rehearse.yml`: one gating case takes the check from the workflow and compiles it, and nine component cases run it on made-up modules."
+        },
+        {
+          "id": "by-hand",
+          "kind": "text",
+          "text": "{gap|No workflow runs them: they are run by hand. `publish.py`, the tag script and the checks of the inputs have no test.}"
+        }
+      ]
+    },
+    {
+      "id": "compatibility-versioning",
+      "title": "Compatibility & versioning",
+      "body": [
+        {
+          "id": "list",
+          "kind": "list",
+          "items": [
+            {
+              "id": "it-has-no-version-a-library",
+              "text": "It has no version: a library calls it from `main`, so a change takes effect for all of them when it lands"
+            },
+            {
+              "id": "actions-are-pinned-to-a-release",
+              "text": "Actions are pinned to a release's commit: checkout 7.0.1, setup-java 6.3.0, setup-gradle 5.0.2, upload-artifact 7.0.2, download-artifact 8.0.2"
+            },
+            {"id": "the-jdk-is-the-caller-s", "text": "The JDK is the caller's choice; 21 when it names none"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "thread-safety",
+      "title": "Thread safety",
+      "body": [
+        {
+          "id": "list",
+          "kind": "list",
+          "items": [
+            {"id": "one-publish-at-a-time-for", "text": "One publish at a time for each library; a second waits and never cancels the first"},
+            {"id": "rehearsals-run-side-by-side-each", "text": "Rehearsals run side by side: each has a machine and a repository folder of its own"},
+            {"id": "a-release-run-again-makes-only", "text": "A release run again makes only what is missing"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "resources-to-close",
+      "title": "Resources to close",
+      "body": [
+        {
+          "id": "list",
+          "kind": "list",
+          "items": [
+            {"id": "nothing-to-close-each-job-s", "text": "Nothing to close: each job's machine is thrown away, the signing key with it"},
+            {"id": "every-job-has-a-time-limit", "text": "Every job has a time limit: 5, 10, 60 or 90 minutes"},
+            {"id": "the-unsigned-files-are-kept-for", "text": "The unsigned files are kept for 7 days, after a publish's rehearsal only"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "on-your-classpath",
+      "title": "On your classpath",
+      "body": [
+        {
+          "id": "list",
+          "kind": "list",
+          "items": [
+            {"id": "nothing-it-is-called-never-depended", "text": "Nothing: it is called, never depended on"},
+            {"id": "a-library-needs-a-gradle-wrapper", "text": "A library needs a Gradle wrapper and a `publishToMavenLocal` task in each module it releases"},
+            {"id": "its-calling-job-gives-contents-write", "text": "Its calling job gives `contents: write`, for the tags and releases; it needs no secret"}
+          ]
+        }
+      ]
+    }
+  ],
+  "context": [
+    {
+      "id": "roadmap",
+      "title": "Roadmap",
+      "sub": "3 items · 2026-12-26",
+      "body": [
+        {
+          "id": "roadmap",
+          "kind": "roadmap",
+          "rows": [
+            {
+              "id": "spartanlabsbuildframework-65",
+              "issue": 65,
+              "repo": "SpartanLaboratories/SpartanLabsBuildFramework",
+              "title": "Roadmap after 1.0.0",
+              "note": "roadmap of the build framework · one of its issues touches this system",
+              "badges": [{"id": "open", "text": "open"}],
+              "holds": [
+                {
+                  "id": "issues",
+                  "kind": "issues",
+                  "rows": [
+                    {
+                      "id": "github-36",
+                      "issue": 36,
+                      "repo": "SpartanLaboratories/.github",
+                      "title": "The release process recognises a module the publishing plugin publishes",
+                      "board": true,
+                      "badges": [{"id": "open", "text": "open"}]
+                    }
+                  ]
+                },
+                {"id": "other-issues", "kind": "text", "text": "Its other issues touch other systems.", "role": "more"}
+              ]
+            },
+            {
+              "id": "spartangraphics-22",
+              "issue": 22,
+              "repo": "SpartanLaboratories/SpartanGraphics",
+              "title": "Roadmap: split the game client into SpartanGraphics, SpartanUI and MyGameClient",
+              "note": "roadmap across repositories · one of its issues touches this system",
+              "badges": [{"id": "open", "text": "open"}],
+              "holds": [
+                {
+                  "id": "issues",
+                  "kind": "issues",
+                  "rows": [
+                    {
+                      "id": "spartangraphics-22-github-36",
+                      "issue": 36,
+                      "repo": "SpartanLaboratories/.github",
+                      "title": "The release process recognises a module the publishing plugin publishes",
+                      "board": true,
+                      "badges": [{"id": "open", "text": "open"}]
+                    }
+                  ]
+                },
+                {"id": "other-issues", "kind": "text", "text": "Its other issues touch other systems.", "role": "more"}
+              ]
+            },
+            {
+              "id": "kotlinbottools-94",
+              "issue": 94,
+              "repo": "SpartanLaboratories/KotlinBottools",
+              "title": "Roadmap: bottools and MagicBot",
+              "note": "roadmap across repositories · two of its issues touch this system",
+              "badges": [{"id": "open", "text": "open"}],
+              "holds": [
+                {
+                  "id": "issues",
+                  "kind": "issues",
+                  "rows": [
+                    {
+                      "id": "kotlinbottools-94-github-36",
+                      "issue": 36,
+                      "repo": "SpartanLaboratories/.github",
+                      "title": "The release process recognises a module the publishing plugin publishes",
+                      "board": true,
+                      "badges": [{"id": "open", "text": "open"}]
+                    },
+                    {
+                      "id": "github-47",
+                      "issue": 47,
+                      "repo": "SpartanLaboratories/.github",
+                      "title": "Automatic snapshots of a library's default branch",
+                      "board": true,
+                      "badges": [{"id": "open", "text": "open"}]
+                    }
+                  ]
+                },
+                {"id": "other-issues", "kind": "text", "text": "Its other issues touch other systems.", "role": "more"}
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unscheduled-issues",
+      "title": "Unscheduled issues",
+      "sub": "0 open · 2026-12-26",
+      "body": [{"id": "none", "kind": "text", "text": "No open issue outside the roadmaps touches this system."}]
+    },
+    {
+      "id": "plans-documents",
+      "title": "Plans and documents",
+      "body": [
+        {
+          "id": "documents",
+          "kind": "documents",
+          "items": [
+            {
+              "id": "plan-36",
+              "text": "[#36](https://github.com/SpartanLaboratories/.github/issues/36) [The release process recognises a module the publishing plugin publishes](board:36) — the issue board of the marker and catalog checks; [as built](file:docs/plans/36-release-process/final-implementation.md), [its consequences and known gaps](file:docs/plans/36-release-process/consequences.md)"
+            },
+            {
+              "id": "readme",
+              "text": "[README](https://github.com/SpartanLaboratories/.github/blob/main/README.md) — the shared workflows, and which is started where"
+            },
+            {"id": "changelog", "text": "[CHANGELOG](https://github.com/SpartanLaboratories/.github/blob/main/CHANGELOG.md) — what changed in them"},
+            {"id": "dsl", "text": "`workspace.dsl` — the C4 model beside this board; the C4 tab is rendered from it"},
+            {"id": "work-board", "text": "[Repository work board](work-board:) — every planning and development run in the repository"}
+          ]
+        }
+      ]
+    }
+  ],
+  "footer": "Corresponds to `workspace.dsl`. Code is authoritative on any conflict.",
+  "links": {
+    "repository": "https://github.com/SpartanLaboratories/.github",
+    "source": "https://github.com/SpartanLaboratories/.github/blob/main/",
+    "workBoard": "at:docs/plans",
+    "boards": {"36": "at:docs/plans/36-release-process"}
+  }
+}

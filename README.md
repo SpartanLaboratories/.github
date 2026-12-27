@@ -9,6 +9,8 @@ Claude Code configuration its work runs under is the repository
 - [Design Manifesto](DESIGN.md): what the organization's code aims to be.
 - [Structure](Structure.md): how these pages are written and pointed at.
 - [Contributing](CONTRIBUTING.md): issues, branches, commits, pull requests and merges.
+- [State boards](docs/dashboards/index.html): the repository's registered systems as built.
+- [Work boards](docs/plans/index.html): how each issue's planning and development is going.
 
 ## Shared workflows
 
@@ -19,3 +21,6 @@ Claude Code configuration its work runs under is the repository
 - [Publish a library](.github/workflows/library-publish.yml): publishes one library, of this
   organization or of SpartanLabsGaming, to Maven Central. It runs here alone, and only here do the
   secrets stand, in the environment `maven-central`; a library's repository needs none.
+- [Update a Project](.github/workflows/projects.yml): adds, updates and removes items of the
+  organizations' GitHub Projects. It prints nothing of a Project, and its tokens stand in this
+  repository's environment `projects`.
