@@ -3,11 +3,11 @@ window.dashboardLive&&window.dashboardLive("board",
 {
   "schema": "work-board/1",
   "repo": "SpartanLaboratories/.github",
-  "generated": "2026-12-26T16:15:09Z",
-  "asOf": "2026-12-26",
+  "generated": "2026-12-29T22:27:26Z",
+  "asOf": "2026-12-29",
   "tree": {
     "ref": "main",
-    "sha": "bbb5140"
+    "sha": "6bb3312"
   },
   "links": {
     "repoBoard": "../dashboards/index.html"
@@ -34,7 +34,8 @@ window.dashboardLive&&window.dashboardLive("board",
     {
       "issue": 36,
       "title": "The release process recognises a module the publishing plugin publishes",
-      "state": "OPEN",
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
       "created": "2026-12-25",
       "parent": null,
       "waitsOn": [],
@@ -43,61 +44,65 @@ window.dashboardLive&&window.dashboardLive("board",
           "issue": 94,
           "repo": "SpartanLaboratories/KotlinBottools",
           "state": "OPEN",
-          "hold": "blocks"
+          "hold": "enables"
         },
         {
           "issue": 79,
           "repo": "SpartanLaboratories/SpartanLabsBuildFramework",
-          "state": "OPEN",
-          "hold": "blocks"
+          "state": "CLOSED",
+          "stateReason": "COMPLETED",
+          "closedAt": "2026-12-29T15:02:26Z",
+          "hold": "enables"
         },
         {
           "issue": 22,
           "repo": "SpartanLaboratories/SpartanGraphics",
           "state": "OPEN",
-          "hold": "blocks"
+          "hold": "enables"
         },
         {
           "issue": 65,
           "repo": "SpartanLaboratories/SpartanLabsBuildFramework",
           "state": "OPEN",
-          "hold": "blocks"
+          "hold": "enables"
         },
         {
           "issue": 129,
           "repo": "SpartanLaboratories/WebTools",
           "state": "OPEN",
-          "hold": "blocks"
+          "hold": "enables"
         },
         {
           "issue": 20,
           "repo": "SpartanLaboratories/SpartanGraphics",
           "state": "OPEN",
-          "hold": "blocks"
+          "hold": "enables"
         },
         {
           "issue": 41,
           "repo": "SpartanLaboratories/GeneralTools",
           "state": "OPEN",
-          "hold": "blocks"
+          "hold": "enables"
         },
         {
           "issue": 162,
           "repo": "SpartanLabsGaming/MyGameTools",
           "state": "OPEN",
-          "hold": "blocks"
+          "hold": "enables"
         },
         {
           "issue": 128,
           "repo": "SpartanLaboratories/WebTools",
           "state": "OPEN",
-          "hold": "blocks"
+          "hold": "enables"
         },
         {
           "issue": 89,
           "repo": "SpartanLaboratories/KotlinBottools",
-          "state": "OPEN",
-          "hold": "blocks"
+          "state": "CLOSED",
+          "stateReason": "COMPLETED",
+          "closedAt": "2026-12-28T00:38:43Z",
+          "hold": "enables"
         }
       ],
       "board": "36-release-process/dashboard.html",
@@ -105,9 +110,9 @@ window.dashboardLive&&window.dashboardLive("board",
       "branch": "fix/issue-36-release-process",
       "system": "release-process",
       "step": "document",
-      "detail": "Document: 5 of 6 stages done; Document commit current.",
+      "detail": "Document: 6 of 6 stages done; every stage done.",
       "since": "2026-12-26T15:43:01Z",
-      "updated": "2026-12-26T16:15:05Z",
+      "updated": "2026-12-26T16:18:49Z",
       "qa": [
         {
           "pass": 1,
@@ -259,6 +264,22 @@ window.dashboardLive&&window.dashboardLive("board",
   "roadmap": [],
   "unscheduled": [
     {
+      "issue": 52,
+      "title": "The Dokka page does not describe a build on the JVM build framework",
+      "labels": [],
+      "created": "2026-12-28",
+      "system": null,
+      "unassigned": true
+    },
+    {
+      "issue": 50,
+      "title": "The Dokka page asks for failOnWarning.set(true), and the publishing plugin sets it as a default a script can turn off",
+      "labels": [],
+      "created": "2026-12-27",
+      "system": null,
+      "unassigned": true
+    },
+    {
       "issue": 47,
       "title": "Automatic snapshots of a library's default branch",
       "labels": [
@@ -290,15 +311,6 @@ window.dashboardLive&&window.dashboardLive("board",
       "created": "2026-12-25",
       "system": null,
       "unassigned": true
-    },
-    {
-      "issue": 36,
-      "title": "The release process recognises a module the publishing plugin publishes",
-      "labels": [
-        "type: feature"
-      ],
-      "created": "2026-12-25",
-      "system": "release-process"
     },
     {
       "issue": 34,
@@ -386,6 +398,124 @@ window.dashboardLive&&window.dashboardLive("board",
       "created": "2026-11-08",
       "system": null,
       "unassigned": true
+    }
+  ],
+  "issues": [
+    {
+      "issue": 6,
+      "state": "OPEN",
+      "created": "2026-11-08"
+    },
+    {
+      "issue": 13,
+      "state": "OPEN",
+      "created": "2026-11-21"
+    },
+    {
+      "issue": 14,
+      "state": "OPEN",
+      "created": "2026-11-21"
+    },
+    {
+      "issue": 15,
+      "state": "OPEN",
+      "created": "2026-11-23"
+    },
+    {
+      "issue": 16,
+      "state": "OPEN",
+      "created": "2026-11-29"
+    },
+    {
+      "issue": 17,
+      "state": "OPEN",
+      "created": "2026-11-29"
+    },
+    {
+      "issue": 18,
+      "state": "OPEN",
+      "created": "2026-12-05"
+    },
+    {
+      "issue": 19,
+      "state": "OPEN",
+      "created": "2026-12-05"
+    },
+    {
+      "issue": 20,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "created": "2026-12-06",
+      "closedAt": "2026-12-07",
+      "title": "Plan board: a retime cannot separate two events of one name recorded at the same arrival time"
+    },
+    {
+      "issue": 31,
+      "state": "OPEN",
+      "created": "2026-12-15"
+    },
+    {
+      "issue": 32,
+      "state": "OPEN",
+      "created": "2026-12-15"
+    },
+    {
+      "issue": 33,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "created": "2026-12-21",
+      "closedAt": "2026-12-23",
+      "title": "R-135 has no rule for the CHANGELOG of a repository's second version line"
+    },
+    {
+      "issue": 34,
+      "state": "OPEN",
+      "created": "2026-12-22"
+    },
+    {
+      "issue": 35,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "created": "2026-12-23",
+      "closedAt": "2026-12-23",
+      "title": "Versioning (R-150): say how build tooling that carries third-party tools is versioned"
+    },
+    {
+      "issue": 36,
+      "state": "CLOSED",
+      "stateReason": "COMPLETED",
+      "created": "2026-12-25",
+      "closedAt": "2026-12-26"
+    },
+    {
+      "issue": 37,
+      "state": "OPEN",
+      "created": "2026-12-25"
+    },
+    {
+      "issue": 43,
+      "state": "OPEN",
+      "created": "2026-12-26"
+    },
+    {
+      "issue": 45,
+      "state": "OPEN",
+      "created": "2026-12-26"
+    },
+    {
+      "issue": 47,
+      "state": "OPEN",
+      "created": "2026-12-26"
+    },
+    {
+      "issue": 50,
+      "state": "OPEN",
+      "created": "2026-12-27"
+    },
+    {
+      "issue": 52,
+      "state": "OPEN",
+      "created": "2026-12-28"
     }
   ]
 }
