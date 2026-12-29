@@ -22,7 +22,9 @@ module version the bump moves gets a section of its own, `## [<artifactId> <vers
 also when the bump moves one module only: a landing's sections stand in the alphabetical order of
 their artifactIds, and an entry that touches several of those modules is repeated under each. A
 moved module that publishes nothing gets no section of its own: an entry that touches only such
-modules goes under the sections of the published modules the landing moved. A repository with a
+modules goes under the sections of the published modules the landing moved. A module released only
+as files on a release of the repository, with nothing of it in a package registry, counts here as
+published, and its sections take the name its release tags carry. A repository with a
 second version line, that of a module versioned apart from the version the other modules share,
 keeps that line's CHANGELOG in the line's module, in the same Keep a Changelog layout, and the
 root `CHANGELOG.md` names each of that line's releases in one line with a link to its section: in
