@@ -8,6 +8,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- BLUF files, in the policy on planning documents: an issue's folder also holds one page for each
+  file the work changed, in each stage, which says what the file is, why it is needed, where it sits
+  and how it is built, the last by links to the code. They are documentation of level 3, beside the
+  plan, which keeps all its prose. Each stage of the work ends in a commit of its own, which the pages
+  link. The vocabulary has a page for the names of such documents, `policy/nomenclature/documents.md`.
 - The shared workflow `post-footer-cleanup.yml`, which removes the footer that Claude Code puts at
   the end of what it posts from the descriptions of issues and pull requests, when one is opened or
   edited. A run by hand lists the existing ones that have it or, when told to, cleans them. This
@@ -32,6 +37,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- A plan shows only code that settles a decision, such as a public signature or a chosen algorithm,
+  and no full listings: its prose settles the rest, and the code is read in Git, which the BLUF files
+  link. A plan already accepted stays as it is.
 - The rule checker reads G's repository, `claude-global`, by the address G's register gives
   (`"url"`, which that register now needs) in place of a copy under `claude/` here: a full
   address into `claude-global` is a link into G, and a link into `claude/` is no longer one.

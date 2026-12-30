@@ -42,7 +42,12 @@ move into `superseded/` broke may be rewritten to resolve from there. Otherwise 
 An issue folder holds only that issue's resolution:
 - `draft.md`: the draft plan.
 - `architecture.md`: the grand design, when the work has one.
-- `plan.md`, or one `plan-<unit-slug>.md` per unit when the design decomposes into several.
+- `plan.md`, or one `plan-<unit-slug>.md` per unit when the design decomposes into several. A plan is
+  prose: it describes the full picture, and for each file what changes, precisely enough that whoever
+  writes the code decides nothing about its behaviour, its error handling or its mutability. It shows
+  only code that settles a decision, such as a public signature or a chosen algorithm: never a full
+  listing of a file, nor a body the prose already determines. The code itself is read in Git, which
+  the BLUF files link.
 - `consequences.md`: what the change does to its surroundings and leaves behind: published
   artifacts, blast radius, adoption, sibling units, neighbouring issues, follow-ups, and the known
   gaps the build leaves open, with the outcome of the plan's assumptions and follow-ups (each
@@ -77,7 +82,41 @@ An issue folder holds only that issue's resolution:
 - `superseded/<name>-<YYYY-MM-DD>.md`: a replaced version of any of the above, with a "superseded
   by" note at its top and its relative links rewritten, when it is made, to resolve from
   `superseded/`.
+- `bluf-files/`: the BLUF files, a page on each file the work changed, as
+  [R-1408 (BLUF files)](#bluf-files "1408-T2") has them.
 - Anything else specific to that one issue's resolution, e.g. a UAT record.
+
+## BLUF files
+<!-- {"name":"BLUF files","code":"P-D-PD-BF","id":1408} -->
+
+An issue whose plan is built, a small fix and a small feature alike, has BLUF files
+([R-1407 (BLUF file)](../nomenclature/documents.md#bluf-file "1407-T1")): one page for each file the work
+changed, in each stage that changed it. An issue that lands planning documents alone has none. The
+plan keeps all its prose beside them, its file-by-file chapter's included: it describes the full
+picture, which is not what the pages are for.
+
+- **Which files.** Every file the work changed, tests, build files and documents included, save what
+  is under `docs/plans/` and the boards. Generated files, deleted or moved files, and one same edit
+  made across many files have no page each: those of one stage share a page.
+- **Place.** `bluf-files/<src|test>/stage-<n>/<n>-<file name>.md` in the issue's folder, with the
+  tests under `test` and everything else under `src`. A `.kt` ending is dropped from the file's name
+  and any other is kept, a Markdown file's `.md` standing once. A plan without stages has no stage
+  folder and no number. Two files of one name in one stage take their module's name in front.
+- **Index.** `bluf-files/README.md` lists every page, by `src` and `test` and by stage, so that the
+  folder can be browsed alone.
+- **Content.** Four sections: **What**, the bottom line first: what the file is and does. **Why**:
+  what it is needed for. **Where**: its location, how it is integrated, and its impact. **How**: links
+  to the code, then a few notes on how it is built.
+- **Links to the code, never a copy of it.** Each link names its commit by id. A changed file has its
+  diff in the commit of its stage, then its diff in each later commit of the branch that changed it
+  again. A new file has the file itself, as it stands at the commit that completes the branch's code,
+  then its diff in each later commit. So each stage of the work ends in a commit of its own, and a
+  merge commit, which keeps the branch's commits, keeps the links good after the landing.
+- **Links with the plan.** Each file's entry in the plan's file-by-file chapter links the file's page
+  or pages. Each page links back to the plan's section that designs its file, and to the index.
+- **When.** They are written from the final code, once the README and the CHANGELOG are committed and
+  before the boards are built; the plan gets its links then too. They are not updated after the
+  landing, and an issue that landed without them gets none.
 
 ## A tracking issue's folder
 <!-- {"name":"A tracking issue's folder","code":"P-D-PD-TF","id":1110} -->

@@ -18,7 +18,7 @@ visual fidelity and interactivity.
 |-------|-----------------|
 | 1 | Inline documentation: line comments and KDoc |
 | 2 | The API reference Dokka generates from the KDoc |
-| 3 | Plan documents, READMEs and CHANGELOGs, and the project site's hand-written landing page |
+| 3 | Plan documents and the BLUF files beside them ([R-1408 (BLUF files)](planning-documents.md#bluf-files "1408-T1")), READMEs and CHANGELOGs, and the project site's hand-written landing page |
 | 4 | Boards, the repository's dashboards |
 
 The number is also an order: a level builds on the levels below it. A review follows the same
