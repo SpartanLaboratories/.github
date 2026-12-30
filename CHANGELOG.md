@@ -13,6 +13,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   and how it is built, the last by links to the code. They are documentation of level 3, beside the
   plan, which keeps all its prose. Each stage of the work ends in a commit of its own, which the pages
   link. The vocabulary has a page for the names of such documents, `policy/nomenclature/documents.md`.
+- The Tab "BLUF files", in the boards' vocabulary: on an issue board whose issue has BLUF files, it
+  shows them one at a time beside a list of them, between the Tests Tab and the Source Tab.
 - The shared workflow `post-footer-cleanup.yml`, which removes the footer that Claude Code puts at
   the end of what it posts from the descriptions of issues and pull requests, when one is opened or
   edited. A run by hand lists the existing ones that have it or, when told to, cleans them. This
